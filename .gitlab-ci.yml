@@ -1,0 +1,34 @@
+stages: [ios]
+
+# Builds the unsigned .ipa on GitLab's macOS runners. Same script the GitHub
+# workflow uses, so both hosts produce identical output.
+ios-ipa:
+  stage: ios
+  tags: [saas-macos-medium-m1]
+  timeout: 1h 30m
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_COMMIT_BRANCH == "ci/ios-ipa-gitlab"'
+  variables:
+    FLUTTER_VERSION: "3.44.9"
+  script:
+    - |
+      if [ ! -x "$HOME/flutter/bin/flutter" ]; then
+        curl -fL --retry 3 -o /tmp/flutter.zip \
+          "https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/flutter_macos_arm64_${FLUTTER_VERSION}-stable.zip"
+        unzip -q /tmp/flutter.zip -d "$HOME"
+      fi
+    - export PATH="$HOME/flutter/bin:$PATH"
+    - flutter --version
+    - xcodebuild -version || true
+    - pod --version || true
+    - flutter pub get
+    - flutter precache --ios
+    - bash scripts/ios-export.sh
+    - ls -lh build/ios/ipa/
+    - shasum -a 256 build/ios/ipa/*.ipa
+  artifacts:
+    name: "zangetsu-ios-$CI_COMMIT_SHORT_SHA"
+    paths:
+      - build/ios/ipa/*.ipa
+    expire_in: 30 days
