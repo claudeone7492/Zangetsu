@@ -502,6 +502,7 @@ class PlayerCubit extends Cubit<PlayerState> {
   int _goodPosMs = 0;
   int _userSeekMs = 0;
   int _lastResumeSeekMs = 0; // throttle for the resume re-seek (anti-thrash)
+  int _resumeSeeks = 0; // bounded: repeated seeks are worse than a reset
   int _lastHistoryMs = 0; // throttle: last wall-clock ms we wrote progress
   int _gen = 0; // bumped per open; async continuations bail if superseded
   /// Live progressive subscription ([_openProgressive]), so leaving the player
@@ -567,7 +568,10 @@ class PlayerCubit extends Cubit<PlayerState> {
         options: Options(
           responseType: ResponseType.plain,
           headers: s.headers,
-          receiveTimeout: const Duration(seconds: 8),
+          // Trimming is an optimisation, never a gate: a slow master must not
+          // hold the player on the spinner before the first frame.
+          connectTimeout: const Duration(milliseconds: 1200),
+          receiveTimeout: const Duration(milliseconds: 1500),
           validateStatus: (c) => c != null && c < 500,
         ),
       );
@@ -640,6 +644,12 @@ class PlayerCubit extends Cubit<PlayerState> {
   bool _libassNoticeShown =
       false; // libass "disable if no subs" hint shown once
   Timer? _discordPauseTimer;
+  // One-shot progress save after a REAL pause. The old every-5s write was the
+  // hitch users saw as a freeze; pausing/leaving still records the position.
+  Timer? _pausePersistTimer;
+  // Debounced write after a user seek, so a scrub is remembered without a
+  // position-stream tick writing to storage every few seconds.
+  Timer? _seekPersistTimer;
   bool _discordPaused = false;
 
   Episode get currentEpisode => episodes[state.currentIndex];
@@ -1127,6 +1137,7 @@ class PlayerCubit extends Cubit<PlayerState> {
         if (v) {
           _discordPaused = false;
           _discordPauseTimer?.cancel();
+          _pausePersistTimer?.cancel();
           _pushDiscordWatching();
           return;
         }
@@ -1137,6 +1148,14 @@ class PlayerCubit extends Cubit<PlayerState> {
           if (!_playing) {
             _discordPaused = true;
             _pushDiscordWatching();
+          }
+        });
+        // One progress write when a pause holds for 1.5s. Short buffer blips
+        // cancel it when playback resumes, so this is not the old 5s hook.
+        _pausePersistTimer?.cancel();
+        _pausePersistTimer = Timer(const Duration(milliseconds: 1500), () {
+          if (!_playing && _startedThisSource) {
+            unawaited(_persist(flush: true, waitForCloud: false));
           }
         });
       }),
@@ -1162,10 +1181,13 @@ class PlayerCubit extends Cubit<PlayerState> {
         if (_pendingResume > Duration.zero &&
             _lastDur > Duration.zero &&
             _pendingResume < _lastDur &&
+            _resumeSeeks < 2 &&
+            !player.state.buffering &&
             p + const Duration(seconds: 15) < _pendingResume) {
           final nowS = DateTime.now().millisecondsSinceEpoch;
-          if (nowS - _lastResumeSeekMs > 2500) {
+          if (nowS - _lastResumeSeekMs > 3500) {
             _lastResumeSeekMs = nowS;
+            _resumeSeeks++;
             player.seek(_pendingResume);
           }
         }
@@ -1188,17 +1210,10 @@ class PlayerCubit extends Cubit<PlayerState> {
 
         _syncSimkl();
 
-        // Throttled progress capture so Continue Watching fills mid-episode
-        // (without waiting for an episode switch / dispose). Cheap: at most one
-        // write every ~5s. NOT gated on duration — downloaded HLS (concatenated
-        // TS) often reports no duration, and we still want resume to work.
-        final now = DateTime.now().millisecondsSinceEpoch;
+        // Progress is saved on the boundaries that matter (pause, seek,
+        // episode switch, close), never from this per-frame position stream.
+        // The old every-5s Hive/cloud write here was the periodic hitch.
         if (jumped) _pushDiscordWatching();
-
-        if (now - _lastHistoryMs >= 5000) {
-          _lastHistoryMs = now;
-          _persist();
-        }
 
         // Seamless binge: once we pass ~85% of the episode, resolve the NEXT
         // episode's stream in the background so advancing is instant. Fires at
@@ -1317,10 +1332,13 @@ class PlayerCubit extends Cubit<PlayerState> {
       }
     }
     if (jumped) _pushDiscordWatching();
+    // Cast progress is external and has no pause/dispose hook on this
+    // controller, so it keeps a safety-net write — once a minute, not the 5s
+    // tick that used to run against local playback.
     final now = DateTime.now().millisecondsSinceEpoch;
-    if (now - _lastHistoryMs >= 5000) {
+    if (now - _lastHistoryMs >= 60000) {
       _lastHistoryMs = now;
-      unawaited(_persist());
+      unawaited(_persist(waitForCloud: false));
     }
   }
 
@@ -1375,7 +1393,19 @@ class PlayerCubit extends Cubit<PlayerState> {
     _pendingResume = Duration.zero; // user took control → drop the resume floor
     _markUserSeek(d);
     player.seek(d);
+    _scheduleSeekPersist();
     if (roomRole == RoomRole.host) onLocalPlayback?.call('seek', d);
+  }
+
+  /// Save once, a second after the scrub settles. Not a periodic timer; a
+  /// second scrub replaces the pending write.
+  void _scheduleSeekPersist() {
+    _seekPersistTimer?.cancel();
+    _seekPersistTimer = Timer(const Duration(seconds: 1), () {
+      if (!isClosed && _startedThisSource && !state.loadingSources) {
+        unawaited(_persist(waitForCloud: false));
+      }
+    });
   }
 
   /// Seek by [delta] (signed), clamped into 0..duration.
@@ -1389,6 +1419,7 @@ class PlayerCubit extends Cubit<PlayerState> {
         : (dur > Duration.zero && target > dur ? dur : target);
     _markUserSeek(clamped);
     player.seek(clamped);
+    _scheduleSeekPersist();
     if (roomRole == RoomRole.host) onLocalPlayback?.call('seek', clamped);
   }
 
@@ -2373,10 +2404,21 @@ class PlayerCubit extends Cubit<PlayerState> {
     // A newer open supersedes any progressive Play still listening: drop its
     // late events at the source (the episode guard below is the backstop).
     await _cancelProgressive();
-    await _persist(flush: true);
-    // Only drop the pending resume when actually switching episodes — a
-    // same-episode re-open (recovery/failover) must keep targeting it.
-    if (index != state.currentIndex) _pendingResume = Duration.zero;
+    // Local resume write only. Waiting for the Supabase upsert here made an
+    // episode switch sit on the network for seconds before the next source
+    // even opened; the cloud push still runs in the background.
+    await _persist(flush: true, waitForCloud: false);
+    // Only reset the per-episode playback memory when actually switching
+    // episodes — a same-episode re-open (recovery/failover) must keep
+    // targeting the live position and resume mark.
+    if (index != state.currentIndex) {
+      _pendingResume = Duration.zero;
+      _lastPos = Duration.zero;
+      _lastDur = Duration.zero;
+      _goodPos = Duration.zero;
+      _goodPosMs = 0;
+      _lastHistoryMs = 0;
+    }
     _tried.clear();
     _sourceHops = 0;
     _recovering = false;
@@ -2968,6 +3010,7 @@ class PlayerCubit extends Cubit<PlayerState> {
     bool softwareDecodeRetry = false,
   }) async {
     final g = gen ?? ++_gen;
+    _resumeSeeks = 0;
     _simklPlayback?.update(
       positionMs: _lastPos.inMilliseconds,
       durationMs: _lastDur.inMilliseconds,
@@ -3773,12 +3816,12 @@ class PlayerCubit extends Cubit<PlayerState> {
 
   Future<void> _verifyResume(Duration target, int g) async {
     // A seek issued while the stream is still buffering at position 0 is
-    // silently dropped, so a fixed 3-try window often expires before slow
-    // sources (remote MP4s) start producing frames — and the user lands at 0.
-    // Poll for up to ~12s and only seek ONCE the player is actually playing
-    // (a real position or a known duration), retrying until it sticks.
-    for (var attempt = 0; attempt < 20; attempt++) {
-      await Future.delayed(const Duration(milliseconds: 750));
+    // silently dropped, so this only seeks once the player is producing
+    // frames. The gaps grow: issuing a seek every 750ms restarts the range
+    // request before the previous one lands, which is what turned a resume
+    // into a multi-second freeze.
+    for (var attempt = 0; attempt < 8; attempt++) {
+      await Future.delayed(Duration(milliseconds: 900 + attempt * 600));
       if (g != _gen) return; // a newer open superseded this
       final pos = player.state.position;
       if ((pos - target).abs() <= const Duration(seconds: 8)) return; // reached
@@ -3786,7 +3829,9 @@ class PlayerCubit extends Cubit<PlayerState> {
       // duration only after mpv reads the moov atom, and a seek issued before
       // then is clamped to 0 — the "always starts from 0" bug. Wait for it.
       final dur = player.state.duration;
-      if (dur > Duration.zero && target < dur) await player.seek(target);
+      if (dur <= Duration.zero || target >= dur) continue;
+      if (!player.state.playing && pos == Duration.zero) continue;
+      await player.seek(target);
     }
   }
 
@@ -4381,21 +4426,33 @@ class PlayerCubit extends Cubit<PlayerState> {
     await _applyAudioFilters();
   }
 
-  Future<void> _persist({bool flush = false}) async {
+  Future<void> _persist({
+    bool flush = false,
+    bool waitForCloud = true,
+  }) async {
     if (peek) return; // just looking — leave saved progress alone
+    // Snapshot everything before the first await. An episode switch (or a
+    // late cloud push) otherwise lets the old position land under the NEW
+    // episode, and the next open resumes at the wrong place.
+    final position = _lastPos;
+    final duration = _lastDur;
     // Nothing watched yet — don't overwrite a real mark with position 0.
-    if (_lastPos <= Duration.zero) return;
+    if (position <= Duration.zero) return;
+    final index = state.currentIndex;
+    if (index < 0 || index >= episodes.length) return;
+    final episode = episodes[index];
+    final episodeUrl = _episodeUrl(episode);
     // Ignore a clearly bogus position (mpv occasionally emits a spurious huge
     // value mid-seek) — saving it corrupts the resume mark and can make a title
     // un-resumable (it then tries to seek past the end forever).
-    if (_lastDur > Duration.zero &&
-        _lastPos > _lastDur + const Duration(seconds: 5)) {
+    if (duration > Duration.zero &&
+        position > duration + const Duration(seconds: 5)) {
       return;
     }
     // While we're still trying to seek back to a resume point, don't let the low
     // positions we play through in the meantime clobber the saved mark.
     if (_pendingResume > Duration.zero &&
-        _lastPos + const Duration(seconds: 3) < _pendingResume) {
+        position + const Duration(seconds: 3) < _pendingResume) {
       return;
     }
     // Glitch guard: during playback the position can't legitimately advance much
@@ -4405,47 +4462,55 @@ class PlayerCubit extends Cubit<PlayerState> {
     final nowMs = DateTime.now().millisecondsSinceEpoch;
     if (_goodPosMs > 0 && nowMs - _userSeekMs > 3000) {
       final elapsed = Duration(milliseconds: nowMs - _goodPosMs);
-      final jump = _lastPos - _goodPos;
+      final jump = position - _goodPos;
       if (jump > elapsed * 4 + const Duration(seconds: 10)) {
         return; // implausible
       }
     }
-    _goodPos = _lastPos;
+    _goodPos = position;
     _goodPosMs = nowMs;
+    final source = sourceId;
+    final showKey = _showKey;
+    final title = showTitle;
+    final coverValue = cover;
+    final coverHeaderValue = coverHeaders;
+    final showUrlValue = showUrl ?? '';
+    final category = _activeCategory;
+    final malIdValue = malId;
     // Save resume even when the duration is unknown (downloaded HLS files):
     // ResumeMark.finished is false at duration 0, so resume still seeks back.
-    await resume.save(
-      sourceId,
-      _showKey,
-      currentEpisode.id,
-      _lastPos,
-      _lastDur,
-    );
+    await resume.save(source, showKey, episode.id, position, duration);
     final h = history;
-    final title = showTitle;
     if (h != null && title != null) {
       await h.save(
         HistoryEntry(
-          sourceId: sourceId,
-          showId: showUrl ?? sourceId,
+          sourceId: source,
+          showId: showUrlValue.isEmpty ? source : showUrlValue,
           showTitle: title,
-          cover: cover,
-          coverHeaders: coverHeaders,
-          thumbnail: currentEpisode.thumbnail,
-          showUrl: showUrl ?? '',
-          category: _activeCategory,
-          episodeId: currentEpisode.id,
-          episodeNumber: currentEpisode.number,
-          episodeUrl: currentEpisode.url,
-          position: _lastPos,
-          duration: _lastDur,
+          cover: coverValue,
+          coverHeaders: coverHeaderValue,
+          thumbnail: episode.thumbnail,
+          showUrl: showUrlValue,
+          category: category,
+          episodeId: episode.id,
+          episodeNumber: episode.number,
+          episodeUrl: episode.url,
+          position: position,
+          duration: duration,
           updatedAt: DateTime.now().millisecondsSinceEpoch,
-          malId: malId,
+          malId: malIdValue,
         ),
         flush: flush,
+        waitForCloud: waitForCloud,
       );
     }
-    _maybeScrobble();
+    // Scrobbling is about the episode on screen NOW. A late flush for the
+    // previous episode must not mark the newly opened one.
+    if (!isClosed &&
+        state.currentIndex == index &&
+        _episodeUrl(currentEpisode) == episodeUrl) {
+      _maybeScrobble();
+    }
   }
 
   void _syncSimkl({bool? buffering, bool completed = false}) {
@@ -4645,6 +4710,8 @@ class PlayerCubit extends Cubit<PlayerState> {
     _neverStartedTimer?.cancel();
     _toastTimer?.cancel();
     _discordPauseTimer?.cancel();
+    _pausePersistTimer?.cancel();
+    _seekPersistTimer?.cancel();
     // Stop any active torrent stream + delete its buffered pieces.
     unawaited(_stopTorrent().catchError((_) {}));
     toast.dispose();

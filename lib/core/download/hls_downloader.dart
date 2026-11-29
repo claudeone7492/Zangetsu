@@ -88,7 +88,11 @@ class HlsDownloader {
         final i = nextIndex++;
         if (i >= total) return;
 
-        Uint8List? bytes = await _fetchBytes(pl.segments[i], headers);
+        Uint8List? bytes = await _fetchBytes(
+          pl.segments[i].url,
+          headers,
+          range: pl.segments[i].rangeHeader,
+        );
         if (bytes == null) {
           failed = true;
           failReason ??= 'segment ${i + 1}/$total unreachable';
@@ -131,7 +135,11 @@ class HlsDownloader {
     // playlists have no `#EXT-X-MAP`, so initUrl is null and this is skipped
     // (TS downloads are unchanged). The init segment is never encrypted.
     if (pl.initUrl != null) {
-      final init = await _fetchBytes(pl.initUrl!, headers);
+      final init = await _fetchBytes(
+        pl.initUrl!,
+        headers,
+        range: pl.initRangeHeader,
+      );
       if (init == null) {
         await sink.close();
         try {
@@ -296,11 +304,17 @@ class HlsDownloader {
   _MediaPlaylist _parseMedia(String text, String mediaUrl) {
     final pl = _MediaPlaylist();
     final lines = text.split(RegExp(r'\r?\n'));
+    final lastEndByUrl = <String, int>{};
+    _ByteRange? pendingRange;
+    var pendingExtinf = false;
     for (var i = 0; i < lines.length; i++) {
       final line = lines[i].trim();
+      if (line.isEmpty) continue;
       if (line.startsWith('#EXT-X-MEDIA-SEQUENCE:')) {
         pl.mediaSequence = int.tryParse(line.split(':').last.trim()) ?? 0;
-      } else if (line.startsWith('#EXT-X-KEY:')) {
+        continue;
+      }
+      if (line.startsWith('#EXT-X-KEY:')) {
         final method = RegExp(r'METHOD=([^,]+)').firstMatch(line)?.group(1) ?? 'NONE';
         if (method.toUpperCase().contains('AES')) {
           final uri = RegExp(r'URI="([^"]+)"').firstMatch(line)?.group(1);
@@ -308,21 +322,53 @@ class HlsDownloader {
           final iv = RegExp(r'IV=([0-9A-Fa-fxX]+)').firstMatch(line)?.group(1);
           if (iv != null) pl.explicitIv = hlsParseHexIv(iv);
         }
-      } else if (line.startsWith('#EXT-X-MAP:')) {
-        // fMP4 init segment — must be written before any fragment. (We don't
-        // handle BYTERANGE inits, rare; the common case is a full init file.)
-        final uri = RegExp(r'URI="([^"]+)"').firstMatch(line)?.group(1);
-        if (uri != null) pl.initUrl = _resolveRef(uri, mediaUrl);
-      } else if (line.startsWith('#EXTINF:')) {
-        for (var j = i + 1; j < lines.length; j++) {
-          final c = lines[j].trim();
-          if (c.isEmpty || c.startsWith('#')) continue;
-          pl.segments.add(_resolveRef(c, mediaUrl));
-          break;
-        }
+        continue;
       }
+      if (line.startsWith('#EXT-X-BYTERANGE:')) {
+        pendingRange = _ByteRange.parse(line.substring(line.indexOf(':') + 1));
+        continue;
+      }
+      if (line.startsWith('#EXT-X-MAP:')) {
+        // fMP4 init segment — must be written before any fragment. Its own
+        // BYTERANGE attribute is common on single-file fMP4 CDNs.
+        final uri = RegExp(r'URI="([^"]+)"').firstMatch(line)?.group(1);
+        if (uri != null) {
+          pl.initUrl = _resolveRef(uri, mediaUrl);
+          final br = RegExp(r'BYTERANGE="([^"]+)"').firstMatch(line)?.group(1);
+          pl.initRange = br == null ? null : _ByteRange.parse(br);
+        }
+        continue;
+      }
+      if (line.startsWith('#EXTINF:')) {
+        pendingExtinf = true;
+        continue;
+      }
+      if (line.startsWith('#')) continue;
+      // A URI line after EXTINF is one segment. BYTERANGE may sit between the
+      // two tags, so they are collected independently and applied here.
+      if (!pendingExtinf) continue;
+      final url = _resolveRef(line, mediaUrl);
+      final range = _resolveRange(pendingRange, url, lastEndByUrl);
+      pl.segments.add(_HlsSegment(url, range));
+      pendingExtinf = false;
+      pendingRange = null;
     }
     return pl;
+  }
+
+  /// RFC 8216: a `#EXT-X-BYTERANGE` without `@offset` continues where the
+  /// previous sub-range of the SAME resource ended. TikTok-sized single-file
+  /// playlists rely on the explicit form; nginx/CloudFront sometimes use the
+  /// implicit one.
+  _ByteRange? _resolveRange(
+    _ByteRange? pending,
+    String url,
+    Map<String, int> lastEndByUrl,
+  ) {
+    if (pending == null) return null;
+    final start = pending.start ?? lastEndByUrl[url] ?? 0;
+    lastEndByUrl[url] = start + pending.length;
+    return _ByteRange(length: pending.length, start: start);
   }
 
   // ── HTTP ──────────────────────────────────────────────────────────────────
@@ -354,19 +400,43 @@ class HlsDownloader {
   ///
   /// A 4xx is not retried: the segment is gone or forbidden, and asking three
   /// times only makes the failure slower.
-  Future<Uint8List?> _fetchBytes(String url, Map<String, String> headers) async {
+  Future<Uint8List?> _fetchBytes(
+    String url,
+    Map<String, String> headers, {
+    String? range,
+  }) async {
+    final requestHeaders = range == null
+        ? headers
+        : (<String, String>{...headers, 'Range': range});
     for (var attempt = 1; attempt <= _segmentAttempts; attempt++) {
       try {
         final r = await _dio.getUri<List<int>>(
           Uri.parse(url),
           options: Options(
             responseType: ResponseType.bytes,
-            headers: headers,
+            headers: requestHeaders,
             validateStatus: (s) => s != null && s < 500,
           ),
         );
-        if (r.statusCode == 200 && r.data != null) {
+        final ok = range == null ? r.statusCode == 200 : r.statusCode == 206;
+        if (ok && r.data != null) {
           return Uint8List.fromList(r.data!);
+        }
+        // A host that ignores Range answers 200 with the whole resource. Take
+        // the requested window ourselves rather than failing the segment.
+        if (range != null && r.statusCode == 200 && r.data != null) {
+          final m = RegExp(r'^bytes=(\d+)-(\d+)$').firstMatch(range);
+          if (m != null) {
+            final start = int.parse(m.group(1)!);
+            final end = int.parse(m.group(2)!);
+            final bytes = r.data!;
+            if (bytes.length > end) {
+              return Uint8List.fromList(bytes.sublist(start, end + 1));
+            }
+            if (start == 0 && bytes.length == end + 1) {
+              return Uint8List.fromList(bytes);
+            }
+          }
         }
         // Answered, but not with the segment. 4xx won't change on a retry.
         if (r.statusCode != null && r.statusCode! >= 400) return null;
@@ -386,8 +456,41 @@ class HlsDownloader {
   }
 }
 
+/// `#EXT-X-BYTERANGE:<length>[@<offset>]` — a sub-range of one resource.
+class _ByteRange {
+  const _ByteRange({required this.length, this.start});
+
+  final int length;
+  final int? start;
+
+  static _ByteRange? parse(String raw) {
+    final m = RegExp(r'^(\d+)(?:@(\d+))?').firstMatch(raw.trim());
+    if (m == null) return null;
+    final length = int.tryParse(m.group(1)!);
+    if (length == null || length <= 0) return null;
+    return _ByteRange(
+      length: length,
+      start: m.group(2) == null ? null : int.tryParse(m.group(2)!),
+    );
+  }
+
+  String get header {
+    final from = start ?? 0;
+    return 'bytes=$from-${from + length - 1}';
+  }
+}
+
+class _HlsSegment {
+  const _HlsSegment(this.url, this.range);
+
+  final String url;
+  final _ByteRange? range;
+
+  String? get rangeHeader => range?.header;
+}
+
 class _MediaPlaylist {
-  final List<String> segments = [];
+  final List<_HlsSegment> segments = [];
   String? keyUrl;
   Uint8List? explicitIv;
   int mediaSequence = 0;
@@ -395,6 +498,12 @@ class _MediaPlaylist {
   /// fMP4 initialization segment (`#EXT-X-MAP:URI="…"`) — the ftyp+moov header
   /// the `.m4s` fragments lack. Null for plain TS playlists.
   String? initUrl;
+
+  /// `#EXT-X-MAP:…,BYTERANGE="<length>@<offset>"` — single-file fMP4 CDNs put
+  /// the init inside the same resource as the fragments.
+  _ByteRange? initRange;
+
+  String? get initRangeHeader => initRange?.header;
 }
 
 /// [hlsAesCbcDecrypt] shaped for [compute] — one argument, top-level, so it can

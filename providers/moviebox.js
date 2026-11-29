@@ -469,12 +469,91 @@ function _play(p, attempt) {
     '&se=' + encodeURIComponent(p.se) + '&ep=' + encodeURIComponent(p.ep) +
     '&detailPath=' + encodeURIComponent(p.slug) + '&streamSignType=1';
   return _get(path, p.slug).then(function (d) {
-    var streams = (d.streams || []).concat(d.hls || []).concat(d.dash || []);
+    var streams = (d.streams || []).concat(d.hls || []).concat(d.dash || [])
+      .concat(d.mp4 || []);
     if (!streams.length && attempt < 4) {
       return _delay(900 * (attempt + 1)).then(function () { return _play(p, attempt + 1); });
     }
     return streams;
   });
+}
+
+function _b64Str(b64) {
+  var bytes = globalThis.base64ToBytes(
+    String(b64).replace(/-/g, '+').replace(/_/g, '/')
+  );
+  var out = '';
+  var i = 0;
+  while (i < bytes.length) {
+    var c = bytes[i++];
+    if (c < 0x80) {
+      out += String.fromCharCode(c);
+    } else if (c < 0xE0) {
+      out += String.fromCharCode(((c & 0x1F) << 6) | (bytes[i++] & 0x3F));
+    } else if (c < 0xF0) {
+      out += String.fromCharCode(
+        ((c & 0x0F) << 12) | ((bytes[i++] & 0x3F) << 6) | (bytes[i++] & 0x3F)
+      );
+    } else {
+      var cp = ((c & 0x07) << 18) | ((bytes[i++] & 0x3F) << 12) |
+        ((bytes[i++] & 0x3F) << 6) | (bytes[i++] & 0x3F);
+      cp -= 0x10000;
+      out += String.fromCharCode(
+        0xD800 + ((cp >> 10) & 0x3FF), 0xDC00 + (cp & 0x3FF)
+      );
+    }
+  }
+  return out;
+}
+
+// MovieBox signs its DASH manifests with an Edge-Cache-Cookie / CloudFront
+// policy and names the header the signed value must travel in. The manifest
+// URL the play endpoint advertises can also be a short-lived placeholder; the
+// cookie's decoded resource path is the address the CDN actually serves.
+function _policyUrl(cookie) {
+  if (!cookie || typeof cookie !== 'string') return null;
+  var edge = /Edge-Cache-Cookie=urlprefix=([^:;\s]+)/.exec(cookie);
+  if (edge) {
+    try {
+      var base = _b64Str(edge[1]).replace(/\/+$/, '');
+      if (base) return base + '/index.mpd';
+    } catch (_) {}
+  }
+  var cf = /CloudFront-Policy=([^;]+)/.exec(cookie);
+  if (cf) {
+    try {
+      var raw = cf[1].replace(/-/g, '+').replace(/~/g, '/').replace(/_/g, '=');
+      var root = JSON.parse(_b64Str(raw));
+      var statement = root && root.Statement && root.Statement[0];
+      var resource = statement && statement.Resource;
+      if (resource && typeof resource === 'string') {
+        var trimmed = resource.replace(/[\*\/]+$/, '');
+        return /\.mpd$/i.test(trimmed) ? trimmed : trimmed + '/index.mpd';
+      }
+    } catch (_) {}
+  }
+  return null;
+}
+
+function _qualityLabel(res) {
+  var first = String(res || '').split(',')[0].trim();
+  var m = /(\d{3,4})/.exec(first);
+  if (m) return m[1] + 'p';
+  return first || null;
+}
+
+function _height(q) {
+  var m = /(\d{3,4})/.exec(String(q || ''));
+  return m ? parseInt(m[1], 10) : 0;
+}
+
+function _formatOf(s, url) {
+  var f = String(s.format || '').toUpperCase();
+  if (f === 'HLS') return 'hls';
+  if (f === 'MP4') return 'mp4';
+  if (f === 'MKV') return 'unknown';
+  if (f === 'DASH') return 'unknown';
+  return _container(url);
 }
 
 // setTimeout is provided by the runtime (and the node harness); fall back to an
@@ -494,21 +573,49 @@ function getVideoSources(episodeUrl) {
   if (!p.subjectId || !p.slug || p.se == null || p.ep == null) return Promise.resolve([]);
   return _play(p, 0).then(function (streams) {
     var out = [];
+    var seen = {};
     var playHeaders = { 'User-Agent': UA, 'Referer': PLAYER + '/', 'Origin': PLAYER };
     for (var i = 0; i < streams.length; i++) {
       var s = streams[i];
-      if (!s || !s.url) continue;
-      var res = s.resolutions || s.resolution || '';
+      var raw = s && (s.url || s.playUrl || s.resourceLink || s.streamUrl);
+      if (!raw) continue;
+      // A placeholder the CDN never serves; the policy URL below replaces it
+      // for the streams that have one.
+      if (String(raw).indexOf('b164fbfb4347792950bdfbfb563d39d9') >= 0) continue;
+      var signCookie = s.signCookie || s.sign_cookie || '';
+      var url = _policyUrl(signCookie) || raw;
+      if (seen[url]) continue;
+      seen[url] = 1;
+      var headers = {};
+      for (var k in playHeaders) {
+        if (Object.prototype.hasOwnProperty.call(playHeaders, k)) headers[k] = playHeaders[k];
+      }
+      // `signHeaderKey` names the header the signed cookie/value must be sent
+      // in (X-MB-Token today). Without it the DASH manifest 401/403s.
+      if (signCookie) {
+        headers[s.signHeaderKey || s.sign_header_key || 'Cookie'] = signCookie;
+      }
+      var quality = _qualityLabel(s.resolutions || s.resolution || s.quality || '');
+      var format = String(s.format || '').toUpperCase();
       out.push({
-        url: s.url,
-        quality: res ? (String(res) + 'p') : null,
-        label: res ? (String(res) + 'p') : null,
-        container: _container(s.url),
-        headers: playHeaders,
+        url: url,
+        quality: quality,
+        label: [quality, format, s.codecName].filter(Boolean).join(' \u00B7 '),
+        container: _formatOf(s, url),
+        headers: headers,
         kind: 'unknown',
+        audioLang: s.language || s.lanName || null,
         subtitles: []
       });
     }
+    // The play endpoint lists 360p first; the picker must not lead with it.
+    // Higher quality first, and MP4 before DASH at the same height.
+    out.sort(function (a, b) {
+      var d = _height(b.quality) - _height(a.quality);
+      if (d !== 0) return d;
+      if (a.container === b.container) return 0;
+      return a.container === 'mp4' ? -1 : 1;
+    });
     return out;
   }).catch(function () { return []; });
 }

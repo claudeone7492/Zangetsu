@@ -59,7 +59,14 @@ class HlsSegmentProxy {
     Map<String, String>? headers,
   }) async {
     try {
-      final body = await _fetchText(playlistUrl, headers);
+      // The playlist fetch sits directly before player.open, so a host that
+      // accepts the connection and then stalls must not freeze the screen.
+      // Three seconds is longer than a healthy playlist takes and short enough
+      // to read as "loading", not "broken"; a timeout falls through to the
+      // original URL.
+      final body = await _fetchText(playlistUrl, headers).timeout(
+        const Duration(seconds: 3),
+      );
       if (body == null || !body.contains('#EXTM3U')) return null;
       final ids = <String>[];
       final rewritten = proxyRewriteHlsBody(

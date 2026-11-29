@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:watch_app/core/hive/safe_box.dart';
 import 'package:watch_app/core/hive/hive_key.dart';
@@ -311,7 +312,11 @@ class WatchHistory {
   /// the cloud push is throttled unless [flush] is true, which forces it on the
   /// moments that matter for an accurate cross-device resume — pause, stop,
   /// episode change, and player close.
-  Future<void> save(HistoryEntry e, {bool flush = false}) async {
+  Future<void> save(
+    HistoryEntry e, {
+    bool flush = false,
+    bool waitForCloud = true,
+  }) async {
     if (IncognitoMode.on) return; // incognito: don't record what's watched
     final profileId = _profileId;
     final key = _key(e.sourceId, e.showId, profileId);
@@ -333,9 +338,17 @@ class WatchHistory {
       'malId': e.malId,
     });
     if (flush) {
-      await _pushToCloud(key, e, profileId, force: true);
+      final push = _pushToCloud(key, e, profileId, force: true);
+      // Episode switches must not wait on Supabase. The local write above is
+      // what resume reads; the cloud push still runs, just off the critical
+      // path that starts the next episode.
+      if (waitForCloud) {
+        await push;
+      } else {
+        unawaited(push);
+      }
     } else {
-      _pushToCloud(key, e, profileId);
+      unawaited(_pushToCloud(key, e, profileId));
     }
   }
 
