@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" path="app_flutter/device_identity.hive" />
+        <exclude domain="root" path="app_flutter/device_identity.lock" />
+        <exclude domain="file" path="device_identity.hive" />
+        <exclude domain="file" path="device_identity.lock" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" path="app_flutter/device_identity.hive" />
+        <exclude domain="root" path="app_flutter/device_identity.lock" />
+        <exclude domain="file" path="device_identity.hive" />
+        <exclude domain="file" path="device_identity.lock" />
+    </device-transfer>
+</data-extraction-rules>

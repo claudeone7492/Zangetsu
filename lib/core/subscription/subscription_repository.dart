@@ -194,6 +194,11 @@ class SubscriptionRepository implements SubscriptionApi {
     return const [];
   }
 
+  static DeviceIdentity? _identity(Object? data) {
+    final rows = _rows(data);
+    return rows.isEmpty ? null : DeviceIdentity.fromMap(rows.first);
+  }
+
   /// Plans for the paywall, priced for this device's region.
   ///
   /// The server holds two tiers — $1 on the local African rails, $4.99
@@ -201,13 +206,15 @@ class SubscriptionRepository implements SubscriptionApi {
   /// price, so the paywall must send one to avoid showing more than is charged.
   @override
   Future<List<SubscriptionPlan>> plans() async {
-    final res = await _rpc('list_plans', {
-      'p_country': GeoPricing.countryCode(),
-    }, (d) {
-      return _rows(
-        d,
-      ).map(SubscriptionPlan.fromMap).whereType<SubscriptionPlan>().toList();
-    });
+    final res = await _rpc(
+      'list_plans',
+      {'p_country': GeoPricing.countryCode()},
+      (d) {
+        return _rows(
+          d,
+        ).map(SubscriptionPlan.fromMap).whereType<SubscriptionPlan>().toList();
+      },
+    );
     return res ?? const [];
   }
 
@@ -235,18 +242,51 @@ class SubscriptionRepository implements SubscriptionApi {
   Future<DeviceIdentity?> identify() async {
     await DeviceFingerprint.warmSignals();
     final fp = await _fingerprint();
-    final identity = await _rpc(
-      'identify_device',
-      {
-        'p_fingerprint': fp,
-        'p_platform': DeviceFingerprint.platform,
-        'p_model': DeviceFingerprint.model,
-      },
-      (d) {
-        final rows = _rows(d);
-        return rows.isEmpty ? null : DeviceIdentity.fromMap(rows.first);
-      },
-    ).timeout(const Duration(seconds: 8), onTimeout: () => null);
+    final stableHash = await DeviceFingerprint.stableIdHash();
+    final installId = await DeviceFingerprint.installId();
+    final networkHash = await DeviceFingerprint.networkHash();
+
+    DeviceIdentity? identity;
+    try {
+      final data = await _client
+          .rpc(
+            'identify_device',
+            params: {
+              'p_fingerprint': fp,
+              'p_platform': DeviceFingerprint.platform,
+              'p_model': DeviceFingerprint.model,
+              'p_stable_id_hash': stableHash,
+              'p_install_id': installId,
+              'p_network_hash': networkHash,
+            },
+          )
+          .timeout(const Duration(seconds: 8));
+      identity = _identity(data);
+    } on PostgrestException catch (e) {
+      // An older backend has only the four-argument function. Keep the app
+      // working there; the device-binding migration activates automatically
+      // once the function accepts the extra arguments.
+      if (e.code == 'PGRST202' || e.message.contains('identify_device')) {
+        identity = await _rpc(
+          'identify_device',
+          {
+            'p_fingerprint': fp,
+            'p_platform': DeviceFingerprint.platform,
+            'p_model': DeviceFingerprint.model,
+          },
+          _identity,
+        ).timeout(const Duration(seconds: 8), onTimeout: () => null);
+      } else {
+        AppLogger.instance.log(
+          '[subscription] identify failed: $e',
+          level: 'E',
+        );
+        return null;
+      }
+    } catch (e) {
+      AppLogger.instance.log('[subscription] identify failed: $e', level: 'E');
+      return null;
+    }
 
     if (identity != null) await EntitlementCache.save(identity);
     return identity;

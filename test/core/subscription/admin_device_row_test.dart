@@ -30,4 +30,14 @@ void main() {
       expect(legacy.seats, 1);
     });
   });
+
+  group('AdminDeviceRow installs', () {
+    test('reads the install count', () {
+      expect(row(const {'install_count': 3}).installCount, 3);
+    });
+
+    test('a server without the install column defaults to zero', () {
+      expect(row(const {}).installCount, 0);
+    });
+  });
 }

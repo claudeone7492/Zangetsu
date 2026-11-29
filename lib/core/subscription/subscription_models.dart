@@ -104,6 +104,10 @@ class DeviceIdentity {
     this.showPaywall = true,
     this.daysLeft = 0,
     this.serverNow,
+    this.deviceMismatch = false,
+    this.concurrentInstalls = false,
+    this.networkMismatch = false,
+    this.installCount = 0,
   });
 
   final String sessionId;
@@ -126,6 +130,21 @@ class DeviceIdentity {
   /// stretch a trial.
   final DateTime? serverNow;
 
+  /// The fingerprint is already bound to a different platform stable id.
+  final bool deviceMismatch;
+
+  /// Another install of this fingerprint was seen in the last ten minutes.
+  final bool concurrentInstalls;
+
+  /// That other install was on a different network, so this is not the same
+  /// phone switching Wi-Fi/cellular. The server refuses the newer install.
+  final bool networkMismatch;
+
+  /// Distinct installs seen for this fingerprint, all time.
+  final int installCount;
+
+  bool get hasDeviceConflict => deviceMismatch || networkMismatch;
+
   bool get isActive => entitled || status == 'active' || status == 'grace';
 
   /// Round-trips through [DeviceIdentity.fromMap] for the offline entitlement
@@ -140,6 +159,10 @@ class DeviceIdentity {
     'show_paywall': showPaywall,
     'days_left': daysLeft,
     'server_now': serverNow?.toUtc().toIso8601String(),
+    'device_mismatch': deviceMismatch,
+    'concurrent_installs': concurrentInstalls,
+    'network_mismatch': networkMismatch,
+    'install_count': installCount,
   };
 
   static DeviceIdentity? fromMap(Map<String, dynamic> m) {
@@ -157,6 +180,10 @@ class DeviceIdentity {
       showPaywall: m['show_paywall'] != false,
       daysLeft: (m['days_left'] as num?)?.toInt() ?? 0,
       serverNow: server is String ? DateTime.tryParse(server) : null,
+      deviceMismatch: m['device_mismatch'] == true,
+      concurrentInstalls: m['concurrent_installs'] == true,
+      networkMismatch: m['network_mismatch'] == true,
+      installCount: (m['install_count'] as num?)?.toInt() ?? 0,
     );
   }
 }
@@ -281,6 +308,7 @@ class AdminDeviceRow {
     this.seats = 1,
     this.blocked = false,
     this.adminNote,
+    this.installCount = 0,
   });
 
   final String fingerprint;
@@ -306,6 +334,10 @@ class AdminDeviceRow {
 
   /// Free-text note shown next to the device in the console.
   final String? adminNote;
+
+  /// Distinct installations seen for this fingerprint. More than one means a
+  /// reinstall or a second phone using the same fingerprint.
+  final int installCount;
 
   /// The Sharing column: who this device rides on, or how many ride on it.
   String get sharingLabel {
@@ -359,6 +391,7 @@ class AdminDeviceRow {
     seats: (m['seats'] as num?)?.toInt() ?? 1,
     blocked: m['blocked'] == true,
     adminNote: m['admin_note'] as String?,
+    installCount: (m['install_count'] as num?)?.toInt() ?? 0,
   );
 }
 

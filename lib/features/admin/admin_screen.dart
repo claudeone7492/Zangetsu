@@ -849,6 +849,7 @@ class _DevicesTable extends StatelessWidget {
             'Seen',
             'Watch',
             'Sharing',
+            'Installs',
             'Blocked',
             'Note',
             'Action',
@@ -876,6 +877,7 @@ class _DevicesTable extends StatelessWidget {
                   r.lastSeenLabel.isEmpty ? '—' : r.lastSeenLabel,
                   '${r.watch}',
                   r.sharingLabel,
+                  '${r.installCount}',
                   r.blocked ? 'yes' : 'no',
                   r.adminNote ?? '—',
                 ])

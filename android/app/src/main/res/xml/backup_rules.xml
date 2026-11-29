@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- A restored device identity would carry the first phone's subscription
+         onto a second phone. The client re-derives the fingerprint from the
+         current stable id, and this exclusion keeps the stale cache out of the
+         backup in the first place. -->
+    <exclude domain="root" path="app_flutter/device_identity.hive" />
+    <exclude domain="root" path="app_flutter/device_identity.lock" />
+    <exclude domain="file" path="device_identity.hive" />
+    <exclude domain="file" path="device_identity.lock" />
+</full-backup-content>

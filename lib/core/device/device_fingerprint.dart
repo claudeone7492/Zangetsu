@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:io' show Platform;
+import 'dart:io' show InternetAddressType, NetworkInterface, Platform;
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
@@ -35,12 +35,14 @@ class DeviceSignals {
 /// the point of binding an entitlement to a device rather than an install — the
 /// previous per-install salt let an uninstall reset both.
 ///
-/// Two fallbacks keep existing installs intact:
+/// Android backup and OEM phone-clone tools copy app data, including the Hive
+/// box that caches the fingerprint. The stored value is therefore never
+/// trusted while the platform can still report a stable id: the current id is
+/// hashed again on every launch, so a restored copy on a second phone lands on
+/// a new subscription row instead of inheriting the first phone's entitlement.
 ///
-/// * An install that already has a stored fingerprint keeps it, so this change
-///   never moves a current subscriber onto a new row.
-/// * A platform with no stable id (web, desktop) still gets a random salt in a
-///   Hive box, which is per-install by definition.
+/// A platform with no stable id (web, desktop) still gets a random salt in a
+/// Hive box, which is per-install by definition.
 class DeviceFingerprint {
   DeviceFingerprint._();
 
@@ -48,14 +50,17 @@ class DeviceFingerprint {
   static const String _saltKey = 'salt';
   static const String _fpKey = 'fingerprint';
   static const String _keychainKey = 'zangetsu_device_id';
+  static const String _installKey = 'zangetsu_install_id';
 
   /// Bumped only when the derivation changes in a way that must NOT reuse the
   /// previous value. Part of the hash input, never part of the box key.
   static const String _version = 'v2';
 
   static String? _cached;
+  static String? _cachedInstall;
   static String? _platform;
   static String? _model;
+  static DeviceSignals? _signals;
 
   /// Test seam: replaces the plugin-backed signal lookup.
   @visibleForTesting
@@ -65,8 +70,10 @@ class DeviceFingerprint {
   @visibleForTesting
   static void debugReset() {
     _cached = null;
+    _cachedInstall = null;
     _platform = null;
     _model = null;
+    _signals = null;
   }
 
   /// The fingerprint, computing and persisting it on first call.
@@ -74,37 +81,121 @@ class DeviceFingerprint {
     if (_cached != null) return _cached!;
 
     final box = await openBoxSafely<dynamic>(_boxName);
+    final info = await _loadSignals();
+    _platform = info.platform;
+    _model = info.model;
+
+    final stable = info.stableId;
+    if (stable != null && stable.isNotEmpty) {
+      // The device's own stable id is authoritative. A fingerprint restored
+      // from another phone's backup must not carry that phone's subscription
+      // here, so recompute and overwrite any stored value that disagrees.
+      final fp = sha256
+          .convert(utf8.encode('zangetsu|$_version|$stable'))
+          .toString();
+      if (box.get(_fpKey) != fp) await box.put(_fpKey, fp);
+      _cached = fp;
+      return fp;
+    }
+
+    // No stable id (web, desktop): the per-install salt is all we have. A
+    // stored fingerprint is this install's identity, so keep it.
     final existing = box.get(_fpKey);
     if (existing is String && existing.isNotEmpty) {
       _cached = existing;
       return existing;
     }
 
-    final info = await (debugSignals ?? _deviceSignals)();
-    _platform = info.platform;
-    _model = info.model;
-
-    final stable = info.stableId;
-    final String fp;
-    if (stable != null && stable.isNotEmpty) {
-      // Only the stable id goes into the hash. Adding the OS version or model
-      // would move the identity when the device updates, and a reinstall after
-      // an upgrade has to land back on the same subscription row.
-      fp = sha256.convert(utf8.encode('zangetsu|$_version|$stable')).toString();
-    } else {
-      var salt = box.get(_saltKey);
-      if (salt is! String || salt.isEmpty) {
-        salt = _randomSalt();
-        await box.put(_saltKey, salt);
-      }
-      fp = sha256
-          .convert(utf8.encode('zangetsu|$salt|${info.platform}|${info.model}'))
-          .toString();
+    var salt = box.get(_saltKey);
+    if (salt is! String || salt.isEmpty) {
+      salt = _randomSalt();
+      await box.put(_saltKey, salt);
     }
-
+    final fp = sha256
+        .convert(utf8.encode('zangetsu|$salt|${info.platform}|${info.model}'))
+        .toString();
     await box.put(_fpKey, fp);
     _cached = fp;
     return fp;
+  }
+
+  /// A hash of the platform's stable id, sent with the fingerprint so the
+  /// server can reject a fingerprint that was copied to a different device.
+  static Future<String?> stableIdHash() async {
+    final stable = (await _loadSignals()).stableId;
+    if (stable == null || stable.isEmpty) return null;
+    return sha256.convert(utf8.encode('zangetsu|device|$stable')).toString();
+  }
+
+  /// A random id for this installation.
+  ///
+  /// This is deliberately separate from the fingerprint: the fingerprint must
+  /// survive an uninstall so a subscriber keeps their subscription, while this
+  /// id must not. It lives in secure storage, so a clone restored from another
+  /// phone's backup gets a new id (the Keystore key that decrypts the value is
+  /// not copied). The server uses it to count installs per fingerprint and to
+  /// spot two installs active at once.
+  static Future<String> installId() async {
+    if (_cachedInstall != null) return _cachedInstall!;
+
+    const storage = FlutterSecureStorage(
+      iOptions: IOSOptions(
+        accessibility: KeychainAccessibility.first_unlock_this_device,
+      ),
+    );
+    try {
+      final existing = await storage.read(key: _installKey);
+      if (existing != null && existing.length >= 16) {
+        _cachedInstall = existing;
+        return existing;
+      }
+      final fresh = _randomSalt();
+      await storage.write(key: _installKey, value: fresh);
+      _cachedInstall = fresh;
+      return fresh;
+    } catch (_) {
+      // No secure storage (tests, unsupported platform). The Hive salt is a
+      // weaker per-install id, but it never drives entitlement.
+      final box = await openBoxSafely<dynamic>(_boxName);
+      var salt = box.get(_installKey);
+      if (salt is! String || salt.isEmpty) {
+        salt = _randomSalt();
+        await box.put(_installKey, salt);
+      }
+      _cachedInstall = salt;
+      return salt;
+    }
+  }
+
+  /// A hash of the device's local network interfaces.
+  ///
+  /// Two phones on the same Wi-Fi usually have different local addresses, and
+  /// two phones on mobile data have different carrier addresses. The server
+  /// combines this with the public IP/country it sees, so a cloned fingerprint
+  /// used on a second phone is visible even when the clone copied app data.
+  /// This is an abuse signal, never part of the entitlement fingerprint.
+  static Future<String?> networkHash() async {
+    try {
+      final interfaces = await NetworkInterface.list(
+        type: InternetAddressType.IPv4,
+        includeLoopback: false,
+        includeLinkLocal: false,
+      );
+      final parts = <String>[];
+      for (final interface in interfaces) {
+        for (final address in interface.addresses) {
+          if (address.isLoopback || address.isLinkLocal) continue;
+          parts.add('${interface.name}:${address.address}');
+        }
+      }
+      if (parts.isEmpty) return null;
+      parts.sort();
+      return sha256
+          .convert(utf8.encode('zangetsu|net|${parts.join('|')}'))
+          .toString();
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Platform label reported to the admin console (e.g. `Android 14`, `iOS 18`).
@@ -116,10 +207,14 @@ class DeviceFingerprint {
   /// Populates [platform]/[model] without forcing a fingerprint recompute, for
   /// callers that only need the labels (e.g. a launch-time register call).
   static Future<void> warmSignals() async {
-    if (_platform != null && _model != null) return;
-    final info = await (debugSignals ?? _deviceSignals)();
+    if (_signals != null) return;
+    final info = await _loadSignals();
     _platform = info.platform;
     _model = info.model;
+  }
+
+  static Future<DeviceSignals> _loadSignals() async {
+    return _signals ??= await (debugSignals ?? _deviceSignals)();
   }
 
   static String _randomSalt() {

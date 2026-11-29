@@ -72,11 +72,11 @@ void main() {
     expect(await DeviceFingerprint.value(), isNot(first));
   });
 
-  test('a stored fingerprint outranks the device signals', () async {
+  test('a restored fingerprint cannot outrank the current device id', () async {
     final first = await DeviceFingerprint.value();
 
-    // Same install, but the platform now reports a different id. Existing
-    // installs must keep the identity their subscription is already keyed on.
+    // A backup from another phone restores the old box, but this phone's
+    // stable id is different. The restored value must not win.
     DeviceFingerprint.debugReset();
     DeviceFingerprint.debugSignals = () async => const DeviceSignals(
       'Android 15',
@@ -84,19 +84,90 @@ void main() {
       stableId: 'android-id-999',
     );
 
+    expect(await DeviceFingerprint.value(), isNot(first));
+  });
+
+  test('a restored box on the same device keeps its fingerprint', () async {
+    final first = await DeviceFingerprint.value();
+
+    // Same stable id and the box is still present: no unnecessary rotation.
+    DeviceFingerprint.debugReset();
+
     expect(await DeviceFingerprint.value(), first);
   });
 
-  test('a platform with no stable id falls back to a per-install salt', () async {
+  test('the stored fingerprint is rewritten after a device change', () async {
+    await DeviceFingerprint.value();
+
+    DeviceFingerprint.debugReset();
+    DeviceFingerprint.debugSignals = () async => const DeviceSignals(
+      'Android 15',
+      'Google Pixel 8',
+      stableId: 'android-id-999',
+    );
+    final second = await DeviceFingerprint.value();
+
+    // A later launch on the same new device must return the new identity, not
+    // the stale value the restore left behind.
+    DeviceFingerprint.debugReset();
+    expect(await DeviceFingerprint.value(), second);
+  });
+
+  test('stableIdHash is stable and differs across devices', () async {
+    final first = await DeviceFingerprint.stableIdHash();
+
+    DeviceFingerprint.debugReset();
+    expect(await DeviceFingerprint.stableIdHash(), first);
+
+    DeviceFingerprint.debugReset();
+    DeviceFingerprint.debugSignals = () async => const DeviceSignals(
+      'Android 15',
+      'Google Pixel 8',
+      stableId: 'android-id-999',
+    );
+    expect(await DeviceFingerprint.stableIdHash(), isNot(first));
+  });
+
+  test('stableIdHash is null without a stable id', () async {
     DeviceFingerprint.debugSignals = () async =>
         const DeviceSignals('Linux', 'PC');
 
-    final first = await DeviceFingerprint.value();
-
-    await reinstall();
-
-    // Nothing survives the uninstall on such a platform, which is the old
-    // behaviour rather than a regression.
-    expect(await DeviceFingerprint.value(), isNot(first));
+    expect(await DeviceFingerprint.stableIdHash(), isNull);
   });
+
+  test(
+    'installId is stable within an install and changes on reinstall',
+    () async {
+      final first = await DeviceFingerprint.installId();
+
+      expect(first.length, greaterThanOrEqualTo(16));
+      expect(await DeviceFingerprint.installId(), first);
+
+      await reinstall();
+
+      expect(await DeviceFingerprint.installId(), isNot(first));
+    },
+  );
+
+  test('networkHash is null or a sha256 digest', () async {
+    final hash = await DeviceFingerprint.networkHash();
+
+    if (hash != null) expect(hash.length, 64);
+  });
+
+  test(
+    'a platform with no stable id falls back to a per-install salt',
+    () async {
+      DeviceFingerprint.debugSignals = () async =>
+          const DeviceSignals('Linux', 'PC');
+
+      final first = await DeviceFingerprint.value();
+
+      await reinstall();
+
+      // Nothing survives the uninstall on such a platform, which is the old
+      // behaviour rather than a regression.
+      expect(await DeviceFingerprint.value(), isNot(first));
+    },
+  );
 }
