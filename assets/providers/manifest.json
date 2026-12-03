@@ -253,6 +253,16 @@
       "nsfw": false
     },
     {
+      "id": "nollywood",
+      "name": "Nollywood",
+      "version": "1.0.0",
+      "type": "movie",
+      "lang": "en",
+      "file": "nollywood.js",
+      "logo": "https://themoviebox.xyz/favicon.ico",
+      "nsfw": false
+    },
+    {
       "id": "nuviotv",
       "name": "Nuvio Live Sports",
       "version": "1.1.0",

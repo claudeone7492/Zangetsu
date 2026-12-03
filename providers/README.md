@@ -15,7 +15,15 @@ under `js_harness/`. A source that does not resolve fully is not added.
 |---|---|---|---|
 | `iptv` | iptv-org | live TV | per-category M3U playlists (JsDelivr / GitHub Pages mirrors) |
 | `moviebox` | themoviebox.xyz | movie / shorts / live sports | `getLive` reads the `live:` match list; `getShorts` the short-drama subjects |
+| `nollywood` | themoviebox.xyz | African movies / series | Nollywood/Yoruba/Naija/Nigerian/African rails and paged search; free full episodes via the MovieBox play API |
 | `streamfree` | streamfree.top | live sports | public JSON API + JW-Player embeds that mint signed HLS on `cdn1.strmfree.st` |
+
+`nollywood` reuses the MovieBox API but keeps the catalogue African: the home
+rails come from the Nollywood shelf plus Nollywood/Yoruba/Naija/Nigerian/African
+searches, and search biases the same way. Episodes resolve through the free
+`subject/play` endpoint; MovieBox's CDN is region-sensitive, so a 426/428 from
+the edge means the request came from outside a supported region, not that the
+provider failed to resolve.
 
 `streamfree` covers soccer, basketball, hockey, combat, baseball, American
 football, motorsport, tennis and cricket. Its fixtures are 24/7 channels and
