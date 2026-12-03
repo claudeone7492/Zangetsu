@@ -16,6 +16,7 @@ under `js_harness/`. A source that does not resolve fully is not added.
 | `iptv` | iptv-org | live TV | per-category M3U playlists (JsDelivr / GitHub Pages mirrors) |
 | `moviebox` | themoviebox.xyz | movie / shorts / live sports | `getLive` reads the `live:` match list; `getShorts` the short-drama subjects |
 | `nollywood` | themoviebox.xyz | African movies / series | Nollywood/Yoruba/Naija/Nigerian/African rails and paged search; free full episodes via the MovieBox play API |
+| `pinedrama` | pinedrama.com | TikTok short dramas / AI dramas | genre rails + keyword search; every episode resolves to a full signed MP4 via `/api/episode/getEpisodePlayUrl` |
 | `streamfree` | streamfree.top | live sports | public JSON API + JW-Player embeds that mint signed HLS on `cdn1.strmfree.st` |
 
 `nollywood` reuses the MovieBox API but keeps the catalogue African: the home
@@ -24,6 +25,19 @@ searches, and search biases the same way. Episodes resolve through the free
 `subject/play` endpoint; MovieBox's CDN is region-sensitive, so a 426/428 from
 the edge means the request came from outside a supported region, not that the
 provider failed to resolve.
+
+`pinedrama` is the cross-check of TikTok's overseas PineDrama line. The public
+site exposes the full episode list in its series page and one unauthenticated
+playback route, `/api/episode/getEpisodePlayUrl`, which returns a signed
+`v.pinedrama.com` MP4 for the requested episode. The CDN answers 500 unless the
+request carries `Referer: https://pinedrama.com/`; the provider sends it on the
+source. The root page is a marketing landing page for some HTTP clients, so the
+home rail reads the `/genres/all` and `/genres/romance` poster grids instead.
+Search first uses the site's `/search?keyword=` page; when that page only
+returns its generic six suggestions, the provider falls back to the movie
+sitemap (`sitemap/movie.xml`, ~6.3k drama slugs). Verified live: a 14-episode
+show resolved episode 1 to a 12.5 MB, 206-range MP4, and a sitemap-only title
+resolved through search → detail → playback.
 
 `streamfree` covers soccer, basketball, hockey, combat, baseball, American
 football, motorsport, tennis and cricket. Its fixtures are 24/7 channels and
