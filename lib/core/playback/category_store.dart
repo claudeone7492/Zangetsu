@@ -191,7 +191,7 @@ class CategoryStore {
 
   /// Scope of the current category reads, including derived UI caches.
   String get profileId => _profileId;
-  String? _remoteProfileId(String id) => id == kDefaultProfileId ? null : id;
+  String? _remoteProfileId(String id) => isDefaultProfileId(id) ? null : id;
 
   static const String boxName = 'list_categories';
   static const String _catsKey = '__categories__';
@@ -291,7 +291,7 @@ class CategoryStore {
       (r, uid) => r.upsertCategory({
         'id': cat.id,
         'user_key': uid,
-        if (profileId != kDefaultProfileId) 'profile_id': profileId,
+        if (!isDefaultProfileId(profileId)) 'profile_id': profileId,
         'name': cat.name,
         'position': cat.position,
       }),
@@ -322,7 +322,7 @@ class CategoryStore {
       (r, uid) => r.upsertCategory({
         'id': id,
         'user_key': uid,
-        if (profileId != kDefaultProfileId) 'profile_id': profileId,
+        if (!isDefaultProfileId(profileId)) 'profile_id': profileId,
         'name': trimmed,
         'position': cats.firstWhere((c) => c.id == id).position,
       }),
@@ -381,7 +381,7 @@ class CategoryStore {
         (r, uid) => r.upsertCategory({
           'id': c.id,
           'user_key': uid,
-          if (profileId != kDefaultProfileId) 'profile_id': profileId,
+          if (!isDefaultProfileId(profileId)) 'profile_id': profileId,
           'name': c.name,
           'position': c.position,
         }),
@@ -422,7 +422,7 @@ class CategoryStore {
       (r, uid) => member
           ? r.addAssignment({
               'user_key': uid,
-              if (profileId != kDefaultProfileId) 'profile_id': profileId,
+              if (!isDefaultProfileId(profileId)) 'profile_id': profileId,
               'source_id': m.sourceId,
               'item_id': m.id,
               'category_id': categoryId,

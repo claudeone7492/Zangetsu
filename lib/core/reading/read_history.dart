@@ -317,7 +317,7 @@ class ReadHistory {
   String _metadataKey(String key) =>
       _backendNamespace.isEmpty ? key : '${key}_$_backendNamespace';
   String get _profileId => _currentProfileId?.call() ?? kDefaultProfileId;
-  String? _remoteProfileId(String id) => id == kDefaultProfileId ? null : id;
+  String? _remoteProfileId(String id) => isDefaultProfileId(id) ? null : id;
 
   static const String boxName = 'read_history';
   // Same rationale as WatchHistory's throttle: local saves stay instant, the
@@ -438,7 +438,7 @@ class ReadHistory {
 
   Map<String, dynamic> _rowFor(String uid, ReadEntry e, String profileId) => {
     'user_key': uid,
-    if (profileId != kDefaultProfileId) 'profile_id': profileId,
+    if (!isDefaultProfileId(profileId)) 'profile_id': profileId,
     'source_id': e.sourceId,
     'show_id': e.showId,
     'title': e.title,

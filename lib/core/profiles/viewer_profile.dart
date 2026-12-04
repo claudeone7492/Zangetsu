@@ -4,13 +4,14 @@ import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestClient;
 
+import '../device/device_fingerprint.dart';
 import '../hive/safe_box.dart';
 import '../supabase/cloud_postgrest.dart';
 import '../supabase/supabase_service.dart';
 import '../theme/theme_controller.dart';
 import 'profile_scope.dart';
 
-export 'profile_scope.dart' show kDefaultProfileId;
+export 'profile_scope.dart' show kDefaultProfileId, isDefaultProfileId;
 
 class ViewerProfile {
   const ViewerProfile({
@@ -37,7 +38,7 @@ class ViewerProfile {
   final bool? materialYou;
   final bool? amoled;
 
-  bool get isDefault => id == kDefaultProfileId;
+  bool get isDefault => isDefaultProfileId(id);
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -147,10 +148,12 @@ class ViewerProfileStore {
     ViewerProfileRemote? remote,
     String? Function()? currentUserId,
     Future<bool> Function(String url)? deleteAvatar,
+    Future<String> Function()? deviceKey,
     this.onProfileDataDeleted,
   }) : _remote = remote,
        _currentUserId = currentUserId,
-       _deleteAvatar = deleteAvatar;
+       _deleteAvatar = deleteAvatar,
+       _deviceKey = deviceKey;
 
   static const int maxProfiles = 4;
   static const int maxNameLength = 24;
@@ -162,11 +165,19 @@ class ViewerProfileStore {
   final ViewerProfileRemote? _remote;
   final String? Function()? _currentUserId;
   final Future<bool> Function(String url)? _deleteAvatar;
+  final Future<String> Function()? _deviceKey;
   final Future<void> Function(String owner, String profileId)?
   onProfileDataDeleted;
   int _loadRequest = 0;
   String? _loadedOwner;
+  String? _devicePrefix;
+  String? _defaultId;
+  ViewerProfile? _legacyDefaultSeed;
   List<ViewerProfile> _profiles = const [];
+
+  /// The current owner's default profile id. Production stores scope this to
+  /// the device, so two phones on one account never share a default row.
+  String get defaultProfileId => _defaultId ?? kDefaultProfileId;
   final ValueNotifier<ViewerProfile?> active = ValueNotifier(null);
   final ValueNotifier<int> revision = ValueNotifier(0);
   final ValueNotifier<int> contextRevision = ValueNotifier(0);
@@ -175,7 +186,7 @@ class ViewerProfileStore {
   List<ViewerProfile> get recoverableProfiles =>
       List.unmodifiable(_readProfiles(_recoveryKey(_loadedOwner ?? _owner)));
   ViewerProfile get activeProfile =>
-      active.value ?? const ViewerProfile(id: kDefaultProfileId, name: 'Home');
+      active.value ?? ViewerProfile(id: defaultProfileId, name: 'Home');
   String get activeId => activeProfile.id;
 
   /// Guest mode must not read a signed-in account's legacy default bucket.
@@ -218,10 +229,64 @@ class ViewerProfileStore {
   Box get _box => Hive.box(boxName);
 
   String get _owner => _currentUserId?.call() ?? 'local';
+
+  /// New profile ids carry the device that created them. A shared account
+  /// (or a restored backup) must not surface another phone's custom profiles,
+  /// while the legacy unprefixed ids keep working so an update loses nothing.
+  static final RegExp _deviceScopedId = RegExp(r'^d[0-9a-f]{12}-');
+
+  Future<String> _prefix() async {
+    final cached = _devicePrefix;
+    if (cached != null) return cached;
+    String raw;
+    try {
+      raw = await (_deviceKey?.call() ?? DeviceFingerprint.value());
+    } catch (_) {
+      raw = 'unknown';
+    }
+    final hex = raw.replaceAll(RegExp(r'[^0-9a-fA-F]'), '').toLowerCase();
+    final short = hex.length >= 12 ? hex.substring(0, 12) : hex.padRight(12, '0');
+    return _devicePrefix = 'd$short';
+  }
+
+  Future<String> _initDefaultId() async {
+    final cached = _defaultId;
+    if (cached != null) return cached;
+    if (_deviceKey == null) return _defaultId = kDefaultProfileId;
+    return _defaultId = '${await _prefix()}-default';
+  }
+
+  bool _visibleProfile(ViewerProfile profile) {
+    if (profile.id == kDefaultProfileId) {
+      return _defaultId == kDefaultProfileId;
+    }
+    if (profile.id == _defaultId) return true;
+    final scoped = _deviceScopedId.hasMatch(profile.id);
+    if (!scoped) return true; // legacy id, created before device scoping
+    return profile.id.startsWith('${_devicePrefix!}-');
+  }
+
   String _profilesKey(String owner) => 'profiles:$owner';
   String _activeKey(String owner) => 'active:$owner';
   String _pendingKey(String owner) => 'pending:$owner';
   String _recoveryKey(String owner) => 'recoverable:$owner';
+  String _syncedKey(String owner) => 'synced:$owner';
+
+  Set<String> _synced(String owner) {
+    final raw = _box.get(_syncedKey(owner));
+    if (raw is! List) return <String>{};
+    return {
+      for (final value in raw)
+        if (value is String && value.isNotEmpty) value,
+    };
+  }
+
+  Future<void> _markSynced(String owner, String profileId) async {
+    final ids = _synced(owner);
+    if (ids.add(profileId)) {
+      await _box.put(_syncedKey(owner), ids.toList());
+    }
+  }
 
   Map<String, _PendingProfileWrite> _pending(String owner) {
     final raw = _box.get(_pendingKey(owner));
@@ -282,8 +347,29 @@ class ViewerProfileStore {
       if (request != _loadRequest || owner != _owner) return;
     }
 
-    final local = _readLocal(owner);
-    final recoverable = _readProfiles(_recoveryKey(owner));
+    await _prefix();
+    await _initDefaultId();
+    _legacyDefaultSeed = null;
+    var rawLocal = _readLocal(owner);
+    if (_defaultId != kDefaultProfileId) {
+      final legacy = rawLocal
+          .where((profile) => profile.id == kDefaultProfileId)
+          .firstOrNull;
+      _legacyDefaultSeed = legacy;
+      final hasScopedDefault = rawLocal.any((p) => p.id == _defaultId);
+      rawLocal = [
+        if (!hasScopedDefault && legacy != null) _defaultProfile(displayName),
+        for (final profile in rawLocal)
+          if (profile.id != kDefaultProfileId && profile.id != _defaultId)
+            profile,
+        if (hasScopedDefault)
+          rawLocal.firstWhere((profile) => profile.id == _defaultId),
+      ];
+    }
+    final local = rawLocal.where(_visibleProfile).toList();
+    final recoverable = _readProfiles(
+      _recoveryKey(owner),
+    ).where(_visibleProfile).toList();
     final next = local.isEmpty ? [_defaultProfile(displayName)] : local;
     // Local first: boot (and the splash) never waits on the network. The
     // cloud merge below re-applies over this when it arrives.
@@ -331,19 +417,39 @@ class ViewerProfileStore {
     try {
       final rows = await remote.listFor(userId);
       if (!isCurrentLoad()) return;
+      if (_legacyDefaultSeed == null) {
+        final legacy = rows
+            .where(
+              (row) =>
+                  row['profile_id'] == kDefaultProfileId &&
+                  _validRemoteProfile(row),
+            )
+            .firstOrNull;
+        if (legacy != null) _legacyDefaultSeed = _fromRemote(legacy);
+      }
       final cloud = [
         for (final row in rows)
-          if (_validRemoteProfile(row)) _fromRemote(row),
+          if (_validRemoteProfile(row) && _visibleProfile(_fromRemote(row)))
+            _fromRemote(row),
       ];
       final pending = _pending(owner);
+      final synced = _synced(owner);
       final cloudIds = cloud.map((profile) => profile.id).toSet();
+      for (final id in cloudIds) {
+        await _markSynced(owner, id);
+      }
       mergedRecoverable = {
         for (final profile in recoverable)
           if (!cloudIds.contains(profile.id)) profile.id: profile,
+        // A profile that was never confirmed in the cloud may be an offline
+        // creation and can be offered for recovery. A profile already marked
+        // synced but missing from the cloud was deleted on another device;
+        // re-offering it would resurrect exactly the rows this device must
+        // not see.
         for (final profile in local)
-          if (profile.id != kDefaultProfileId &&
+          if (!isDefaultProfileId(profile.id) &&
               !cloudIds.contains(profile.id) &&
-              pending[profile.id] == null)
+              !synced.contains(profile.id))
             profile.id: profile,
       }.values.toList();
       final unsynced = [
@@ -355,7 +461,7 @@ class ViewerProfileStore {
       ];
       final deletedWhileOffline = [
         for (final profile in local)
-          if (profile.id != kDefaultProfileId &&
+          if (!isDefaultProfileId(profile.id) &&
               pending[profile.id] == _PendingProfileWrite.update &&
               !cloudIds.contains(profile.id))
             profile.id,
@@ -364,9 +470,9 @@ class ViewerProfileStore {
         for (final profile in cloud) profile.id: profile,
         for (final profile in unsynced) profile.id: profile,
       }.values.toList();
-      if (!merged.any((p) => p.id == kDefaultProfileId)) {
+      if (!merged.any((p) => p.id == defaultProfileId)) {
         final fallback =
-            local.where((p) => p.id == kDefaultProfileId).firstOrNull ??
+            local.where((p) => p.id == defaultProfileId).firstOrNull ??
             _defaultProfile(displayName);
         merged.insert(0, fallback);
         await remote.upsert(userId, fallback);
@@ -408,10 +514,10 @@ class ViewerProfileStore {
     bool isCurrentLoad() => request == _loadRequest && owner == _owner;
     final result = [...next];
     // Do not trim older profiles to make room for Home; let users remove them.
-    if (!result.any((p) => p.id == kDefaultProfileId)) {
+    if (!result.any((p) => p.id == defaultProfileId)) {
       result.insert(0, _defaultProfile(displayName));
     }
-    final defaultIndex = result.indexWhere((p) => p.id == kDefaultProfileId);
+    final defaultIndex = result.indexWhere((p) => p.id == defaultProfileId);
     if (defaultIndex > 0) result.insert(0, result.removeAt(defaultIndex));
     if (!isCurrentLoad()) return;
     await _box.put(_recoveryKey(owner), [
@@ -425,7 +531,7 @@ class ViewerProfileStore {
     final storedId = _box.get(_activeKey(owner)) as String?;
     final chosen =
         result.where((p) => p.id == storedId).firstOrNull ??
-        result.firstWhere((p) => p.id == kDefaultProfileId);
+        result.firstWhere((p) => p.id == defaultProfileId);
     active.value = chosen;
     await _applyTheme(chosen);
     revision.value++;
@@ -445,8 +551,13 @@ class ViewerProfileStore {
         _profiles.length >= maxProfiles) {
       return null;
     }
+    // Never write a profile into an account whose load has not replaced the
+    // previous account's list yet.
+    final owner = _loadedOwner;
+    if (owner != null && owner != _owner) return null;
+    final prefix = await _prefix();
     final profile = ViewerProfile(
-      id: _uuidV4(),
+      id: '$prefix-${_uuidV4()}',
       name: normalized,
       bio: bio.trim(),
       avatar: avatar.clamp(0, 11).toInt(),
@@ -480,6 +591,7 @@ class ViewerProfileStore {
       return false;
     }
     if (owner != _owner) return false;
+    await _markSynced(owner, profile.id);
     _profiles = [..._profiles, profile];
     await _saveLocal(owner);
     await _box.put(_recoveryKey(owner), [
@@ -585,7 +697,7 @@ class ViewerProfileStore {
   }
 
   Future<bool> delete(String profileId) async {
-    if (profileId == kDefaultProfileId ||
+    if (isDefaultProfileId(profileId) ||
         _profiles.length <= 1 ||
         !_profiles.any((profile) => profile.id == profileId)) {
       return false;
@@ -608,7 +720,7 @@ class ViewerProfileStore {
     }
     _profiles = _profiles.where((p) => p.id != profileId).toList();
     revision.value++;
-    if (activeId == profileId) await switchTo(kDefaultProfileId);
+    if (activeId == profileId) await switchTo(defaultProfileId);
     await _deleteLocalProfileData(profileId);
     await _saveLocal(_loadedOwner ?? _owner);
     await _setPending(_loadedOwner ?? _owner, profileId, null);
@@ -653,12 +765,24 @@ class ViewerProfileStore {
   bool _validName(String name) =>
       name.isNotEmpty && name.length <= maxNameLength;
 
-  ViewerProfile _defaultProfile(String name) => ViewerProfile(
-    id: kDefaultProfileId,
-    name: name.trim().isEmpty
-        ? 'Home'
-        : name.trim().substring(0, min(name.trim().length, maxNameLength)),
-  );
+  ViewerProfile _defaultProfile(String name) {
+    final seed = _legacyDefaultSeed;
+    final chosen = seed?.name.trim().isNotEmpty == true ? seed!.name : name;
+    return ViewerProfile(
+      id: defaultProfileId,
+      name: chosen.trim().isEmpty
+          ? 'Home'
+          : chosen.trim().substring(0, min(chosen.trim().length, maxNameLength)),
+      bio: seed?.bio ?? '',
+      avatar: seed?.avatar ?? 0,
+      isKids: seed?.isKids ?? false,
+      photoUrl: seed?.photoUrl,
+      coverUrl: seed?.coverUrl,
+      accentColor: seed?.accentColor,
+      materialYou: seed?.materialYou,
+      amoled: seed?.amoled,
+    );
+  }
 
   bool _validRemoteProfile(Map<String, dynamic> row) =>
       row['profile_id'] is String &&
@@ -717,9 +841,15 @@ class ViewerProfileStore {
     final userId = _currentUserId?.call();
     final remote = _remote;
     if (userId == null || remote == null) return true;
+    // A profile belongs to the owner whose list is loaded. If the auth user
+    // changed under an in-flight edit, dropping the write is safer than
+    // uploading the previous account's profile into the new one.
+    final loaded = _loadedOwner;
+    if (loaded != null && loaded != userId) return false;
     try {
       await remote.upsert(userId, profile);
       await _setPending(userId, profile.id, null);
+      await _markSynced(userId, profile.id);
       return true;
     } catch (_) {
       await _setPending(userId, profile.id, operation);

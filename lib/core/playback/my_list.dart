@@ -260,7 +260,7 @@ class MyListStore {
   final void Function(String key, String? statusName)? _onStatusPulled;
   final String? Function()? _currentProfileId;
   String get _profileId => _currentProfileId?.call() ?? kDefaultProfileId;
-  String? _remoteProfileId(String id) => id == kDefaultProfileId ? null : id;
+  String? _remoteProfileId(String id) => isDefaultProfileId(id) ? null : id;
 
   /// Bumped whenever the contents change (toggle / cloud pull / clear) so
   /// listeners like MyListCubit can refresh — needed because a cloud pull
@@ -510,7 +510,7 @@ class MyListStore {
 
   Map<String, dynamic> _cloudRow(String uid, MediaItem m, String profileId) => {
     'user_key': uid,
-    if (profileId != kDefaultProfileId) 'profile_id': profileId,
+    if (!isDefaultProfileId(profileId)) 'profile_id': profileId,
     'item_id': m.id,
     'source_id': m.sourceId,
     'title': m.title,
