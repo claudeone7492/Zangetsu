@@ -1,3 +1,5 @@
+> **Backup mirror** — this repository is an automated backup/clone of [https://github.com/Nekomo-App/Zangetsu](https://github.com/Nekomo-App/Zangetsu). The original repo on GitHub is the canonical source; this copy may be stale.
+
 <div align="center">
 
 <img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:FF4D57,100:1a1a2e&height=220&section=header&text=Zangetsu&fontSize=75&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=Track.%20Search.%20Sync.%20Organize.&descAlignY=58&descSize=20" />
