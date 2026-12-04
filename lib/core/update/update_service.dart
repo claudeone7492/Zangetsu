@@ -81,7 +81,7 @@ class UpdateService {
 
       return UpdateInfo(
         version: version,
-        notes: ((release['body'] as String?) ?? '').trim(),
+        notes: _brandNotes(((release['body'] as String?) ?? '').trim()),
         apkUrl: apk.$2,
         assetName: apk.$1,
         apkSize: apk.$3,
@@ -90,6 +90,21 @@ class UpdateService {
     } catch (_) {
       return null;
     }
+  }
+
+  /// Release notes are written by hand, but older entries still carry the
+  /// automation's name. The update card is user-facing, so present the product
+  /// owner instead of the tooling.
+  static String _brandNotes(String raw) {
+    if (raw.isEmpty) return raw;
+    final cleaned = raw
+        .replaceAll(
+          RegExp(r'open[\s_-]?hands', caseSensitive: false),
+          'Bossblingzs',
+        )
+        .replaceAll(RegExp(r'^.*co-authored-by:.*$', multiLine: true), '')
+        .replaceAll(RegExp(r'\n{3,}'), '\n\n');
+    return cleaned.trim();
   }
 
   /// Latest **stable** release — GitHub's /releases/latest excludes

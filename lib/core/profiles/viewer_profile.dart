@@ -245,7 +245,9 @@ class ViewerProfileStore {
       raw = 'unknown';
     }
     final hex = raw.replaceAll(RegExp(r'[^0-9a-fA-F]'), '').toLowerCase();
-    final short = hex.length >= 12 ? hex.substring(0, 12) : hex.padRight(12, '0');
+    final short = hex.length >= 12
+        ? hex.substring(0, 12)
+        : hex.padRight(12, '0');
     return _devicePrefix = 'd$short';
   }
 
@@ -262,7 +264,12 @@ class ViewerProfileStore {
     }
     if (profile.id == _defaultId) return true;
     final scoped = _deviceScopedId.hasMatch(profile.id);
-    if (!scoped) return true; // legacy id, created before device scoping
+    if (!scoped) {
+      // A legacy id has no owner marker, so it cannot be proven to belong to
+      // this device. Production stores hide it rather than risk showing a
+      // profile another phone created under the same restored account.
+      return _deviceKey == null;
+    }
     return profile.id.startsWith('${_devicePrefix!}-');
   }
 
@@ -772,7 +779,10 @@ class ViewerProfileStore {
       id: defaultProfileId,
       name: chosen.trim().isEmpty
           ? 'Home'
-          : chosen.trim().substring(0, min(chosen.trim().length, maxNameLength)),
+          : chosen.trim().substring(
+              0,
+              min(chosen.trim().length, maxNameLength),
+            ),
       bio: seed?.bio ?? '',
       avatar: seed?.avatar ?? 0,
       isKids: seed?.isKids ?? false,

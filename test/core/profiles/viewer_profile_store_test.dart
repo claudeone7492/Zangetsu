@@ -931,8 +931,8 @@ void main() {
     expect(store.profiles.map((profile) => profile.id), [
       'd222222222222-default',
       'd222222222222-mine',
-      'legacy-profile',
     ]);
+    expect(store.profiles.any((p) => p.id == 'legacy-profile'), isFalse);
     expect(store.defaultProfileId, 'd222222222222-default');
     expect(store.activeProfile.isDefault, isTrue);
     final created = await store.create('New profile');
@@ -956,7 +956,6 @@ class _BlockingDeleteProfileRemote implements ViewerProfileRemote {
   @override
   Future<void> upsert(String userId, ViewerProfile profile) async {}
 }
-
 
 class _MemoryProfileRemote implements ViewerProfileRemote {
   final Map<String, ViewerProfile> rows = {};

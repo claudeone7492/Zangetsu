@@ -137,6 +137,21 @@ Deno.serve(async (req) => {
     promoCode = p.code;
   }
 
+  // Referral credit is applied after the promo. It is capped at one free
+  // month; any extra 25% rewards stay available for the following month.
+  let referralPercent = 0;
+  try {
+    const { data: refPct } = await db.rpc("referral_discount", {
+      p_fingerprint: fingerprint,
+    });
+    if (typeof refPct === "number" && Number.isFinite(refPct)) {
+      referralPercent = Math.max(0, Math.min(100, Math.round(refPct)));
+    }
+  } catch (_) {
+    // Older backend without referrals: charge normally.
+  }
+  percentOff = Math.min(100, percentOff + referralPercent);
+
   const launchDiscountPct = await loadLaunchDiscountPct(db);
   const pricing = priceStreamPlan(
     listPriceCents(plan, country),
@@ -186,6 +201,13 @@ Deno.serve(async (req) => {
         { error: "activation_failed", detail: activateError.message },
         500,
       );
+    }
+    if (referralPercent > 0) {
+      await db
+        .from("subscriptions")
+        .update({ referral_percent_used: referralPercent })
+        .eq("subscriber_session_id", session)
+        .eq("plan_key", plan.key);
     }
     return json({
       ok: true,
@@ -242,6 +264,7 @@ Deno.serve(async (req) => {
         Date.now() + (plan.period_days + plan.grace_days) * 86400_000,
       ).toISOString(),
       korapay_reference: reference,
+      referral_percent_used: referralPercent,
     }, { onConflict: "subscriber_session_id,plan_key" })
     .select("id")
     .single();

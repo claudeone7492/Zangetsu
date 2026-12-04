@@ -553,12 +553,28 @@ class _PaywallSheetState extends State<PaywallSheet> {
       );
     }
     if (state.promo != null) {
+      final afterPromo = state.promo!.isFree
+          ? 0
+          : (state.offerCents * (100 - state.promo!.percentOff) / 100).round();
       rows.add(
         _SummaryRow(
           label: state.promo!.isFree
               ? context.l10n.freeAccess
               : 'Promo · ${state.promo!.percentOff}% off',
-          value: '−${money(state.offerCents - state.totalCents)}',
+          value: '−${money(state.offerCents - afterPromo)}',
+          accent: true,
+        ),
+      );
+    }
+    if (state.referralPct > 0) {
+      final beforeReferral = state.promo?.isFree == true
+          ? 0
+          : (state.offerCents * (100 - (state.promo?.percentOff ?? 0)) / 100)
+                .round();
+      rows.add(
+        _SummaryRow(
+          label: 'Referral credit · ${state.referralPct}% off',
+          value: '−${money(beforeReferral - state.totalCents)}',
           accent: true,
         ),
       );

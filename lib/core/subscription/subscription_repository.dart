@@ -30,6 +30,23 @@ abstract class SubscriptionApi {
   /// The devices sharing this plan, with the cap.
   Future<SeatSummary?> deviceSeats();
 
+  /// Referral dashboard for this device.
+  Future<ReferralSummary?> referralSummary() async => null;
+
+  /// Redeems a friend's referral code on this device.
+  Future<ReferralResult?> applyReferralCode(String code) async => null;
+
+  /// The referral percentage that will be taken off the next checkout.
+  Future<int> referralDiscount() async => 0;
+
+  /// Withdraws the referral cash balance to a bank account.
+  Future<WithdrawalResult> requestReferralWithdrawal({
+    required String bankCode,
+    required String bankName,
+    required String accountNumber,
+    required String accountName,
+  }) async => const WithdrawalResult(ok: false, error: 'unavailable');
+
   /// Frees a seat. The owner may drop any seat; a guest may drop its own.
   Future<bool> revokeDeviceSeat(String fingerprint);
 
@@ -333,6 +350,70 @@ class SubscriptionRepository implements SubscriptionApi {
       final rows = _rows(d);
       return rows.isEmpty ? null : SeatSummary.fromMap(rows.first);
     });
+  }
+
+  /// Referral dashboard for this device.
+  @override
+  Future<ReferralSummary?> referralSummary() async {
+    final fp = await _fingerprint();
+    return _rpc('referral_summary', {'p_fingerprint': fp}, (d) {
+      final rows = _rows(d);
+      return rows.isEmpty ? null : ReferralSummary.fromMap(rows.first);
+    });
+  }
+
+  /// Redeems a friend's referral code on this device.
+  @override
+  Future<ReferralResult?> applyReferralCode(String code) async {
+    final fp = await _fingerprint();
+    return _rpc(
+      'apply_referral_code',
+      {'p_fingerprint': fp, 'p_code': code.trim()},
+      (d) {
+        final rows = _rows(d);
+        return rows.isEmpty ? null : ReferralResult.fromMap(rows.first);
+      },
+    );
+  }
+
+  /// The referral percentage that will be taken off the next checkout.
+  @override
+  Future<int> referralDiscount() async {
+    final fp = await _fingerprint();
+    return await _rpc('referral_discount', {'p_fingerprint': fp}, (d) {
+          if (d is num) return d.toInt();
+          final rows = _rows(d);
+          if (rows.isEmpty) return 0;
+          final v = rows.first.values.firstOrNull;
+          return v is num ? v.toInt() : 0;
+        }) ??
+        0;
+  }
+
+  /// Withdraws the referral cash balance to a bank account.
+  @override
+  Future<WithdrawalResult> requestReferralWithdrawal({
+    required String bankCode,
+    required String bankName,
+    required String accountNumber,
+    required String accountName,
+  }) async {
+    final fp = await _fingerprint();
+    final result = await _rpc(
+      'request_referral_withdrawal',
+      {
+        'p_fingerprint': fp,
+        'p_bank_code': bankCode,
+        'p_bank_name': bankName,
+        'p_account_number': accountNumber,
+        'p_account_name': accountName,
+      },
+      (d) {
+        final rows = _rows(d);
+        return rows.isEmpty ? null : WithdrawalResult.fromMap(rows.first);
+      },
+    );
+    return result ?? const WithdrawalResult(ok: false, error: 'unavailable');
   }
 
   /// Drops a seat from this plan.

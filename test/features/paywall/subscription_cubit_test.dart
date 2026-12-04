@@ -467,4 +467,103 @@ void main() {
       expect(cubit.state.stage, PaywallStage.ready);
     });
   });
+
+  _referralTests();
+}
+
+void _referralTests() {
+  group('Referral credit pricing', () {
+    SubscriptionPlan planAt(int cents) => SubscriptionPlan(
+      key: 'stream_standard',
+      label: 'Test plan',
+      priceCents: cents,
+      periodDays: 30,
+      features: const [],
+      sortOrder: 1,
+    );
+
+    test('25% referral credit comes off one month', () {
+      final state = SubscriptionState(
+        plans: [planAt(1000)],
+        selectedKey: 'stream_standard',
+        referralPct: 25,
+      );
+      expect(state.totalCents, 750);
+      expect(state.isFreeAccess, isFalse);
+    });
+
+    test('four subscribed referrals make the next month free', () {
+      final state = SubscriptionState(
+        plans: [planAt(1000)],
+        selectedKey: 'stream_standard',
+        referralPct: 100,
+      );
+      expect(state.totalCents, 0);
+      expect(state.isFreeAccess, isTrue);
+    });
+
+    test('promo and referral credit stack, capped at 100%', () {
+      final state = SubscriptionState(
+        plans: [planAt(1000)],
+        selectedKey: 'stream_standard',
+        referralPct: 100,
+        promo: const PromoResult(code: 'HALF', percentOff: 50, kind: 'percent'),
+      );
+      expect(state.totalCents, 0);
+    });
+  });
+
+  group('Referral models', () {
+    test('summary parses counts and the available credit', () {
+      final summary = ReferralSummary.fromMap(const {
+        'code': 'ZANGABC123',
+        'total': 4,
+        'subscribed': 3,
+        'pending': 1,
+        'available_percent': 75,
+        'available_cents': 75,
+        'referrals': [
+          {
+            'id': 'r1',
+            'label': 'Device ••••ABCD',
+            'status': 'subscribed',
+            'percent': 25,
+            'amount_cents': 25,
+          },
+        ],
+      });
+      expect(summary.code, 'ZANGABC123');
+      expect(summary.total, 4);
+      expect(summary.subscribed, 3);
+      expect(summary.pending, 1);
+      expect(summary.availablePercent, 75);
+      expect(summary.availableCents, 75);
+      expect(summary.referrals.single.subscribed, isTrue);
+    });
+
+    test('a withdrawal refusal has user-facing copy', () {
+      const result = WithdrawalResult(ok: false, error: 'no_balance');
+      expect(result.message, contains('no referral balance'));
+    });
+  });
+
+  test('load applies the server referral discount to the quote', () async {
+    final api = FakeSubscriptionApi(
+      plansResult: [
+        SubscriptionPlan(
+          key: 'stream_standard',
+          label: 'Test plan',
+          priceCents: 1000,
+          periodDays: 30,
+          features: const [],
+          sortOrder: 1,
+        ),
+      ],
+      referralDiscountResult: 50,
+    );
+    final cubit = SubscriptionCubit(api);
+    await cubit.load();
+    expect(cubit.state.referralPct, 50);
+    expect(cubit.state.totalCents, 500);
+  });
 }

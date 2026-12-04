@@ -110,6 +110,7 @@ import '../../core/tv/tv_focusable.dart';
 import '../admin/admin_screen.dart';
 import '../paywall/device_seats_screen.dart';
 import '../paywall/subscription_history_screen.dart';
+import '../paywall/referral_screen.dart';
 
 part 'settings_playback.dart';
 part 'settings_storage.dart';
@@ -942,6 +943,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
           'subscription plan premium pay promo upgrade billing payments '
           'transactions receipts reference invoice history',
       onTap: () => _push(const SubscriptionHistoryScreen()),
+    ),
+    _SettingsEntry(
+      section: SettingsSection.account,
+      icon: Icons.card_giftcard_outlined,
+      title: 'Refer & earn',
+      subtitle: 'Share your code, earn 25% off per subscriber, or withdraw',
+      keywords: 'referral refer invite code earn withdraw bank 25 off',
+      onTap: () => _push(const ReferralScreen()),
     ),
     _SettingsEntry(
       section: SettingsSection.account,
