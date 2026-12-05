@@ -785,3 +785,139 @@ class SeatSummary {
         const [],
   );
 }
+
+/// One referred device on the referral screen. The server only sends a masked
+/// label, never the raw fingerprint.
+class ReferralEntry {
+  const ReferralEntry({
+    required this.id,
+    required this.label,
+    required this.status,
+    this.percent = 25,
+    this.amountCents = 0,
+    this.subscribedAt,
+    this.createdAt,
+  });
+
+  final String id;
+  final String label;
+  final String status;
+  final int percent;
+  final int amountCents;
+  final DateTime? subscribedAt;
+  final DateTime? createdAt;
+
+  bool get subscribed => status == 'subscribed';
+  bool get pending => status == 'pending';
+
+  static ReferralEntry fromMap(Map<String, dynamic> m) => ReferralEntry(
+    id: (m['id'] ?? '').toString(),
+    label: (m['label'] as String?) ?? 'Device',
+    status: (m['status'] as String?) ?? 'pending',
+    percent: (m['percent'] as num?)?.toInt() ?? 25,
+    amountCents: (m['amount_cents'] as num?)?.toInt() ?? 0,
+    subscribedAt: _dt(m['subscribed_at']),
+    createdAt: _dt(m['created_at']),
+  );
+}
+
+/// The referral dashboard: share code, counts, and the credit available for
+/// the next subscription or a cash withdrawal.
+class ReferralSummary {
+  const ReferralSummary({
+    required this.code,
+    this.total = 0,
+    this.subscribed = 0,
+    this.pending = 0,
+    this.availablePercent = 0,
+    this.availableCents = 0,
+    this.referrals = const [],
+  });
+
+  final String code;
+  final int total;
+  final int subscribed;
+  final int pending;
+  final int availablePercent;
+  final int availableCents;
+  final List<ReferralEntry> referrals;
+
+  int get monthsAvailable => availablePercent ~/ 100;
+
+  static ReferralSummary fromMap(Map<String, dynamic> m) => ReferralSummary(
+    code: (m['code'] as String?) ?? '',
+    total: (m['total'] as num?)?.toInt() ?? 0,
+    subscribed: (m['subscribed'] as num?)?.toInt() ?? 0,
+    pending: (m['pending'] as num?)?.toInt() ?? 0,
+    availablePercent: (m['available_percent'] as num?)?.toInt() ?? 0,
+    availableCents: (m['available_cents'] as num?)?.toInt() ?? 0,
+    referrals:
+        (m['referrals'] as List?)
+            ?.whereType<Map>()
+            .map((e) => ReferralEntry.fromMap(e.cast<String, dynamic>()))
+            .toList() ??
+        const [],
+  );
+}
+
+/// Result of redeeming a referral code.
+class ReferralResult {
+  const ReferralResult({required this.ok, this.error, this.percent = 25});
+
+  final bool ok;
+  final String? error;
+  final int percent;
+
+  String get message => switch (error) {
+    'bad_code' => 'That referral code is not valid.',
+    'own_code' => "You can't use your own code.",
+    'already_referred' => 'This device has already used a referral code.',
+    'already_subscribed' =>
+      'Referral codes can only be used before subscribing.',
+    'invalid_fingerprint' => 'This device is not registered yet.',
+    _ => 'Could not apply that code. Try again.',
+  };
+
+  static ReferralResult fromMap(Map<String, dynamic> m) => ReferralResult(
+    ok: m['ok'] == true,
+    error: m['error'] as String?,
+    percent: (m['percent'] as num?)?.toInt() ?? 25,
+  );
+}
+
+/// Result of requesting a bank withdrawal of referral earnings.
+class WithdrawalResult {
+  const WithdrawalResult({
+    required this.ok,
+    this.error,
+    this.amountCents = 0,
+    this.status = 'pending',
+  });
+
+  final bool ok;
+  final String? error;
+  final int amountCents;
+  final String status;
+
+  String get message => switch (error) {
+    'no_balance' => 'There is no referral balance to withdraw yet.',
+    'missing_bank_details' => 'Choose your bank and enter the account details.',
+    'invalid_fingerprint' => 'This device is not registered yet.',
+    _ => 'Could not start the withdrawal. Try again.',
+  };
+
+  static WithdrawalResult fromMap(Map<String, dynamic> m) => WithdrawalResult(
+    ok: m['ok'] == true,
+    error: m['error'] as String?,
+    amountCents: (m['amount_cents'] as num?)?.toInt() ?? 0,
+    status: (m['status'] as String?) ?? 'pending',
+  );
+}
+
+/// A bank the withdrawal form can pay into.
+class BankOption {
+  const BankOption(this.code, this.name);
+
+  final String code;
+  final String name;
+}

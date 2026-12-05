@@ -25,6 +25,10 @@ class FakeSubscriptionApi implements SubscriptionApi {
     this.adminAuditResult = const [],
     this.adminRedemptionsResult = const [],
     this.transactionsResult = const [],
+    this.referralSummaryResult,
+    this.referralResult,
+    this.referralDiscountResult = 0,
+    this.withdrawalResult = const WithdrawalResult(ok: true),
   });
 
   List<SubscriptionPlan> plansResult;
@@ -60,6 +64,12 @@ class FakeSubscriptionApi implements SubscriptionApi {
   final List<String> revokedSeats = [];
   final List<Map<String, Object?>> promoWrites = [];
   List<DeviceTransaction>? transactionsResult = const [];
+  ReferralSummary? referralSummaryResult;
+  ReferralResult? referralResult;
+  int referralDiscountResult;
+  WithdrawalResult withdrawalResult;
+  String? lastReferralCode;
+  Map<String, String>? lastWithdrawal;
 
   @override
   Future<List<SubscriptionPlan>> plans() async => plansResult;
@@ -76,6 +86,34 @@ class FakeSubscriptionApi implements SubscriptionApi {
   @override
   Future<PromoResult?> resolvePromo(String code, {String? planKey}) async =>
       promoResult;
+
+  @override
+  Future<ReferralSummary?> referralSummary() async => referralSummaryResult;
+
+  @override
+  Future<ReferralResult?> applyReferralCode(String code) async {
+    lastReferralCode = code;
+    return referralResult;
+  }
+
+  @override
+  Future<int> referralDiscount() async => referralDiscountResult;
+
+  @override
+  Future<WithdrawalResult> requestReferralWithdrawal({
+    required String bankCode,
+    required String bankName,
+    required String accountNumber,
+    required String accountName,
+  }) async {
+    lastWithdrawal = {
+      'bankCode': bankCode,
+      'bankName': bankName,
+      'accountNumber': accountNumber,
+      'accountName': accountName,
+    };
+    return withdrawalResult;
+  }
 
   @override
   Future<SeatResult?> createDeviceCode() async {

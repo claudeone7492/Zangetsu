@@ -17,6 +17,7 @@ import '../../core/tv/tv_playback_failure.dart';
 import '../../core/zmode/playback_resolver.dart';
 import '../../core/zmode/source_matcher.dart';
 import '../../core/zmode/zmode_ids.dart';
+import '../paywall/entitlement_gate.dart';
 import '../shell/tv_source_picker.dart';
 import 'playback_loading_title.dart';
 import 'tv_av_native_player.dart';
@@ -107,6 +108,11 @@ Future<void> launchTvPlayback({
     'episodes=${episodes.length} startIdx=$startIndex '
     'showUrl=$showUrl showTitle=$showTitle category=$category',
   );
+  // The phone player gates inside PlayerScreen. TV has no PlayerScreen, so
+  // gate the shared launch path before any source resolution or playback.
+  if (sourceHop == 0 && !await ensureEntitled(context, reason: 'tv-playback')) {
+    return;
+  }
   // Episode tap / Retry — drop any remembered miss and over-budget cooldowns
   // so sources that timed out on the last attempt get another chance. Auto
   // next-episode and probes keep those cooldowns; this path is intentional.

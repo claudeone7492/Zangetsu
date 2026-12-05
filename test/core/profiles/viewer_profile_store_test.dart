@@ -409,7 +409,11 @@ void main() {
       expect(remote.rows.containsKey(guest.id), isFalse);
       expect(
         Hive.box(ViewerProfileStore.boxName).get('recoverable:test-user'),
-        contains(predicate((value) => value is Map && value['id'] == guest.id)),
+        isNot(
+          contains(
+            predicate((value) => value is Map && value['id'] == guest.id),
+          ),
+        ),
       );
     },
   );
@@ -871,6 +875,69 @@ void main() {
       expect(offline.activeProfile.name, 'Account');
     },
   );
+
+  test('two devices on one account each own their default profile', () async {
+    final remote = _MemoryProfileRemote();
+    final xiaomi = ViewerProfileStore(
+      remote: remote,
+      currentUserId: () => 'shared-account',
+      deviceKey: () async => 'aaaaaaaaaaaa',
+    );
+    await xiaomi.loadForUser(displayName: 'Xiaomi');
+    expect(xiaomi.defaultProfileId, 'daaaaaaaaaaaa-default');
+    expect(remote.rows.keys, contains('daaaaaaaaaaaa-default'));
+
+    final skull = ViewerProfileStore(
+      remote: remote,
+      currentUserId: () => 'shared-account',
+      deviceKey: () async => 'bbbbbbbbbbbb',
+    );
+    await skull.loadForUser(displayName: 'Skull');
+
+    expect(skull.defaultProfileId, 'dbbbbbbbbbbbb-default');
+    expect(skull.profiles.map((profile) => profile.id), [
+      'dbbbbbbbbbbbb-default',
+    ]);
+    expect(skull.profiles.any((p) => p.id == 'daaaaaaaaaaaa-default'), isFalse);
+    expect(remote.rows.keys, contains('dbbbbbbbbbbbb-default'));
+  });
+
+  test('hides custom profiles created on another device', () async {
+    final remote = _MemoryProfileRemote()
+      ..rows[kDefaultProfileId] = const ViewerProfile(
+        id: kDefaultProfileId,
+        name: 'This phone',
+      )
+      ..rows['d111111111111-other'] = const ViewerProfile(
+        id: 'd111111111111-other',
+        name: 'Other phone profile',
+      )
+      ..rows['d222222222222-mine'] = const ViewerProfile(
+        id: 'd222222222222-mine',
+        name: 'My profile',
+      )
+      ..rows['legacy-profile'] = const ViewerProfile(
+        id: 'legacy-profile',
+        name: 'Legacy profile',
+      );
+    final store = ViewerProfileStore(
+      remote: remote,
+      currentUserId: () => 'test-user',
+      deviceKey: () async => '222222222222',
+    );
+
+    await store.loadForUser();
+
+    expect(store.profiles.map((profile) => profile.id), [
+      'd222222222222-default',
+      'd222222222222-mine',
+    ]);
+    expect(store.profiles.any((p) => p.id == 'legacy-profile'), isFalse);
+    expect(store.defaultProfileId, 'd222222222222-default');
+    expect(store.activeProfile.isDefault, isTrue);
+    final created = await store.create('New profile');
+    expect(created!.id, startsWith('d222222222222-'));
+  });
 }
 
 class _BlockingDeleteProfileRemote implements ViewerProfileRemote {

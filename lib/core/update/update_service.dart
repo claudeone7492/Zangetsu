@@ -81,7 +81,7 @@ class UpdateService {
 
       return UpdateInfo(
         version: version,
-        notes: ((release['body'] as String?) ?? '').trim(),
+        notes: brandNotes(((release['body'] as String?) ?? '').trim()),
         apkUrl: apk.$2,
         assetName: apk.$1,
         apkSize: apk.$3,
@@ -90,6 +90,34 @@ class UpdateService {
     } catch (_) {
       return null;
     }
+  }
+
+  /// Release notes are written by hand, but older entries still carry the
+  /// automation's name. The update card is user-facing, so show the app name
+  /// and credit the maintainer separately.
+  static String brandNotes(String raw) {
+    if (raw.isEmpty) return raw;
+    var cleaned = raw
+        .replaceAll(
+          RegExp(r'^.*co-authored-by:.*$',
+              caseSensitive: false, multiLine: true),
+          '',
+        )
+        .replaceAll(
+          RegExp(r'open[\s_-]?hands', caseSensitive: false),
+          'Zangetsu',
+        )
+        .replaceAllMapped(
+          RegExp(r'^(\s*)Bossblingzs\b', caseSensitive: false, multiLine: true),
+          (m) => '${m[1]}Zangetsu',
+        )
+        .replaceAll(RegExp(r'\n{3,}'), '\n\n')
+        .trim();
+    if (!RegExp(r'updated by bossblingzs', caseSensitive: false)
+        .hasMatch(cleaned)) {
+      cleaned = '$cleaned\n\nUpdated by Bossblingzs';
+    }
+    return cleaned;
   }
 
   /// Latest **stable** release — GitHub's /releases/latest excludes

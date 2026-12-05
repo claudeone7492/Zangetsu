@@ -155,6 +155,15 @@ void main() {
     if (hash != null) expect(hash.length, 64);
   });
 
+  test('a mobile device with no stable id fails closed', () async {
+    DeviceFingerprint.debugSignals = () async =>
+        const DeviceSignals('Android 15', 'Google Pixel 8');
+
+    // A per-install salt would reset the identity (and promo/referral use) on
+    // clear-data, so mobile must refuse rather than hand out a new device.
+    await expectLater(DeviceFingerprint.value(), throwsStateError);
+  });
+
   test(
     'a platform with no stable id falls back to a per-install salt',
     () async {

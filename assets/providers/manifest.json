@@ -253,6 +253,36 @@
       "nsfw": false
     },
     {
+      "id": "nollywood",
+      "name": "Nollywood",
+      "version": "1.0.0",
+      "type": "movie",
+      "lang": "en",
+      "file": "nollywood.js",
+      "logo": "https://themoviebox.xyz/favicon.ico",
+      "nsfw": false
+    },
+    {
+      "id": "pinedrama",
+      "name": "PineDrama",
+      "version": "1.0.0",
+      "type": "movie",
+      "lang": "en",
+      "file": "pinedrama.js",
+      "logo": "https://pinedrama.com/favicon.ico",
+      "nsfw": false
+    },
+    {
+      "id": "ziztv",
+      "name": "ZiZ TV",
+      "version": "1.0.0",
+      "type": "movie",
+      "lang": "en",
+      "file": "ziztv.js",
+      "logo": "https://ziztv.com/assets/img/favicon.png",
+      "nsfw": false
+    },
+    {
       "id": "nuviotv",
       "name": "Nuvio Live Sports",
       "version": "1.1.0",

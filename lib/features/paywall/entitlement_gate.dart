@@ -7,8 +7,9 @@ import '../../core/subscription/subscription_models.dart';
 import '../../core/subscription/subscription_repository.dart';
 import 'paywall_screen.dart';
 
-/// The server's verdict on whether this device may proceed: entitled, or the
-/// server is not asking for the paywall.
+/// The server's verdict on whether this device may proceed. Only an explicit
+/// `entitled: true` opens the app; a missing subscription is never treated as
+/// permission, even if a stale or malformed verdict omits the paywall flag.
 ///
 /// A fresh verdict is authoritative and is cached. When the server cannot be
 /// reached, the last verdict is honoured only while its period is still
@@ -20,7 +21,10 @@ Future<bool> deviceEntitled({SubscriptionApi? api}) async {
       (sl.isRegistered<SubscriptionRepository>()
           ? sl<SubscriptionRepository>()
           : null);
-  if (repo == null) return true;
+  if (repo == null) {
+    AppLogger.instance.log('[paywall] no subscription service — blocking');
+    return false;
+  }
 
   DeviceIdentity? identity;
   try {
@@ -31,14 +35,14 @@ Future<bool> deviceEntitled({SubscriptionApi? api}) async {
 
   if (identity != null) {
     await EntitlementCache.save(identity);
-    final allowed = identity.entitled || !identity.showPaywall;
-    if (!allowed) {
+    if (!identity.entitled) {
       AppLogger.instance.log(
         '[paywall] device not entitled (status=${identity.status}, '
         'plan=${identity.planKey ?? "-"}) — showing the subscription card',
       );
+      return false;
     }
-    return allowed;
+    return true;
   }
 
   return _cachedVerdict();
@@ -65,7 +69,7 @@ Future<bool> _cachedVerdict() async {
   }
 
   final identity = cached.identity;
-  if (!identity.entitled && identity.showPaywall) {
+  if (!identity.entitled) {
     AppLogger.instance.log('[paywall] cached verdict says unentitled');
     return false;
   }

@@ -15,7 +15,41 @@ under `js_harness/`. A source that does not resolve fully is not added.
 |---|---|---|---|
 | `iptv` | iptv-org | live TV | per-category M3U playlists (JsDelivr / GitHub Pages mirrors) |
 | `moviebox` | themoviebox.xyz | movie / shorts / live sports | `getLive` reads the `live:` match list; `getShorts` the short-drama subjects |
+| `nollywood` | themoviebox.xyz | African movies / series | Nollywood/Yoruba/Naija/Nigerian/African rails and paged search; free full episodes via the MovieBox play API |
+| `pinedrama` | pinedrama.com | TikTok short dramas / AI dramas | genre rails + keyword search; every episode resolves to a full signed MP4 via `/api/episode/getEpisodePlayUrl` |
+| `ziztv` | ziztv.com | African AI dramas | public `/api/*` catalogue, 32 titles; free episodes resolve to Cloudflare Stream signed HLS, locked episodes are filtered out |
 | `streamfree` | streamfree.top | live sports | public JSON API + JW-Player embeds that mint signed HLS on `cdn1.strmfree.st` |
+
+`nollywood` reuses the MovieBox API but keeps the catalogue African: the home
+rails come from the Nollywood shelf plus Nollywood/Yoruba/Naija/Nigerian/African
+searches, and search biases the same way. Episodes resolve through the free
+`subject/play` endpoint; MovieBox's CDN is region-sensitive, so a 426/428 from
+the edge means the request came from outside a supported region, not that the
+provider failed to resolve.
+
+`pinedrama` is the cross-check of TikTok's overseas PineDrama line. The public
+site exposes the full episode list in its series page and one unauthenticated
+playback route, `/api/episode/getEpisodePlayUrl`, which returns a signed
+`v.pinedrama.com` MP4 for the requested episode. The CDN answers 500 unless the
+request carries `Referer: https://pinedrama.com/`; the provider sends it on the
+source. The root page is a marketing landing page for some HTTP clients, so the
+home rail reads the `/genres/all` and `/genres/romance` poster grids instead.
+Search first uses the site's `/search?keyword=` page; when that page only
+returns its generic six suggestions, the provider falls back to the movie
+sitemap (`sitemap/movie.xml`, ~6.3k drama slugs). Verified live: a 14-episode
+show resolved episode 1 to a 12.5 MB, 206-range MP4, and a sitemap-only title
+resolved through search → detail → playback.
+
+`ziztv` is the ZiZ TV African AI drama app and web front. Its Flutter app calls
+the same public `/api/*` endpoints the web page uses: `/api/home`,
+`/api/dramas`, `/api/search-dramas`, `/api/fetch-drama-by-id`, and
+`/api/category`. The actual video host is Cloudflare Stream (customer
+`qebtsr4791enbpp6`): free episodes carry a signed `video_file_url` HLS
+manifest, while locked episodes carry `video_file_url: null` and a
+`coins_to_unlock` price. The provider lists only the free episodes and
+re-fetches the drama when resolving a stream because the tokens expire in about
+two hours. Verified live 2026-12-03: 32 titles, 251 episodes, 92 free / 159
+locked; a free episode resolved to a Cloudflare Stream HLS manifest.
 
 `streamfree` covers soccer, basketball, hockey, combat, baseball, American
 football, motorsport, tennis and cricket. Its fixtures are 24/7 channels and

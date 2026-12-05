@@ -30,6 +30,7 @@ class SubscriptionState extends Equatable {
     this.message,
     this.promoRejected = false,
     this.discountPct = 0,
+    this.referralPct = 0,
     this.geoQuote,
   });
 
@@ -47,6 +48,9 @@ class SubscriptionState extends Equatable {
   /// Defaults to 0: the card quotes the list price unless an admin discount is
   /// explicitly applied, and a config fetch that failed never over-promises.
   final int discountPct;
+
+  /// Referral credit available on this device, capped at one free month.
+  final int referralPct;
 
   /// Approximate local-currency price, when the device is on African rails.
   final GeoQuote? geoQuote;
@@ -66,10 +70,10 @@ class SubscriptionState extends Equatable {
   /// Launch-offer price (list minus [discountPct]).
   int get offerCents => (listCents * (100 - discountPct) / 100).round();
 
-  /// Price after the promo, floored at 0.
+  /// Price after the promo and referral credit, floored at 0.
   int get totalCents {
-    final off = promo?.percentOff ?? 0;
     if (promo?.isFree == true) return 0;
+    final off = ((promo?.percentOff ?? 0) + referralPct).clamp(0, 100);
     return (offerCents * (100 - off) / 100).round();
   }
 
@@ -96,6 +100,7 @@ class SubscriptionState extends Equatable {
     String? Function()? message,
     bool? promoRejected,
     int? discountPct,
+    int? referralPct,
     GeoQuote? geoQuote,
   }) => SubscriptionState(
     stage: stage ?? this.stage,
@@ -106,6 +111,7 @@ class SubscriptionState extends Equatable {
     message: message != null ? message() : this.message,
     promoRejected: promoRejected ?? this.promoRejected,
     discountPct: discountPct ?? this.discountPct,
+    referralPct: referralPct ?? this.referralPct,
     geoQuote: geoQuote ?? this.geoQuote,
   );
 
@@ -127,6 +133,7 @@ class SubscriptionState extends Equatable {
     message,
     promoRejected,
     discountPct,
+    referralPct,
     geoQuote?.currency,
     geoQuote?.rate,
   ];
@@ -147,11 +154,13 @@ class SubscriptionCubit extends Cubit<SubscriptionState> {
       _repo.identify(),
       GeoPricing.quote(),
       _repo.config(),
+      _repo.referralDiscount(),
     ]);
     final plans = results[0] as List<SubscriptionPlan>;
     final identity = results[1] as DeviceIdentity?;
     final geoQuote = results[2] as GeoQuote?;
     final config = results[3] as SubscriptionConfig;
+    final referralPct = results[4] as int;
 
     // One product: the premium subscription at the standard price. The backend
     // still carries a tiered catalogue, so collapse it to a single card rather
@@ -166,6 +175,7 @@ class SubscriptionCubit extends Cubit<SubscriptionState> {
         selectedKey: single?.key,
         geoQuote: geoQuote,
         discountPct: config.launchDiscountPct,
+        referralPct: referralPct,
         message: () => single == null ? 'Could not load plans.' : null,
       ),
     );

@@ -15,6 +15,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestClient;
 import 'package:zangetsu_source_bridge/zangetsu_source_bridge.dart';
 
 import '../announce/announcement.dart';
+import '../device/device_fingerprint.dart';
 import '../backup/backup_cloud.dart';
 import '../bandwidth/bandwidth_share.dart';
 import '../logging/log_report_service.dart';
@@ -373,6 +374,7 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
         accessToken: cloudAccessToken,
       ),
       currentUserId: currentUserId,
+      deviceKey: DeviceFingerprint.value,
       onProfileDataDeleted: (owner, id) =>
           sl<ProfileLockStore>().forgetDeletedProfile(owner, id),
       deleteAvatar: (url) async {

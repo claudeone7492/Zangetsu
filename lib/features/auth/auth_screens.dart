@@ -404,7 +404,7 @@ class _ProfileAccountSectionState extends State<ProfileAccountSection> {
     if (!context.mounted) return;
     final profiles = sl<ViewerProfileStore>();
     final profile = profiles.profiles.firstWhere(
-      (profile) => profile.id == kDefaultProfileId,
+      (profile) => profile.isDefault,
     );
     final token = sl<SupabaseService>().client.auth.currentSession?.accessToken;
     if (token == null) {
@@ -489,7 +489,7 @@ class _ProfileAccountSectionState extends State<ProfileAccountSection> {
     final auth = context.read<AuthCubit>();
     final profiles = sl<ViewerProfileStore>();
     final defaultProfile = profiles.profiles.firstWhere(
-      (profile) => profile.id == kDefaultProfileId,
+      (profile) => profile.isDefault,
     );
     final updateAccount = auth.state.displayName != name;
     final updateProfile = defaultProfile.name != name;
@@ -587,7 +587,7 @@ class _ProfileAccountSectionState extends State<ProfileAccountSection> {
           valueListenable: profiles.revision,
           builder: (context, _, _) {
             final defaultProfile = profiles.profiles.firstWhere(
-              (profile) => profile.id == kDefaultProfileId,
+              (profile) => profile.isDefault,
             );
             return buildAvatar(
               profilePhotoForFace(

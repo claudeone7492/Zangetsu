@@ -8,4 +8,12 @@
     <exclude domain="root" path="app_flutter/device_identity.lock" />
     <exclude domain="file" path="device_identity.hive" />
     <exclude domain="file" path="device_identity.lock" />
+    <exclude domain="root" path="app_flutter/auth_cache.hive" />
+    <exclude domain="root" path="app_flutter/auth_cache.lock" />
+    <exclude domain="root" path="app_flutter/viewer_profiles.hive" />
+    <exclude domain="root" path="app_flutter/viewer_profiles.lock" />
+    <exclude domain="file" path="auth_cache.hive" />
+    <exclude domain="file" path="auth_cache.lock" />
+    <exclude domain="file" path="viewer_profiles.hive" />
+    <exclude domain="file" path="viewer_profiles.lock" />
 </full-backup-content>

@@ -202,7 +202,7 @@ class WatchHistory {
   String _metadataKey(String key) =>
       _backendNamespace.isEmpty ? key : '${key}_$_backendNamespace';
   String get _profileId => _currentProfileId?.call() ?? kDefaultProfileId;
-  String? _remoteProfileId(String id) => id == kDefaultProfileId ? null : id;
+  String? _remoteProfileId(String id) => isDefaultProfileId(id) ? null : id;
 
   static const String boxName = 'watch_history';
   // Cloud progress-sync throttle. The player calls [save] every ~1s during
@@ -357,7 +357,7 @@ class WatchHistory {
   Map<String, dynamic> _rowFor(String uid, HistoryEntry e, String profileId) =>
       {
         'user_key': uid,
-        if (profileId != kDefaultProfileId) 'profile_id': profileId,
+        if (!isDefaultProfileId(profileId)) 'profile_id': profileId,
         'source_id': e.sourceId,
         'show_id': e.showId,
         'show_title': e.showTitle,
