@@ -98,6 +98,16 @@ class DeviceFingerprint {
       return fp;
     }
 
+    // A phone or tablet without a stable hardware id cannot be told apart from
+    // another install, and a per-install salt would hand a fresh identity (and
+    // a fresh promo/referral claim) to anyone who clears app data. Fail closed
+    // on mobile instead of silently falling back to that weaker identity.
+    if (_requiresStableId(info)) {
+      throw StateError(
+        'Device hardware id unavailable; cannot create a unique device identity.',
+      );
+    }
+
     // No stable id (web, desktop): the per-install salt is all we have. A
     // stored fingerprint is this install's identity, so keep it.
     final existing = box.get(_fpKey);
@@ -215,6 +225,16 @@ class DeviceFingerprint {
 
   static Future<DeviceSignals> _loadSignals() async {
     return _signals ??= await (debugSignals ?? _deviceSignals)();
+  }
+
+  static bool _requiresStableId(DeviceSignals info) {
+    if (!kIsWeb && (Platform.isAndroid || Platform.isIOS || Platform.isMacOS)) {
+      return true;
+    }
+    final platform = info.platform;
+    return platform.startsWith('Android') ||
+        platform.startsWith('iOS') ||
+        platform == 'macOS';
   }
 
   static String _randomSalt() {

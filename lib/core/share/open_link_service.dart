@@ -6,6 +6,7 @@ import '../zmode/zmode_ids.dart';
 import '../../features/auth/pair_tv_screen.dart';
 import '../../features/auth/send_trackers_to_tv_screen.dart';
 import '../../features/detail/detail_screen.dart';
+import '../../features/paywall/entitlement_gate.dart';
 import '../di/injector.dart';
 import '../models/media_item.dart';
 import '../platform/apple_tv.dart';
@@ -121,17 +122,22 @@ class OpenLinkService {
 
   /// Waits (briefly, cold-start safe) for the root Navigator to exist, then
   /// either opens the Detail or shows a "source not installed" toast.
-  void _open(MediaItem item, [int attempt = 0]) {
+  ///
+  /// A share link can cold-start the app before the launch gate has painted.
+  /// Checking entitlement here keeps that route from being pushed above the
+  /// paywall and hiding it from an unpaid device.
+  Future<void> _open(MediaItem item, [int attempt = 0]) async {
     final nav = rootNavigatorKey.currentState;
     if (nav == null) {
       if (attempt < 20) {
-        Future.delayed(
+        await Future<void>.delayed(
           const Duration(milliseconds: 250),
           () => _open(item, attempt + 1),
         );
       }
       return;
     }
+    if (!await deviceEntitled()) return;
     if (!_sourceInstalled(item.sourceId)) {
       showGlobalSnack(
         "That title's source isn't installed. Add it in Settings › Providers.",

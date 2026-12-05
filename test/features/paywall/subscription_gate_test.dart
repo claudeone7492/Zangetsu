@@ -147,6 +147,51 @@ void main() {
     expect(find.text(kPremiumPlanLabel), findsOneWidget);
   });
 
+  testWidgets('no subscription blocks even if the paywall flag is missing', (
+    t,
+  ) async {
+    final api = FakeSubscriptionApi(
+      plansResult: samplePlans(),
+      identityResult: const DeviceIdentity(
+        sessionId: 's1',
+        isNew: false,
+        status: 'none',
+        entitled: false,
+        showPaywall: false,
+      ),
+    );
+    sl.registerLazySingleton<SubscriptionApi>(() => api);
+
+    await t.pumpWidget(host(api));
+    await settle(t);
+
+    // Entitlement is the only key: an unpaid device cannot slip through on a
+    // stale or malformed show_paywall value.
+    expect(find.text('HOME'), findsNothing);
+    expect(find.text(kPremiumPlanLabel), findsOneWidget);
+  });
+
+  testWidgets('an offline cached verdict cannot grant access without payment', (
+    t,
+  ) async {
+    final api = _ThrowingApi();
+    await EntitlementCache.save(
+      DeviceIdentity(
+        sessionId: 's1',
+        isNew: false,
+        status: 'none',
+        entitled: false,
+        showPaywall: false,
+        periodEnd: DateTime.now().add(const Duration(days: 7)),
+      ),
+    );
+
+    await t.pumpWidget(host(api));
+    await settle(t);
+
+    expect(find.text('HOME'), findsNothing);
+  });
+
   testWidgets('the card comes up before onboarding, not after it', (t) async {
     final api = FakeSubscriptionApi(
       plansResult: samplePlans(),
