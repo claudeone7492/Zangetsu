@@ -23,6 +23,12 @@ do $$ begin
     for all to service_role using (true) with check (true);
 exception when duplicate_object then null; end $$;
 
+-- Supabase grants new tables in `public` to anon/authenticated by default. The
+-- only writer is the definer function below, so neither role needs the table
+-- itself; RLS would refuse them anyway, but the grant should not exist to be
+-- relied on.
+revoke all on public.referral_clicks from anon, authenticated;
+
 create or replace function public.record_referral_click(p_code text)
 returns void
 language plpgsql security definer set search_path = public as $$
