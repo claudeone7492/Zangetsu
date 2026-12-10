@@ -86,6 +86,7 @@ import '../provider/cloudstream_provider.dart';
 import '../provider/provider_downloader.dart';
 import '../provider/provider_manager.dart';
 import '../share/open_link_service.dart';
+import '../share/referral_invite.dart';
 import '../provider/bundled_pack.dart';
 import '../provider/provider_registry.dart';
 import '../provider/provider_repo_registry.dart';
@@ -800,6 +801,14 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
       'trakt': sl<TraktService>(),
       'mangabaka': sl<MangaBakaService>(),
     }),
+  );
+
+  // Applies the referral code a zangetsu://referral link carried, and retries
+  // one that could not be applied when the link arrived (offline, or the device
+  // row did not exist yet). Registered before OpenLinkService, which resolves
+  // it while routing a link.
+  sl.registerLazySingleton<ReferralInvite>(
+    () => ReferralInvite(api: sl<SubscriptionApi>()),
   );
 
   // Share deep links (zangetsu://open?…): opens a shared title's Detail, or

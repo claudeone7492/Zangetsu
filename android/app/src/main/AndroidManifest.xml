@@ -138,6 +138,9 @@
                      Just brings the app forward; entitlement is read from the
                      server, so no route payload is trusted. -->
                 <data android:scheme="zangetsu" android:host="payment"/>
+                <!-- Referral invite: zangetsu://referral?code=… handed over by
+                     the edgesenterprise.com/join page (see OpenLinkService). -->
+                <data android:scheme="zangetsu" android:host="referral"/>
             </intent-filter>
             <!-- Keep the hostless Discord callback separate from tracker hosts. -->
             <intent-filter>
