@@ -69,6 +69,12 @@ class Environment {
   static const String paymentReturnUrl =
       'https://edgesenterprise.com/payment/return';
 
+  /// Where a referral link lands: the invite page that offers the download and
+  /// hands the code back with `zangetsu://referral?code=…`. It shares
+  /// [paymentReturnUrl]'s domain for the same reason — a link forwarded to a
+  /// stranger has to open in the regions where [siteBaseUrl] is blocked.
+  static const String referralJoinUrl = 'https://edgesenterprise.com/join';
+
   /// The callback earlier builds and un-upgraded edge functions still use.
   /// The checkout screen watches both, so app and function can be deployed in
   /// either order without a callback that no WebView recognises.
@@ -79,6 +85,7 @@ class Environment {
   static const String openLinkScheme = trackerRedirectScheme; // 'zangetsu'
   static const String openLinkHost = 'open';
   static const String pairLinkHost = 'pair';
+  static const String referralLinkHost = 'referral';
 
   // Provisioned backend ids (see docs / setup).
   static const String databaseId = 'main';

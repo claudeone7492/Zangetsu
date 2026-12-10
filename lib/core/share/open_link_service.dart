@@ -14,6 +14,8 @@ import '../repository/source_repository.dart';
 import '../ui/global_messenger.dart';
 import 'local_video_link.dart';
 import 'pair_link.dart';
+import 'referral_invite.dart';
+import 'referral_link.dart';
 import 'share_link.dart';
 
 /// Listens for incoming share links (`zangetsu://open?…`) and pairing links
@@ -22,6 +24,12 @@ import 'share_link.dart';
 /// and ignore anything they don't own.
 class OpenLinkService {
   OpenLinkService() {
+    // A code parked by an earlier launch is retried from here rather than from
+    // the paywall, so an invite that arrived with a link still lands for
+    // someone who never opens Settings.
+    appShellReady
+        .then((_) => sl<ReferralInvite>().retryPending())
+        .catchError((_) {});
     // app_links has no tvOS implementation — listening throws MissingPluginException.
     if (isAppleTv) return;
     _sub = _appLinks.uriLinkStream.listen(_onLink, onError: (_) {});
@@ -53,6 +61,14 @@ class OpenLinkService {
     // https:// link, so it can never shadow the handlers below.
     if (LocalVideoLink.matches(uri)) {
       _openLocalVideo(uri);
+      return;
+    }
+    // zangetsu://referral?code=… — a friend's invite, applied in the background
+    // and reported with a snackbar. No screen to open, so it never waits for
+    // the Navigator.
+    final referral = ReferralLink.parse(uri);
+    if (referral != null) {
+      unawaited(sl<ReferralInvite>().apply(referral));
       return;
     }
     // zangetsu://pair?code=… (TV QR) or HTTPS /pair/?code=… (web share /

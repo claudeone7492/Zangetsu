@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/di/injector.dart';
+import '../../core/share/referral_link.dart';
 import '../../core/subscription/subscription_models.dart';
 import '../../core/subscription/subscription_repository.dart';
 import '../../core/theme/app_colors.dart';
@@ -63,9 +64,12 @@ class _ReferralScreenState extends State<ReferralScreen> {
   Future<void> _share(String code) async {
     await SharePlus.instance.share(
       ShareParams(
+        subject: 'Join me on Zangetsu',
         text:
-            'Join me on Zangetsu. Use my referral code $code when you '
-            'subscribe and we both win.',
+            'Join me on Zangetsu. Install it from this link and the invite '
+            'applies on its own: ${ReferralLink.joinUrl(code)}\n\n'
+            'If it does not apply, enter ${ReferralLink.pretty(code)} in '
+            'Settings › Refer & earn.',
       ),
     );
   }
@@ -191,7 +195,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
   }
 
   Widget _codeCard(ReferralSummary summary) {
-    final display = _prettyCode(summary.code);
+    final display = ReferralLink.pretty(summary.code);
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -236,7 +240,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
               ),
               const SizedBox(width: 10),
               OutlinedButton.icon(
-                onPressed: () => _share(display),
+                onPressed: () => _share(summary.code),
                 icon: const Icon(Icons.share_rounded, size: 18),
                 label: const Text('Share'),
               ),
@@ -395,12 +399,6 @@ class _ReferralScreenState extends State<ReferralScreen> {
       style: AppText.caption.copyWith(color: AppColors.textSecondary),
     ),
   );
-
-  String _prettyCode(String raw) {
-    final clean = raw.replaceAll(RegExp(r'[^A-Za-z0-9]'), '').toUpperCase();
-    if (clean.length <= 4) return clean;
-    return '${clean.substring(0, 4)}-${clean.substring(4)}';
-  }
 }
 
 class _WithdrawalSheet extends StatefulWidget {

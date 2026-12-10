@@ -42,6 +42,14 @@
 # `public/payment/return.html` plus a `/payment/return` rewrite, or any static
 # host). The app's WebView intercepts the URL before the page loads, so the
 # document is only the external-browser fallback.
+#
+# Referral invites use the same domain for the same reason. Deploy
+# `referral-join/index.html` as `public/join.html` with a `/join` rewrite on the
+# same host; the Share button hands out
+# `https://edgesenterprise.com/join?c=<code>`, and the page offers the APK from
+# the public GitHub release, then hands the code back with
+# `zangetsu://referral?code=<code>`. The page reports its own visits through
+# `record_referral_click` (20261210_referral_link_clicks.sql).
 set -euo pipefail
 
 REF="${SUPABASE_PROJECT_REF:-lmjeickcvynwqsvustwq}"
