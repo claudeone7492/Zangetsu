@@ -1,0 +1,64 @@
+stages: [apk]
+
+# Builds the signed release APK on a Linux SaaS runner. This is the fallback
+# path: the GitHub workflow (.github/workflows/release-apk.yml) is the primary
+# one, but Actions can be unavailable on the mirror, and a release should not
+# depend on which host happens to be healthy.
+#
+# Same keystore variables, same Flutter pin and same command as the GitHub
+# workflow, so the two produce interchangeable artifacts.
+apk-release:
+  stage: apk
+  image: ubuntu:24.04
+  tags: [saas-linux-medium-amd64]
+  timeout: 1h
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_COMMIT_BRANCH == "ci/apk-release"'
+  variables:
+    FLUTTER_VERSION: "3.44.9"
+    ANDROID_SDK_ROOT: "$CI_PROJECT_DIR/.android-sdk"
+    GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
+    JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+  cache:
+    key: android-release
+    paths:
+      - .gradle/caches
+      - .gradle/wrapper
+  before_script:
+    - apt-get update -qq
+    - DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends
+        ca-certificates curl unzip xz-utils git openjdk-17-jdk-headless
+    - export PATH="/opt/flutter/bin:$PATH"
+    - test -x /opt/flutter/bin/flutter || { curl -fL --retry 3 -o /tmp/flutter.tar.xz
+        "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
+        && tar -xJf /tmp/flutter.tar.xz -C /opt; }
+    - flutter --version
+    - mkdir -p "$ANDROID_SDK_ROOT/cmdline-tools"
+    - curl -fL --retry 3 -o /tmp/cmdline-tools.zip
+        "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip"
+    - unzip -q /tmp/cmdline-tools.zip -d "$ANDROID_SDK_ROOT/cmdline-tools"
+    - mv "$ANDROID_SDK_ROOT/cmdline-tools/cmdline-tools" "$ANDROID_SDK_ROOT/cmdline-tools/latest"
+    - export PATH="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$ANDROID_SDK_ROOT/platform-tools:$PATH"
+    # Licences accepted here are what let Gradle fetch whichever platform and
+    # build-tools the pinned Flutter's compileSdk asks for.
+    - yes | sdkmanager --licenses > /dev/null || true
+    - sdkmanager --install "platform-tools" > /dev/null
+  script:
+    - test -n "$ANDROID_KEYSTORE_BASE64"
+    - printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/zangetsu-release.jks
+    - printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=%s\n'
+        "$ANDROID_KEYSTORE_PASSWORD" "$ANDROID_KEY_PASSWORD" "$ANDROID_KEY_ALIAS"
+        "$CI_PROJECT_DIR/android/zangetsu-release.jks" > android/key.properties
+    - flutter pub get
+    - flutter build apk --release
+    - VERSION=$(awk '/^version:/{split($2,v,"+"); print v[1]; exit}' pubspec.yaml)
+    - cp build/app/outputs/flutter-apk/app-release.apk "Zangetsu-${VERSION}.apk"
+    - ls -lh "Zangetsu-${VERSION}.apk"
+    - APKSIGNER=$(ls "$ANDROID_SDK_ROOT"/build-tools/*/apksigner 2>/dev/null | tail -1)
+    - if [ -n "$APKSIGNER" ]; then "$APKSIGNER" verify --print-certs "Zangetsu-${VERSION}.apk"; fi
+  artifacts:
+    name: "zangetsu-apk-$CI_COMMIT_SHORT_SHA"
+    paths:
+      - Zangetsu-*.apk
+    expire_in: 30 days
