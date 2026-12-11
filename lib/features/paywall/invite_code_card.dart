@@ -5,16 +5,15 @@ import '../../core/di/injector.dart';
 import '../../core/share/invite_clipboard.dart';
 import '../../core/share/referral_link.dart';
 import '../../core/subscription/subscription_repository.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 
 /// "Invited by" — the field an invitee applies a friend's code in.
 ///
 /// A shared link downloads the APK directly, so the code never reaches the app
 /// on its own. The link is still on the clipboard at that point, so the field
-/// starts from it: install from a friend's link and the code is already there,
-/// waiting on one tap. If the clipboard is empty, or the platform refuses the
-/// read, the field is simply empty and the code can be typed.
+/// starts from it and the code is applied on the way in: no tap, no prompt.
+/// An empty field is simply an empty field, and a code typed into it is applied
+/// when the keyboard is done.
 class InviteCodeCard extends StatefulWidget {
   const InviteCodeCard({super.key, this.onApplied});
 
@@ -28,8 +27,6 @@ class InviteCodeCard extends StatefulWidget {
 
 class _InviteCodeCardState extends State<InviteCodeCard> {
   final _codeCtrl = TextEditingController();
-  bool _busy = false;
-  bool _prefilled = false;
 
   @override
   void initState() {
@@ -46,38 +43,34 @@ class _InviteCodeCardState extends State<InviteCodeCard> {
   Future<void> _prefill() async {
     final code = await sl<InviteClipboard>().pendingCode();
     if (!mounted || code == null || _codeCtrl.text.isNotEmpty) return;
-    setState(() {
-      _codeCtrl.text = ReferralLink.pretty(code);
-      _prefilled = true;
-    });
+    _codeCtrl.text = ReferralLink.pretty(code);
+    await _apply(report: false);
   }
 
-  void _say(String message) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..clearSnackBars()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
-
-  Future<void> _apply() async {
+  /// Applies whatever is in the field. A code recovered from the link applies
+  /// silently — the person did not ask for it and does not need to be told.
+  /// A code they typed reports why it did not take.
+  Future<void> _apply({required bool report}) async {
     final raw = _codeCtrl.text.trim();
     if (raw.isEmpty) return;
-    setState(() => _busy = true);
     final result = await sl<SubscriptionApi>().applyReferralCode(raw);
     if (!mounted) return;
-    setState(() => _busy = false);
-    if (result == null) {
-      _say('Could not apply that code. Try again.');
+    if (result != null && result.ok) {
+      widget.onApplied?.call();
       return;
     }
-    if (!result.ok) {
-      _say(result.message);
-      return;
-    }
-    _codeCtrl.clear();
-    setState(() => _prefilled = false);
-    _say('Invite applied. Your friend earns when you subscribe.');
-    widget.onApplied?.call();
+    if (!report) return;
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            result == null
+                ? 'Could not apply that code. Try again.'
+                : result.message,
+          ),
+        ),
+      );
   }
 
   @override
@@ -93,38 +86,19 @@ class _InviteCodeCardState extends State<InviteCodeCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Invited by', style: AppText.title),
-          const SizedBox(height: 4),
-          Text(
-            _prefilled
-                ? 'Filled in from the link you installed from. Apply it before '
-                      'you subscribe.'
-                : 'Apply your friend\'s code before you subscribe. They earn '
-                      '25% when you do.',
-            style: AppText.caption.copyWith(color: AppColors.textTertiary),
-          ),
           const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _codeCtrl,
-                  textCapitalization: TextCapitalization.characters,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9-]')),
-                  ],
-                  decoration: const InputDecoration(
-                    hintText: 'ZANG-XXXXXX',
-                    isDense: true,
-                  ),
-                  onSubmitted: (_) => _apply(),
-                ),
-              ),
-              const SizedBox(width: 8),
-              FilledButton(
-                onPressed: _busy ? null : _apply,
-                child: const Text('Apply'),
-              ),
+          TextField(
+            controller: _codeCtrl,
+            textCapitalization: TextCapitalization.characters,
+            textInputAction: TextInputAction.done,
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9-]')),
             ],
+            decoration: const InputDecoration(
+              hintText: 'ZANG-XXXXXX',
+              isDense: true,
+            ),
+            onSubmitted: (_) => _apply(report: true),
           ),
         ],
       ),
