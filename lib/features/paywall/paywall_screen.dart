@@ -12,6 +12,7 @@ import '../../core/theme/app_text.dart';
 import 'join_plan_dialog.dart';
 import 'hosted_checkout.dart';
 import 'subscription_cubit.dart';
+import 'invite_code_card.dart';
 import '../../l10n/l10n.dart';
 
 /// Opens the subscription card as a frosted modal. Resolves true when the user
@@ -210,6 +211,10 @@ class _PaywallSheetState extends State<PaywallSheet> {
             ],
             const SizedBox(height: 4),
             _promoField(context, state, cubit),
+            if (state.referralPct == 0) ...[
+              const SizedBox(height: 10),
+              InviteCodeCard(onApplied: cubit.load),
+            ],
             _joinPlanLink(context, cubit),
             const SizedBox(height: 16),
             _summary(state),

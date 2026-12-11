@@ -1,11 +1,7 @@
-import 'dart:async';
-
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import '../hive/safe_box.dart';
-import '../ui/global_messenger.dart';
 import 'referral_invite.dart';
 import 'referral_link.dart';
 
@@ -42,37 +38,38 @@ class HivePromptedCodeStore implements PromptedCodeStore {
 /// channel left: read it once, ask once, and the person who shared it keeps
 /// the referral they earned instead of losing it to the install.
 ///
-/// Offered at most once per code, and never while another invite is already
+/// Returned at most once per code, and never while another invite is already
 /// parked and waiting to be applied.
 class InviteClipboard {
   InviteClipboard({
     required ReferralInvite invite,
     Future<String?> Function()? readClipboard,
     PromptedCodeStore? store,
-    Future<bool> Function(String code)? confirm,
   }) : _invite = invite,
        _readClipboard = readClipboard ?? _systemClipboard,
-       _store = store ?? HivePromptedCodeStore(),
-       _confirm = confirm ?? _askToApply;
+       _store = store ?? HivePromptedCodeStore();
 
   final ReferralInvite _invite;
   final Future<String?> Function() _readClipboard;
   final PromptedCodeStore _store;
-  final Future<bool> Function(String code) _confirm;
 
-  /// Offers the invite sitting on the clipboard, if there is one worth
-  /// offering. Silent otherwise — most launches have no invite on the board.
-  Future<void> offer() async {
+  /// The invite code on the clipboard, for the "Invited by" field to start
+  /// from, or null when there is nothing to offer.
+  ///
+  /// Reading it once and remembering it keeps the field from refilling itself
+  /// after someone has cleared it on purpose.
+  Future<String?> pendingCode() async {
     try {
-      if (await _invite.hasPending()) return;
+      if (await _invite.hasPending()) return null;
       final code = extract(await _readClipboard());
-      if (code == null) return;
-      if (await _store.read() == code) return;
+      if (code == null) return null;
+      if (await _store.read() == code) return null;
       await _store.write(code);
-      if (await _confirm(code)) await _invite.apply(code);
+      return code;
     } catch (_) {
       // A clipboard the platform refuses to read, or a store that will not
-      // open, costs an invite — not the launch.
+      // open, costs the prefill — not the screen.
+      return null;
     }
   }
 
@@ -118,28 +115,4 @@ class InviteClipboard {
     }
   }
 
-  static Future<bool> _askToApply(String code) async {
-    final context = rootNavigatorKey.currentContext;
-    if (context == null) return false;
-    final answer = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('You were invited'),
-        content: Text(
-          'Apply invite ${ReferralLink.pretty(code)} to this account?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Not now'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Apply'),
-          ),
-        ],
-      ),
-    );
-    return answer ?? false;
-  }
 }

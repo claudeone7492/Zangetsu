@@ -8,6 +8,7 @@ import '../../core/subscription/subscription_models.dart';
 import '../../core/subscription/subscription_repository.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
+import 'invite_code_card.dart';
 
 /// Refer & earn: the device's share code, the people it referred, the credit
 /// they have earned, and the cash-out flow.
@@ -21,9 +22,7 @@ class ReferralScreen extends StatefulWidget {
 class _ReferralScreenState extends State<ReferralScreen> {
   SubscriptionApi get _api => sl<SubscriptionApi>();
 
-  final _codeCtrl = TextEditingController();
   bool _loading = true;
-  bool _busy = false;
   ReferralSummary? _summary;
   String? _error;
 
@@ -31,12 +30,6 @@ class _ReferralScreenState extends State<ReferralScreen> {
   void initState() {
     super.initState();
     _load();
-  }
-
-  @override
-  void dispose() {
-    _codeCtrl.dispose();
-    super.dispose();
   }
 
   Future<void> _load() async {
@@ -72,26 +65,6 @@ class _ReferralScreenState extends State<ReferralScreen> {
             'Settings › Refer & earn.',
       ),
     );
-  }
-
-  Future<void> _applyCode() async {
-    final code = _codeCtrl.text.trim();
-    if (code.isEmpty) return;
-    setState(() => _busy = true);
-    final result = await _api.applyReferralCode(code);
-    if (!mounted) return;
-    setState(() => _busy = false);
-    if (result == null) {
-      _say('Could not apply that code. Try again.');
-      return;
-    }
-    if (!result.ok) {
-      _say(result.message);
-      return;
-    }
-    _codeCtrl.clear();
-    _say('Referral code applied. Your friend earns when you subscribe.');
-    await _load();
   }
 
   Future<void> _withdraw(ReferralSummary summary) async {
@@ -142,7 +115,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
                   if (_error != null) _notice(_error!),
                   if (_summary != null) ..._body(_summary!),
                   const SizedBox(height: 24),
-                  _applyCard(),
+                  InviteCodeCard(onApplied: _load),
                 ],
               ),
             ),
@@ -278,54 +251,10 @@ class _ReferralScreenState extends State<ReferralScreen> {
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
-              onPressed: _busy ? null : () => _withdraw(summary),
+              onPressed: () => _withdraw(summary),
               icon: const Icon(Icons.account_balance_outlined, size: 18),
               label: const Text('Withdraw to bank'),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _applyCard() {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Got a friend\'s code?', style: AppText.title),
-          const SizedBox(height: 4),
-          Text(
-            'Apply it before you subscribe. Your friend earns 25% when you '
-            'subscribe.',
-            style: AppText.caption.copyWith(color: AppColors.textTertiary),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _codeCtrl,
-                  textCapitalization: TextCapitalization.characters,
-                  decoration: const InputDecoration(
-                    hintText: 'ZANG-XXXXXX',
-                    isDense: true,
-                  ),
-                  onSubmitted: (_) => _applyCode(),
-                ),
-              ),
-              const SizedBox(width: 8),
-              FilledButton(
-                onPressed: _busy ? null : _applyCode,
-                child: const Text('Apply'),
-              ),
-            ],
           ),
         ],
       ),

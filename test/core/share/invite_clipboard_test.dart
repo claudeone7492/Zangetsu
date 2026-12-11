@@ -1,7 +1,7 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:watch_app/core/share/invite_clipboard.dart';
 import 'package:watch_app/core/share/referral_invite.dart';
-import 'package:watch_app/core/subscription/subscription_models.dart';
 
 import '../../support/fake_subscription_api.dart';
 
@@ -78,79 +78,65 @@ void main() {
     });
   });
 
-  group('offer', () {
+  group('pendingCode', () {
     late FakeSubscriptionApi api;
     late _MemoryStore pending;
     late _MemoryPrompted prompted;
     late ReferralInvite invite;
     late List<String> clipboard;
-    late List<String> asked;
 
     setUp(() {
       api = FakeSubscriptionApi();
       pending = _MemoryStore();
       prompted = _MemoryPrompted();
       clipboard = [];
-      asked = [];
       invite = ReferralInvite(api: api, store: pending, notify: (_) {});
     });
 
-    InviteClipboard build({required bool answer}) => InviteClipboard(
+    InviteClipboard build() => InviteClipboard(
       invite: invite,
       readClipboard: () async => clipboard.isEmpty ? null : clipboard.single,
       store: prompted,
-      confirm: (code) async {
-        asked.add(code);
-        return answer;
-      },
     );
 
-    test('applies the code it found when the person agrees', () async {
-      api.referralResult = const ReferralResult(ok: true);
+    test('returns the code on the clipboard for the field to start from',
+        () async {
       clipboard.add('https://edgesenterprise.com/join?c=ZANG-ABC123');
 
-      await build(answer: true).offer();
-
-      expect(api.lastReferralCode, 'ZANGABC123');
-      expect(pending.code, isNull);
+      expect(await build().pendingCode(), 'ZANGABC123');
     });
 
-    test('does not apply it when the person declines', () async {
+    test('returns it once, so a field cleared on purpose stays cleared',
+        () async {
       clipboard.add('https://edgesenterprise.com/join?c=ZANG-ABC123');
 
-      await build(answer: false).offer();
-
-      expect(api.lastReferralCode, isNull);
-    });
-
-    test('asks once per code, not on every launch', () async {
-      clipboard.add('https://edgesenterprise.com/join?c=ZANG-ABC123');
-      await build(answer: false).offer();
-      await build(answer: false).offer();
-
-      expect(asked, ['ZANGABC123']);
-      expect(prompted.code, 'ZANGABC123');
+      expect(await build().pendingCode(), 'ZANGABC123');
+      expect(await build().pendingCode(), isNull);
     });
 
     test('stays quiet while another invite is already parked', () async {
       pending.code = 'ZANGPENDING';
       clipboard.add('https://edgesenterprise.com/join?c=ZANG-ABC123');
 
-      await build(answer: true).offer();
-
-      expect(asked, isEmpty);
+      expect(await build().pendingCode(), isNull);
       expect(prompted.code, isNull);
-      expect(api.lastReferralCode, isNull);
     });
 
-    test('does nothing when the clipboard holds no invite', () async {
+    test('returns nothing when the clipboard holds no invite', () async {
       clipboard.add('just some text');
 
-      await build(answer: true).offer();
-
-      expect(asked, isEmpty);
+      expect(await build().pendingCode(), isNull);
       expect(prompted.code, isNull);
-      expect(api.lastReferralCode, isNull);
+    });
+
+    test('survives a clipboard the platform refuses to read', () async {
+      final clipboardService = InviteClipboard(
+        invite: invite,
+        readClipboard: () async => throw PlatformException(code: 'denied'),
+        store: prompted,
+      );
+
+      expect(await clipboardService.pendingCode(), isNull);
     });
   });
 }
