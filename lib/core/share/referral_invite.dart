@@ -73,6 +73,9 @@ class ReferralInvite {
     if (code != null) await _apply(code, announce: false);
   }
 
+  /// Whether an invite is already parked and waiting to be applied.
+  Future<bool> hasPending() async => await _read() != null;
+
   Future<ReferralResult?> _apply(String code, {required bool announce}) async {
     ReferralResult? result;
     try {

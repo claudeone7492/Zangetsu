@@ -86,6 +86,7 @@ import '../provider/cloudstream_provider.dart';
 import '../provider/provider_downloader.dart';
 import '../provider/provider_manager.dart';
 import '../share/open_link_service.dart';
+import '../share/invite_clipboard.dart';
 import '../share/referral_invite.dart';
 import '../provider/bundled_pack.dart';
 import '../provider/provider_registry.dart';
@@ -809,6 +810,12 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
   // it while routing a link.
   sl.registerLazySingleton<ReferralInvite>(
     () => ReferralInvite(api: sl<SubscriptionApi>()),
+  );
+
+  // The invite a link carried, recovered from the clipboard: the link is the
+  // download now, so the code never reaches the app any other way.
+  sl.registerLazySingleton<InviteClipboard>(
+    () => InviteClipboard(invite: sl<ReferralInvite>()),
   );
 
   // Share deep links (zangetsu://open?…): opens a shared title's Detail, or

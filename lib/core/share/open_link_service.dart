@@ -14,6 +14,7 @@ import '../repository/source_repository.dart';
 import '../ui/global_messenger.dart';
 import 'local_video_link.dart';
 import 'pair_link.dart';
+import 'invite_clipboard.dart';
 import 'referral_invite.dart';
 import 'referral_link.dart';
 import 'share_link.dart';
@@ -28,7 +29,13 @@ class OpenLinkService {
     // the paywall, so an invite that arrived with a link still lands for
     // someone who never opens Settings.
     appShellReady
-        .then((_) => sl<ReferralInvite>().retryPending())
+        .then((_) async {
+          await sl<ReferralInvite>().retryPending();
+          // An invite that arrived as a download leaves the link on the
+          // clipboard and nothing else; offering it here is the only way the
+          // code reaches the app.
+          await sl<InviteClipboard>().offer();
+        })
         .catchError((_) {});
     // app_links has no tvOS implementation — listening throws MissingPluginException.
     if (isAppleTv) return;
