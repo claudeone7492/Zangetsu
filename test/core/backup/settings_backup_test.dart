@@ -194,6 +194,10 @@ void _driftGuard() {
       'lnreader_defaults': 'per-device auto-install marker',
       'mangayomi_defaults': 'per-device auto-install marker',
       'mihon_defaults': 'per-device auto-install marker',
+      // A referral code parked until it can be applied. It belongs to the
+      // account this install signed into; carrying it to another device would
+      // redeem the friend's one-time code against the wrong account.
+      'referral_invite': 'pending one-time invite code',
     };
 
     test('every settings box is either backed up or explicitly excluded', () {
