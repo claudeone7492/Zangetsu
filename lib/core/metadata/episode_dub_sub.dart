@@ -56,7 +56,12 @@ class EpisodeDubSub {
     final order = <String>[];
     for (final episode in episodes) {
       final base = baseName(episode.title).toLowerCase();
-      final key = '${episode.number ?? ''}|$base';
+      // Season is part of the identity: a series restarts at episode 1 every
+      // season and plenty of sources name every one of them "Episode 1", so
+      // number+name alone folded season 5's opener into season 1's row and
+      // dropped its URL — the list looked complete while pointing at the wrong
+      // episodes.
+      final key = '${episodeSeasonNumber(episode)}|${episode.number ?? ''}|$base';
       if (!groups.containsKey(key)) order.add(key);
       groups.putIfAbsent(key, () => []).add(episode);
     }
@@ -84,7 +89,10 @@ class EpisodeDubSub {
         ),
       );
     }
-    out.sort((a, b) => (a.number ?? 0).compareTo(b.number ?? 0));
+    out.sort((a, b) {
+      final season = episodeSeasonNumber(a).compareTo(episodeSeasonNumber(b));
+      return season != 0 ? season : (a.number ?? 0).compareTo(b.number ?? 0);
+    });
     return out;
   }
 }

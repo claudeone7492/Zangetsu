@@ -77,18 +77,43 @@ List<Episode> carryEpisodeDisplayMeta(
   List<Episode> next,
 ) {
   if (previous == null || previous.isEmpty || next.isEmpty) return next;
-  final byNum = <int, Episode>{
-    for (final e in previous)
-      if (episodeNumberInt(e) != null) episodeNumberInt(e)!: e,
-  };
+  // Every row is kept per number, not just the last one. A series restarts its
+  // numbering each season, so "episode 1" names six different rows; collapsing
+  // them to one and picking whichever came last stamped season 5's name,
+  // thumbnail and SEASON onto season 1's episode — the list looked right and
+  // played something else.
+  final byNum = <int, List<Episode>>{};
+  for (final e in previous) {
+    final n = episodeNumberInt(e);
+    if (n != null) (byNum[n] ??= <Episode>[]).add(e);
+  }
   if (byNum.isEmpty) return next;
+
+  // The row in [previous] that describes [e], or null when that cannot be
+  // answered without guessing.
+  Episode? matchFor(Episode e, int number) {
+    final candidates = byNum[number];
+    if (candidates == null || candidates.isEmpty) return null;
+    final season = e.season;
+    if (season != null) {
+      for (final c in candidates) {
+        if (c.season == season) return c;
+      }
+      // Only a row with no season of its own may stand in for a known season.
+      return candidates.length == 1 && candidates.single.season == null
+          ? candidates.single
+          : null;
+    }
+    // Unknown season: a single candidate is safe, several are a guess.
+    return candidates.length == 1 ? candidates.single : null;
+  }
 
   var changed = false;
   final out = <Episode>[
     for (final e in next)
       () {
         final n = episodeNumberInt(e);
-        final prev = n == null ? null : byNum[n];
+        final prev = n == null ? null : matchFor(e, n);
         if (prev == null) return e;
         final keepTitle = isGenericEpisodeTitle(e.title, n) &&
             !isGenericEpisodeTitle(prev.title, n);
