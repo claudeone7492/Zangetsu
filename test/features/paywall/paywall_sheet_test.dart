@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:watch_app/core/subscription/geo_pricing.dart';
@@ -7,10 +8,19 @@ import 'package:watch_app/features/paywall/paywall_screen.dart';
 import 'package:watch_app/features/paywall/subscription_cubit.dart';
 
 import '../../support/fake_subscription_api.dart';
+import '../../support/invite_clipboard_stub.dart';
 
 /// The gate must read as an invitation, not a system state: a locked viewer
 /// should see a warm pitch, what they get, and the promo discount they hold.
 void main() {
+  // reset() is asynchronous: the registrations are cleared in a later
+  // microtask, so awaiting it is what keeps the stub from being wiped.
+  setUp(() async {
+    await GetIt.instance.reset();
+    registerInviteClipboardStub();
+  });
+  tearDown(GetIt.instance.reset);
+
   Widget host(SubscriptionCubit cubit, {String? reason}) => MaterialApp(
     home: Scaffold(
       body: BlocProvider.value(

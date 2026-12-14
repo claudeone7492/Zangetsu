@@ -7,6 +7,7 @@ import 'package:watch_app/core/subscription/subscription_repository.dart';
 import 'package:watch_app/features/paywall/subscription_gate.dart';
 
 import '../../support/fake_subscription_api.dart';
+import '../../support/invite_clipboard_stub.dart';
 
 /// The gate is what keeps Home and the profile picker hidden until the device
 /// is entitled, so these tests pin its decisions: allow an entitled device,
@@ -15,8 +16,9 @@ import '../../support/fake_subscription_api.dart';
 void main() {
   final sl = GetIt.instance;
 
-  setUp(() {
-    sl.reset();
+  setUp(() async {
+    await sl.reset();
+    registerInviteClipboardStub();
     EntitlementCache.debugSet(null);
   });
   tearDown(() {
