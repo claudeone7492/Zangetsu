@@ -190,8 +190,9 @@ dependencies:
   flutter_timezone: ^5.1.1
   timezone: ^0.9.4
   currency_converter: ^3.0.0
-dev_dependencies:
+  # Used by the YouTube source's innertube calls (search JSON), not only tests.
   http: ^1.6.0
+dev_dependencies:
   video_player_platform_interface: ^6.9.0
   flutter_test:
     sdk: flutter

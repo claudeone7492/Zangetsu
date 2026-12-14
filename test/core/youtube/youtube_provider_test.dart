@@ -11,11 +11,15 @@ import 'package:watch_app/core/youtube/youtube_provider.dart';
 class _FakeGateway implements YoutubeGateway {
   _FakeGateway({
     List<YoutubeVideoInfo>? hits,
+    this.byQuery = const {},
+    this.failingQueries = const {},
     this.videoInfo,
     this.streams = const [],
   }) : hits = hits ?? const [];
 
   final List<YoutubeVideoInfo> hits;
+  final Map<String, List<YoutubeVideoInfo>> byQuery;
+  final Set<String> failingQueries;
   final YoutubeVideoInfo? videoInfo;
   final List<YoutubeRendition> streams;
 
@@ -27,6 +31,11 @@ class _FakeGateway implements YoutubeGateway {
   @override
   Future<List<YoutubeVideoInfo>> search(String query, {int page = 1}) async {
     searchCalls.add((query: query, page: page));
+    if (failingQueries.contains(query)) {
+      throw StateError('query failed: $query');
+    }
+    final own = byQuery[query];
+    if (own != null) return page == 1 ? own : const [];
     return page == 1 ? hits : const [];
   }
 
@@ -196,6 +205,83 @@ void main() {
       final provider = YoutubeProvider(gateway: _FakeGateway());
 
       expect(await provider.getVideoSources('rs:123'), isEmpty);
+    });
+  });
+
+  group('home', () {
+    YoutubeVideoInfo video(String id) => YoutubeVideoInfo(
+      id: id,
+      title: 'Video $id',
+      author: 'Channel $id',
+      thumbnail: 'https://i.ytimg.com/vi/$id/hqdefault.jpg',
+    );
+
+    test('one row per topic, in declared order', () async {
+      final topics = YoutubeProvider.homeTopics;
+      final gateway = _FakeGateway(
+        byQuery: {
+          for (final t in topics)
+            t.query: [video('${t.title}1'), video('${t.title}2')],
+        },
+      );
+      final rows = await YoutubeProvider(gateway: gateway).getHome();
+
+      expect(rows, isNotNull);
+      expect(
+        rows!.map((r) => r.title).toList(),
+        topics.map((t) => t.title).toList(),
+      );
+      expect(rows.every((r) => r.items.length == 2), isTrue);
+      expect(rows.first.items.first.url, 'yt:Movies1');
+    });
+
+    test('a topic that fails drops only its own row', () async {
+      final topics = YoutubeProvider.homeTopics;
+      final gateway = _FakeGateway(
+        byQuery: {
+          for (final t in topics) t.query: [video('${t.title}1')],
+        },
+        failingQueries: {topics[1].query},
+      );
+      final rows = await YoutubeProvider(gateway: gateway).getHome();
+
+      expect(rows, isNotNull);
+      expect(rows!.map((r) => r.title), isNot(contains(topics[1].title)));
+      expect(rows, hasLength(topics.length - 1));
+    });
+
+    test('rows are capped so one topic cannot flood the page', () async {
+      final topics = YoutubeProvider.homeTopics;
+      final gateway = _FakeGateway(
+        byQuery: {
+          for (final t in topics)
+            t.query: [for (var i = 0; i < 20; i++) video('${t.title}$i')],
+        },
+      );
+      final rows = await YoutubeProvider(gateway: gateway).getHome();
+
+      expect(rows!.first.items, hasLength(12));
+    });
+
+    test('nothing anywhere means no rows, not empty rows', () async {
+      final rows = await YoutubeProvider(gateway: _FakeGateway()).getHome();
+
+      expect(rows, isNull);
+    });
+
+    test('popular stands in with the first topic', () async {
+      final gateway = _FakeGateway(
+        byQuery: {
+          YoutubeProvider.homeTopics.first.query: [video('a')],
+        },
+      );
+      final items = await YoutubeProvider(gateway: gateway).popular();
+
+      expect(
+        gateway.searchCalls.single.query,
+        YoutubeProvider.homeTopics.first.query,
+      );
+      expect(items.single.url, 'yt:a');
     });
   });
 
