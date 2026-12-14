@@ -20,6 +20,24 @@ String stripGenericEpisodePrefix(String title, int n) {
   return t.substring(m.end).trim();
 }
 
+/// Index of the episode numbered [number] in [eps], or -1 when none — or
+/// several — match.
+///
+/// A show that restarts numbering each season has six episodes numbered 1, and
+/// the first one is not a safe stand-in for "the episode I was watching": it
+/// opens the wrong season. Callers with only a number (old history records,
+/// watch-together rooms) skip the jump instead of guessing.
+int indexOfUniqueEpisodeNumber(List<Episode> eps, double? number) {
+  if (number == null) return -1;
+  var found = -1;
+  for (var i = 0; i < eps.length; i++) {
+    if (eps[i].number != number) continue;
+    if (found >= 0) return -1;
+    found = i;
+  }
+  return found;
+}
+
 int? episodeNumberInt(Episode ep) {
   final n = ep.number;
   if (n == null || n != n.roundToDouble()) return null;

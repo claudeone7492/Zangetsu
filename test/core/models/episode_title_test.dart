@@ -129,4 +129,34 @@ void main() {
       expect(out.single.title, 'The Bridge to Peace');
     });
   });
+
+  group('indexOfUniqueEpisodeNumber', () {
+    Episode ep(int season, int n) => Episode(
+      id: 'S${season}E$n',
+      title: 'Episode $n',
+      number: n.toDouble(),
+      url: 'src://$season/$n',
+      season: season,
+    );
+
+    test('finds the only episode with that number', () {
+      final eps = [ep(2, 3), ep(2, 4), ep(2, 5)];
+      expect(indexOfUniqueEpisodeNumber(eps, 4), 1);
+    });
+
+    test('refuses to pick between seasons that restart numbering', () {
+      final eps = [
+        for (var s = 1; s <= 6; s++)
+          for (var n = 1; n <= 10; n++) ep(s, n),
+      ];
+      expect(indexOfUniqueEpisodeNumber(eps, 1), -1);
+      expect(indexOfUniqueEpisodeNumber(eps, 2), -1);
+    });
+
+    test('no number and no match both give -1', () {
+      final eps = [ep(1, 1), ep(1, 2)];
+      expect(indexOfUniqueEpisodeNumber(eps, null), -1);
+      expect(indexOfUniqueEpisodeNumber(eps, 9), -1);
+    });
+  });
 }

@@ -1329,7 +1329,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       if (widget.resumeEpisodeId != null) {
         var i = eps.indexWhere((e) => e.id == widget.resumeEpisodeId);
         if (i < 0 && widget.resumeEpisodeNumber != null) {
-          i = eps.indexWhere((e) => e.number == widget.resumeEpisodeNumber);
+          i = indexOfUniqueEpisodeNumber(eps, widget.resumeEpisodeNumber);
         }
         if (i >= 0) idx = i;
       }
@@ -1486,7 +1486,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       if (widget.resumeEpisodeId != null) {
         var i = eps.indexWhere((e) => e.id == widget.resumeEpisodeId);
         if (i < 0 && widget.resumeEpisodeNumber != null) {
-          i = eps.indexWhere((e) => e.number == widget.resumeEpisodeNumber);
+          i = indexOfUniqueEpisodeNumber(eps, widget.resumeEpisodeNumber);
         }
         if (i >= 0) idx = i;
       }
@@ -1710,7 +1710,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
         // scope for v1 — if no episode matches the room state, do nothing.
         var i = _c.episodes.indexWhere((e) => e.id == r.episodeId);
         if (i < 0 && r.episodeNumber != null) {
-          i = _c.episodes.indexWhere((e) => e.number == r.episodeNumber);
+          i = indexOfUniqueEpisodeNumber(_c.episodes, r.episodeNumber);
         }
         if (i >= 0 && i != _c.state.currentIndex) {
           _c.openEpisode(i, fromRoom: true);
@@ -1789,7 +1789,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       if (widget.resumeEpisodeId != null) {
         var i = eps.indexWhere((e) => e.id == widget.resumeEpisodeId);
         if (i < 0 && widget.resumeEpisodeNumber != null) {
-          i = eps.indexWhere((e) => e.number == widget.resumeEpisodeNumber);
+          i = indexOfUniqueEpisodeNumber(eps, widget.resumeEpisodeNumber);
         }
         if (i >= 0) idx = i;
       }

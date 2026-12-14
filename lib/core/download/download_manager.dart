@@ -433,8 +433,20 @@ class DownloadManager extends ChangeNotifier {
     return out;
   }
 
-  DownloadRecord? recordFor(String sourceId, String showId, String episodeId) =>
-      _records[_idFor(sourceId, showId, episodeId)];
+  DownloadRecord? recordFor(String sourceId, String showId, String episodeId) {
+    final exact = _records[_idFor(sourceId, showId, episodeId)];
+    if (exact != null) return exact;
+    // The id had to be disambiguated because another episode of this show
+    // claims the same source id (see [episodeRecordId]); callers only have the
+    // id, so fall back to the record that carries it.
+    DownloadRecord? newest;
+    for (final r in _records.values) {
+      if (r.sourceId != sourceId || r.showId != showId) continue;
+      if (r.episodeId != episodeId) continue;
+      if (newest == null || r.createdAt > newest.createdAt) newest = r;
+    }
+    return newest;
+  }
 
   /// Finished download for this episode, even when today's title page differs
   /// from the one it was saved from (source page then, metadata page now —
@@ -452,26 +464,51 @@ class DownloadManager extends ChangeNotifier {
   }) async {
     final exact = recordFor(sourceId, showId, episodeId);
     if (exact != null && await filePresent(exact)) return exact;
-    final candidates = <DownloadRecord>[];
-    for (final r in _records.values) {
-      if (r.status != DownloadStatus.done) continue;
-      if (episodeUrl != null &&
-          episodeUrl.isNotEmpty &&
-          r.episodeUrl == episodeUrl) {
-        candidates.insert(0, r);
-        continue;
-      }
-      if (malId != null &&
-          r.malId == malId &&
-          episodeNumber != null &&
-          r.episodeNumber == episodeNumber) {
-        candidates.add(r);
-      }
-    }
+    final candidates = finishedCandidates(
+      records: _records.values,
+      episodeUrl: episodeUrl,
+      malId: malId,
+      episodeNumber: episodeNumber,
+    );
     for (final r in candidates) {
       if (await filePresent(r)) return r;
     }
     return null;
+  }
+
+  /// Finished records that could be this episode, best first: the same url
+  /// (identical url = identical file), then an unambiguous MAL id + number.
+  ///
+  /// Several seasons restart at episode 1 and a MAL id covers the whole show,
+  /// so that pair alone cannot tell them apart. When the matching records
+  /// disagree about the season the pair is dropped: offering season 5's file
+  /// for season 1's episode is worse than streaming it.
+  @visibleForTesting
+  static List<DownloadRecord> finishedCandidates({
+    required Iterable<DownloadRecord> records,
+    String? episodeUrl,
+    int? malId,
+    double? episodeNumber,
+  }) {
+    final done = [
+      for (final r in records)
+        if (r.status == DownloadStatus.done) r,
+    ];
+    final byUrl = <DownloadRecord>[
+      if (episodeUrl != null && episodeUrl.isNotEmpty)
+        for (final r in done)
+          if (r.episodeUrl == episodeUrl) r,
+    ];
+    final byNumber = <DownloadRecord>[
+      if (malId != null && episodeNumber != null)
+        for (final r in done)
+          if (r.malId == malId && r.episodeNumber == episodeNumber) r,
+    ];
+    final seasons = {for (final r in byNumber) r.episodeSeason};
+    return [
+      ...byUrl,
+      if (byNumber.isNotEmpty && seasons.length <= 1) ...byNumber,
+    ];
   }
 
   /// True when a finished record's file is still on disk and playable.
@@ -523,7 +560,12 @@ class DownloadManager extends ChangeNotifier {
       });
     final pending = <DownloadRecord>[];
     for (final ep in ordered) {
-      final id = _idFor(sourceId, showId, ep.id);
+      final id = episodeRecordId(
+        sourceId: sourceId,
+        showId: showId,
+        ep: ep,
+        records: _records,
+      );
       final existing = _records[id];
       // Skip ones already done or in flight.
       if (existing != null &&
@@ -584,12 +626,18 @@ class DownloadManager extends ChangeNotifier {
     // in memory it was lost if the app died mid re-download, stranding the old
     // file for good. A previous supersededPath wins if this record never got a
     // file of its own (a re-download that failed, then was retried).
-    final replacing = _records[_idFor(sourceId, showId, episode.id)];
+    final recordId = episodeRecordId(
+      sourceId: sourceId,
+      showId: showId,
+      ep: episode,
+      records: _records,
+    );
+    final replacing = _records[recordId];
     final outgoing = (replacing?.filePath?.isNotEmpty ?? false)
         ? replacing!.filePath
         : replacing?.supersededPath;
     final rec = DownloadRecord(
-      id: _idFor(sourceId, showId, episode.id),
+      id: recordId,
       sourceId: sourceId,
       showId: showId,
       showTitle: showTitle,
@@ -2015,6 +2063,56 @@ class DownloadManager extends ChangeNotifier {
   /// another and the second download gets skipped.
   String _idFor(String sourceId, String showId, String episodeId) =>
       _safe('${sourceId}_${showId}_$episodeId');
+
+  /// The key [ep] is stored under.
+  ///
+  /// Normally the source's own episode id, which is what every existing record
+  /// uses and what the UI looks records up by. The exception is a provider that
+  /// numbers episodes without a season: it hands out the same id (CloudStream
+  /// makes it `S0E1`) for every season's opener, so the second download
+  /// silently replaced the first record — the library showed one file, and it
+  /// played the wrong season. When the plain key is already held by a different
+  /// episode the key carries the season and number instead, and an episode
+  /// stored that way keeps it, so a re-download still updates its own record.
+  @visibleForTesting
+  static String episodeRecordId({
+    required String sourceId,
+    required String showId,
+    required Episode ep,
+    required Map<String, DownloadRecord> records,
+  }) {
+    final plain = _safe('${sourceId}_${showId}_${ep.id}');
+    if (_fits(plain, ep, records)) return plain;
+    final qualified = _safe(
+      '${sourceId}_${showId}_${ep.id}#s${ep.season ?? 0}e${ep.number ?? 0}',
+    );
+    if (_fits(qualified, ep, records)) return qualified;
+    return _safe('${sourceId}_${showId}_${ep.id}#${_stableHash(ep.url)}');
+  }
+
+  static bool _fits(
+    String id,
+    Episode ep,
+    Map<String, DownloadRecord> records,
+  ) {
+    final rec = records[id];
+    return rec == null || sameEpisode(rec, ep);
+  }
+
+  /// Whether [rec] is the download of [ep]. The url names the video; the id is
+  /// the fallback for sources that hand out no url.
+  static bool sameEpisode(DownloadRecord rec, Episode ep) => ep.url.isNotEmpty
+      ? rec.episodeUrl == ep.url
+      : rec.episodeId == ep.id && rec.episodeNumber == ep.number;
+
+  /// FNV-1a: `hashCode` is not stable across runs, and record keys are stored.
+  static String _stableHash(String s) {
+    var h = 0x811c9dc5;
+    for (final unit in s.codeUnits) {
+      h = ((h ^ unit) * 0x01000193) & 0xffffffff;
+    }
+    return h.toRadixString(16);
+  }
 
   static String _safe(String s) =>
       s.replaceAll(RegExp(r'[^A-Za-z0-9_.-]'), '_');
