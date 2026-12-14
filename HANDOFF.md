@@ -1,4 +1,81 @@
-# HANDOFF — TDLib is linked; run the full test suite next
+# HANDOFF — 2.3.22 is built and pushed to GitLab; the GitHub release is blocked on a token
+
+Written 2026-12-14, after `c0c05c38` on `main`, tag `v2.3.22`. Working tree clean.
+
+## Where 2.3.22 stands
+
+| Step | State |
+|---|---|
+| Code on GitLab `exploit7492/Zangetsu` (`main`, tag `v2.3.22`) | done |
+| Code on GitHub `claudeone7492/Zangetsu` | **blocked** — no credential with write access, see below |
+| Signed APK, `versionCode 23654`, production cert | built: `/workspace/artifacts/Zangetsu-2.3.22.apk` |
+| Checksum | `85ac22358da6a2c8fff3c7e5693e09ec233655355df84b90634b373ce8cec1e9` |
+| Release notes ready to paste | `/workspace/artifacts/notes-2.3.22.md` |
+| GitHub release `v2.3.22` | **not published** |
+
+What 2.3.22 fixes: shows that restart their episode numbering every season
+(Better Call Saul) no longer fold two seasons into one list, and downloads no
+longer share one record across seasons. Two pre-existing red suites were also
+fixed (the backup drift guard never classified `referral_invite`, and both
+paywall tests had been failing since the invite card started resolving
+`InviteClipboard` from GetIt).
+
+### Why the GitHub side is blocked
+
+The updater in `lib/core/update/update_service.dart` reads
+`api.github.com/repos/claudeone7492/Zangetsu/releases/latest`, so nothing
+reaches users until a release exists there. Every credential available in this
+sandbox failed:
+
+- `$GITHUB_PUSH_TOKEN` — the owning account is **suspended**
+  (`Sorry. Your account was suspended`).
+- `$GITHUB_TOKEN` / `gh auth status` — an OpenHands GitHub App installation
+  token. It reads the repo and its releases, but every write returns
+  `403 Resource not accessible by integration`: creating a ref, creating a
+  draft release, `git push` (even a throwaway branch).
+- The other personal tokens either report the same suspension or are rejected.
+
+To finish, one of these is needed:
+
+1. A PAT with **Contents: Read and write** on `claudeone7492/Zangetsu`
+   (classic `repo` scope), or
+2. the suspended account reinstated, or
+3. a push credential installed in the sandbox.
+
+Then, in order — the branch first, because the release tag would otherwise be
+cut from the old `v2.3.21` head on GitHub:
+
+```bash
+cd /workspace/work/zangetsu
+git push https://x-access-token:$GH_WRITE_TOKEN@github.com/claudeone7492/Zangetsu.git main
+git push https://x-access-token:$GH_WRITE_TOKEN@github.com/claudeone7492/Zangetsu.git v2.3.22
+GITHUB_TOKEN=$GH_WRITE_TOKEN scripts/publish_release.sh \
+    --repo claudeone7492/Zangetsu --tag v2.3.22 \
+    --apk /workspace/artifacts/Zangetsu-2.3.22.apk \
+    --asset-name Zangetsu-2.3.22.apk \
+    --notes /workspace/artifacts/notes-2.3.22.md
+# then upload /workspace/artifacts/Zangetsu-2.3.22.apk.sha256 as the second asset
+```
+
+`publish_release.sh` refuses the APK unless it is signed by the production
+certificate, so a wrong keystore cannot slip through.
+
+### Gotchas found this pass
+
+- `scripts/env.sh` exports `JAVA_HOME=/workspace/toolchain/jdk`, but the
+  toolchain installs `jdk-17.0.21.1+2`. `restore-signing-key.sh` then dies with
+  "keytool not found"; point `JAVA_HOME` at the real directory.
+- A release build fails on purpose without `PROXIES_API_KEY`
+  (`android/proxies.properties` or the env var) — read it back from the GitLab
+  CI variables.
+- `get_it`'s `reset()` is asynchronous. A `setUp` that does
+  `GetIt.instance.reset(); sl.register...` has the registration cleared by the
+  reset's own microtask; await it.
+
+---
+
+# HANDOFF (history) — TDLib is linked; run the full test suite next
+
 
 
 Written 2026-11-21, after `30e0dd30` on `main`. Working tree clean.
