@@ -443,6 +443,13 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
   /// Searches every selected source concurrently and emits each source's
   /// results as soon as they arrive (fast sources show first; one slow/broken
   /// source never blocks the rest).
+  ///
+  /// In single-source mode the active source is asked FIRST, and if it comes
+  /// back with nothing the run widens to the rest of the mode's sources. The
+  /// one-source default is a speed choice, not a claim that the active
+  /// catalogue holds every title: a short drama carried only by a drama
+  /// catalogue used to read as "no results" while the source holding it was
+  /// never asked.
   Future<void> _runSearch(String q, Emitter<SearchState> emit) async {
     final gen = ++_runGen; // this run is superseded once a newer one starts
     _lastRunQuery = q;
@@ -459,19 +466,39 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
       ),
     );
 
-    // Choose the sources to query. In current-source-only mode that's JUST the
-    // active Home source (read live, so a later source switch is picked up). In
-    // all-sources mode it's every loaded source EXCEPT the ones the user
-    // switched off for search (search-only — doesn't affect Home use).
+    // Built on first use: a fixed-source search never needs it, and resolving
+    // a type per source is the expensive part of this method.
+    List<({String id, String name})>? modeCache;
+    List<({String id, String name})> modeSources() => modeCache ??= _modeSources();
+    // What this run asks, and what it falls back to when the first answer is
+    // empty. In current-source-only mode that's JUST the active Home source
+    // (read live, so a later source switch is picked up); in all-sources mode
+    // it's every loaded source EXCEPT the ones the user switched off for
+    // search (search-only — doesn't affect Home use).
     List<({String id, String name})> sources;
+    var widenTo = const <({String id, String name})>[];
     if (fixedSourceId case final id?) {
       sources = _repo.loadedSources.where((source) => source.id == id).toList();
     } else if (state.currentSourceOnly) {
       final activeId = sl<ActiveSourceCubit>().state;
-      sources = [(id: activeId, name: _repo.displayName(activeId))];
+      final mode = forceMode ?? sl<ContentModeCubit>().state;
+      if (modeSources().isNotEmpty &&
+          (mode == ContentMode.shorts ||
+              !modeSources().any((s) => s.id == activeId))) {
+        // Either the active source is not one this mode searches (a video
+        // catalogue while Shorts is open), or this IS Shorts, whose whole
+        // catalogue space is its handful of drama sources and where a drama
+        // usually sits on exactly one of them. Asking a single one of those
+        // returns the wrong dramas or none, so the mode's own catalogues are
+        // searched.
+        sources = modeSources();
+      } else {
+        sources = [(id: activeId, name: _repo.displayName(activeId))];
+        if (modeSources().length > 1) widenTo = modeSources();
+      }
     } else {
       final prefs = sl<SearchSourcePrefs>();
-      sources = _modeSources().where((s) => prefs.isIncluded(s.id)).toList();
+      sources = modeSources().where((s) => prefs.isIncluded(s.id)).toList();
     }
     if (sources.isEmpty) {
       // Not a failure — there was nothing to search. Says so, rather than
@@ -485,134 +512,147 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
       return;
     }
 
-    // Health-aware ordering + skipping (best-effort; never breaks search). In
-    // all-sources mode: drop sources with a FRESH "dead" mark (they're retried
-    // after the re-check window, never permanently blacklisted) and order the
-    // rest healthiest-first so good sources stream their results soonest. In
-    // current-source-only mode we always query the one chosen source (never skip
-    // it — the user explicitly picked it).
+    // Wipe the search cache if the loaded-source set changed since last time, so
+    // a newly added/removed source is reflected immediately (per-source keying
+    // already keeps a new source out of the cache; this covers removes too).
+    _repo.syncSearchCache();
+
+    final acc = <SourceResultGroup>[];
+    final failed = <String, SourceOutcome>{};
+    var arrived = 0;
     final health = sl<SourceHealthStore>();
+
+    Future<void> query(List<({String id, String name})> list) async {
+      // What's genuinely in flight, so the screen's skeletons match reality
+      // instead of its own guess at the source list.
+      emit(
+        state.copyWith(
+          queriedSources: {...state.queriedSources, for (final s in list) s.id},
+        ),
+      );
+
+      await Future.wait(
+        list.map((s) async {
+          final sw = Stopwatch()..start();
+          try {
+            final res = await _repo
+                .searchStatus(
+                  q,
+                  sourceId: s.id,
+                  filtersJson: state.filterSelectionFor(s.id),
+                  cache: true,
+                )
+                .timeout(sourceTimeout, onTimeout: _timedOut);
+            sw.stop();
+            if (isClosed || gen != _runGen) return; // superseded/closed
+            // Record health: a response over the slow threshold downgrades an
+            // otherwise-ok outcome to "slow"; error/timeout/blocked mark it dead
+            // (recoverably); empty-without-error stays ok (NOT a strike).
+            var outcome = res.outcome;
+            final responded =
+                outcome == SourceOutcome.ok || outcome == SourceOutcome.empty;
+            if (responded && sw.elapsed > SourceHealthStore.slowThreshold) {
+              outcome = SourceOutcome.slow;
+            }
+            // ignore: unawaited_futures
+            health.record(s.id, outcome, responseMs: sw.elapsedMilliseconds);
+            if (!responded && outcome != SourceOutcome.slow) {
+              failed[s.id] = outcome;
+            }
+            if (res.items.isNotEmpty) {
+              acc.add(
+                SourceResultGroup(
+                  sourceId: s.id,
+                  sourceName: s.name,
+                  items: res.items,
+                  arrivalIndex: arrived++,
+                ),
+              );
+              emit(
+                state.copyWith(
+                  status: SearchStatus.success,
+                  groups: List.of(acc),
+                  respondedSources: {...state.respondedSources, s.id},
+                  failedSources: Map.of(failed),
+                ),
+              );
+            } else {
+              // No results, but the source DID answer — mark it responded
+              // (without touching status/groups) so its pending skeleton clears
+              // instead of sitting there forever. See
+              // [SearchState.respondedSources].
+              emit(
+                state.copyWith(
+                  respondedSources: {...state.respondedSources, s.id},
+                  failedSources: Map.of(failed),
+                ),
+              );
+            }
+          } catch (_) {
+            // searchStatus is no-throw, but stay defensive — never let one
+            // source break the fan-out. Still mark it responded so its
+            // skeleton clears.
+            failed[s.id] = SourceOutcome.error;
+            if (!isClosed && gen == _runGen) {
+              emit(
+                state.copyWith(
+                  respondedSources: {...state.respondedSources, s.id},
+                  failedSources: Map.of(failed),
+                ),
+              );
+            }
+          }
+        }),
+      );
+    }
+
+    // Health-aware ordering + skipping (best-effort; never breaks search). Only
+    // for the wide passes: a source the person explicitly picked, or the single
+    // active one, is always queried — skipping it would look like a silent
+    // failure.
     // Sources the health check drops before they're ever queried. Reported as
     // failures rather than dropped silently: a fresh "dead" mark only comes
     // from a hard error, so "couldn't be reached" is what actually happened
     // last time — and the Retry on that row clears the mark, which is exactly
     // the recovery.
-    final skipped = <String>[];
-    if (!state.currentSourceOnly) {
-      final live = sources.where((s) => !health.isSkippable(s.id)).toList();
+    List<({String id, String name})> healthy(
+      List<({String id, String name})> asked,
+    ) {
+      final live = asked.where((s) => !health.isSkippable(s.id)).toList();
       // If EVERY source is currently skippable, the windows have likely all
       // lapsed-or-not together; rather than show nothing, retry them all.
-      if (live.isNotEmpty) {
-        final liveIds = {for (final s in live) s.id};
-        skipped.addAll(
-          sources.where((s) => !liveIds.contains(s.id)).map((s) => s.id),
-        );
-        sources = live;
+      if (live.isEmpty) return asked;
+      for (final s in asked) {
+        if (!live.any((l) => l.id == s.id)) {
+          failed[s.id] = SourceOutcome.error;
+        }
       }
       int rank(SourceHealth h) => switch (h) {
         SourceHealth.ok => 0,
         SourceHealth.slow => 1,
         SourceHealth.dead => 2,
       };
-      sources.sort(
+      live.sort(
         (a, b) =>
             rank(health.statusOf(a.id)).compareTo(rank(health.statusOf(b.id))),
       );
+      return live;
     }
 
-    // Wipe the search cache if the loaded-source set changed since last time, so
-    // a newly added/removed source is reflected immediately (per-source keying
-    // already keeps a new source out of the cache; this covers removes too).
-    _repo.syncSearchCache();
+    // A single explicitly-picked source is always asked; a wide pass drops
+    // freshly-dead ones (healthy() records them as failures so the row still
+    // says why).
+    await query(sources.length == 1 ? sources : healthy(sources));
 
-    // What's genuinely in flight, so the screen's skeletons match reality
-    // instead of its own guess at the source list.
-    emit(
-      state.copyWith(
-        queriedSources: {for (final s in sources) s.id},
-        failedSources: {for (final id in skipped) id: SourceOutcome.error},
-      ),
-    );
-
-    final acc = <SourceResultGroup>[];
-    // Which sources broke, and how. Was a single `anyError` bool, which threw
-    // away the one thing the UI needed to explain itself.
-    final failed = <String, SourceOutcome>{...state.failedSources};
-    // Monotonic arrival counter: the Nth source to return non-empty results gets
-    // arrivalIndex N, so sections render fastest-first (CloudStream-style).
-    var arrived = 0;
-
-    await Future.wait(
-      sources.map((s) async {
-        final sw = Stopwatch()..start();
-        try {
-          final res = await _repo
-              .searchStatus(
-                q,
-                sourceId: s.id,
-                filtersJson: state.filterSelectionFor(s.id),
-                cache: true,
-              )
-              .timeout(sourceTimeout, onTimeout: _timedOut);
-          sw.stop();
-          if (isClosed || gen != _runGen) return; // superseded/closed
-          // Record health: a response over the slow threshold downgrades an
-          // otherwise-ok outcome to "slow"; error/timeout/blocked mark it dead
-          // (recoverably); empty-without-error stays ok (NOT a strike).
-          var outcome = res.outcome;
-          final responded =
-              outcome == SourceOutcome.ok || outcome == SourceOutcome.empty;
-          if (responded && sw.elapsed > SourceHealthStore.slowThreshold) {
-            outcome = SourceOutcome.slow;
-          }
-          // ignore: unawaited_futures
-          health.record(s.id, outcome, responseMs: sw.elapsedMilliseconds);
-          if (!responded && outcome != SourceOutcome.slow) {
-            failed[s.id] = outcome;
-          }
-          if (res.items.isNotEmpty) {
-            acc.add(
-              SourceResultGroup(
-                sourceId: s.id,
-                sourceName: s.name,
-                items: res.items,
-                arrivalIndex: arrived++,
-              ),
-            );
-            emit(
-              state.copyWith(
-                status: SearchStatus.success,
-                groups: List.of(acc),
-                respondedSources: {...state.respondedSources, s.id},
-                failedSources: Map.of(failed),
-              ),
-            );
-          } else {
-            // No results, but the source DID answer — mark it responded (without
-            // touching status/groups) so its pending skeleton clears instead of
-            // sitting there forever. See [SearchState.respondedSources].
-            emit(
-              state.copyWith(
-                respondedSources: {...state.respondedSources, s.id},
-                failedSources: Map.of(failed),
-              ),
-            );
-          }
-        } catch (_) {
-          // searchStatus is no-throw, but stay defensive — never let one source
-          // break the fan-out. Still mark it responded so its skeleton clears.
-          failed[s.id] = SourceOutcome.error;
-          if (!isClosed && gen == _runGen) {
-            emit(
-              state.copyWith(
-                respondedSources: {...state.respondedSources, s.id},
-                failedSources: Map.of(failed),
-              ),
-            );
-          }
-        }
-      }),
-    );
+    // Nothing on the active source: ask the rest of the mode before concluding
+    // the title does not exist. Skipped sources are already recorded as
+    // failures, so they still read as "couldn't be reached" rather than
+    // disappearing.
+    if (acc.isEmpty && widenTo.isNotEmpty && !isClosed && gen == _runGen) {
+      final asked = {for (final s in sources) s.id};
+      final rest = widenTo.where((s) => !asked.contains(s.id)).toList();
+      if (rest.isNotEmpty) await query(healthy(rest));
+    }
 
     if (isClosed || gen != _runGen) return;
     // Finalize: if nothing came back, surface error-or-empty appropriately.
