@@ -393,6 +393,10 @@ SourceBuckets categorizedSources() {
 /// bucketing default, so an id with no cached manifest type still counts as
 /// anime (matching today's behavior when a mode filter isn't applied).
 ProviderType sourceTypeOf(String id) {
+  // Native YouTube source: video, but not anime — it is typed `movie` so the
+  // search screen's Movies filter can find it without pretending a random
+  // YouTube upload is a series.
+  if (id == 'youtube') return ProviderType.movie;
   // Zangetsu Mode's pseudo source has no manifest to type — its "type" is
   // whatever catalogue kind is currently browsed. `movie`/`anime`/`tv` all
   // fall under `anime` here since ContentMode.anime.matchesProvider accepts

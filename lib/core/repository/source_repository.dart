@@ -38,6 +38,7 @@ import '../hikari/hikari_manager.dart';
 import '../hikari/hikari_provider.dart';
 import '../universal/universal_manager.dart';
 import '../universal/universal_provider.dart';
+import '../youtube/youtube_provider.dart';
 import '../provider/provider_manager.dart';
 import '../provider/provider_registry.dart';
 import '../provider/js_pack_engine.dart';
@@ -100,6 +101,11 @@ class SourceRepository implements CatalogueRepository {
        };
 
   final ProviderManager _manager;
+
+  /// Built on first use: constructing it opens an HTTP client, and most
+  /// sessions never touch the YouTube source.
+  late final YoutubeProvider _youtube = YoutubeProvider();
+
   final CloudStreamManager _csManager;
 
   /// Native `.hiki` extensions (`hiki:<id>`). Null in tests that don't wire it
@@ -229,6 +235,11 @@ class SourceRepository implements CatalogueRepository {
 
   /// True for a JS plugin-pack source (`nuvio:`, `vega:`, …).
   bool _isPack(String id) => JsPackEngine.forSourceId(id) != null;
+
+  /// True for the native YouTube source. Pure Dart like [UniversalProvider] —
+  /// it talks to YouTube directly, so it resolves on every platform with no
+  /// runtime and no native channel.
+  static bool _isYoutube(String id) => id == YoutubeProvider.id;
 
   /// The one aggregator provider that owns every enabled Stremio addon.
   static bool _isStremio(String id) => id == stremioSourceId;
@@ -418,6 +429,10 @@ class SourceRepository implements CatalogueRepository {
     if (sl.isRegistered<StremioManager>() &&
         sl<StremioManager>().enabled.isNotEmpty)
       (id: stremioSourceId, name: 'Stremio', lang: null),
+    // Native YouTube source: always available (no runtime to load), so it is
+    // listed unconditionally and takes part in the search fan-out like any
+    // other video source.
+    (id: YoutubeProvider.id, name: 'YouTube', lang: 'en'),
     ..._manager.all.map(
       (p) => (id: p.sourceId, name: p.displayName, lang: null),
     ),
@@ -492,6 +507,7 @@ class SourceRepository implements CatalogueRepository {
   /// `.isNotEmpty`, so a source with no known site simply hides the actions
   /// rather than offering a control that can't work.
   String baseUrlFor(String sourceId) {
+    if (sourceId == YoutubeProvider.id) return YoutubeProvider.site;
     // A domain the user set by hand outranks whatever the extension reports —
     // that's the whole point of setting one (see [SourceDomainOverrides]).
     final override = _domainOverride(sourceId);
@@ -698,6 +714,7 @@ class SourceRepository implements CatalogueRepository {
         _isLnReader(sourceId) ||
         _isMangayomi(sourceId) ||
         _isUniversal(sourceId) ||
+        _isYoutube(sourceId) ||
         _isStremio(sourceId)) {
       return true; // non-JS sources are always available
     }
@@ -754,6 +771,8 @@ class SourceRepository implements CatalogueRepository {
           : null;
     } else if (_isStremio(resolved)) {
       p = sl.isRegistered<StremioProvider>() ? sl<StremioProvider>() : null;
+    } else if (_isYoutube(resolved)) {
+      p = _youtube;
     } else {
       p = _manager.get(resolved);
     }

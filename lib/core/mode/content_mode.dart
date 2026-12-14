@@ -60,6 +60,9 @@ bool sourceIdMatchesContentMode(
   if (mode == ContentMode.shorts) {
     return kShortDramaSourceIds.contains(sourceId);
   }
+  // Native YouTube source: a video shelf, never a reading source, and kept out
+  // of Shorts (which narrows to the drama catalogues by id).
+  if (sourceId == 'youtube') return mode == ContentMode.anime;
   final mangayomiType = mangayomiContentTypeOf(sourceId);
   if (mangayomiType != null) {
     return switch (mode) {
