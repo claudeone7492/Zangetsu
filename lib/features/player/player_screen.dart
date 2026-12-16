@@ -14,9 +14,9 @@ import 'package:flutter_volume_controller/flutter_volume_controller.dart';
 import 'package:screen_brightness/screen_brightness.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
-import 'ads/ad_break_player.dart';
+import 'ads/ad_controller.dart';
 import 'ads/ad_log.dart';
-import 'ads/in_house_ad_overlay.dart';
+import 'ads/ad_route.dart';
 import 'ads/in_house_ads.dart';
 import '../../core/cache/app_image_cache.dart';
 import '../../core/di/injector.dart';
@@ -1620,21 +1620,19 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   StreamSubscription<bool>? _completedSub;
 
-  // In-house ad breaks: a second, pre-warmed player dissolved over the film at
-  // the quarter points. The tracker is pure logic; this screen only drives it.
+  // In-house ad breaks. The tracker is pure logic, the controller owns the ad's
+  // decoder, and the route owns the screen while the ad plays — this screen only
+  // decides when, and puts the film back afterwards.
   final InHouseAdTracker _ads = InHouseAdTracker();
-  final AdBreakPlayer _adPlayer = AdBreakPlayer();
+  final AdController _ad = AdController();
   StreamSubscription<Duration>? _adPositionSub;
   StreamSubscription<Duration>? _adDurationSub;
-  Timer? _adCountdown;
-  Timer? _adNoticeTimer;
   Timer? _adHeartbeat;
   Duration _adRuntime = Duration.zero;
   Duration _adLoggedDuration = Duration.zero;
-  String? _adNotice;
-  bool _adOn = false;
+  int _adIndex = -1;
   bool _adEntitled = false;
-  Duration _adRemaining = const Duration(seconds: 7);
+  bool _adBusy = false;
   static const Duration _adLength = Duration(seconds: 7);
   // Wake-lock bound to playback: screen stays on while playing OR buffering and
   // is released on pause, so a paused-and-forgotten player lets the screen time
@@ -1769,9 +1767,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
         AdLog.log('runtime reported ${_mmss(d)}');
       }
     });
-    unawaited(_adPlayer.prepare());
+    unawaited(_refreshAdEntitlement());
+    unawaited(_ad.load());
     AdLog.log(
-      'player open entitled=$_adEntitled runtime=${_mmss(_c.player.state.duration)}',
+      'player open entitled=$_adEntitled '
+      'runtime=${_mmss(_c.player.state.duration)} kind=${_adKind.name}',
     );
     // A beat every five seconds, so a log with no break in it still shows what
     // the player thought the runtime was and whether the ticks ran at all.
@@ -1781,14 +1781,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
       AdLog.log(
         'beat pos=${_mmss(_c.player.state.position)} '
         'dur=${_mmss(_c.player.state.duration)} '
-        'entitled=$_adEntitled on=$_adOn adReady=${_adPlayer.ready}',
+        'entitled=$_adEntitled adState=${_ad.state.name}',
       );
     });
-    unawaited(
-      viewerIsEntitled().then((v) {
-        if (mounted) _adEntitled = v;
-      }),
-    );
     if (mounted) setState(() => _ready = true);
     if (_presentation == PlayerPresentation.watchPage) {
       _startAmbientSampler();
@@ -1959,10 +1954,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _completedSub?.cancel();
     _adPositionSub?.cancel();
     _adDurationSub?.cancel();
-    _adCountdown?.cancel();
-    _adNoticeTimer?.cancel();
     _adHeartbeat?.cancel();
-    unawaited(_adPlayer.dispose());
+    unawaited(_ad.dispose());
     _playingSub?.cancel();
     _stopAmbientSampler();
     _ambientFrames.close();
@@ -2832,22 +2825,6 @@ class _PlayerScreenState extends State<PlayerScreen> {
           ),
         ),
 
-        // Above the picture and the poster, so the dissolve covers both.
-        InHouseAdOverlay(
-          visible: _adOn,
-          controller: _adPlayer.controller,
-          remaining: _adRemaining,
-          total: _adLength,
-        ),
-        if (_adNotice != null)
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 84,
-            child: IgnorePointer(
-              child: Center(child: AdNoticePill(text: _adNotice!)),
-            ),
-          ),
       ],
     );
   }
@@ -2855,69 +2832,86 @@ class _PlayerScreenState extends State<PlayerScreen> {
   /// The position stream is the only clock the breaks need. Cheap enough to run
   /// per frame: the tracker answers with a few comparisons.
   void _onAdPosition(Duration position) {
-    if (!mounted || _adOn || _handlingDeadEnd) return;
+    if (!mounted || _adBusy || _handlingDeadEnd) return;
+
+    // A binge loads the next episode into this same screen, so the tracker has
+    // to be told. Without this, episode two inherits episode one's "already
+    // shown" and silently never serves a break.
+    final index = _c.state.currentIndex;
+    if (index != _adIndex) {
+      _adIndex = index;
+      _ads.reset();
+      _adRuntime = Duration.zero;
+      unawaited(_refreshAdEntitlement());
+      unawaited(_ad.load());
+      AdLog.log('title changed -> tracker reset (index=$index)');
+    }
+
     final stateDuration = _c.player.state.duration;
     final runtime = stateDuration > Duration.zero ? stateDuration : _adRuntime;
     if (runtime <= Duration.zero) return;
-    final due = _ads.tick(position, runtime, entitled: _adEntitled);
+
+    final due = _ads.tick(
+      position,
+      runtime,
+      kind: _adKind,
+      entitled: _adEntitled,
+    );
     if (due == null) return;
     AdLog.log(
-      'break due ${due.id} at ${_mmss(position)} of ${_mmss(runtime)}',
+      'break due ${due.id} at ${_mmss(position)} of ${_mmss(runtime)} '
+      '(${_adKind.name})',
     );
     unawaited(_runAdBreak(position, due));
   }
 
-  /// Pause, dissolve the ad in, play it once, dissolve out, then put the film
-  /// back on the exact frame it was paused on.
-  Future<void> _runAdBreak(Duration resumeAt, AdBreak due) async {
-    if (_adOn) return;
+  /// A film and an episode are interrupted on different terms, so the screen has
+  /// to know which it is showing.
+  AdContentKind get _adKind {
+    final movie = widget._isMovie ?? (widget.episodes.length <= 1);
+    return movie ? AdContentKind.film : AdContentKind.episode;
+  }
+
+  Future<void> _refreshAdEntitlement() async {
+    final entitled = await viewerIsEntitled();
+    if (mounted) _adEntitled = entitled;
+  }
+
+  /// Pause, capture the frame, hand the screen to the ad route, then put the
+  /// film back on the exact frame it stopped on.
+  Future<void> _runAdBreak(Duration resumeAt, AdSlot slot) async {
+    if (_adBusy) return;
+    _adBusy = true;
     _ads.hold();
-    _adCountdown?.cancel();
+    _hideTimer?.cancel();
     try {
       await _c.player.pause();
       if (!mounted) return;
-      setState(() {
-        _adOn = true;
-        _adRemaining = _adLength;
-        _controlsVisible = false;
-      });
-      _hideTimer?.cancel();
-      _startAdCountdown();
-
-      final played = await _adPlayer.play(expect: _adLength);
-      if (!mounted) return;
-      if (!played) {
-        _showAdNotice(
-          'Ad failed: ${_adPlayer.lastError ?? 'the clip would not open'}',
-        );
-      } else {
-        _showAdNotice('Ad break · ${(due.at * 100).round()}%');
+      Uint8List? frame;
+      try {
+        frame = await _c.player.screenshot(format: 'image/jpeg');
+      } catch (e) {
+        AdLog.log('screenshot failed: $e');
       }
-
-      _adCountdown?.cancel();
-      setState(() => _adOn = false);
-      // Let the dissolve finish over the frozen frame before the film moves.
-      await Future<void>.delayed(const Duration(milliseconds: 420));
+      if (!mounted) return;
+      AdLog.log('showing ${slot.id} over ${_mmss(resumeAt)}');
+      await showAdBreak(
+        context: context,
+        ad: _ad,
+        frozenFrame: frame,
+        expect: _adLength,
+        label: slot.label,
+      );
       if (!mounted) return;
       await _c.player.seek(resumeAt);
       await _c.player.play();
       _scheduleHide();
+      // Single-use: arm a fresh object for the next slot.
+      unawaited(_ad.load());
     } finally {
-      _adCountdown?.cancel();
       _ads.release();
+      _adBusy = false;
     }
-  }
-
-  /// Says out loud what the ad layer just did. A break that declines to fire is
-  /// otherwise indistinguishable from a bug.
-  void _showAdNotice(String text) {
-    AdLog.log(text);
-    if (!mounted) return;
-    setState(() => _adNotice = text);
-    _adNoticeTimer?.cancel();
-    _adNoticeTimer = Timer(const Duration(seconds: 4), () {
-      if (mounted) setState(() => _adNotice = null);
-    });
   }
 
   static String _mmss(Duration d) {
@@ -2925,17 +2919,6 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
     final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
     return h > 0 ? '$h:$m:$s' : '$m:$s';
-  }
-
-  void _startAdCountdown() {
-    final started = DateTime.now();
-    _adCountdown?.cancel();
-    _adCountdown = Timer.periodic(const Duration(milliseconds: 200), (t) {
-      final left = _adLength - DateTime.now().difference(started);
-      if (!mounted) return t.cancel();
-      if (left <= Duration.zero) return t.cancel();
-      setState(() => _adRemaining = left);
-    });
   }
 
   Widget _buildUpNextCard() {

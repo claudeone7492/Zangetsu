@@ -1,129 +1,211 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:watch_app/features/player/ads/in_house_ads.dart';
 
-/// The breaks are the one part of the ad feature that can be pinned without a
-/// decoder, and the part most likely to be wrong in a way viewers notice.
+/// The rules are the only part of the ad feature that can be pinned without a
+/// decoder, and the part a viewer notices when it is wrong.
 void main() {
   const film = Duration(minutes: 100);
-  const adBreak = AdBreak(id: 'quarter', at: 0.25);
-  const late = AdBreak(id: 'three-quarter', at: 0.75);
+  const quarter = AdSlot('film-quarter', .25);
+  const threeQuarter = AdSlot('film-three-quarter', .75);
+  const middle = AdSlot('episode-middle', .5);
 
   InHouseAdTracker tracker({
     bool enabled = true,
-    List<AdBreak> breaks = const [adBreak, late],
-    Duration minRuntime = const Duration(minutes: 20),
+    Duration filmMin = const Duration(minutes: 20),
+    Duration episodeMin = const Duration(minutes: 40),
     Duration landWindow = const Duration(seconds: 3),
     Duration maxStep = const Duration(seconds: 15),
     bool skipForSubscribers = false,
   }) => InHouseAdTracker(
     config: InHouseAdConfig(
       enabled: enabled,
-      breaks: breaks,
-      minRuntime: minRuntime,
+      filmMinRuntime: filmMin,
+      episodeMinRuntime: episodeMin,
       landWindow: landWindow,
       maxStep: maxStep,
       skipForSubscribers: skipForSubscribers,
     ),
   );
 
-  test('fires when playback crosses the quarter', () {
-    final t = tracker();
-    expect(t.tick(const Duration(minutes: 24), film, entitled: false), isNull);
-    expect(t.tick(const Duration(minutes: 25), film, entitled: false), adBreak);
+  AdSlot? tick(
+    InHouseAdTracker t,
+    Duration position,
+    Duration runtime, {
+    AdContentKind kind = AdContentKind.film,
+    bool entitled = false,
+  }) => t.tick(position, runtime, kind: kind, entitled: entitled);
+
+  group('films', () {
+    test('fire at a quarter and three quarters', () {
+      final t = tracker();
+      expect(tick(t, const Duration(minutes: 24), film), isNull);
+      expect(tick(t, const Duration(minutes: 25), film), quarter);
+      expect(tick(t, const Duration(minutes: 74), film), isNull);
+      expect(tick(t, const Duration(minutes: 75), film), threeQuarter);
+    });
+
+    test('a 10s fast-forward over the mark still fires', () {
+      final t = tracker();
+      tick(t, const Duration(minutes: 24, seconds: 50), film);
+      expect(tick(t, const Duration(minutes: 25), film), quarter);
+    });
+
+    test('a scrub clean over the mark does not fire', () {
+      final t = tracker();
+      tick(t, const Duration(minutes: 10), film);
+      expect(tick(t, const Duration(minutes: 30), film), isNull);
+    });
+
+    test('seeking onto the mark fires even from across the film', () {
+      final t = tracker();
+      tick(t, const Duration(minutes: 10), film);
+      tick(t, const Duration(minutes: 30), film);
+      expect(tick(t, const Duration(minutes: 25), film), quarter);
+    });
+
+    test('never fire the same mark twice', () {
+      final t = tracker();
+      expect(tick(t, const Duration(minutes: 25), film), quarter);
+      for (var m = 26; m < 40; m++) {
+        expect(tick(t, Duration(minutes: m), film), isNull);
+      }
+    });
+
+    test('a 12 minute short gets nothing', () {
+      final t = tracker();
+      const short = Duration(minutes: 12);
+      expect(tick(t, const Duration(minutes: 3), short), isNull);
+      expect(tick(t, const Duration(minutes: 9), short), isNull);
+    });
   });
 
-  test('fires when a 10s fast-forward steps over the quarter', () {
-    final t = tracker();
-    t.tick(const Duration(minutes: 24, seconds: 50), film, entitled: false);
-    expect(
-      t.tick(const Duration(minutes: 25), film, entitled: false),
-      adBreak,
-      reason: 'a fast-forward step is still a crossing',
-    );
-  });
+  group('episodes', () {
+    const episode = Duration(minutes: 24);
+    const longEpisode = Duration(minutes: 45);
 
-  test('never fires the same break twice', () {
-    final t = tracker();
-    expect(t.tick(const Duration(minutes: 25), film, entitled: false), adBreak);
-    for (var s = 25; s < 40; s++) {
+    test('a 24 minute episode gets no break at all', () {
+      final t = tracker();
+      for (var m = 1; m < 24; m++) {
+        expect(
+          tick(t, Duration(minutes: m), episode, kind: AdContentKind.episode),
+          isNull,
+          reason: 'a break at minute $m of a sitcom-length episode',
+        );
+      }
+    });
+
+    test('a 45 minute episode gets one break in the middle', () {
+      final t = tracker();
       expect(
-        t.tick(Duration(minutes: s), film, entitled: false),
+        tick(
+          t,
+          const Duration(minutes: 22),
+          longEpisode,
+          kind: AdContentKind.episode,
+        ),
         isNull,
-        reason: 'a second ad at $s min',
       );
-    }
+      expect(
+        tick(
+          t,
+          const Duration(minutes: 22, seconds: 30),
+          longEpisode,
+          kind: AdContentKind.episode,
+        ),
+        middle,
+      );
+      expect(
+        tick(
+          t,
+          const Duration(minutes: 34),
+          longEpisode,
+          kind: AdContentKind.episode,
+        ),
+        isNull,
+        reason: 'an episode earns one break, not two',
+      );
+    });
+
+    test('a film-length runtime still only earns one break as an episode', () {
+      final t = tracker();
+      expect(
+        tick(t, const Duration(minutes: 25), film, kind: AdContentKind.episode),
+        isNull,
+        reason: '25% is a film slot, not an episode slot',
+      );
+      expect(
+        tick(t, const Duration(minutes: 50), film, kind: AdContentKind.episode),
+        middle,
+      );
+      expect(
+        tick(t, const Duration(minutes: 75), film, kind: AdContentKind.episode),
+        isNull,
+      );
+    });
   });
 
-  test('a scrub clean over the quarter does not fire', () {
-    final t = tracker();
-    expect(t.tick(const Duration(minutes: 10), film, entitled: false), isNull);
-    expect(t.tick(const Duration(minutes: 30), film, entitled: false), isNull);
+  group('binge', () {
+    test('the next episode starts clean after a reset', () {
+      final t = tracker();
+      const long = Duration(minutes: 45);
+      expect(
+        tick(t, const Duration(minutes: 22, seconds: 30), long, kind: AdContentKind.episode),
+        middle,
+      );
+      // Episode two loads into the same screen and starts from zero.
+      t.reset();
+      expect(
+        tick(
+          t,
+          const Duration(seconds: 2),
+          long,
+          kind: AdContentKind.episode,
+        ),
+        isNull,
+      );
+      expect(
+        tick(t, const Duration(minutes: 22, seconds: 30), long, kind: AdContentKind.episode),
+        middle,
+        reason: 'without the reset, episode two would inherit episode one',
+      );
+    });
   });
 
-  test('seeking onto the mark fires even from across the film', () {
-    final t = tracker();
-    expect(t.tick(const Duration(minutes: 10), film, entitled: false), isNull);
-    expect(t.tick(const Duration(minutes: 30), film, entitled: false), isNull);
-    expect(
-      t.tick(const Duration(minutes: 25), film, entitled: false),
-      adBreak,
-      reason: 'arriving at the mark on purpose must still pay off',
-    );
-  });
+  group('guards', () {
+    test('subscribers are skipped only when configured', () {
+      expect(
+        tick(tracker(), const Duration(minutes: 25), film, entitled: true),
+        quarter,
+        reason: 'the experiment build lets entitled viewers see it',
+      );
+      expect(
+        tick(
+          tracker(skipForSubscribers: true),
+          const Duration(minutes: 25),
+          film,
+          entitled: true,
+        ),
+        isNull,
+      );
+    });
 
-  test('still fires the late break after the early one was scrubbed over', () {
-    final t = tracker();
-    expect(t.tick(const Duration(minutes: 30), film, entitled: false), isNull);
-    expect(t.tick(const Duration(minutes: 75), film, entitled: false), late);
-  });
+    test('a disabled config is inert', () {
+      final t = tracker(enabled: false);
+      expect(tick(t, const Duration(minutes: 25), film), isNull);
+    });
 
-  test('subscribers are skipped only when the config says so', () {
-    expect(
-      tracker().tick(const Duration(minutes: 25), film, entitled: true),
-      adBreak,
-      reason: 'the experiment build lets entitled viewers see it',
-    );
-    expect(
-      tracker(
-        skipForSubscribers: true,
-      ).tick(const Duration(minutes: 25), film, entitled: true),
-      isNull,
-    );
-  });
+    test('an unknown runtime cannot place a break', () {
+      final t = tracker();
+      expect(tick(t, Duration.zero, Duration.zero), isNull);
+      expect(tick(t, const Duration(minutes: 25), Duration.zero), isNull);
+    });
 
-  test('short titles get no breaks at all', () {
-    final t = tracker();
-    const short = Duration(minutes: 12);
-    expect(t.tick(const Duration(minutes: 3), short, entitled: false), isNull);
-    expect(t.tick(const Duration(minutes: 9), short, entitled: false), isNull);
-  });
-
-  test('a disabled config is inert', () {
-    final t = tracker(enabled: false);
-    expect(t.tick(const Duration(minutes: 25), film, entitled: false), isNull);
-  });
-
-  test('an unknown runtime cannot place a break', () {
-    final t = tracker();
-    expect(t.tick(Duration.zero, Duration.zero, entitled: false), isNull);
-    expect(
-      t.tick(const Duration(minutes: 25), Duration.zero, entitled: false),
-      isNull,
-    );
-  });
-
-  test('holding suppresses a second break while one is on screen', () {
-    final t = tracker();
-    t.hold();
-    expect(t.tick(const Duration(minutes: 25), film, entitled: false), isNull);
-    t.release();
-    expect(t.tick(const Duration(minutes: 25), film, entitled: false), adBreak);
-  });
-
-  test('reset forgets what was shown', () {
-    final t = tracker();
-    expect(t.tick(const Duration(minutes: 25), film, entitled: false), adBreak);
-    t.reset();
-    expect(t.tick(const Duration(minutes: 25), film, entitled: false), adBreak);
+    test('holding suppresses a break while one is on screen', () {
+      final t = tracker();
+      t.hold();
+      expect(tick(t, const Duration(minutes: 25), film), isNull);
+      t.release();
+      expect(tick(t, const Duration(minutes: 25), film), quarter);
+    });
   });
 }
