@@ -18,6 +18,9 @@ import '../announce/announcement_sheet.dart';
 import '../detail/detail_screen.dart';
 import 'subscriptions_screen_tv.dart';
 import '../../l10n/l10n.dart';
+import '../player/ads/ad_placements.dart';
+import '../player/ads/ad_route.dart';
+import '../player/ads/promo_card.dart';
 
 /// The Notifications screen: developer announcements (history) on top, then the
 /// "new episode" subscriptions (the shows the bell on Detail subscribed to).
@@ -103,6 +106,14 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
           : ListView(
               padding: const EdgeInsets.symmetric(vertical: 8),
               children: [
+                // A promo delivered like a notification: same list, same
+                // rhythm, labelled as promoted.
+                PromoCard(
+                  promo: AdCatalogue.pick(2),
+                  dense: true,
+                  margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                  onTap: () => playPromoNow(context, promo: AdCatalogue.pick(2)),
+                ),
                 if (announcements.isNotEmpty) ...[
                   _header(context.l10n.announcements),
                   for (final a in announcements) _announcementTile(a),

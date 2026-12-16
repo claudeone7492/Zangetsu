@@ -77,6 +77,9 @@ import '../../core/ui/featured_hero.dart';
 import '../../core/theme/theme_controller.dart';
 import '../../core/ui/poster_palette.dart';
 import 'metadata_switch_sheet.dart';
+import '../player/ads/ad_placements.dart';
+import '../player/ads/ad_route.dart';
+import '../player/ads/promo_card.dart';
 import 'home_banner_header.dart';
 import 'home_catalogue_prefs.dart';
 import 'home_rows_slivers.dart';
@@ -2173,6 +2176,17 @@ class _HomeViewState extends State<_HomeView>
                         ),
                       ),
 
+                      // A promoted title sits below the hero and above the
+                      // mode shortcuts: visible without pushing the catalogue
+                      // down, and honest about what it is.
+                      SliverToBoxAdapter(
+                        child: PromoCard(
+                          promo: AdCatalogue.pick(2),
+                          margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                          onTap: () =>
+                              playPromoNow(context, promo: AdCatalogue.pick(2)),
+                        ),
+                      ),
                       // Mode shortcuts and Genres.
                       SliverToBoxAdapter(child: _modeCards()),
 

@@ -15,6 +15,8 @@ import 'package:screen_brightness/screen_brightness.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'ads/ad_controller.dart';
+import 'ads/ad_placements.dart';
+import 'ads/promo_card.dart';
 import 'ads/ad_log.dart';
 import 'ads/ad_route.dart';
 import 'ads/in_house_ads.dart';
@@ -1633,6 +1635,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   int _adIndex = -1;
   bool _adEntitled = false;
   bool _adBusy = false;
+  bool _exitPromoShown = false;
   static const Duration _adLength = Duration(seconds: 7);
   // Wake-lock bound to playback: screen stays on while playing OR buffering and
   // is released on pause, so a paused-and-forgotten player lets the screen time
@@ -1886,6 +1889,25 @@ class _PlayerScreenState extends State<PlayerScreen> {
   // the Settings → Playback → Close confirmation choice: 'direct' never reaches
   // here (PopScope lets it pop straight through); 'confirm' asks first;
   // 'double_back' (default) needs a second back within 2s.
+  /// The exit placement: one spot between the viewer and the door, once a day,
+  /// skippable after three seconds. Everything that leaves the player on its
+  /// own — a dead end, an error, the sleep timer — bypasses this deliberately.
+  Future<void> _leaveWithPromo() async {
+    if (!_exitPromoShown &&
+        await AdPlacementPolicy.allow(AdPlacement.exitInterstitial)) {
+      _exitPromoShown = true;
+      await AdPlacementPolicy.markShown(AdPlacement.exitInterstitial);
+      if (!mounted) return;
+      await runBehindAd(
+        context: context,
+        work: Future<void>.value(),
+        label: 'exit',
+        skipAfter: const Duration(seconds: 3),
+      );
+    }
+    _leavePlayer();
+  }
+
   Future<void> _handleCloseRequest() async {
     // Nothing playing yet — the "Finding…" spinner has no close to confirm.
     // Leaving must be instant, not gated behind double-back/confirm.
@@ -1901,14 +1923,14 @@ class _PlayerScreenState extends State<PlayerScreen> {
           message: context.l10n.areYouSureYouWantToCloseTheVideo,
           confirmLabel: context.l10n.close,
         );
-        if (ok == true) _leavePlayer();
+        if (ok == true) await _leaveWithPromo();
       case 'direct':
-        _leavePlayer();
+        await _leaveWithPromo();
       default: // 'double_back'
         final now = DateTime.now();
         if (_lastBackPress != null &&
             now.difference(_lastBackPress!) < const Duration(seconds: 2)) {
-          _leavePlayer();
+          await _leaveWithPromo();
           return;
         }
         _lastBackPress = now;
@@ -2806,6 +2828,27 @@ class _PlayerScreenState extends State<PlayerScreen> {
           ),
         ),
 
+        // Sponsor strip on pause: the viewer has already stopped, so this
+        // costs no story time. Hidden while an ad is up or a title is loading.
+        Positioned(
+          left: 16,
+          right: 16,
+          top: 72,
+          child: StreamBuilder<bool>(
+            stream: _c.player.stream.playing,
+            initialData: _c.player.state.playing,
+            builder: (context, snap) {
+              final paused = snap.data == false && _ready && !_adBusy;
+              if (!paused) return const SizedBox.shrink();
+              return PromoCard(
+                promo: AdCatalogue.pick(1),
+                dense: true,
+                margin: EdgeInsets.zero,
+                onTap: () => playPromoNow(context, promo: AdCatalogue.pick(1)),
+              );
+            },
+          ),
+        ),
         Positioned.fill(
           child: StreamBuilder<int?>(
             stream: _c.player.stream.width,

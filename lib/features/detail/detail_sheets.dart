@@ -31,6 +31,7 @@ class _DownloadSheet extends StatefulWidget {
     required this.episodesBySeason,
     required this.initialSeason,
     required this.resolve,
+    this.prefetched,
     required this.coverUrl,
     required this.coverHeaders,
     required this.initialCategory,
@@ -47,6 +48,9 @@ class _DownloadSheet extends StatefulWidget {
   final Map<int, List<Episode>> episodesBySeason;
   final int initialSeason;
   final Future<List<VideoSource>> Function(Episode) resolve;
+
+  /// A resolve the download gate already started while its promo played.
+  final Future<List<VideoSource>>? prefetched;
   final String coverUrl;
   final Map<String, String>? coverHeaders;
 
@@ -73,6 +77,7 @@ class _DownloadSheetState extends State<_DownloadSheet> {
   // Real, resolved download sources for the current season's first episode.
   List<VideoSource>? _sources; // null = loading, [] = none found
   bool _loadingSources = true;
+  bool _usedPrefetch = false;
   int _selectedSourceIdx = 0;
 
   // ~size for the selected source (first episode only; totals scale by
@@ -244,7 +249,7 @@ class _DownloadSheetState extends State<_DownloadSheet> {
       return;
     }
     try {
-      final all = await widget.resolve(eps.first);
+      final all = await _resolveFirst(eps.first);
       if (!mounted || request != _sourceRequest) return;
       // HLS + direct are both downloadable now; show them all, best first.
       final ranked = DownloadManager.sourcesForDownloadCategory(
@@ -268,6 +273,18 @@ class _DownloadSheetState extends State<_DownloadSheet> {
         });
       }
     }
+  }
+
+  /// The gate may already have started this resolve while the promo played, so
+  /// the sheet opens with the qualities filled in instead of a spinner. Only the
+  /// first request can use it; a season or category switch resolves normally.
+  Future<List<VideoSource>> _resolveFirst(Episode ep) {
+    final prefetched = widget.prefetched;
+    if (!_usedPrefetch && prefetched != null) {
+      _usedPrefetch = true;
+      return prefetched;
+    }
+    return widget.resolve(ep);
   }
 
   /// Refresh the ~size for the selected source. Cheap no-op unless the

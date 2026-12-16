@@ -32,6 +32,9 @@ import '../player/tv_playback_launch.dart';
 import 'downloaded_episode_playback.dart';
 import 'chapter_downloads_screen.dart';
 import 'downloads_screen_tv.dart';
+import '../player/ads/ad_placements.dart';
+import '../player/ads/ad_route.dart';
+import '../player/ads/promo_card.dart';
 import 'download_library_widgets.dart';
 
 /// Poster library for saved shows, opening the existing episode controls.
@@ -526,6 +529,13 @@ class _DownloadsScreenState extends State<DownloadsScreen>
           slivers: [
             SliverToBoxAdapter(
               child: _summaryStrip(count: done.length, bytes: totalBytes),
+            ),
+            SliverToBoxAdapter(
+              child: PromoCard(
+                promo: AdCatalogue.pick(1),
+                margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                onTap: () => playPromoNow(context, promo: AdCatalogue.pick(1)),
+              ),
             ),
             if (shown.isEmpty)
               SliverFillRemaining(

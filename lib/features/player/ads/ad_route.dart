@@ -6,6 +6,7 @@ import 'package:media_kit_video/media_kit_video.dart';
 
 import 'ad_controller.dart';
 import 'ad_log.dart';
+import 'ad_placements.dart';
 
 /// Shows the ad on its own surface, the way AdMob shows one in its own
 /// activity: a full-screen opaque route that owns the window while it is up.
@@ -20,6 +21,7 @@ Future<void> showAdBreak({
   required Uint8List? frozenFrame,
   required Duration expect,
   required String label,
+  Duration? skipAfter,
 }) async {
   final controller = ad.controller;
   if (controller == null) {
@@ -39,6 +41,7 @@ Future<void> showAdBreak({
         frozenFrame: frozenFrame,
         expect: expect,
         label: label,
+        skipAfter: skipAfter,
       ),
       transitionsBuilder: (_, animation, _, child) =>
           FadeTransition(opacity: animation, child: child),
@@ -54,6 +57,7 @@ class AdBreakScreen extends StatefulWidget {
     required this.frozenFrame,
     required this.expect,
     required this.label,
+    this.skipAfter,
   });
 
   final AdController ad;
@@ -62,6 +66,10 @@ class AdBreakScreen extends StatefulWidget {
   final Duration expect;
   final String label;
 
+  /// When set, a Close control appears this long into the spot. Used for the
+  /// exit placement, where the viewer has already decided to leave.
+  final Duration? skipAfter;
+
   @override
   State<AdBreakScreen> createState() => _AdBreakScreenState();
 }
@@ -69,6 +77,7 @@ class AdBreakScreen extends StatefulWidget {
 class _AdBreakScreenState extends State<AdBreakScreen> {
   bool _visible = false;
   bool _closed = false;
+  bool _canClose = false;
   Duration _left = Duration.zero;
   Timer? _ticker;
 
@@ -88,6 +97,12 @@ class _AdBreakScreenState extends State<AdBreakScreen> {
   Future<void> _run() async {
     if (!mounted) return;
     _startTicker();
+    final skip = widget.skipAfter;
+    if (skip != null) {
+      Timer(skip, () {
+        if (mounted) setState(() => _canClose = true);
+      });
+    }
     setState(() => _visible = true);
 
     final played = await widget.ad.show(expect: widget.expect);
@@ -219,6 +234,25 @@ class _AdBreakScreenState extends State<AdBreakScreen> {
                   ),
                 ),
               ),
+            if (_canClose)
+              Positioned(
+                right: 16,
+                top: 16,
+                child: SafeArea(
+                  child: TextButton(
+                    onPressed: _close,
+                    style: TextButton.styleFrom(
+                      backgroundColor: const Color(0x66000000),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                    ),
+                    child: const Text('Close'),
+                  ),
+                ),
+              ),
             if (_visible)
               Positioned(
                 right: 20,
@@ -256,5 +290,56 @@ class _Pill extends StatelessWidget {
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: children),
     );
+  }
+}
+
+/// Plays the creative on demand — the destination of a promo card's call to
+/// action. A throwaway controller, because this is a one-off tap rather than a
+/// scheduled break.
+Future<void> playPromoNow(BuildContext context, {AdPromo? promo}) async {
+  final ad = AdController();
+  await ad.load();
+  if (!context.mounted) {
+    await ad.dispose();
+    return;
+  }
+  await showAdBreak(
+    context: context,
+    ad: ad,
+    frozenFrame: null,
+    expect: const Duration(seconds: 7),
+    label: promo?.id ?? 'promo',
+  );
+  await ad.dispose();
+}
+
+/// Runs [work] behind the ad, so a wait the viewer was going to spend staring at
+/// a spinner pays for the break instead of being added to it.
+///
+/// The ad is not cut short when [work] finishes early: the deal is a full spot
+/// in exchange for the resolve happening out of sight.
+Future<T> runBehindAd<T>({
+  required BuildContext context,
+  required Future<T> work,
+  Duration expect = const Duration(seconds: 7),
+  String label = 'gate',
+  Duration? skipAfter,
+}) async {
+  final ad = AdController();
+  await ad.load();
+  if (!context.mounted) return work;
+  final shown = showAdBreak(
+    context: context,
+    ad: ad,
+    frozenFrame: null,
+    expect: expect,
+    label: label,
+    skipAfter: skipAfter,
+  );
+  try {
+    return await work;
+  } finally {
+    await shown;
+    await ad.dispose();
   }
 }

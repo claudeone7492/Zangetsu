@@ -138,6 +138,9 @@ import '../../core/ui/states.dart';
 import '../player/player_screen.dart';
 import '../player/episode_player_route.dart';
 import '../player/tv_playback_launch.dart';
+import '../player/ads/ad_placements.dart';
+import '../player/ads/ad_route.dart';
+import '../player/ads/promo_card.dart';
 import '../reader/manga_reader_screen.dart';
 import '../reader/novel_reader_screen.dart';
 import '../trailer/trailer_screen.dart';
@@ -2131,6 +2134,26 @@ class _DetailViewState extends State<_DetailView>
       if ((detail.subCount ?? 0) > 0) 'sub',
       if ((detail.dubCount ?? 0) > 0) 'dub',
     ];
+    // The gate: start the source resolve, play the promo over it, then open a
+    // sheet whose qualities are already there instead of a spinner.
+    Future<List<VideoSource>>? prefetched;
+    if (await AdPlacementPolicy.allow(AdPlacement.downloadGate)) {
+      final seasonEps =
+          episodesBySeason[initialSeason] ?? episodesBySeason.values.first;
+      if (seasonEps.isNotEmpty && mounted) {
+        prefetched = resolveDownloadSources(
+          seasonEps.first.url,
+          sourceId: widget.item.sourceId,
+        );
+        await runBehindAd(
+          context: context,
+          work: prefetched,
+          label: 'download-gate',
+        );
+        await AdPlacementPolicy.markShown(AdPlacement.downloadGate);
+        if (!mounted) return;
+      }
+    }
     final res =
         await showModalBottomSheet<
           ({String quality, String category, List<Episode> episodes})
@@ -2156,6 +2179,7 @@ class _DetailViewState extends State<_DetailView>
             coverHeaders: detail.coverHeaders ?? widget.item.coverHeaders,
             resolve: (ep) =>
                 resolveDownloadSources(ep.url, sourceId: widget.item.sourceId),
+            prefetched: prefetched,
             resolveEpisodes: _episodesByCategory,
           ),
         );
@@ -2885,6 +2909,12 @@ class _DetailViewState extends State<_DetailView>
                             initialSeason: currentSeason,
                           ),
                   ),
+                ),
+              if (!isReading)
+                PromoCard(
+                  promo: AdCatalogue.pick(0),
+                  margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  onTap: () => playPromoNow(context, promo: AdCatalogue.pick(0)),
                 ),
               // Z Mode: matched source + "Wrong title?", kept with the
               // actions it controls instead of under the synopsis.

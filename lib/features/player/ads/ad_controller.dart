@@ -137,6 +137,11 @@ class AdController {
         expect + const Duration(seconds: 3),
         onTimeout: () {},
       );
+      // A closed stream (the caller disposed the ad mid-spot) is not a
+      // failure; it is the route being dismissed early.
+      _state = AdState.spent;
+      return true;
+    } on StateError {
       _state = AdState.spent;
       return true;
     } catch (e) {
