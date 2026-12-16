@@ -14,6 +14,9 @@ import 'package:flutter_volume_controller/flutter_volume_controller.dart';
 import 'package:screen_brightness/screen_brightness.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import 'ads/ad_break_player.dart';
+import 'ads/in_house_ad_overlay.dart';
+import 'ads/in_house_ads.dart';
 import '../../core/cache/app_image_cache.dart';
 import '../../core/di/injector.dart';
 import '../../core/playback/audio_fx.dart';
@@ -1615,6 +1618,17 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   StreamSubscription<bool>? _completedSub;
+
+  // In-house ad breaks: a second, pre-warmed player dissolved over the film at
+  // the quarter points. The tracker is pure logic; this screen only drives it.
+  final InHouseAdTracker _ads = InHouseAdTracker();
+  final AdBreakPlayer _adPlayer = AdBreakPlayer();
+  StreamSubscription<Duration>? _adPositionSub;
+  Timer? _adCountdown;
+  bool _adOn = false;
+  bool _adEntitled = false;
+  Duration _adRemaining = const Duration(seconds: 7);
+  static const Duration _adLength = Duration(seconds: 7);
   // Wake-lock bound to playback: screen stays on while playing OR buffering and
   // is released on pause, so a paused-and-forgotten player lets the screen time
   // out instead of burning battery at full brightness. Mirrors CloudStream.
@@ -1739,6 +1753,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _completedSub = _c.player.stream.completed.listen((done) {
       if (done) _onEpisodeComplete();
     });
+    _adPositionSub = _c.player.stream.position.listen(_onAdPosition);
+    unawaited(_adPlayer.prepare());
+    unawaited(
+      viewerIsEntitled().then((v) {
+        if (mounted) _adEntitled = v;
+      }),
+    );
     if (mounted) setState(() => _ready = true);
     if (_presentation == PlayerPresentation.watchPage) {
       _startAmbientSampler();
@@ -1907,6 +1928,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _megaFlashTimer?.cancel();
     _sleepTimer?.cancel();
     _completedSub?.cancel();
+    _adPositionSub?.cancel();
+    _adCountdown?.cancel();
+    unawaited(_adPlayer.dispose());
     _playingSub?.cancel();
     _stopAmbientSampler();
     _ambientFrames.close();
@@ -2775,8 +2799,72 @@ class _PlayerScreenState extends State<PlayerScreen> {
             },
           ),
         ),
+
+        // Above the picture and the poster, so the dissolve covers both.
+        InHouseAdOverlay(
+          visible: _adOn,
+          controller: _adPlayer.controller,
+          remaining: _adRemaining,
+          total: _adLength,
+        ),
       ],
     );
+  }
+
+  /// The position stream is the only clock the breaks need. Cheap enough to run
+  /// per frame: the tracker answers with a few comparisons.
+  void _onAdPosition(Duration position) {
+    if (!mounted || _adOn || _handlingDeadEnd) return;
+    final runtime = _c.player.state.duration;
+    final due = _ads.tick(position, runtime, entitled: _adEntitled);
+    if (due == null) return;
+    unawaited(_runAdBreak(position));
+  }
+
+  /// Pause, dissolve the ad in, play it once, dissolve out, then put the film
+  /// back on the exact frame it was paused on.
+  Future<void> _runAdBreak(Duration resumeAt) async {
+    if (_adOn) return;
+    _ads.hold();
+    _adCountdown?.cancel();
+    try {
+      await _c.player.pause();
+      if (!mounted) return;
+      setState(() {
+        _adOn = true;
+        _adRemaining = _adLength;
+        _controlsVisible = false;
+      });
+      _hideTimer?.cancel();
+      _startAdCountdown();
+
+      await _adPlayer.prepare();
+      await _adPlayer.play(expect: _adLength);
+      if (!mounted) return;
+
+      _adCountdown?.cancel();
+      setState(() => _adOn = false);
+      // Let the dissolve finish over the frozen frame before the film moves.
+      await Future<void>.delayed(const Duration(milliseconds: 420));
+      if (!mounted) return;
+      await _c.player.seek(resumeAt);
+      await _c.player.play();
+      _scheduleHide();
+    } finally {
+      _adCountdown?.cancel();
+      _ads.release();
+    }
+  }
+
+  void _startAdCountdown() {
+    final started = DateTime.now();
+    _adCountdown?.cancel();
+    _adCountdown = Timer.periodic(const Duration(milliseconds: 200), (t) {
+      final left = _adLength - DateTime.now().difference(started);
+      if (!mounted) return t.cancel();
+      if (left <= Duration.zero) return t.cancel();
+      setState(() => _adRemaining = left);
+    });
   }
 
   Widget _buildUpNextCard() {

@@ -286,6 +286,9 @@ flutter:
   generate: true
   uses-material-design: true
   assets:
+    # In-house ad, dissolved over the film at the quarter points. Bundled so a
+    # downloaded title still has its break with no network.
+    - assets/ads/inhouse_ad.mp4
     - assets/licenses/adaptive_palette.txt
     - assets/icons/lucide/
     # Shared with Android's native network security configuration.
