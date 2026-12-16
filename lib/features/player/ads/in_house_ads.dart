@@ -22,8 +22,12 @@ class InHouseAdConfig {
       AdBreak(id: 'three-quarter', at: 0.75),
     ],
     this.minRuntime = const Duration(minutes: 20),
-    this.window = const Duration(seconds: 2),
-    this.skipForSubscribers = true,
+    this.landWindow = const Duration(seconds: 3),
+    this.maxStep = const Duration(seconds: 15),
+    // Off for the experiment build: the owner is entitled, so with this on the
+    // break is skipped on the one device that matters for testing. Flip to true
+    // before shipping.
+    this.skipForSubscribers = false,
   });
 
   final bool enabled;
@@ -33,22 +37,32 @@ class InHouseAdConfig {
   /// a lot, and in a three-minute short it is theft.
   final Duration minRuntime;
 
-  /// How far past a break the position may drift and still count as "we just
-  /// crossed it". A seek landing beyond this window counts as skipped —
-  /// scrubbing forward must not be punished with an ad.
-  final Duration window;
+  /// Landing this soon after a break counts as arriving at it on purpose, so a
+  /// deliberate seek onto the mark fires even from across the film.
+  final Duration landWindow;
+
+  /// A position step no larger than this is playback (or a fast-forward);
+  /// anything bigger is a scrub, and a scrub over a break does not fire it.
+  final Duration maxStep;
 
   final bool skipForSubscribers;
 }
 
 /// Decides when a break is due. Pure: no player, no storage, no timers, so the
 /// rules can be pinned in tests without native playback.
+///
+/// Two ways to earn a break, because viewers reach a point in a film two ways:
+/// playing through it (any step up to [InHouseAdConfig.maxStep]) or seeking
+/// onto it (landing inside [InHouseAdConfig.landWindow]). A scrub that jumps
+/// clean over the point earns nothing — but it is not remembered either, so
+/// coming back to watch properly still gets the break.
 class InHouseAdTracker {
   InHouseAdTracker({this.config = const InHouseAdConfig()});
 
   final InHouseAdConfig config;
 
   final Set<String> _shown = {};
+  Duration? _last;
   bool _holding = false;
 
   bool get holding => _holding;
@@ -59,27 +73,31 @@ class InHouseAdTracker {
   ///
   /// Returns a break at most once: it is recorded as shown before returning, so
   /// the per-frame position stream cannot fire the same break twice.
-  AdBreak? tick(
-    Duration position,
-    Duration runtime, {
-    required bool entitled,
-  }) {
+  AdBreak? tick(Duration position, Duration runtime, {required bool entitled}) {
     if (!config.enabled || _holding) return null;
     if (config.skipForSubscribers && entitled) return null;
     if (runtime <= Duration.zero || runtime < config.minRuntime) return null;
     if (position <= Duration.zero || position >= runtime) return null;
+
+    final previous = _last;
+    _last = position;
 
     for (final b in config.breaks) {
       if (_shown.contains(b.id)) continue;
       final target = Duration(
         microseconds: (runtime.inMicroseconds * b.at).round(),
       );
-      if (position >= target && position < target + config.window) {
+      final landed =
+          position >= target && position < target + config.landWindow;
+      final crossed =
+          previous != null &&
+          previous < target &&
+          position >= target &&
+          position - previous <= config.maxStep;
+      if (landed || crossed) {
         _shown.add(b.id);
         return b;
       }
-      // Past the window without having seen it: the viewer skipped over it.
-      if (position >= target + config.window) _shown.add(b.id);
     }
     return null;
   }
@@ -92,6 +110,7 @@ class InHouseAdTracker {
   /// A new title in the same player screen starts clean.
   void reset() {
     _shown.clear();
+    _last = null;
     _holding = false;
   }
 }

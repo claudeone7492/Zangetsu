@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
@@ -24,6 +25,10 @@ class AdBreakPlayer {
   VideoController? _controller;
   Future<void>? _preparing;
   String? _file;
+
+  /// Why the last attempt failed, for the on-screen notice. Null when healthy.
+  String? lastError;
+
   final _done = StreamController<void>.broadcast();
 
   Player? get player => _player;
@@ -32,29 +37,39 @@ class AdBreakPlayer {
 
   Stream<void> get onCompleted => _done.stream;
 
-  /// Creates the player and decodes the first frame, so the fade-in dissolves
-  /// into pixels rather than into black.
+  /// Creates the player and tries to decode the first frame, so the fade-in
+  /// dissolves into pixels rather than into black. Best effort: the player is
+  /// usable the moment it opens, and a first frame that never arrives must not
+  /// block the break.
   Future<void> prepare() => _preparing ??= _prepare();
 
   Future<void> _prepare() async {
+    if (_player != null) return;
     final file = await _materialise();
-    if (file == null) return;
+    if (file == null) {
+      lastError = 'clip missing from the bundle';
+      debugPrint('[ads] prepare failed: $lastError');
+      return;
+    }
     _file = file;
-    final p = Player();
-    final c = VideoController(p);
-    await p.setVolume(0);
-    await p.open(Media(file), play: false);
-    // mpv reports the decoded width once the stream is ready; a paused player
-    // still paints that first frame into its texture.
-    await p.stream.width.firstWhere((w) => w != null).timeout(
-      const Duration(seconds: 8),
-      onTimeout: () => null,
-    );
-    _player = p;
-    _controller = c;
-    p.stream.completed.listen((done) {
-      if (done) _done.add(null);
-    });
+    try {
+      final p = Player();
+      final c = VideoController(p);
+      await p.setVolume(0);
+      await p.open(Media(file), play: false);
+      _player = p;
+      _controller = c;
+      p.stream.completed.listen((done) {
+        if (done && !_done.isClosed) _done.add(null);
+      });
+      debugPrint('[ads] ad player ready ($file)');
+      await p.stream.width
+          .firstWhere((w) => (w ?? 0) > 0)
+          .timeout(const Duration(milliseconds: 900), onTimeout: () => null);
+    } catch (e) {
+      lastError = 'decoder refused the clip: $e';
+      debugPrint('[ads] prepare failed: $lastError');
+    }
   }
 
   Future<String?> _materialise() async {
@@ -67,24 +82,38 @@ class AdBreakPlayer {
       final bytes = await rootBundle.load(assetPath);
       await target.writeAsBytes(bytes.buffer.asUint8List(), flush: true);
       return target.path;
-    } catch (_) {
+    } catch (e) {
+      lastError = 'could not unpack the clip: $e';
       return null;
     }
   }
 
-  /// Plays from the top. Completes when the clip ends, the caller stops it, or
-  /// the clip overruns its own length (a stalled decoder must not freeze the
-  /// film behind it).
-  Future<void> play({Duration? expect}) async {
+  /// Plays from the top. Returns false when there is nothing to play, so the
+  /// caller can say so instead of showing an empty overlay.
+  ///
+  /// Completes when the clip ends, or when it overruns its own length — a
+  /// stalled decoder must not freeze the film behind it.
+  Future<bool> play({Duration? expect}) async {
+    await prepare();
     final p = _player;
-    if (p == null) return;
-    await p.seek(Duration.zero);
-    await p.setVolume(100);
-    await p.play();
-    await onCompleted.first.timeout(
-      (expect ?? const Duration(seconds: 10)) + const Duration(seconds: 3),
-      onTimeout: () {},
-    );
+    if (p == null) {
+      debugPrint('[ads] play skipped: ${lastError ?? 'no player'}');
+      return false;
+    }
+    try {
+      await p.seek(Duration.zero);
+      await p.setVolume(100);
+      await p.play();
+      await onCompleted.first.timeout(
+        (expect ?? const Duration(seconds: 10)) + const Duration(seconds: 3),
+        onTimeout: () {},
+      );
+      return true;
+    } catch (e) {
+      lastError = 'playback failed: $e';
+      debugPrint('[ads] play failed: $lastError');
+      return false;
+    }
   }
 
   Future<void> stop() async {

@@ -119,3 +119,23 @@ class _Pill extends StatelessWidget {
     );
   }
 }
+
+/// A short-lived line of text over the film: what just happened, and why.
+///
+/// Exists because a break that silently declines to fire is indistinguishable
+/// from a bug, and this is the only channel a release build can shout through.
+class AdNoticePill extends StatelessWidget {
+  const AdNoticePill({super.key, required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return _Pill(
+      child: Text(
+        text,
+        style: const TextStyle(fontSize: 12, color: Colors.white),
+      ),
+    );
+  }
+}

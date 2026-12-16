@@ -12,22 +12,34 @@ void main() {
     bool enabled = true,
     List<AdBreak> breaks = const [adBreak, late],
     Duration minRuntime = const Duration(minutes: 20),
-    Duration window = const Duration(seconds: 2),
-    bool skipForSubscribers = true,
+    Duration landWindow = const Duration(seconds: 3),
+    Duration maxStep = const Duration(seconds: 15),
+    bool skipForSubscribers = false,
   }) => InHouseAdTracker(
     config: InHouseAdConfig(
       enabled: enabled,
       breaks: breaks,
       minRuntime: minRuntime,
-      window: window,
+      landWindow: landWindow,
+      maxStep: maxStep,
       skipForSubscribers: skipForSubscribers,
     ),
   );
 
-  test('fires once when the quarter is crossed', () {
+  test('fires when playback crosses the quarter', () {
     final t = tracker();
     expect(t.tick(const Duration(minutes: 24), film, entitled: false), isNull);
     expect(t.tick(const Duration(minutes: 25), film, entitled: false), adBreak);
+  });
+
+  test('fires when a 10s fast-forward steps over the quarter', () {
+    final t = tracker();
+    t.tick(const Duration(minutes: 24, seconds: 50), film, entitled: false);
+    expect(
+      t.tick(const Duration(minutes: 25), film, entitled: false),
+      adBreak,
+      reason: 'a fast-forward step is still a crossing',
+    );
   });
 
   test('never fires the same break twice', () {
@@ -42,30 +54,41 @@ void main() {
     }
   });
 
-  test('does not fire when the viewer seeks past the window', () {
+  test('a scrub clean over the quarter does not fire', () {
     final t = tracker();
-    // Scrubbed from 10 min straight to 30: no ad for skipping.
     expect(t.tick(const Duration(minutes: 10), film, entitled: false), isNull);
     expect(t.tick(const Duration(minutes: 30), film, entitled: false), isNull);
-    // And it stays quiet if the film is rewound through the quarter again.
-    expect(t.tick(const Duration(minutes: 25), film, entitled: false), isNull);
   });
 
-  test('still fires the late break after the early one was skipped', () {
+  test('seeking onto the mark fires even from across the film', () {
+    final t = tracker();
+    expect(t.tick(const Duration(minutes: 10), film, entitled: false), isNull);
+    expect(t.tick(const Duration(minutes: 30), film, entitled: false), isNull);
+    expect(
+      t.tick(const Duration(minutes: 25), film, entitled: false),
+      adBreak,
+      reason: 'arriving at the mark on purpose must still pay off',
+    );
+  });
+
+  test('still fires the late break after the early one was scrubbed over', () {
     final t = tracker();
     expect(t.tick(const Duration(minutes: 30), film, entitled: false), isNull);
     expect(t.tick(const Duration(minutes: 75), film, entitled: false), late);
   });
 
-  test('subscribers never see a break', () {
-    final t = tracker();
-    expect(t.tick(const Duration(minutes: 25), film, entitled: true), isNull);
-    expect(t.tick(const Duration(minutes: 75), film, entitled: true), isNull);
-  });
-
-  test('subscribers do see one when the config says so', () {
-    final t = tracker(skipForSubscribers: false);
-    expect(t.tick(const Duration(minutes: 25), film, entitled: true), adBreak);
+  test('subscribers are skipped only when the config says so', () {
+    expect(
+      tracker().tick(const Duration(minutes: 25), film, entitled: true),
+      adBreak,
+      reason: 'the experiment build lets entitled viewers see it',
+    );
+    expect(
+      tracker(
+        skipForSubscribers: true,
+      ).tick(const Duration(minutes: 25), film, entitled: true),
+      isNull,
+    );
   });
 
   test('short titles get no breaks at all', () {

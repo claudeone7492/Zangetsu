@@ -1624,7 +1624,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
   final InHouseAdTracker _ads = InHouseAdTracker();
   final AdBreakPlayer _adPlayer = AdBreakPlayer();
   StreamSubscription<Duration>? _adPositionSub;
+  StreamSubscription<Duration>? _adDurationSub;
   Timer? _adCountdown;
+  Timer? _adNoticeTimer;
+  Duration _adRuntime = Duration.zero;
+  String? _adNotice;
   bool _adOn = false;
   bool _adEntitled = false;
   Duration _adRemaining = const Duration(seconds: 7);
@@ -1754,6 +1758,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
       if (done) _onEpisodeComplete();
     });
     _adPositionSub = _c.player.stream.position.listen(_onAdPosition);
+    _adDurationSub = _c.player.stream.duration.listen((d) {
+      if (d > Duration.zero) _adRuntime = d;
+    });
     unawaited(_adPlayer.prepare());
     unawaited(
       viewerIsEntitled().then((v) {
@@ -1929,7 +1936,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _sleepTimer?.cancel();
     _completedSub?.cancel();
     _adPositionSub?.cancel();
+    _adDurationSub?.cancel();
     _adCountdown?.cancel();
+    _adNoticeTimer?.cancel();
     unawaited(_adPlayer.dispose());
     _playingSub?.cancel();
     _stopAmbientSampler();
@@ -2807,6 +2816,15 @@ class _PlayerScreenState extends State<PlayerScreen> {
           remaining: _adRemaining,
           total: _adLength,
         ),
+        if (_adNotice != null)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 84,
+            child: IgnorePointer(
+              child: Center(child: AdNoticePill(text: _adNotice!)),
+            ),
+          ),
       ],
     );
   }
@@ -2815,15 +2833,20 @@ class _PlayerScreenState extends State<PlayerScreen> {
   /// per frame: the tracker answers with a few comparisons.
   void _onAdPosition(Duration position) {
     if (!mounted || _adOn || _handlingDeadEnd) return;
-    final runtime = _c.player.state.duration;
+    final stateDuration = _c.player.state.duration;
+    final runtime = stateDuration > Duration.zero ? stateDuration : _adRuntime;
+    if (runtime <= Duration.zero) return;
     final due = _ads.tick(position, runtime, entitled: _adEntitled);
     if (due == null) return;
-    unawaited(_runAdBreak(position));
+    debugPrint(
+      '[ads] break due ${due.id} at ${_mmss(position)} of ${_mmss(runtime)}',
+    );
+    unawaited(_runAdBreak(position, due));
   }
 
   /// Pause, dissolve the ad in, play it once, dissolve out, then put the film
   /// back on the exact frame it was paused on.
-  Future<void> _runAdBreak(Duration resumeAt) async {
+  Future<void> _runAdBreak(Duration resumeAt, AdBreak due) async {
     if (_adOn) return;
     _ads.hold();
     _adCountdown?.cancel();
@@ -2838,9 +2861,15 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _hideTimer?.cancel();
       _startAdCountdown();
 
-      await _adPlayer.prepare();
-      await _adPlayer.play(expect: _adLength);
+      final played = await _adPlayer.play(expect: _adLength);
       if (!mounted) return;
+      if (!played) {
+        _showAdNotice(
+          'Ad failed: ${_adPlayer.lastError ?? 'the clip would not open'}',
+        );
+      } else {
+        _showAdNotice('Ad break · ${(due.at * 100).round()}%');
+      }
 
       _adCountdown?.cancel();
       setState(() => _adOn = false);
@@ -2854,6 +2883,25 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _adCountdown?.cancel();
       _ads.release();
     }
+  }
+
+  /// Says out loud what the ad layer just did. A break that declines to fire is
+  /// otherwise indistinguishable from a bug.
+  void _showAdNotice(String text) {
+    debugPrint('[ads] $text');
+    if (!mounted) return;
+    setState(() => _adNotice = text);
+    _adNoticeTimer?.cancel();
+    _adNoticeTimer = Timer(const Duration(seconds: 4), () {
+      if (mounted) setState(() => _adNotice = null);
+    });
+  }
+
+  static String _mmss(Duration d) {
+    final h = d.inHours;
+    final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return h > 0 ? '$h:$m:$s' : '$m:$s';
   }
 
   void _startAdCountdown() {
