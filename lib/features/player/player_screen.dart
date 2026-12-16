@@ -15,6 +15,7 @@ import 'package:screen_brightness/screen_brightness.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'ads/ad_break_player.dart';
+import 'ads/ad_log.dart';
 import 'ads/in_house_ad_overlay.dart';
 import 'ads/in_house_ads.dart';
 import '../../core/cache/app_image_cache.dart';
@@ -1627,7 +1628,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
   StreamSubscription<Duration>? _adDurationSub;
   Timer? _adCountdown;
   Timer? _adNoticeTimer;
+  Timer? _adHeartbeat;
   Duration _adRuntime = Duration.zero;
+  Duration _adLoggedDuration = Duration.zero;
   String? _adNotice;
   bool _adOn = false;
   bool _adEntitled = false;
@@ -1759,9 +1762,28 @@ class _PlayerScreenState extends State<PlayerScreen> {
     });
     _adPositionSub = _c.player.stream.position.listen(_onAdPosition);
     _adDurationSub = _c.player.stream.duration.listen((d) {
-      if (d > Duration.zero) _adRuntime = d;
+      if (d <= Duration.zero) return;
+      _adRuntime = d;
+      if ((d - _adLoggedDuration).abs() > const Duration(seconds: 1)) {
+        _adLoggedDuration = d;
+        AdLog.log('runtime reported ${_mmss(d)}');
+      }
     });
     unawaited(_adPlayer.prepare());
+    AdLog.log(
+      'player open entitled=$_adEntitled runtime=${_mmss(_c.player.state.duration)}',
+    );
+    // A beat every five seconds, so a log with no break in it still shows what
+    // the player thought the runtime was and whether the ticks ran at all.
+    _adHeartbeat?.cancel();
+    _adHeartbeat = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (!mounted) return;
+      AdLog.log(
+        'beat pos=${_mmss(_c.player.state.position)} '
+        'dur=${_mmss(_c.player.state.duration)} '
+        'entitled=$_adEntitled on=$_adOn adReady=${_adPlayer.ready}',
+      );
+    });
     unawaited(
       viewerIsEntitled().then((v) {
         if (mounted) _adEntitled = v;
@@ -1939,6 +1961,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _adDurationSub?.cancel();
     _adCountdown?.cancel();
     _adNoticeTimer?.cancel();
+    _adHeartbeat?.cancel();
     unawaited(_adPlayer.dispose());
     _playingSub?.cancel();
     _stopAmbientSampler();
@@ -2838,8 +2861,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
     if (runtime <= Duration.zero) return;
     final due = _ads.tick(position, runtime, entitled: _adEntitled);
     if (due == null) return;
-    debugPrint(
-      '[ads] break due ${due.id} at ${_mmss(position)} of ${_mmss(runtime)}',
+    AdLog.log(
+      'break due ${due.id} at ${_mmss(position)} of ${_mmss(runtime)}',
     );
     unawaited(_runAdBreak(position, due));
   }
@@ -2888,7 +2911,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   /// Says out loud what the ad layer just did. A break that declines to fire is
   /// otherwise indistinguishable from a bug.
   void _showAdNotice(String text) {
-    debugPrint('[ads] $text');
+    AdLog.log(text);
     if (!mounted) return;
     setState(() => _adNotice = text);
     _adNoticeTimer?.cancel();

@@ -1,11 +1,12 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:path_provider/path_provider.dart';
+
+import 'ad_log.dart';
 
 /// The ad's own mpv instance, kept warm alongside the film.
 ///
@@ -48,7 +49,7 @@ class AdBreakPlayer {
     final file = await _materialise();
     if (file == null) {
       lastError = 'clip missing from the bundle';
-      debugPrint('[ads] prepare failed: $lastError');
+      AdLog.log('prepare failed: $lastError');
       return;
     }
     _file = file;
@@ -62,13 +63,13 @@ class AdBreakPlayer {
       p.stream.completed.listen((done) {
         if (done && !_done.isClosed) _done.add(null);
       });
-      debugPrint('[ads] ad player ready ($file)');
+      AdLog.log('ad player ready ($file)');
       await p.stream.width
           .firstWhere((w) => (w ?? 0) > 0)
           .timeout(const Duration(milliseconds: 900), onTimeout: () => null);
     } catch (e) {
       lastError = 'decoder refused the clip: $e';
-      debugPrint('[ads] prepare failed: $lastError');
+      AdLog.log('prepare failed: $lastError');
     }
   }
 
@@ -97,7 +98,7 @@ class AdBreakPlayer {
     await prepare();
     final p = _player;
     if (p == null) {
-      debugPrint('[ads] play skipped: ${lastError ?? 'no player'}');
+      AdLog.log('play skipped: ${lastError ?? 'no player'}');
       return false;
     }
     try {
@@ -111,7 +112,7 @@ class AdBreakPlayer {
       return true;
     } catch (e) {
       lastError = 'playback failed: $e';
-      debugPrint('[ads] play failed: $lastError');
+      AdLog.log('play failed: $lastError');
       return false;
     }
   }
