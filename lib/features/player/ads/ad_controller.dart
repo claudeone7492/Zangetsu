@@ -50,13 +50,13 @@ class AdController {
 
   /// Loads a fresh object. Cheap and idempotent: while one is in flight every
   /// caller waits on the same future, and a spent object is replaced.
-  Future<void> load() {
-    if (_state == AdState.loading) return _loading!;
+  Future<bool> load() {
+    if (_state == AdState.loading) return _loading!.then((_) => isReady);
     if (_state == AdState.ready || _state == AdState.showing) {
-      return Future<void>.value();
+      return Future<bool>.value(true);
     }
     _state = AdState.loading;
-    return _loading = _load();
+    return (_loading = _load()).then((_) => isReady);
   }
 
   Future<void> _load() async {
