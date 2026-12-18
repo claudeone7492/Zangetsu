@@ -579,6 +579,11 @@ class _ShortPageState extends State<_ShortPage> with RouteAware {
   /// opened, so the grid shows the real parts of the drama.
   List<Episode>? _episodes;
 
+  /// Where the previewed episode sits in the title's own list. The read-out
+  /// shows this instead of the feed position, so a sideways swipe or a pick
+  /// from the grid moves the number with the episode.
+  int _epIndex = 0;
+
   /// The episode a pick is switching to, or null. Guards against a second tap
   /// while the first is still resolving.
   bool _switching = false;
@@ -770,6 +775,7 @@ class _ShortPageState extends State<_ShortPage> with RouteAware {
       return;
     }
     _source = source;
+    _epIndex = _episodeIndexOf(source);
     await _startPlayback(source);
     if (!mounted) return;
     setState(() {
@@ -943,11 +949,15 @@ class _ShortPageState extends State<_ShortPage> with RouteAware {
   }
 
   void _onScrubUpdate(DragUpdateDetails details, double width) {
+    _dragDx += details.delta.dx;
+    // On a show the sideways gesture pages the episode list instead, and the
+    // decision is made on release — scrubbing a preview mid-swipe would fight
+    // the page turn.
+    if (_pageableEpisodes) return;
     final player = _player;
     if (player == null) return;
     final duration = player.state.duration;
     if (duration <= Duration.zero) return;
-    _dragDx += details.delta.dx;
     // A full width sweep is a minute of clip; clamp into the clip.
     final target =
         _dragSeekStart + Duration(seconds: (_dragDx / width * 60).round());
@@ -958,7 +968,19 @@ class _ShortPageState extends State<_ShortPage> with RouteAware {
     _showHud('${_fmt(clamped)} / ${_fmt(duration)}', autoHide: false);
   }
 
-  void _onScrubEnd(DragEndDetails details) => _clearHud();
+  void _onScrubEnd(DragEndDetails details, double width) {
+    if (_pageableEpisodes) {
+      final v = details.velocity.pixelsPerSecond.dx;
+      final past = width * 0.16;
+      if (v <= -280 || _dragDx <= -past) {
+        _stepEpisode(1);
+      } else if (v >= 280 || _dragDx >= past) {
+        _stepEpisode(-1);
+      }
+      return;
+    }
+    _clearHud();
+  }
 
   /// Vertical drag on an edge strip: [right] true is volume, false brightness.
   /// Up is more; a 70%-height sweep is the whole range.
@@ -1058,6 +1080,34 @@ class _ShortPageState extends State<_ShortPage> with RouteAware {
     setState(() => _episodes = eps);
   }
 
+  List<Episode> get _eps => _source?.episodes ?? const <Episode>[];
+
+  /// True when sideways should browse the show rather than scrub the clip: a
+  /// title with a list worth paging through.
+  bool get _pageableEpisodes => _eps.length > 1;
+
+  int _episodeIndexOf(_VideoFeedSource source) {
+    final ep = source.episode;
+    if (ep == null) return 0;
+    final i = source.episodes.indexWhere((e) => e.id == ep.id);
+    return i < 0 ? 0 : i;
+  }
+
+  /// Move to the neighbouring episode. Same direction as the feed: swiping left
+  /// brings the next one in.
+  void _stepEpisode(int delta) {
+    final eps = _eps;
+    if (eps.length < 2 || _switching) return;
+    final next = (_epIndex + delta).clamp(0, eps.length - 1);
+    if (next == _epIndex) {
+      _showHud(delta > 0 ? 'Last episode' : 'First episode');
+      return;
+    }
+    _epIndex = next;
+    _showHud('Episode ${next + 1} / ${eps.length}');
+    unawaited(_pickEpisode(eps[next]));
+  }
+
   void _closeEpisodes() {
     if (_episodes == null) return;
     setState(() => _episodes = null);
@@ -1085,6 +1135,7 @@ class _ShortPageState extends State<_ShortPage> with RouteAware {
         episodes: _source?.episodes ?? const [],
       );
       _source = next;
+      _epIndex = _episodeIndexOf(next);
       // Re-open the player on the new stream. Dispose first so the old decoder
       // is released before the new one opens.
       _playingSub?.cancel();
@@ -1203,7 +1254,9 @@ class _ShortPageState extends State<_ShortPage> with RouteAware {
               onHorizontalDragUpdate: controller != null
                   ? (d) => _onScrubUpdate(d, constraints.maxWidth)
                   : null,
-              onHorizontalDragEnd: controller != null ? _onScrubEnd : null,
+              onHorizontalDragEnd: controller != null
+                  ? (d) => _onScrubEnd(d, constraints.maxWidth)
+                  : null,
             ),
           ),
         ),
@@ -1467,7 +1520,9 @@ class _ShortPageState extends State<_ShortPage> with RouteAware {
           child: Center(
             child: _ActionRail(
               saved: _saved,
-              pageLabel: '${widget.pageNumber} / ${widget.pageCount}',
+              pageLabel: _pageableEpisodes
+                  ? '${_epIndex + 1} / ${_eps.length}'
+                  : '${widget.pageNumber} / ${widget.pageCount}',
               onEpisodes: (_source?.episodes.isNotEmpty ?? false)
                   ? _openEpisodes
                   : null,
