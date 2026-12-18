@@ -148,4 +148,42 @@ void main() {
     await t.pump();
     expect(find.byKey(const ValueKey('trial-countdown-badge')), findsNothing);
   });
+
+  testWidgets('a live identify_device payload lights the pill', (t) async {
+    final now = DateTime.now().toUtc();
+    // Keys and values copied from a real identify_device response for a
+    // device that had just started the trial. A field renamed on either side
+    // breaks this test instead of silently dropping the pill in the field.
+    final trialing = DeviceIdentity.fromMap({
+      'session_id': '9ec78dbd-80b0-4061-bdb2-b6fe807b0eec',
+      'is_new': false,
+      'trial_used': true,
+      'plan_key': 'stream_standard',
+      'status': 'active',
+      'period_end': now.add(const Duration(days: 14)).toIso8601String(),
+      'entitled': true,
+      'show_paywall': false,
+      'trial_available': false,
+      'days_left': 14,
+      'is_trial': true,
+      'server_now': now.toIso8601String(),
+      'device_mismatch': false,
+      'concurrent_installs': false,
+      'network_mismatch': false,
+      'install_count': 1,
+    });
+
+    expect(trialing, isNotNull);
+    expect(trialing!.isTrial, isTrue);
+    controller.update(trialing);
+
+    await t.pumpWidget(
+      const MaterialApp(home: Scaffold(body: TrialCountdownBadge())),
+    );
+    expect(find.byKey(const ValueKey('trial-countdown-badge')), findsOneWidget);
+    expect(find.text('Free trial'), findsOneWidget);
+
+    controller.update(null);
+    await t.pump();
+  });
 }
