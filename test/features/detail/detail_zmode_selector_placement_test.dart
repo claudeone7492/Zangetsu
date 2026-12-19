@@ -26,6 +26,7 @@ import 'package:watch_app/core/models/episode.dart';
 import 'package:watch_app/core/models/media_detail.dart';
 import 'package:watch_app/core/models/media_item.dart';
 import 'package:watch_app/core/models/provider_info.dart';
+import 'package:watch_app/core/models/video_source.dart';
 import 'package:watch_app/core/models/watch_status.dart';
 import 'package:watch_app/core/playback/list_status_store.dart';
 import 'package:watch_app/core/playback/my_list.dart';
@@ -44,7 +45,10 @@ import 'package:watch_app/core/repository/source_repository.dart';
 import 'package:watch_app/core/supabase/supabase_service.dart';
 import 'package:watch_app/core/tracker/tracker_hub.dart';
 import 'package:watch_app/core/trailer/trailer_service.dart';
+import 'package:watch_app/core/zmode/anilist_catalogue.dart';
 import 'package:watch_app/core/zmode/match_store.dart';
+import 'package:watch_app/core/zmode/metadata_repository.dart';
+import 'package:watch_app/core/zmode/tmdb_catalogue.dart';
 import 'package:watch_app/core/zmode/zmode_source_prefs.dart';
 import 'package:watch_app/core/zmode/source_matcher.dart';
 import 'package:watch_app/core/zmode/zmode_ids.dart';
@@ -144,6 +148,19 @@ class _StubSourceRepository implements SourceRepository {
   final Map<String, Completer<List<MediaItem>>>? searchGates;
   final searchQueries = <String>[];
   final searchedSources = <String?>[];
+
+  /// Every resolve the screen asked for, so a test can pin WHEN it started.
+  final sourceRequests = <({String url, String? sourceId})>[];
+
+  @override
+  Future<List<VideoSource>> sources(
+    String episodeUrl, {
+    String? sourceId,
+    bool fast = false,
+  }) async {
+    sourceRequests.add((url: episodeUrl, sourceId: sourceId));
+    return const [];
+  }
 
   @override
   noSuchMethod(Invocation i) => super.noSuchMethod(i);
@@ -497,6 +514,23 @@ void main() {
         candidates: (_) => stub.loadedSources,
       ),
     );
+    // Only the source label needs this, and only for a real 'zm' sourceId:
+    // nameForKind is a pure string pick, so the catalogues are never asked.
+    if (!sl.isRegistered<MetadataRepository>()) {
+      sl.registerSingleton<MetadataRepository>(
+        MetadataRepository(
+          anilist: AniListCatalogue(
+            (_, _) async => throw UnimplementedError(),
+          ),
+          tmdb: TmdbCatalogue((_, _) async => throw UnimplementedError()),
+          sources: stub,
+          matcher: sl<SourceMatcher>(),
+          matchStore: sl<MatchStore>(),
+          sourcePrefs: sl<ZSourcePrefs>(),
+          browseKind: () => ZKind.anime,
+        ),
+      );
+    }
 
     tester.view.physicalSize = const Size(800, 2400);
     tester.view.devicePixelRatio = 1.0;
@@ -816,6 +850,54 @@ void main() {
       // the synopsis instead.
       expect(matchY, greaterThan(downloadY));
       expect(matchY, lessThan(synopsisY));
+    },
+  );
+
+  testWidgets(
+    'a zm:// title warms the sweep on landing, before Play is tapped',
+    (tester) async {
+      // A real 'zm' sourceId, unlike [_zmItem]: that is what routes Play
+      // through Auto Resolve rather than one named source.
+      const item = MediaItem(
+        id: 'zm-anime',
+        title: 'Z Mode Anime',
+        url: 'zm://anime/mal:5114',
+        type: ProviderType.anime,
+        sourceId: ZmodeIds.sourceId,
+      );
+      const detail = MediaDetail(
+        id: 'zm-anime',
+        title: 'Z Mode Anime',
+        url: 'zm://anime/mal:5114',
+        type: ProviderType.anime,
+        sourceId: ZmodeIds.sourceId,
+        description: 'A synopsis long enough to render its own section.',
+        episodes: [
+          Episode(
+            id: 'e1',
+            title: 'Episode 1',
+            url: 'zm://anime/mal:5114/ep/1',
+            number: 1,
+          ),
+        ],
+      );
+      final stub = _StubSourceRepository(detail);
+      await pumpDetail(tester, item, detail, source: stub);
+
+      expect(
+        stub.sourceRequests,
+        isEmpty,
+        reason: 'a back-and-forth browse must not start a resolve',
+      );
+
+      // The stay-delay is 700ms: past it, the sweep Play would run has already
+      // started behind the detail page instead of behind a black screen.
+      await tester.pump(const Duration(milliseconds: 750));
+      await tester.pump();
+
+      expect(stub.sourceRequests, hasLength(1));
+      expect(stub.sourceRequests.single.sourceId, ZmodeIds.sourceId);
+      expect(stub.sourceRequests.single.url, startsWith('zm://'));
     },
   );
 

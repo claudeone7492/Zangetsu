@@ -757,20 +757,25 @@ class _DetailViewState extends State<_DetailView>
   /// Background-resolve [epUrl]'s sources once for this title, so the next Play
   /// reuses the work.
   ///
-  /// Only start after the viewer has demonstrably stayed on the page. The
-  /// prefetch is scoped to the selected source; Z Mode only prefetches when a
-  /// source is already matched, so opening a detail page never starts an
-  /// Auto Resolve sweep across every installed provider.
+  /// Only start after the viewer has demonstrably stayed on the page, so a
+  /// back-and-forth browse never starts a resolve for a title nobody plays.
+  ///
+  /// Z Mode warms with or without a match. A matched source resolves that one;
+  /// an unmatched title sweeps, because that is exactly what Play would do —
+  /// and doing it here is the difference between the sweep running behind the
+  /// detail page and running behind a black screen. The sweep is first-hit
+  /// only, so this is one wave of candidates, and it stops at the first source
+  /// that answers.
   void _maybePrefetch(String epUrl, String sourceId) {
     if (sourceId == stremioSourceId) return;
     if (_prefetchedEpUrl == epUrl) return;
     final zMode = sourceId == ZmodeIds.sourceId;
-    if (zMode && _zModeMatchedSource() == null) return;
     _prefetchedEpUrl = epUrl;
     _prefetchTimer?.cancel();
     _prefetchTimer = Timer(_prefetchStayDelay, () {
       if (!mounted) return;
       if (zMode) {
+        if (!sl.isRegistered<CatalogueRepository>()) return;
         final matched = _zModeMatchedSource();
         ProviderManager.inBackground(
           () => sl<CatalogueRepository>().sources(

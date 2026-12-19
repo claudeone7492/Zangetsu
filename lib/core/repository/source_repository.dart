@@ -29,6 +29,7 @@ import '../zmode/metadata_filters.dart';
 import '../playback/playback_prefs.dart';
 import '../playback/relay_proxy.dart';
 import '../playback/source_health_store.dart';
+import '../playback/stream_probe.dart';
 import '../provider/base_provider.dart';
 import '../i18n/source_languages.dart';
 import '../prefs/source_lang_prefs.dart';
@@ -1864,10 +1865,37 @@ class SourceRepository implements CatalogueRepository {
         DateTime.now().difference(existing.at) < _prefetchTtl) {
       return;
     }
-    final future = _providerFor(sourceId)
-        .getVideoSources(episodeUrl, fast: true)
-        .catchError((_) => <VideoSource>[]);
-    _prefetch[key] = (at: DateTime.now(), future: future);
+    _prefetch[key] = (
+      at: DateTime.now(),
+      future: _warmSources(episodeUrl, sourceId),
+    );
+  }
+
+  /// What [prefetch] does on the detail page's time.
+  ///
+  /// Play pays for two things, and this runs both: the scrape
+  /// ([getVideoSources]) and then [StreamProbe.refine], which fetches each
+  /// embed page to find the real media url. The probe caches for five minutes,
+  /// so doing it here makes the player's own refine a cache hit instead of the
+  /// second half of the wait in front of a black screen.
+  ///
+  /// Errors resolve to an empty list: a prefetch that fails must never be worse
+  /// than no prefetch, and [sources] treats an empty prefetch as a miss.
+  Future<List<VideoSource>> _warmSources(String url, String? sourceId) async {
+    try {
+      final raw = await (await _providerReady(
+        sourceId,
+      )).getVideoSources(url, fast: true);
+      if (raw.isEmpty) return raw;
+      try {
+        await StreamProbe.refine(raw);
+      } catch (_) {
+        // A probe outage costs the warm refine, not the prefetched links.
+      }
+      return raw;
+    } catch (_) {
+      return <VideoSource>[];
+    }
   }
 }
 
