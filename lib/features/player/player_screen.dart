@@ -785,84 +785,64 @@ class _PlayerScreenState extends State<PlayerScreen> {
   bool get _watchPageEnabled =>
       !sl<AppMode>().isTv && (!Platform.isAndroid || _chosenPlayer.isEmpty);
 
-  /// Live frames for the watch-page ambient glow. Sampled slowly from the
-  /// playing texture (a blurred backdrop needs no frame rate), only while
-  /// the page is visible, never in background.
-  Timer? _ambientTimer;
+  /// Frames for the watch-page ambient glow.
+  ///
+  /// Captured only when a capture is free: once as the page opens, and again
+  /// each time the picture pauses. Never on a timer while it plays — the
+  /// capture has to pull a decoded frame back through the hardware decoder,
+  /// and the picture waits for it, which is what froze films for seconds at a
+  /// time. Between captures the page keeps the colour it read from the cover.
+  bool _ambientLive = false;
   final StreamController<Uint8List?> _ambientFrames =
       StreamController<Uint8List?>.broadcast();
 
-  /// Set once a glow color is up. A paused frame never changes, so there is
-  /// nothing new to sample — sampling only runs while the picture moves.
-  bool _ambientGlowReady = false;
-
-  /// Permanent give-up kept killing the glow when the player was just slow
-  /// to produce its first frame. Now misses only back the sampler off for
-  /// a minute instead — slow sources still get their glow eventually.
-  int _ambientSkip = 0;
   int _ambientMisses = 0;
   int _ambientEp = -1;
 
   void _startAmbientSampler() {
-    if (!_ready || (_ambientTimer?.isActive ?? false)) return;
-    _ambientTimer = Timer.periodic(const Duration(seconds: 6), (_) {
-      _sampleAmbientFrame();
-    });
-    _sampleAmbientFrame();
+    if (!_ready || _ambientLive) return;
+    _ambientLive = true;
+    unawaited(_sampleAmbientFrame());
   }
 
-  void _stopAmbientSampler() {
-    _ambientTimer?.cancel();
-    _ambientTimer = null;
-  }
+  void _stopAmbientSampler() => _ambientLive = false;
 
   Future<void> _sampleAmbientFrame() async {
-    if (!mounted ||
+    if (!_ambientLive ||
+        !mounted ||
         !_ready ||
         _presentation != PlayerPresentation.watchPage ||
         WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
       return;
     }
+    // The capture itself is the stall, so never take one while the picture is
+    // moving or already starved for data.
+    if (_c.player.state.playing || _c.player.state.buffering) return;
     if (_ambientEp != _c.state.currentIndex) {
       _ambientEp = _c.state.currentIndex;
       _ambientMisses = 0;
-      _ambientSkip = 0;
     }
-    // Paused with a glow up: the frame is frozen, sampling it again only
-    // burns battery for identical bytes.
-    if (!_c.player.state.playing && _ambientGlowReady) return;
-    if (_ambientSkip > 0) {
-      _ambientSkip--;
-      return;
-    }
-    if (_ambientMisses >= 3) {
-      // No readable frame three times in a row — back off a minute and
-      // try again instead of giving up for the whole episode.
-      _ambientMisses = 0;
-      _ambientSkip = 10;
-      return;
-    }
-    final sw = Stopwatch()..start();
     try {
       final bytes = await _c.player.screenshot();
-      sw.stop();
       if (!mounted) return;
       if (bytes == null || bytes.isEmpty) {
         _ambientMisses++;
-        AppLogger.instance.log(
-          '[watch-ambient] frame missed (${_ambientMisses}x) — '
-          'hw buffers often unreadable, stills carry the glow',
-        );
+        if (_ambientMisses <= 3) {
+          AppLogger.instance.log(
+            '[watch-ambient] frame missed (${_ambientMisses}x) — '
+            'hw buffers often unreadable, the cover carries the glow',
+          );
+        }
         return;
       }
-      if (sw.elapsedMilliseconds > 800) _ambientSkip = 2;
       _ambientMisses = 0;
-      _ambientGlowReady = true;
       if (!_ambientFrames.isClosed) _ambientFrames.add(bytes);
     } catch (e) {
       if (!mounted) return;
       _ambientMisses++;
-      AppLogger.instance.log('[watch-ambient] frame error: $e');
+      if (_ambientMisses <= 3) {
+        AppLogger.instance.log('[watch-ambient] frame error: $e');
+      }
     }
   }
 
@@ -1629,7 +1609,6 @@ class _PlayerScreenState extends State<PlayerScreen> {
   final AdController _ad = AdController();
   StreamSubscription<Duration>? _adPositionSub;
   StreamSubscription<Duration>? _adDurationSub;
-  Timer? _adHeartbeat;
   Duration _adRuntime = Duration.zero;
   Duration _adLoggedDuration = Duration.zero;
   int _adIndex = -1;
@@ -1717,7 +1696,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
     // Bind the wake-lock to playback now that the player exists: on while
     // playing/buffering, released on pause. Set up here (not _initInApp) because
     // _c isn't built until this point.
-    _playingSub = _c.player.stream.playing.listen((_) => _syncWakelock());
+    _playingSub = _c.player.stream.playing.listen((playing) {
+      _syncWakelock();
+      // A pause is the one moment a capture is free, so that is when the glow
+      // refreshes against the frame the viewer stopped on.
+      if (!playing) unawaited(_sampleAmbientFrame());
+    });
     _bufferingSub = _c.player.stream.buffering.listen((_) => _syncWakelock());
     _syncWakelock();
 
@@ -1776,17 +1760,6 @@ class _PlayerScreenState extends State<PlayerScreen> {
       'player open entitled=$_adEntitled '
       'runtime=${_mmss(_c.player.state.duration)} kind=${_adKind.name}',
     );
-    // A beat every five seconds, so a log with no break in it still shows what
-    // the player thought the runtime was and whether the ticks ran at all.
-    _adHeartbeat?.cancel();
-    _adHeartbeat = Timer.periodic(const Duration(seconds: 5), (_) {
-      if (!mounted) return;
-      AdLog.log(
-        'beat pos=${_mmss(_c.player.state.position)} '
-        'dur=${_mmss(_c.player.state.duration)} '
-        'entitled=$_adEntitled adState=${_ad.state.name}',
-      );
-    });
     if (mounted) setState(() => _ready = true);
     if (_presentation == PlayerPresentation.watchPage) {
       _startAmbientSampler();
@@ -1976,7 +1949,6 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _completedSub?.cancel();
     _adPositionSub?.cancel();
     _adDurationSub?.cancel();
-    _adHeartbeat?.cancel();
     unawaited(_ad.dispose());
     _playingSub?.cancel();
     _stopAmbientSampler();
