@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,7 +34,6 @@ PlayerWatchPage _page({
   void Function(int, bool)? onSetWatched,
   void Function(int)? onPlayMirror,
   Widget Function(WatchPageEpisode)? downloadButton,
-  Stream<Uint8List?>? ambientFrameStream,
   List<int>? seasons,
   int? selectedSeason,
   void Function(int?)? onSelectSeason,
@@ -60,7 +57,6 @@ PlayerWatchPage _page({
     hasPrevious: true,
     bufferingStream: bufferingStream,
     firstFrameStream: firstFrameStream,
-    ambientFrameStream: ambientFrameStream,
     nextThumb: null,
     nextLabel: 'S1 E2',
     nextTitle: nextTitle,
@@ -819,31 +815,6 @@ void main() {
     expect(find.text('Not out yet'), findsOneWidget);
     await tester.tap(find.text('Not out yet'));
     expect(opened, isNull);
-  });
-
-  testWidgets('ambient follows the live frame', (tester) async {
-    // 1x1 PNG. A decoded frame paints the wash.
-    final frame = base64Decode(
-      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-    );
-    await _pump(
-      tester,
-      _page(
-        onOpenEpisode: (_) {},
-        episodes: const [],
-        ambientFrameStream: Stream<Uint8List?>.value(frame),
-      ),
-    );
-    await tester.runAsync(() => Future.delayed(const Duration(seconds: 1)));
-    await tester.pumpAndSettle();
-
-    final wash = find.byWidgetPredicate(
-      (widget) =>
-          widget is DecoratedBox &&
-          widget.decoration is BoxDecoration &&
-          (widget.decoration as BoxDecoration).gradient is RadialGradient,
-    );
-    expect(wash, findsOneWidget);
   });
 
   testWidgets('grid toggle shows numbered tiles', (tester) async {

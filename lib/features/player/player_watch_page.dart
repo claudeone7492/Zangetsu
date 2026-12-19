@@ -31,7 +31,6 @@ class PlayerWatchPage extends StatefulWidget {
     this.initialBuffering = false,
     this.firstFrameStream,
     this.initialFirstFrame = 0,
-    this.ambientFrameStream,
     required this.positionStream,
     required this.durationStream,
     required this.playingStream,
@@ -95,9 +94,6 @@ class PlayerWatchPage extends StatefulWidget {
   final Stream<int?>? firstFrameStream;
   final int initialFirstFrame;
 
-  /// Live video frame for the ambient glow (see [_ambientBackdrop]). Null
-  /// stream = still art only.
-  final Stream<Uint8List?>? ambientFrameStream;
   final Stream<Duration> positionStream;
   final Stream<Duration?> durationStream;
   final Stream<bool> playingStream;
@@ -206,7 +202,6 @@ class _PlayerWatchPageState extends State<PlayerWatchPage> {
 
   late bool _frameUp;
   StreamSubscription<int?>? _frameSub;
-  StreamSubscription<Uint8List?>? _ambientSub;
 
   /// The wash colors sampled from the latest frame (or cover).
   Color _glowTop = Colors.black;
@@ -223,10 +218,6 @@ class _PlayerWatchPageState extends State<PlayerWatchPage> {
     _frameSub = widget.firstFrameStream?.listen((w) {
       if (!mounted || _frameUp || (w ?? 0) <= 0) return;
       setState(() => _frameUp = true);
-    });
-    _ambientSub = widget.ambientFrameStream?.listen((bytes) {
-      if (!mounted || bytes == null || bytes.isEmpty) return;
-      unawaited(_applyAmbientBytes(bytes));
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollToCurrent();
@@ -253,7 +244,6 @@ class _PlayerWatchPageState extends State<PlayerWatchPage> {
     _hideTimer?.cancel();
     _playingSub?.cancel();
     _frameSub?.cancel();
-    _ambientSub?.cancel();
     _scroll.dispose();
     _ambientOpacity.dispose();
     super.dispose();

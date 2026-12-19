@@ -16,7 +16,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'ads/ad_controller.dart';
 import 'ads/ad_placements.dart';
-import 'ads/promo_card.dart';
+import 'ads/pause_ad_pane.dart';
 import 'ads/ad_log.dart';
 import 'ads/ad_route.dart';
 import 'ads/in_house_ads.dart';
@@ -785,69 +785,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   bool get _watchPageEnabled =>
       !sl<AppMode>().isTv && (!Platform.isAndroid || _chosenPlayer.isEmpty);
 
-  /// Frames for the watch-page ambient glow.
-  ///
-  /// Captured only when a capture is free: once as the page opens, and again
-  /// each time the picture pauses. Never on a timer while it plays — the
-  /// capture has to pull a decoded frame back through the hardware decoder,
-  /// and the picture waits for it, which is what froze films for seconds at a
-  /// time. Between captures the page keeps the colour it read from the cover.
-  bool _ambientLive = false;
-  final StreamController<Uint8List?> _ambientFrames =
-      StreamController<Uint8List?>.broadcast();
-
-  int _ambientMisses = 0;
-  int _ambientEp = -1;
-
-  void _startAmbientSampler() {
-    if (!_ready || _ambientLive) return;
-    _ambientLive = true;
-    unawaited(_sampleAmbientFrame());
-  }
-
-  void _stopAmbientSampler() => _ambientLive = false;
-
-  Future<void> _sampleAmbientFrame() async {
-    if (!_ambientLive ||
-        !mounted ||
-        !_ready ||
-        _presentation != PlayerPresentation.watchPage ||
-        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
-      return;
-    }
-    // The capture itself is the stall, so never take one while the picture is
-    // moving or already starved for data.
-    if (_c.player.state.playing || _c.player.state.buffering) return;
-    if (_ambientEp != _c.state.currentIndex) {
-      _ambientEp = _c.state.currentIndex;
-      _ambientMisses = 0;
-    }
-    try {
-      final bytes = await _c.player.screenshot();
-      if (!mounted) return;
-      if (bytes == null || bytes.isEmpty) {
-        _ambientMisses++;
-        if (_ambientMisses <= 3) {
-          AppLogger.instance.log(
-            '[watch-ambient] frame missed (${_ambientMisses}x) — '
-            'hw buffers often unreadable, the cover carries the glow',
-          );
-        }
-        return;
-      }
-      _ambientMisses = 0;
-      if (!_ambientFrames.isClosed) _ambientFrames.add(bytes);
-    } catch (e) {
-      if (!mounted) return;
-      _ambientMisses++;
-      if (_ambientMisses <= 3) {
-        AppLogger.instance.log('[watch-ambient] frame error: $e');
-      }
-    }
-  }
-
   void _enterFullscreen({bool fromRotation = false}) {
-    _stopAmbientSampler();
     if (!fromRotation) _followSensor = false;
     _lastOrientation = MediaQuery.orientationOf(context);
     setState(() {
@@ -882,7 +820,6 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   void _enterWatchPage({bool fromRotation = false}) {
     if (!fromRotation) _followSensor = false;
-    _startAmbientSampler();
     _lastOrientation = MediaQuery.orientationOf(context);
     setState(() => _presentation = PlayerPresentation.watchPage);
     _portraitMode = true;
@@ -909,7 +846,6 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _presentation = initial;
       _applyPlayerSystemUi();
       if (initial == PlayerPresentation.watchPage) {
-        _startAmbientSampler();
         _portraitMode = true;
         SystemChrome.setPreferredOrientations(_orientationLock);
       } else {
@@ -1696,12 +1632,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     // Bind the wake-lock to playback now that the player exists: on while
     // playing/buffering, released on pause. Set up here (not _initInApp) because
     // _c isn't built until this point.
-    _playingSub = _c.player.stream.playing.listen((playing) {
-      _syncWakelock();
-      // A pause is the one moment a capture is free, so that is when the glow
-      // refreshes against the frame the viewer stopped on.
-      if (!playing) unawaited(_sampleAmbientFrame());
-    });
+    _playingSub = _c.player.stream.playing.listen((_) => _syncWakelock());
     _bufferingSub = _c.player.stream.buffering.listen((_) => _syncWakelock());
     _syncWakelock();
 
@@ -1761,9 +1692,6 @@ class _PlayerScreenState extends State<PlayerScreen> {
       'runtime=${_mmss(_c.player.state.duration)} kind=${_adKind.name}',
     );
     if (mounted) setState(() => _ready = true);
-    if (_presentation == PlayerPresentation.watchPage) {
-      _startAmbientSampler();
-    }
     _scheduleHide();
   }
 
@@ -1951,8 +1879,6 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _adDurationSub?.cancel();
     unawaited(_ad.dispose());
     _playingSub?.cancel();
-    _stopAmbientSampler();
-    _ambientFrames.close();
     _bufferingSub?.cancel();
     _pipSub?.cancel();
     for (final s in _pipStateSubs) {
@@ -2800,25 +2726,25 @@ class _PlayerScreenState extends State<PlayerScreen> {
           ),
         ),
 
-        // Sponsor strip on pause: the viewer has already stopped, so this
-        // costs no story time. Hidden while an ad is up or a title is loading.
-        Positioned(
-          left: 16,
-          right: 16,
-          top: 72,
-          child: StreamBuilder<bool>(
-            stream: _c.player.stream.playing,
-            initialData: _c.player.state.playing,
-            builder: (context, snap) {
-              final paused = snap.data == false && _ready && !_adBusy;
-              if (!paused) return const SizedBox.shrink();
-              return PromoCard(
-                promo: AdCatalogue.pick(1),
-                dense: true,
-                margin: EdgeInsets.zero,
-                onTap: () => playPromoNow(context, promo: AdCatalogue.pick(1)),
-              );
-            },
+        // The promo plays muted beside the paused film instead of sitting as a
+        // strip across the top: the viewer stopped to look at a frame, and the
+        // spot should not be the thing covering it. Hidden while a full-screen
+        // break is up or a title is loading.
+        Align(
+          alignment: Alignment.centerRight,
+          child: Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: StreamBuilder<bool>(
+              stream: _c.player.stream.playing,
+              initialData: _c.player.state.playing,
+              builder: (context, snap) {
+                final paused = snap.data == false && _ready && !_adBusy;
+                if (!paused) return const SizedBox.shrink();
+                return PauseAdPane(
+                  onTap: () => playPromoNow(context, promo: AdCatalogue.pick(1)),
+                );
+              },
+            ),
           ),
         ),
         Positioned.fill(
@@ -3548,7 +3474,6 @@ class _PlayerScreenState extends State<PlayerScreen> {
       initialBuffering: _c.player.state.buffering,
       firstFrameStream: _c.player.stream.width,
       initialFirstFrame: _c.player.state.width ?? 0,
-      ambientFrameStream: _ambientFrames.stream,
       positionStream: _c.player.stream.position,
       durationStream: _c.player.stream.duration,
       playingStream: _c.player.stream.playing,

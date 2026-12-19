@@ -95,14 +95,7 @@ class AdController {
 
   Future<String?> _materialise() async {
     try {
-      final dir = await getTemporaryDirectory();
-      final target = File('${dir.path}/zangetsu-inhouse-ad.mp4');
-      if (await target.exists() && await target.length() > 0) {
-        return target.path;
-      }
-      final bytes = await rootBundle.load(assetPath);
-      await target.writeAsBytes(bytes.buffer.asUint8List(), flush: true);
-      return target.path;
+      return await materialiseAdAsset(assetPath);
     } catch (e) {
       lastError = 'could not unpack the clip: $e';
       return null;
@@ -175,4 +168,22 @@ class AdController {
     }
     _state = AdState.idle;
   }
+}
+
+/// Unpacks the bundled creative to a real file and returns its path.
+///
+/// mpv does not open `asset://` URIs on every platform, and a downloaded title
+/// must still be able to show its break with no network — so the clip ships in
+/// the APK and is copied out once. Shared by the full-screen break and the
+/// muted pane that plays beside a paused film.
+Future<String?> materialiseAdAsset(
+  String assetPath, {
+  String fileName = 'zangetsu-inhouse-ad.mp4',
+}) async {
+  final dir = await getTemporaryDirectory();
+  final target = File('${dir.path}/$fileName');
+  if (await target.exists() && await target.length() > 0) return target.path;
+  final bytes = await rootBundle.load(assetPath);
+  await target.writeAsBytes(bytes.buffer.asUint8List(), flush: true);
+  return target.path;
 }
