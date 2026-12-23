@@ -573,6 +573,7 @@ function getVideoSources(episodeUrl) {
   if (!p.subjectId || !p.slug || p.se == null || p.ep == null) return Promise.resolve([]);
   return _play(p, 0).then(function (streams) {
     var out = [];
+    var owners = [];
     var seen = {};
     var playHeaders = { 'User-Agent': UA, 'Referer': PLAYER + '/', 'Origin': PLAYER };
     for (var i = 0; i < streams.length; i++) {
@@ -607,17 +608,93 @@ function getVideoSources(episodeUrl) {
         audioLang: s.language || s.lanName || null,
         subtitles: []
       });
+      owners.push(s);
     }
-    // The play endpoint lists 360p first; the picker must not lead with it.
-    // Higher quality first, and MP4 before DASH at the same height.
-    out.sort(function (a, b) {
-      var d = _height(b.quality) - _height(a.quality);
-      if (d !== 0) return d;
-      if (a.container === b.container) return 0;
-      return a.container === 'mp4' ? -1 : 1;
+    // Captions are addressed by the video id, so each stream asks for its own
+    // list rather than sharing one — a re-encoded quality can carry its own
+    // cut. Failures leave the stream playable without subtitles. Attached
+    // before the sort so `owners` stays index-aligned with `out`.
+    return Promise.all(out.map(function (s, i) {
+      return _race(_captions(p.subjectId, p.slug, owners[i]), 6000)
+        .then(function (subs) {
+          if (subs.length) s.subtitles = subs;
+          return s;
+        });
+    })).then(function () {
+      // The play endpoint lists 360p first; the picker must not lead with it.
+      // Higher quality first, and MP4 before DASH at the same height.
+      out.sort(function (a, b) {
+        var d = _height(b.quality) - _height(a.quality);
+        if (d !== 0) return d;
+        if (a.container === b.container) return 0;
+        return a.container === 'mp4' ? -1 : 1;
+      });
+      return out;
     });
-    return out;
   }).catch(function () { return []; });
+}
+
+// ── captions ────────────────────────────────────────────────────────────────
+// `/subject/caption?format=&id=&subjectId=&detailPath=` turns a stream's video
+// id into that episode's subtitle files. The `.srt` links it hands back are
+// signed CDN URLs that need no headers, so they can go straight to the player.
+// Without this call the provider advertises no subtitles at all, which is why
+// a Chinese drama with twelve languages showed none.
+var _CAPTION_CACHE = {};
+
+// Subtitles are a bonus, never a gate: a slow caption endpoint must not hold up
+// the source list, so a stream that takes too long simply plays without them.
+function _race(promise, ms) {
+  return Promise.race([
+    promise,
+    _delay(ms).then(function () { return []; })
+  ]);
+}
+
+function _captionLang(c) {
+  var lan = String((c && c.lan) || '').toLowerCase();
+  // Indonesian arrives as "in_id"; the player and its language picker speak
+  // plain ISO-639-1.
+  if (lan === 'in_id' || lan === 'in-id') return 'id';
+  return lan || 'und';
+}
+
+function _captions(subjectId, slug, stream, attempt) {
+  var id = stream && (stream.id || stream.videoId);
+  if (!id) return Promise.resolve([]);
+  var format = String(stream.format || 'MP4').toUpperCase();
+  var key = subjectId + '|' + id + '|' + format;
+  if (_CAPTION_CACHE[key]) return Promise.resolve(_CAPTION_CACHE[key]);
+  var path = '/wefeed-h5api-bff/subject/caption?format=' + encodeURIComponent(format) +
+    '&id=' + encodeURIComponent(id) +
+    '&subjectId=' + encodeURIComponent(subjectId) +
+    '&detailPath=' + encodeURIComponent(slug);
+  return _get(path, slug).then(function (d) {
+    var caps = (d && d.captions) || [];
+    var out = [];
+    for (var i = 0; i < caps.length; i++) {
+      var c = caps[i];
+      var url = c && c.url;
+      if (!url) continue;
+      out.push({
+        url: url,
+        lang: _captionLang(c),
+        label: c.lanName || c.lan || 'Subtitle',
+        format: /\.vtt(\?|$)/i.test(url) ? 'vtt' : 'srt'
+      });
+    }
+    _CAPTION_CACHE[key] = out;
+    return out;
+  }).catch(function () {
+    // The play endpoint soft-throttles bursts, so one retry after a pause is
+    // worth it before giving up on this stream's captions.
+    if (attempt < 1) {
+      return _delay(700).then(function () {
+        return _captions(subjectId, slug, stream, attempt + 1);
+      });
+    }
+    return [];
+  });
 }
 
 function _trim(s) { return String(s).replace(/^\s+|\s+$/g, ''); }

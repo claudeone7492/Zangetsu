@@ -1,0 +1,29 @@
+[
+  {
+    "url": "https://bcdnxw.hakunaymatata.com/resource/1080p/pull-strings-e01.mp4",
+    "quality": "1080p",
+    "label": "1080p · MP4",
+    "container": "mp4",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+      "Referer": "https://mzfi.me/",
+      "Origin": "https://mzfi.me"
+    },
+    "kind": "unknown",
+    "audioLang": null,
+    "subtitles": [
+      { "url": "https://cacdn.hakunaymatata.com/subtitle/3f024194cc98d420aa8a8b9d95598442.srt", "lang": "ar", "label": "اَلْعَرَبِيَّةُ", "format": "srt" },
+      { "url": "https://cacdn.hakunaymatata.com/msubt/3ef1aa10bad181c93e99973fc06c6aa9.srt", "lang": "bn", "label": "বাংলা", "format": "srt" },
+      { "url": "https://cacdn.hakunaymatata.com/subtitle/8d2bf96c50169082e9a7159992ea47b5.srt", "lang": "en", "label": "English", "format": "srt" },
+      { "url": "https://cacdn.hakunaymatata.com/subtitle/9239ee4e83d15070727f1e0027089787.srt", "lang": "es", "label": "Español", "format": "srt" },
+      { "url": "https://cacdn.hakunaymatata.com/msubt/4a5916862d5bea5dbeda76aa01664574.srt", "lang": "fil", "label": "Filipino", "format": "srt" },
+      { "url": "https://cacdn.hakunaymatata.com/msubt/00582d95062c2eac4c5913df72b7d820.srt", "lang": "fr", "label": "Français", "format": "srt" },
+      { "url": "https://cacdn.hakunaymatata.com/msubt/d54e26ef13b6589944bd411cb72da6ce.srt", "lang": "hi", "label": "हिन्दी", "format": "srt" },
+      { "url": "https://cacdn.hakunaymatata.com/subtitle/2aa05aad4ccf996c51682a8ba38f5e38.srt", "lang": "id", "label": "Indonesian", "format": "srt" },
+      { "url": "https://cacdn.hakunaymatata.com/subtitle/98cdc0b452b8aa4911cfe9d04f6f251b.srt", "lang": "km", "label": "ខេមរភាសា", "format": "srt" },
+      { "url": "https://cacdn.hakunaymatata.com/subtitle/a314eed1b1b109f26d77599208354a00.srt", "lang": "ms", "label": "Malay", "format": "srt" },
+      { "url": "https://cacdn.hakunaymatata.com/subtitle/e1eef5437e4829444054083d972fbf64.srt", "lang": "pt", "label": "Português", "format": "srt" },
+      { "url": "https://cacdn.hakunaymatata.com/msubt/cd25e956a6e3cec594013a759fb9ff8b.srt", "lang": "ur", "label": "اُردُو", "format": "srt" }
+    ]
+  }
+]

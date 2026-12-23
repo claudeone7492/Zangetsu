@@ -1,5 +1,8 @@
+import 'package:flutter/foundation.dart';
+
 import 'framex_subtitle_source.dart';
 import 'opensubtitles_org_source.dart';
+import 'subtitle_language.dart';
 import 'subtitle_search_service.dart';
 import 'subtitlecat_source.dart';
 
@@ -62,6 +65,21 @@ class OnlineSubtitleSearch {
   /// Whether a FrameX lookup is possible for this title.
   static bool canUseFrameX(int? tmdbId) => tmdbId != null;
 
+  /// Whether a source's free-form language string answers [want].
+  ///
+  /// [want] is an ISO-639-1 preference (`'zh'`); the sources answer in ISO-639-2
+  /// (`'chi'`), ISO-639-1 (`'fa'`) or English names (`'Chinese'`). Comparing a
+  /// prefix against the iso1 code kept only English — every other language was
+  /// silently filtered out, which read as "no subtitles found".
+  @visibleForTesting
+  static bool matchesLanguage(String want, String sourceLang) {
+    final w = want.trim().toLowerCase();
+    if (w.isEmpty) return true;
+    final lang = languageByPref(w);
+    if (lang != null) return matchesSourceLang(sourceLang, lang);
+    return sourceLang.toLowerCase().trim().startsWith(w);
+  }
+
   /// Searches both providers for [query] and returns the merged list.
   ///
   /// [error] is set to a readable message when a provider that could have
@@ -115,11 +133,8 @@ class OnlineSubtitleSearch {
         season: mediaType == 'tv' ? season : null,
         episode: mediaType == 'tv' ? episode : null,
       );
-      final want = language.trim().toLowerCase();
       for (final r in org) {
-        if (want.isNotEmpty && !r.language.toLowerCase().startsWith(want)) {
-          continue;
-        }
+        if (!matchesLanguage(language, r.language)) continue;
         hits.add(
           OnlineSubtitleHit(
             label: r.label,
@@ -135,11 +150,8 @@ class OnlineSubtitleSearch {
 
     try {
       final cat = await _subtitleCat.search(q);
-      final want = language.trim().toLowerCase();
       for (final r in cat) {
-        if (want.isNotEmpty && !r.language.toLowerCase().startsWith(want)) {
-          continue;
-        }
+        if (!matchesLanguage(language, r.language)) continue;
         hits.add(
           OnlineSubtitleHit(
             label: r.label,
