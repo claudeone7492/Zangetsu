@@ -41,6 +41,44 @@ void main() {
       expect(currencyForCountry('GB'), isNull);
     });
 
+    test('resolves the country for the same zones', () {
+      expect(countryForTimezone('Africa/Lagos'), 'NG');
+      expect(countryForTimezone('Africa/Nairobi'), 'KE');
+      expect(countryForTimezone('Africa/Asmera'), 'ER');
+      expect(countryForTimezone('Europe/London'), isNull);
+      expect(countryForTimezone('America/New_York'), isNull);
+    });
+
+    test('the zone tables cover the same zones and agree on currency', () {
+      expect(
+        kGeoTimezoneCountries.keys.toSet(),
+        kGeoTimezoneCurrencies.keys.toSet(),
+        reason: 'a zone with a currency but no country would price by locale',
+      );
+      final mismatched = <String>[];
+      for (final entry in kGeoTimezoneCountries.entries) {
+        final byCountry = kGeoCountryCurrencies[entry.value];
+        final byZone = kGeoTimezoneCurrencies[entry.key];
+        if (byCountry != byZone) {
+          mismatched.add(
+            '${entry.key} → ${entry.value}: $byZone vs $byCountry',
+          );
+        }
+      }
+      expect(mismatched, isEmpty);
+    });
+
+    test('an English (US) device in Lagos reports NG, not US', () {
+      // The reported bug: locale said US, so the server quoted the overseas
+      // tier to a device on African rails.
+      expect(GeoPricing.countryHint('Africa/Lagos', 'US'), 'NG');
+      expect(GeoPricing.countryHint('Africa/Nairobi', 'US'), 'KE');
+      // A zone outside the served set keeps the locale as the only signal.
+      expect(GeoPricing.countryHint('Europe/London', 'NG'), 'NG');
+      expect(GeoPricing.countryHint(null, 'US'), 'US');
+      expect(GeoPricing.countryHint('Africa/Lagos', null), 'NG');
+    });
+
     test('every mapped currency exists in the converter', () {
       final supported = Currency.values.map((c) => c.name).toSet();
       final mapped = <String>{

@@ -235,7 +235,7 @@ class SubscriptionRepository implements SubscriptionApi {
   Future<List<SubscriptionPlan>> plans() async {
     final res = await _rpc(
       'list_plans',
-      {'p_country': GeoPricing.countryCode()},
+      {'p_country': await GeoPricing.countryCode()},
       (d) {
         return _rows(
           d,
@@ -467,7 +467,7 @@ class SubscriptionRepository implements SubscriptionApi {
     String? promoCode,
   }) async {
     final fp = await _fingerprint();
-    final country = GeoPricing.countryCode();
+    final country = await GeoPricing.countryCode();
     try {
       final res = await _client.functions.invoke(
         'stream-subscribe',

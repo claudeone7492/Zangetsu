@@ -54,11 +54,47 @@ class GeoPricing {
   static const Duration _ttl = Duration(hours: 24);
 
   static GeoQuote? _memo;
+  static String? _tzId;
+  static bool _tzResolved = false;
 
-  /// ISO 3166-1 alpha-2 country hint for server-side gateway routing. The
-  /// server treats its own IP lookup as authoritative; this only helps when the
-  /// edge cannot see the caller's address.
-  static String? countryCode() => PlatformDispatcher.instance.locale.countryCode;
+  /// ISO 3166-1 alpha-2 country hint for server-side pricing and gateway
+  /// routing. The server treats its own IP lookup as authoritative; this only
+  /// helps when the edge cannot see the caller's address.
+  ///
+  /// The timezone wins over the locale region: the locale is the phone's
+  /// *language* setting, so an English (US) Android in Lagos reported "US" and
+  /// was quoted the overseas price. The timezone follows where the device
+  /// actually is.
+  static Future<String?> countryCode() async => countryHint(
+    await _localTimezone(),
+    PlatformDispatcher.instance.locale.countryCode,
+  );
+
+  /// The hint for a device in [timezone] whose locale region is [localeRegion].
+  /// A zone outside the served set (or no zone at all) leaves the locale as the
+  /// only signal, which is what every build did before this existed.
+  @visibleForTesting
+  static String? countryHint(String? timezone, String? localeRegion) {
+    final byTz = timezone == null ? null : countryForTimezone(timezone);
+    return byTz ?? localeRegion;
+  }
+
+  /// The device's IANA zone, resolved once. A platform whose channel never
+  /// answers must not stall the paywall, so this is bounded and cached even
+  /// when it fails.
+  static Future<String?> _localTimezone() async {
+    if (_tzResolved) return _tzId;
+    try {
+      final tz = await FlutterTimezone.getLocalTimezone().timeout(
+        const Duration(milliseconds: 800),
+      );
+      _tzId = tz.identifier;
+    } catch (_) {
+      _tzId = null;
+    }
+    _tzResolved = true;
+    return _tzId;
+  }
 
   /// The device's local currency + rate, or null when it cannot be resolved,
   /// is not African, or the network is unavailable and nothing is cached.
@@ -102,16 +138,9 @@ class GeoPricing {
   /// must not stall the paywall, so a slow or absent reply falls through to the
   /// locale region instead.
   static Future<String?> _localCurrency() async {
-    try {
-      final tz = await FlutterTimezone.getLocalTimezone().timeout(
-        const Duration(milliseconds: 800),
-      );
-      final byTz = currencyForTimezone(tz.identifier);
-      if (byTz != null) return byTz;
-    } catch (_) {
-      // Timeout, no native handler (tests, unsupported platform), or an
-      // unexpected reply — fall through to the locale region.
-    }
+    final tz = await _localTimezone();
+    final byTz = tz == null ? null : currencyForTimezone(tz);
+    if (byTz != null) return byTz;
     final region = PlatformDispatcher.instance.locale.countryCode;
     if (region != null) return currencyForCountry(region);
     return null;
@@ -146,7 +175,11 @@ class GeoPricing {
   }
 
   /// Test seam: clears the memoised quote so a test can re-resolve.
-  static void resetForTest() => _memo = null;
+  static void resetForTest() {
+    _memo = null;
+    _tzId = null;
+    _tzResolved = false;
+  }
 }
 
 /// IANA timezone → ISO 4217, covering the African zones the checkout serves.
@@ -218,6 +251,76 @@ const Map<String, String> kGeoTimezoneCurrencies = {
   'Africa/Maputo': 'MZN',
 };
 
+/// IANA timezone → ISO 3166-1 alpha-2, the same zones as
+/// [kGeoTimezoneCurrencies]. Feeds the server the country the device is
+/// actually in, which is what decides the price tier; the locale region is the
+/// phone's language setting and is only a last resort.
+@visibleForTesting
+const Map<String, String> kGeoTimezoneCountries = {
+  // North
+  'Africa/Cairo': 'EG',
+  'Africa/Tripoli': 'LY',
+  'Africa/Algiers': 'DZ',
+  'Africa/Casablanca': 'MA',
+  'Africa/El_Aaiun': 'EH',
+  'Africa/Khartoum': 'SD',
+  'Africa/Tunis': 'TN',
+  'Africa/Nouakchott': 'MR',
+  // West
+  'Africa/Lagos': 'NG',
+  'Africa/Accra': 'GH',
+  'Africa/Abidjan': 'CI',
+  'Africa/Bamako': 'ML',
+  'Africa/Banjul': 'GM',
+  'Africa/Bissau': 'GW',
+  'Africa/Conakry': 'GN',
+  'Africa/Dakar': 'SN',
+  'Africa/Freetown': 'SL',
+  'Africa/Lome': 'TG',
+  'Africa/Monrovia': 'LR',
+  'Africa/Niamey': 'NE',
+  'Africa/Ouagadougou': 'BF',
+  'Africa/Porto-Novo': 'BJ',
+  'Africa/Sao_Tome': 'ST',
+  'Atlantic/Cape_Verde': 'CV',
+  // Central
+  'Africa/Douala': 'CM',
+  'Africa/Bangui': 'CF',
+  'Africa/Brazzaville': 'CG',
+  'Africa/Libreville': 'GA',
+  'Africa/Malabo': 'GQ',
+  'Africa/Ndjamena': 'TD',
+  'Africa/Kinshasa': 'CD',
+  'Africa/Lubumbashi': 'CD',
+  'Africa/Luanda': 'AO',
+  // East
+  'Africa/Nairobi': 'KE',
+  'Africa/Dar_es_Salaam': 'TZ',
+  'Africa/Kampala': 'UG',
+  'Africa/Kigali': 'RW',
+  'Africa/Bujumbura': 'BI',
+  'Africa/Addis_Ababa': 'ET',
+  'Africa/Asmara': 'ER',
+  'Africa/Asmera': 'ER',
+  'Africa/Djibouti': 'DJ',
+  'Africa/Mogadishu': 'SO',
+  'Africa/Juba': 'SS',
+  'Indian/Antananarivo': 'MG',
+  'Indian/Mauritius': 'MU',
+  'Indian/Comoro': 'KM',
+  // Southern
+  'Africa/Johannesburg': 'ZA',
+  'Africa/Maseru': 'LS',
+  'Africa/Mbabane': 'SZ',
+  'Africa/Gaborone': 'BW',
+  'Africa/Windhoek': 'NA',
+  'Africa/Harare': 'ZW',
+  'Africa/Lusaka': 'ZM',
+  'Africa/Blantyre': 'MW',
+  'Africa/Lilongwe': 'MW',
+  'Africa/Maputo': 'MZ',
+};
+
 /// ISO 3166-1 alpha-2 → ISO 4217 for Africa, used when the timezone is unknown.
 @visibleForTesting
 const Map<String, String> kGeoCountryCurrencies = {
@@ -236,13 +339,26 @@ const Map<String, String> kGeoCountryCurrencies = {
 
 @visibleForTesting
 String? currencyForTimezone(String identifier) {
-  final direct = kGeoTimezoneCurrencies[identifier];
-  if (direct != null) return direct;
-  // Some platforms report a zone link (e.g. `Africa/Asmera`); match on the
-  // city tail case-insensitively as a fallback.
+  final key = _timezoneKey(identifier);
+  return key == null ? null : kGeoTimezoneCurrencies[key];
+}
+
+/// ISO 3166-1 alpha-2 for an IANA zone, or null when the zone is not listed.
+/// Same key set as [kGeoTimezoneCurrencies] — `geo_pricing_test` fails if the
+/// two drift apart.
+@visibleForTesting
+String? countryForTimezone(String identifier) {
+  final key = _timezoneKey(identifier);
+  return key == null ? null : kGeoTimezoneCountries[key];
+}
+
+/// Exact match first, then the city tail case-insensitively — some platforms
+/// report a zone link (`Africa/Asmera` for `Africa/Asmara`).
+String? _timezoneKey(String identifier) {
+  if (kGeoTimezoneCurrencies.containsKey(identifier)) return identifier;
   final tail = identifier.split('/').last.toLowerCase();
   for (final entry in kGeoTimezoneCurrencies.entries) {
-    if (entry.key.split('/').last.toLowerCase() == tail) return entry.value;
+    if (entry.key.split('/').last.toLowerCase() == tail) return entry.key;
   }
   return null;
 }
