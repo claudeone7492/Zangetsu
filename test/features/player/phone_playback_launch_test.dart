@@ -6,7 +6,7 @@ import 'package:watch_app/core/tracker/tracker.dart';
 import 'package:watch_app/core/tracker/tracker_hub.dart';
 import 'package:watch_app/features/player/phone_playback_launch.dart';
 import 'package:watch_app/features/player/player_controller.dart'
-    show mergeArrivedSourceLists;
+    show mergeArrivedSourceLists, mergePolledSourceLists;
 
 class _RecordingTrackerHub extends TrackerHub {
   _RecordingTrackerHub() : super(const []);
@@ -682,4 +682,82 @@ void main() {
       );
     },
   );
+
+  group('late subtitles reach the panel', () {
+    VideoSource mk(String url, {String? quality, List<Subtitle> subs = const []}) =>
+        VideoSource(
+          url: url,
+          quality: quality,
+          container: SourceContainer.mp4,
+          kind: AudioKind.sub,
+          audioLang: 'sub',
+          subtitles: subs,
+        );
+
+    const english = Subtitle(lang: 'English', url: 'https://subs.test/en.srt');
+    const hindi = Subtitle(lang: 'Hindi', url: 'https://subs.test/hi.srt');
+
+    test('a polled stream listed without subtitles adopts the ones that '
+        'arrived later, instead of being skipped as a duplicate URL', () {
+      // framextv answers the fast resolve with the links only; the "Pull
+      // Strings" subtitles land on the next poll, under the same stream URL.
+      final open = mk('https://x/a', quality: '1080p');
+      final polled = mk('https://x/a', quality: '1080p', subs: [english]);
+
+      final out = mergePolledSourceLists([open], [polled]);
+
+      expect(out.length, 1, reason: 'one stream, not a second row');
+      expect(out.single.subtitles, [english]);
+      expect(out.single.url, open.url);
+    });
+
+    test('poll merges keep the order and append genuinely new mirrors', () {
+      final a = mk('https://x/a', quality: '1080p');
+      final b = mk('https://x/b', quality: '720p');
+      final out = mergePolledSourceLists(
+        [a],
+        [mk('https://x/b', quality: '720p')],
+      );
+
+      expect(out.map((s) => s.url), [a.url, b.url]);
+      expect(identical(out.first, a), isTrue);
+    });
+
+    test('a poll that changes nothing returns the list untouched', () {
+      final a = mk('https://x/a', quality: '1080p', subs: [english]);
+      final current = [a];
+      final out = mergePolledSourceLists(current, [
+        mk('https://x/a', quality: '1080p', subs: [english]),
+      ]);
+
+      expect(identical(out, current), isTrue);
+      expect(identical(out.first, a), isTrue);
+    });
+
+    test('subtitles already on the source are never rewritten by a poll', () {
+      final open = mk('https://x/a', subs: const [hindi]);
+      final out = mergePolledSourceLists([open], [
+        mk('https://x/a', subs: [english]),
+      ]);
+
+      expect(out.single.subtitles, const [hindi]);
+    });
+
+    test('progressive arrivals fold the same URL instead of listing it twice',
+        () {
+      final open = mk('https://x/a', quality: '1080p');
+      final out = mergeArrivedSourceLists([open], [
+        mk('https://x/a', quality: '1080p', subs: [english]),
+      ]);
+
+      expect(out.length, 1, reason: 'the pre-subtitle row must not survive');
+      expect(out.single.subtitles, [english]);
+      expect(
+        identical(out.single, open),
+        isFalse,
+        reason: 'adopting tracks replaces the entry, so the caller re-points '
+            'state.active at it — otherwise softSubs stays empty',
+      );
+    });
+  });
 }

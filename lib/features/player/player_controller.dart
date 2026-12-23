@@ -189,6 +189,54 @@ class PlayerState extends Equatable {
   ];
 }
 
+/// Fills in subtitle tracks a later payload carries for a stream already open.
+///
+/// A fast source resolve returns the moment the first link lands, and a
+/// CloudStream plugin emits its subtitle files after that — framextv adds the
+/// "Pull Strings" subtitles only once the extractors have answered, so the
+/// source handed to the player has an empty [VideoSource.subtitles]. The poll
+/// that follows does carry them, but matched by URL they looked like a stream
+/// already listed and were dropped, leaving the subtitles panel with nothing to
+/// offer.
+///
+/// Only an EMPTY list is filled. Whatever the sheet already showed stays exactly
+/// as it was, so a provider that republishes a different set can't rewrite the
+/// entries under the viewer, and a late arrival can never un-advertise tracks.
+VideoSource adoptLateSubtitles(VideoSource known, VideoSource arrival) =>
+    known.subtitles.isNotEmpty || arrival.subtitles.isEmpty
+    ? known
+    : known.withSubtitles(arrival.subtitles);
+
+/// Pure merge core behind `PlayerCubit._pollForMoreSources`: appends the streams
+/// that appeared since the last poll and folds in subtitles that only resolved
+/// later ([adoptLateSubtitles]).
+///
+/// Order is the point — the Sources sheet keeps the list stable across polls, so
+/// known entries stay where they are and new mirrors land at the end. Returns
+/// [current] itself when nothing changed, which is how the caller skips a
+/// pointless emit.
+List<VideoSource> mergePolledSourceLists(
+  List<VideoSource> current,
+  List<VideoSource> arrivals,
+) {
+  final byUrl = {for (final s in arrivals) s.url: s};
+  final knownUrls = current.map((s) => s.url).toSet();
+  final merged = <VideoSource>[];
+  var changed = false;
+  for (final s in current) {
+    final arrival = byUrl[s.url];
+    final next = arrival == null ? s : adoptLateSubtitles(s, arrival);
+    if (!identical(next, s)) changed = true;
+    merged.add(next);
+  }
+  for (final s in arrivals) {
+    if (!knownUrls.add(s.url)) continue;
+    merged.add(s);
+    changed = true;
+  }
+  return changed ? merged : current;
+}
+
 /// Pure merge core behind [PlayerCubit.mergeArrivedStreams], kept top-level
 /// so it is unit-testable without a media_kit player (a [PlayerCubit] cannot
 /// be constructed under `flutter test` — `Player()` needs native init).
@@ -227,29 +275,55 @@ List<VideoSource> mergeArrivedSourceLists(
   // playing row keeps matching by identity — that tick is why the
   // substitution exists at all.
   final existing = <String, VideoSource>{for (final s in current) keyOf(s): s};
+  // A stream that first arrived without subtitles and comes back carrying some
+  // is the SAME option, not a second one — it is folded in below instead of
+  // being listed twice with the playing entry left on the empty list.
+  final adoptable = <String, VideoSource>{
+    for (final s in current)
+      if (s.subtitles.isEmpty) s.url: s,
+  };
+  final folded = <VideoSource>{};
   final seen = <String>{};
   final merged = <VideoSource>[];
   for (final s in arrivals) {
     final k = keyOf(s);
     if (!seen.add(k)) continue;
-    merged.add(existing[k] ?? s);
+    final known = existing[k];
+    if (known != null) {
+      merged.add(known);
+      continue;
+    }
+    final target = adoptable.remove(s.url);
+    if (target != null) {
+      folded.add(target);
+      merged.add(adoptLateSubtitles(target, s));
+      continue;
+    }
+    merged.add(s);
   }
   // Anything already open that the newest list didn't repeat is KEPT, in the
   // position it already held — not appended at the end, which is what the old
   // url-keyed version did to every straggler.
   for (final s in current) {
+    if (folded.contains(s)) continue;
     if (seen.add(keyOf(s))) merged.add(s);
   }
   return merged;
 }
 
-/// True when two source lists carry the same URLs in the same order — the
-/// no-change check that lets [PlayerCubit.mergeArrivedStreams] skip a
-/// pointless emit (and picker rebuild).
+/// True when two source lists carry the same URLs in the same order and the same
+/// subtitle tracks — the no-change check that lets
+/// [PlayerCubit.mergeArrivedStreams] and the poll skip a pointless emit (and
+/// picker rebuild). Subtitles are compared because adopting them is exactly the
+/// change a later payload can make without adding a row.
 bool _sameUrlOrder(List<VideoSource> a, List<VideoSource> b) {
   if (a.length != b.length) return false;
   for (var i = 0; i < a.length; i++) {
     if (a[i].url != b[i].url) return false;
+    if (a[i].subtitles.length != b[i].subtitles.length) return false;
+    for (var j = 0; j < a[i].subtitles.length; j++) {
+      if (a[i].subtitles[j] != b[i].subtitles[j]) return false;
+    }
   }
   return true;
 }
@@ -821,23 +895,53 @@ class PlayerCubit extends Cubit<PlayerState> {
       if (existing.isEmpty) return; // reset mid-flight; nothing to add to
       final result = await poll(epUrl);
       if (isClosed || _episodeUrl(currentEpisode) != epUrl) return;
-      final seen = existing.map((s) => s.url).toSet();
-      final extra = result.sources.where((s) => seen.add(s.url)).toList();
-      if (extra.isNotEmpty) {
-        emit(state.copyWith(sources: [...state.sources, ...extra]));
+      final merged = mergePolledSourceLists(existing, result.sources);
+      if (!_sameUrlOrder(merged, existing)) {
+        _publishSources(merged);
       }
       if (result.done) return; // nothing more is coming
     }
   }
 
-  /// Merges late-arriving streams for the CURRENT episode into the quality
-  /// list, by position, deduplicated by URL. Never touches the playing
-  /// stream. No-op when the arrivals belong to a departed episode (generation
-  /// guard, same `_gen` as the close path).
+  /// Emits a refreshed Sources list and re-points [state.active] at the entry it
+  /// now holds, so everything reading the playing source — the Sources sheet's
+  /// tick, and [softSubs] behind the subtitles panel — sees the same object.
   ///
-  /// Strictly additive like [_pollForMoreSources]: [state.active] is never
+  /// Late-arriving subtitles reach the panel only through [state.active]; leaving
+  /// it on the pre-subtitle copy is why a stream that advertised tracks later
+  /// still showed an empty subtitle list.
+  void _publishSources(List<VideoSource> merged) {
+    final active = state.active;
+    final playing = active == null
+        ? null
+        : merged.where((s) => s.url == active.url).firstOrNull;
+    emit(
+      state.copyWith(
+        sources: merged,
+        active: playing == null ? null : () => playing,
+      ),
+    );
+    // A source that finally listed subtitles is the same situation as one that
+    // shipped them at open: populate the preferred language (or, for Auto, the
+    // track the source offers) once they exist. Without this the viewer had to
+    // re-open the episode to make the preference take effect. Only while nothing
+    // is selected yet — a track the viewer already has (embedded, or subtitles
+    // turned off) must not be swapped out from under them.
+    if (playing != null && playing.subtitles.isNotEmpty && _wantedSubId == null) {
+      _subApplied = false;
+      _tryApplySubPref();
+    }
+  }
+
+  /// Merges late-arriving streams for the CURRENT episode into the quality
+  /// list, by position, deduplicated by URL. No-op when the arrivals belong to
+  /// a departed episode (generation guard, same `_gen` as the close path).
+  ///
+  /// Strictly additive like [_pollForMoreSources]: the playing stream is never
   /// re-picked or reopened, so playback is uninterrupted; the emit only
-  /// rebuilds the Sources/quality picker. Staleness is judged by EPISODE
+  /// rebuilds the Sources/quality picker. [state.active] is re-pointed at the
+  /// same stream's refreshed entry (never a different one) so subtitles that
+  /// arrived with it reach the panel. Staleness is judged by EPISODE
   /// (not `_gen`, which legitimately advances mid-poll on re-opens — same
   /// reason [_pollForMoreSources] keys on the URL), compared via
   /// [_episodeUrl] so a Sub/Dub rewrite still matches the open episode.
@@ -847,7 +951,7 @@ class PlayerCubit extends Cubit<PlayerState> {
     if (_episodeUrl(currentEpisode) != episodeUrl) return;
     final merged = mergeArrivedSourceLists(state.sources, streams);
     if (_sameUrlOrder(merged, state.sources)) return;
-    emit(state.copyWith(sources: merged));
+    _publishSources(merged);
   }
 
   /// mpv HTTP tuning so remote MP4s (e.g. 4khdhub file hosts) seek/resume

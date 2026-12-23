@@ -94,6 +94,24 @@ class _AudioSubsSheet extends StatefulWidget {
 
 class _AudioSubsSheetState extends State<_AudioSubsSheet> {
   late String _category = widget.controller.activeCategory;
+  StreamSubscription<PlayerState>? _stateSub;
+
+  @override
+  void initState() {
+    super.initState();
+    // Source subtitles can land while this sheet is already open (the player
+    // adopts them from a later poll), so the list has to follow the controller
+    // rather than only what was there when the sheet opened.
+    _stateSub = widget.controller.stream.listen((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _stateSub?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
