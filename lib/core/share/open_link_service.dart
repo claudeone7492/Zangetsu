@@ -84,6 +84,11 @@ class OpenLinkService {
     }
     final item = ShareLink.parse(uri);
     if (item == null) return; // not an open-link (or another handler's link)
+    // A shared title can carry the sharer's code. Applied in the background so
+    // it never delays the screen, and skipped when the link has none — which
+    // is every link from a build before this one.
+    final sharedCode = ShareLink.referralOf(uri);
+    if (sharedCode != null) unawaited(sl<ReferralInvite>().apply(sharedCode));
     _open(item);
   }
 

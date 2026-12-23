@@ -1,6 +1,7 @@
 import '../environment.dart';
 import '../models/media_item.dart';
 import '../models/provider_info.dart';
+import 'referral_link.dart';
 
 /// Encodes a [MediaItem] into a short shareable web link and decodes an incoming
 /// `zangetsu://open?…` deep link back into a [MediaItem].
@@ -14,7 +15,12 @@ class ShareLink {
   const ShareLink._();
 
   /// The short web link to share for [item].
-  static String forItem(MediaItem item) {
+  ///
+  /// [referral] is the sharer's own code; it rides along as `r` so the person
+  /// who taps the link is credited to whoever sent it, whether they install
+  /// from it or already have the app.
+  static String forItem(MediaItem item, {String? referral}) {
+    final code = ReferralLink.normalize(referral);
     final cover = item.cover;
     return Uri.parse(Environment.siteOpenUrl)
         .replace(
@@ -35,14 +41,16 @@ class ShareLink {
             // their source in `s` already.
             if (item.savedFrom != null && item.savedFrom!.isNotEmpty)
               'p': item.savedFrom!,
+            'r': ?code,
           },
         )
         .toString();
   }
 
   /// Human-facing share text: the title + the link.
-  static String shareText(MediaItem item) =>
-      '${item.title}\n\nWatch on Zangetsu:\n${forItem(item)}';
+  static String shareText(MediaItem item, {String? referral}) =>
+      '${item.title}\n\nWatch on Zangetsu:\n'
+      '${forItem(item, referral: referral)}';
 
   /// "Open in Zangetsu" URL for the Discord Rich Presence button while
   /// watching: the same https share link, so a friend with the app lands on
@@ -68,6 +76,17 @@ class ShareLink {
         savedFrom: savedFrom,
       ),
     );
+  }
+
+  /// The referral code an open link carried, or null. Kept apart from [parse]
+  /// because the item is what the screen needs and the code is a side effect
+  /// the caller may not be able to act on.
+  static String? referralOf(Uri uri) {
+    if (uri.scheme != Environment.openLinkScheme ||
+        uri.host != Environment.openLinkHost) {
+      return null;
+    }
+    return ReferralLink.normalize(uri.queryParameters['r']);
   }
 
   /// Parse a `zangetsu://open?s=…&u=…` deep link into a [MediaItem], or null

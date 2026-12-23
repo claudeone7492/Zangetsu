@@ -17,6 +17,7 @@ import '../../core/models/media_item.dart';
 import '../../core/models/provider_info.dart';
 import '../../core/playback/my_list.dart';
 import '../../core/repository/source_repository.dart';
+import '../../core/share/my_referral_code.dart';
 import '../../core/share/share_link.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
@@ -1037,9 +1038,10 @@ class _ShortPageState extends State<_ShortPage> with RouteAware {
     setState(() => _saved = !wasSaved);
   }
 
-  void _share() {
-    SharePlus.instance.share(
-      ShareParams(text: ShareLink.shareText(widget.item)),
+  Future<void> _share() async {
+    final referral = await MyReferralCode.current();
+    await SharePlus.instance.share(
+      ShareParams(text: ShareLink.shareText(widget.item, referral: referral)),
     );
   }
 

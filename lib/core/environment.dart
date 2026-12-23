@@ -52,9 +52,10 @@ class Environment {
   static const String siteBaseUrl = 'https://zangetsu.online';
 
   /// Share links point here. The page opens the app if installed (via the
-  /// [openLinkScheme] scheme below), otherwise offers the download. Its domain
-  /// must be an Appwrite Web platform (already added for the reset page).
-  static const String siteOpenUrl = '$siteBaseUrl/open/';
+  /// [openLinkScheme] scheme below), otherwise sends the browser at the APK.
+  /// It lives on [referralJoinUrl]'s domain for the same reason the invite does:
+  /// a title shared into a chat has to open where [siteBaseUrl] is blocked.
+  static const String siteOpenUrl = 'https://edgesenterprise.com/open/';
 
   /// TV pairing page on the website. Used when someone opens a shared/https
   /// pair link in a browser; the page can hand off to the app via

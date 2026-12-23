@@ -60,6 +60,7 @@ import '../../core/metadata/title_logo_service.dart';
 import '../../core/notify/cs_notify.dart';
 import '../../core/notify/notification_service.dart';
 import '../../core/notify/subscription_store.dart';
+import '../../core/share/my_referral_code.dart';
 import '../../core/share/share_link.dart';
 import '../../core/download/chapter_download.dart';
 import '../../core/download/chapter_download_store.dart';
@@ -997,12 +998,14 @@ class _DetailViewState extends State<_DetailView>
         widget.item.type == ProviderType.novel,
   );
 
-  void _share(MediaDetail detail, String sourceName) {
+  Future<void> _share(MediaDetail detail, String sourceName) async {
     // Native OS share sheet with a Zangetsu deep link: on tap it opens the app
     // straight to this title (on its source) if installed, else the Zangetsu
     // site to download. The link carries the item, so sourceName is unused now.
-    SharePlus.instance.share(
-      ShareParams(text: ShareLink.shareText(widget.item)),
+    final item = widget.item;
+    final referral = await MyReferralCode.current();
+    await SharePlus.instance.share(
+      ShareParams(text: ShareLink.shareText(item, referral: referral)),
     );
   }
 
