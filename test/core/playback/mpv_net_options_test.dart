@@ -35,22 +35,25 @@ void main() {
   });
 
   group('demuxerLavfOptions', () {
-    test('HLS keeps the anti-leech reload fix and a short probe', () {
+    test('strict transport adds the per-request connection fix', () {
       expect(
-        demuxerLavfOptions(hls: true),
+        demuxerLavfOptions(strictTransport: true),
         'extension_picky=0,allowed_extensions=ALL,http_persistent=0,'
         'analyzeduration=2000000',
       );
     });
 
-    test('a progressive file keeps its connection alive', () {
-      final o = demuxerLavfOptions(hls: false);
+    test('every other source keeps connection reuse', () {
+      // A fresh TCP+TLS per segment is only a remedy for anti-leech CDNs; on a
+      // normal HLS host it just adds a handshake to every segment.
+      final o = demuxerLavfOptions();
       expect(o, isNot(contains('http_persistent=0')));
       expect(o, contains('extension_picky=0,allowed_extensions=ALL'));
+      expect(o, contains('analyzeduration=2000000'));
     });
 
     test('a local master re-allows https with comma-escaped whitelist', () {
-      final o = demuxerLavfOptions(hls: true, localPlaylist: true);
+      final o = demuxerLavfOptions(localPlaylist: true);
       // mpv splits this option on commas, so the whitelist needs %len%.
       expect(o, endsWith(',protocol_whitelist=%35%'
           'file,crypto,data,http,https,tcp,tls'));

@@ -18,12 +18,19 @@ const String _localWhitelist = ',protocol_whitelist=%35%'
 
 /// `demuxer-lavf-o` — options for what the *demuxer* fetches itself.
 ///
-/// [hls] keeps `http_persistent=0` (anti-leech CDNs break FFmpeg's keepalive)
-/// and caps the stream probe at 2s so the first frame is not held back.
-String demuxerLavfOptions({required bool hls, bool localPlaylist = false}) {
+/// [strictTransport] adds `http_persistent=0` — a fresh connection per
+/// segment, the remedy for anti-leech CDNs that break FFmpeg's keepalive
+/// ("keepalive request failed … Invalid argument", then "parse_playlist error
+/// Invalid data"). It costs a TCP+TLS handshake per segment, so it is switched
+/// on per host only after a normal attempt failed to start (see
+/// `PlayerController._onPlaybackError`) rather than for every HLS source.
+String demuxerLavfOptions({
+  bool localPlaylist = false,
+  bool strictTransport = false,
+}) {
   final out = StringBuffer(_fakeExtensions);
-  if (hls) out.write(',http_persistent=0');
-  out.write(',analyzeduration=2000000');
+  if (strictTransport) out.write(',http_persistent=0');
+  out.write(',analyzeduration=2000000'); // cap the pre-play probe at 2s
   if (localPlaylist) out.write(_localWhitelist);
   return out.toString();
 }

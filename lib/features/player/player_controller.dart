@@ -700,6 +700,11 @@ class PlayerCubit extends Cubit<PlayerState> {
   // proxy) buffer on seek while the proxy re-fetches segments; that's expected,
   // not a dead source.
   bool _isProxiedStream = false;
+  // Hosts whose HLS needed a fresh connection per request (anti-leech CDNs
+  // break FFmpeg's keepalive). Learned per host on a failed first attempt, so
+  // every other source keeps connection reuse instead of paying a TCP+TLS
+  // handshake per segment — see [demuxerLavfOptions].
+  final Set<String> _strictHlsHosts = {};
   // Start watchdog for a DIRECT Aniyomi source: a Cloudflare-walled stream fails
   // to start without emitting a clean mpv error (it just hangs), so the normal
   // error-based failover never fires. If a direct Aniyomi source hasn't started
@@ -974,10 +979,7 @@ class PlayerCubit extends Cubit<PlayerState> {
           'stream-lavf-o',
           streamLavfOptions(hls: false),
         );
-        await p.setProperty(
-          'demuxer-lavf-o',
-          demuxerLavfOptions(hls: false),
-        );
+        await p.setProperty('demuxer-lavf-o', demuxerLavfOptions());
         // ── Anti-buffering: prefetch a LARGE read-ahead. ──────────────────
         // mpv's default read-ahead is ~1s, so any CDN/network dip — made worse
         // by http_persistent=0's per-segment reconnects — stalls playback
@@ -3257,10 +3259,14 @@ class PlayerCubit extends Cubit<PlayerState> {
         });
       }
       final isHls = s.container == SourceContainer.hls;
+      final strictHls = isHls && _strictHlsHosts.contains(_hostOf(playUrl));
       setupSteps.add(
         () => plat.setProperty(
           'demuxer-lavf-o',
-          demuxerLavfOptions(hls: isHls, localPlaylist: trimmedLocal),
+          demuxerLavfOptions(
+            localPlaylist: trimmedLocal,
+            strictTransport: strictHls,
+          ),
         ),
       );
       // Progressive MP4 file hosts often drop the connection right after a
@@ -3393,6 +3399,10 @@ class PlayerCubit extends Cubit<PlayerState> {
   /// build wasn't compiled with (dynaudnorm on some Android builds — mpv
   /// plays on fine without it). None mean the stream is unplayable, and
   /// cycling sources would not fix any of them.
+  /// Host of [url], lowercased — the key [_strictHlsHosts] learns per CDN.
+  static String _hostOf(String url) =>
+      Uri.tryParse(url)?.host.toLowerCase() ?? '';
+
   static bool isHarmlessPlaybackError(String message) {
     const harmless = [
       'audio device',
@@ -3447,6 +3457,24 @@ class PlayerCubit extends Cubit<PlayerState> {
     // unplayable, and cycling sources would not fix any of them.
     if (isHarmlessPlaybackError(e)) return;
     final active = state.active;
+    // Anti-leech HLS CDNs answer FFmpeg's keepalive with an error that turns
+    // into "parse_playlist error Invalid data" — the playlist never parses and
+    // no frame ever arrives. The remedy is a fresh connection per request, but
+    // that costs a TCP+TLS handshake on every segment, so it is enabled for
+    // THIS host only, after the normal attempt failed. One retry per host; the
+    // second failure falls through to the usual failover.
+    if (active != null &&
+        (active.container == SourceContainer.hls ||
+            looksLikeHlsUrl(active.url)) &&
+        _strictHlsHosts.add(_hostOf(active.url))) {
+      AppLogger.instance.log(
+        '[player] HLS keepalive failed on ${_hostOf(active.url)} — '
+        'retrying with a connection per request',
+        level: 'W',
+      );
+      await _open(active, seekTo: _lastPos);
+      return;
+    }
     if (active != null &&
         player.platform is NativePlayer &&
         shouldRetryWithSoftwareDecoder(
