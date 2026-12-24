@@ -321,6 +321,145 @@ function _streamOnce(path) {
     .catch(function () { return null; });
 }
 
+// With no upstream able to serve a title, the backend still answers
+// `success: true` with a single 15-second promo clip ("bumper") — the same URL
+// for every title and every provider. Handing that to the player looks like the
+// movie started and then ended, so it is never a source.
+var PLACEHOLDER = /(^|[/.])bumper\.[a-z0-9]+(\?|$)/i;
+var SITE_PAGE = /^https?:\/\/(www\.)?framextv\.(cc|fun|tech|app|pro)\//i;
+var MEDIA_EXT = /\.(m3u8|mp4|mpd|m4s)(\?|$)/i;
+
+function _isPlaceholder(url) {
+  var u = String(url || '');
+  if (!u) return true;
+  if (PLACEHOLDER.test(u)) return true;
+  // The backend has also answered with site URLs that are SPA routes rather
+  // than playlists; those render as HTML and cannot be played.
+  if (SITE_PAGE.test(u) && !MEDIA_EXT.test(u)) return true;
+  return false;
+}
+
+// The backend no longer resolves streams: /api/stream answers with the bumper
+// for every title and every provider, so the API fan-out below finds nothing
+// while it stays in that state. The site's own player works around this by
+// resolving against vidnest, which fronts several upstreams and answers with an
+// AES-GCM envelope keyed by a secret baked into the site bundle. This provider
+// does the same, and keeps the API fan-out as the fallback for when the backend
+// resolves again.
+var VEXA_BASE = 'https://promox.vidnest.fun';
+var VEXA_KEY = 'K3p8vQ2mX9rL5wZ0fN7bG1sH4tJ6dC9_y8S3wM1nQ5pL2';
+// The upstreams that answer today, then the rest of the site's list — asked
+// only when the first wave finds nothing, so playback is not held up by the
+// dead ones (several time out or refuse the connection).
+var VEXA_SLUGS = [['flixhq', 'Beta'], ['yflix', 'Echo']];
+var VEXA_SPARE = [
+  ['rogflix', 'Foxtrot'], ['hollymoviehd', 'Sigma'], ['vidzee', 'Gama'],
+  ['ophim', 'Lamda'], ['allmovies', 'Bravo'], ['rpmvid', 'Prime'],
+  ['klikxxi', 'Kilo']
+];
+
+// `_n` only defeats caching upstream; any unique value is accepted.
+function _nonce() {
+  var s = '';
+  var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  for (var i = 0; i < 22; i++) {
+    s += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return s;
+}
+
+// Envelope: {v: 2, n: <salt>, d: base64url(iv | ciphertext | tag)}. The payload
+// is AES-256-GCM, whose ciphertext is AES-CTR from iv||0x00000002 — the tag is
+// only needed to verify, so the bridge's CTR lane reads it.
+function _decryptEnvelope(env) {
+  if (!env || typeof env.d !== 'string') return Promise.reject(new Error('vidnest: no payload'));
+  var ct = base64ToBytes(String(env.d).replace(/-/g, '+').replace(/_/g, '/'));
+  if (ct.length < 29) return Promise.reject(new Error('vidnest: short payload'));
+  var counterHex = bytesToHex(ct.slice(0, 12)) + '00000002';
+  var dataB64 = bytesToB64(ct.slice(12, ct.length - 16));
+  return sha256Hex(String(env.n || '') + '|' + VEXA_KEY).then(function (keyHex) {
+    return aesCtrDecrypt({ keyHex: keyHex, counterHex: counterHex, dataB64: dataB64 });
+  }).then(function (plain) {
+    return JSON.parse(plain);
+  });
+}
+
+function _vidnestOnce(slug, path) {
+  var url = VEXA_BASE + '/' + slug + path + '?_n=' + _nonce();
+  return fetch(url, {
+    headers: {
+      'User-Agent': UA,
+      'Accept': 'application/json, text/plain, */*',
+      'Origin': 'https://framextv.cc',
+      'Referer': 'https://framextv.cc/'
+    },
+    timeoutMs: 9000
+  }).then(function (r) {
+    if (!r || !r.ok) return null;
+    return JSON.parse(r.body || 'null');
+  }).then(function (env) {
+    if (!env) return null;
+    return _decryptEnvelope(env);
+  }).catch(function () { return null; });
+}
+
+function _vidnestSource(label, j) {
+  if (!j || typeof j.url !== 'string' || _isPlaceholder(j.url)) return null;
+  // The payload carries the headers its CDN demands (a yflix stream 404s
+  // without them), so they replace the defaults rather than merge into them.
+  var headers = { 'User-Agent': UA, 'Referer': 'https://framextv.cc/' };
+  if (j.headers && typeof j.headers === 'object') {
+    for (var k in j.headers) {
+      if (j.headers.hasOwnProperty(k) && typeof j.headers[k] === 'string') headers[k] = j.headers[k];
+    }
+  }
+  var t = String(j.type || '').toLowerCase();
+  var container = t === 'mp4' ? 'mp4' : (t === 'hls' ? 'hls' : _container('', j.url));
+  if (container === 'unknown') container = 'hls';
+  return {
+    url: j.url,
+    quality: j.quality && j.quality !== 'auto' ? j.quality : null,
+    label: 'frameXTV · vidnest · ' + label,
+    container: container,
+    headers: headers,
+    kind: 'unknown',
+    subtitles: _mapSubtitles(j.subtitles)
+  };
+}
+
+function _vidnestWave(list, path) {
+  var jobs = [];
+  for (var i = 0; i < list.length; i++) {
+    (function (entry) {
+      jobs.push(_vidnestOnce(entry[0], path).then(function (j) {
+        return _vidnestSource(entry[1], j);
+      }));
+    })(list[i]);
+  }
+  return Promise.all(jobs).then(function (found) {
+    var out = [];
+    var seen = {};
+    for (var i = 0; i < found.length; i++) {
+      var s = found[i];
+      if (!s || seen[s.url]) continue;
+      seen[s.url] = 1;
+      out.push(s);
+    }
+    return out;
+  });
+}
+
+function _vidnest(kind, id, season, episode) {
+  var isTv = kind === 'tv' || kind === 'anime';
+  var path = isTv
+    ? '/tv/' + encodeURIComponent(id) + '/' + season + '/' + episode
+    : '/movie/' + encodeURIComponent(id);
+  return _vidnestWave(VEXA_SLUGS, path).then(function (first) {
+    if (first.length) return first;
+    return _vidnestWave(VEXA_SPARE, path);
+  });
+}
+
 // episodeUrl is `kind:id` (movie) or `kind:id:season:episode` (tv/anime).
 //
 // The backend fans a title out to ~25 upstream providers and answers with
@@ -336,6 +475,13 @@ function getVideoSources(episodeUrl) {
   var base = '/api/stream?type=' + kind + '&id=' + id;
   if (parts.length >= 4) base += '&season=' + parts[2] + '&episode=' + parts[3];
 
+  return _vidnest(kind, id, parts[2] || 1, parts[3] || 1).then(function (resolved) {
+    if (resolved.length) return resolved;
+    return _apiSources(base);
+  });
+}
+
+function _apiSources(base) {
   return _streamOnce(base).then(function (first) {
     var primary = (first && first.provider) || null;
     // The top-level subtitle list belongs to whichever provider answered, so
@@ -348,7 +494,7 @@ function getVideoSources(episodeUrl) {
       if (!list) return;
       for (var i = 0; i < list.length; i++) {
         var s = list[i];
-        if (!s || !s.url || seen[s.url]) continue;
+        if (!s || !s.url || seen[s.url] || _isPlaceholder(s.url)) continue;
         seen[s.url] = 1;
         var own = _mapSubtitles(s.subtitles);
         out.push({
