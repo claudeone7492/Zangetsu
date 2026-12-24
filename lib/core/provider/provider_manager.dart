@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-// ignore: unused_import
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
@@ -23,6 +22,7 @@ import '../platform/apple_tv.dart';
 import 'base_provider.dart';
 import 'cf_clearance_store.dart';
 import 'cf_solve_needed.dart';
+import 'raw_http.dart';
 import 'crypto_ops.dart';
 import 'js_bootstrap.dart';
 import 'js_call_scheduler.dart';
@@ -529,7 +529,8 @@ class _JsHost {
       // expired) and must be dropped rather than reused.
       final sentClearance = _cfCookie.containsKey(host);
       debugPrint('[fetch] $method $url${wantCf ? ' (cf)' : ''}');
-      var resp = await _request(url, method, hdr, body, follow, tMs, wantBytes);
+      var resp = await _requestCarryingRawHeaderBytes(
+          url, method, hdr, body, follow, tMs, wantBytes);
       // Auto-recover from a Cloudflare challenge even without the opt-in flag:
       // solve (once) and replay with the clearance. CRUCIALLY, also replay when
       // the cookie was JUST solved by a concurrent fetch for this host — without
@@ -649,6 +650,41 @@ class _JsHost {
       }).then<void>((_) {}, onError: (Object _) {}),
     );
     return started;
+  }
+
+  /// Sends the request over the lane that can carry raw header bytes.
+  ///
+  /// Dio's `HttpClient` refuses a value like `x-fetc-url: "h5sec\u00A0"` before
+  /// the request leaves the app, and the server only accepts that trailing
+  /// U+00A0 as the byte 0xA0 — see [RawHttp]. Every other request keeps the
+  /// normal path.
+  Future<Response<dynamic>> _requestCarryingRawHeaderBytes(
+    String url,
+    String method,
+    Map<String, String> headers,
+    dynamic body,
+    bool follow,
+    int tMs, [
+    bool wantBytes = false,
+  ]) async {
+    if (wantBytes || !RawHttp.needsRawTransport(headers)) {
+      return _request(url, method, headers, body, follow, tMs, wantBytes);
+    }
+    final res = await RawHttp.request(
+      uri: Uri.parse(url),
+      method: method,
+      headers: headers,
+      body: body is String ? body : (body == null ? null : jsonEncode(body)),
+      timeout: Duration(milliseconds: tMs > 0 ? tMs : 20000),
+    );
+    return Response<dynamic>(
+      requestOptions: RequestOptions(path: url),
+      statusCode: res.statusCode,
+      data: res.body,
+      headers: Headers.fromMap({
+        for (final e in res.headers.entries) e.key: [e.value],
+      }),
+    );
   }
 
   Future<Response<dynamic>> _requestUnshared(
