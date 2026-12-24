@@ -60,7 +60,12 @@ function _headers(slug, extra) {
     'Accept': 'application/json, text/plain, */*',
     'Referer': _referer(slug),
     'Origin': PLAYER,
-    'X-Client-Info': '{"timezone":"UTC"}'
+    'X-Client-Info': '{"timezone":"UTC"}',
+    'X-Request-Lang': 'en',
+    // The aoneroom edge rejects `detail`/`subject/play` without this header,
+    // and the value has to end in U+00A0 (non-breaking space) — see the same
+    // gate documented in providers/moviebox.js.
+    'X-Fetc-Url': 'h5sec\u00A0'
   };
   if (extra) {
     for (var k in extra) {

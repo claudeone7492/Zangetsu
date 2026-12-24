@@ -3,6 +3,16 @@
   "description": "First-party providers maintained alongside the app. Installed on first launch. Every source here is verified end-to-end (browse, search, detail, and playback/reader) before it ships.",
   "sources": [
     {
+      "id": "kisskh",
+      "name": "KissKH",
+      "version": "1.0.0",
+      "type": "movie",
+      "lang": "en",
+      "file": "kisskh.js",
+      "logo": "https://kisskh.co/favicon.ico",
+      "nsfw": false
+    },
+    {
       "id": "framextv",
       "name": "frameXTV",
       "version": "1.0.0",

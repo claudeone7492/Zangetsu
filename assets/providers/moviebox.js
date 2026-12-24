@@ -12,10 +12,17 @@
 //   GET  /wefeed-h5api-bff/subject/play?subjectId=&se=&ep=&detailPath=…
 //                                                       → direct MP4/HLS/DASH
 //
-// Two things gate the play endpoint, both confirmed live:
+// Three things gate `detail` and `subject/play`, all confirmed live:
+//   * `x-fetc-url: "h5sec\u00A0"` — the value ends in a NON-BREAKING SPACE
+//     (U+00A0), not a normal space. Without the header, or with a plain space,
+//     both endpoints answer `403 {"reason":"Forbidden","message":"invalid
+//     request"}`; with it they return the full subject and the stream list.
+//     The web client builds the same value (`{"x-fetc-url":"h5sec "}` in its
+//     bundle), and it has to reach the edge as the raw byte 0xA0;
 //   * the request needs the PLAYER-PATH referer
-//     (`…/spa/videoPlayPage/movies/<slug>…`); a bare origin referer or none
-//     returns an empty `streams` array with `hasResource:false`;
+//     (`…/spa/videoPlayPage/movies/<slug>…`) or the site's title page — a
+//     bare origin referer or none returns an empty `streams` array with
+//     `hasResource:false`;
 //   * the API mints an anonymous guest token on every response (the `x-user`
 //     header, mirrored as the `token` cookie). That token is sent as a Bearer
 //     header on later calls — search requires it outright.
@@ -66,7 +73,11 @@ function _headers(slug, extra, referer, origin) {
     'Accept': 'application/json, text/plain, */*',
     'Referer': referer || _referer(slug),
     'Origin': origin || PLAYER,
-    'X-Client-Info': '{"timezone":"UTC"}'
+    'X-Client-Info': '{"timezone":"UTC"}',
+    'X-Request-Lang': 'en',
+    // Ends in U+00A0 (non-breaking space) and must reach the edge as the
+    // single byte 0xA0 — see the gate note at the top of this file.
+    'X-Fetc-Url': 'h5sec\u00A0'
   };
   if (extra) { for (var k in extra) { if (extra.hasOwnProperty(k)) h[k] = extra[k]; } }
   return h;

@@ -14,25 +14,62 @@
 //   /api/stream     — playable sources + subtitle tracks (getVideoSources)
 
 var SOURCE_ID = 'framextv';
+// The backend is served from any of these; only one is normally up at a time
+// (the vendor rotates hosts and retires the old ones — `framextv.tech` now
+// 301s to `framextv.fun`, which was dark while `.cc`/`.pro`/`.app` answered
+// 521/522). `_get` walks the list on failure and remembers the host that
+// answered, so a rotation costs one extra request instead of a dead source.
 var BASES = [
   'https://api.framextv.tech',
+  'https://api.framextv.fun',
+  'https://api.framextv.app',
+  'https://api.framextv.pro',
   'https://api.framextv.cc',
-  'https://api.framextv.xyz',
-  'https://api.framextv.pro'
+  'https://api.framextv.xyz'
 ];
-var BASE = BASES[0];
+var _baseIdx = 0;
 var UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
 function _headers() {
   return { 'User-Agent': UA, 'Accept': 'application/json, text/plain, */*' };
 }
 
+// One attempt per mirror, in rotation, until one answers with JSON. A 4xx/5xx
+// and a non-JSON body (a hosting error page) both count as "this mirror is
+// down"; only the last failure is reported so the message names a real cause.
+// Walking six dead hosts costs ~20s, and the home screen calls this for every
+// rail at once, so a total failure parks the provider for a minute instead of
+// re-walking the list on each call.
+var _downUntil = 0;
+
 function _get(path) {
-  return fetch(BASE + path, { headers: _headers() }).then(function (r) {
-    if (!r.ok) throw new Error('frameXTV: HTTP ' + r.status);
-    try { return JSON.parse(r.body || 'null'); }
-    catch (e) { throw new Error('frameXTV: bad JSON (' + r.status + ')'); }
-  });
+  if (Date.now() < _downUntil) {
+    return Promise.reject(new Error('frameXTV: backend offline (all mirrors down)'));
+  }
+  var tries = 0;
+  function attempt() {
+    var idx = (_baseIdx + tries) % BASES.length;
+    var base = BASES[idx];
+    return fetch(base + path, { headers: _headers(), timeoutMs: 12000 })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        var j;
+        try { j = JSON.parse(r.body || 'null'); }
+        catch (e) { throw new Error('bad JSON (' + r.status + ')'); }
+        _baseIdx = idx;
+        return j;
+      })
+      .catch(function (err) {
+        tries++;
+        if (tries >= BASES.length) {
+          _downUntil = Date.now() + 60000;
+          throw new Error('frameXTV: ' + err.message + ' — all ' + BASES.length +
+                          ' mirrors are down');
+        }
+        return attempt();
+      });
+  }
+  return attempt();
 }
 
 function getInfo() {
