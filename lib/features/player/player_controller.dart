@@ -31,6 +31,7 @@ import '../../core/parity/parity_native.dart';
 import '../../core/playback/audio_fx.dart';
 import '../../core/playback/hls.dart';
 import '../../core/playback/hls_segment_proxy.dart';
+import '../../core/playback/mpv_net_options.dart';
 import '../../core/playback/playback_prefs.dart';
 import '../../core/playback/source_health_store.dart';
 import '../../core/playback/stream_probe.dart';
@@ -965,26 +966,17 @@ class PlayerCubit extends Cubit<PlayerState> {
     if (p is NativePlayer) {
       try {
         await p.setProperty('force-seekable', 'yes');
+        // Network options are set per source, just before each open — see
+        // [demuxerLavfOptions] / [streamLavfOptions]. Leaving a reconnect
+        // string here too would leak that string into the first HLS open,
+        // which is what made a stream stall for seconds at a time.
         await p.setProperty(
           'stream-lavf-o',
-          'reconnect=1,reconnect_streamed=1,'
-              'reconnect_on_network_error=1,reconnect_delay_max=5',
+          streamLavfOptions(hls: false),
         );
-        // HLS workarounds for anti-leech CDNs (AnimeSalt/AnimixStream, …):
-        //  • extension_picky=0 + allowed_extensions=ALL — segments are disguised
-        //    with non-media extensions (.js/.css/.woff); FFmpeg 7 otherwise
-        //    rejects them by URL extension (segment bytes are still validated).
-        //  • http_persistent=0 — these CDNs break FFmpeg's HLS keepalive
-        //    ("keepalive request failed … Invalid argument"), which corrupts the
-        //    sub-playlist/segment fetches ("parse_playlist error Invalid data").
-        //    Forcing a fresh connection per request fixes playback.
-        //  • analyzeduration=2000000 (2s) — cap FFmpeg's pre-play stream probe
-        //    so the first frame appears sooner. 2s is ample to detect audio+
-        //    video on normal streams; raise it if a source ever loses a track.
         await p.setProperty(
           'demuxer-lavf-o',
-          'extension_picky=0,allowed_extensions=ALL,http_persistent=0,'
-              'analyzeduration=2000000',
+          demuxerLavfOptions(hls: false),
         );
         // ── Anti-buffering: prefetch a LARGE read-ahead. ──────────────────
         // mpv's default read-ahead is ~1s, so any CDN/network dip — made worse
@@ -3265,37 +3257,23 @@ class PlayerCubit extends Cubit<PlayerState> {
         });
       }
       final isHls = s.container == SourceContainer.hls;
-      // Opening a LOCAL playlist makes FFmpeg clamp nested protocols to
-      // 'file,crypto,data', so the https renditions inside it are refused
-      // ("Protocol 'https' not on whitelist"). Re-allow them for that case only.
-      // mpv splits this option on commas, so a value that CONTAINS commas has
-      // to use its %n% length escape or the whole string is rejected (-4).
-      const protos = 'file,crypto,data,http,https,tcp,tls';
-      final whitelist = ',protocol_whitelist=%${protos.length}%$protos';
       setupSteps.add(
         () => plat.setProperty(
           'demuxer-lavf-o',
-          (isHls
-                  ? 'extension_picky=0,allowed_extensions=ALL,http_persistent=0,'
-                        'analyzeduration=2000000'
-                  : 'extension_picky=0,allowed_extensions=ALL,'
-                        'analyzeduration=2000000') +
-              (trimmedLocal ? whitelist : ''),
+          demuxerLavfOptions(hls: isHls, localPlaylist: trimmedLocal),
         ),
       );
       // Progressive MP4 file hosts often drop the connection right after a
       // range-request seek (resume / scrub), which stalls playback at the seek
       // point. Let libavformat reconnect and continue — what ExoPlayer (and so
-      // CloudStream) does natively. HLS reconnects per-segment already.
-      if (!isHls) {
-        setupSteps.add(
-          () => plat.setProperty(
-            'stream-lavf-o',
-            'reconnect=1,reconnect_streamed=1,reconnect_on_network_error=1,'
-                'reconnect_delay_max=30',
-          ),
-        );
-      }
+      // CloudStream) does natively. HLS reconnects per-segment already, so it
+      // is cleared here rather than inheriting the file-host remedy.
+      setupSteps.add(
+        () => plat.setProperty(
+          'stream-lavf-o',
+          streamLavfOptions(hls: isHls),
+        ),
+      );
       // Set mpv's `start` BEFORE loadfile so it opens AT the resume position (a
       // range request to that offset), the way CloudStream sets the start
       // position at prepare time. media_kit's own Media.start is applied late —
