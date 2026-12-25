@@ -35,6 +35,8 @@ import 'lnreader_sources_screen.dart';
 import 'js_pack_sources_screen.dart';
 import 'mangayomi_sources_screen.dart';
 import 'mihon_sources_screen.dart';
+import '../../core/audiobooks/audiobook_scraper.dart';
+import '../audiobooks/audiobooks_screen.dart';
 import '../radio/radio_screen.dart';
 import 'ported_sources_screen.dart';
 import 'zangetsu_sources_screen.dart';
@@ -271,6 +273,16 @@ class _HubPhoneView extends StatelessWidget {
             active: false,
             updateCount: 0,
             onTap: () => open(const RadioScreen()),
+          ),
+          const SizedBox(height: 12),
+          _EcoRow(
+            icon: Icons.menu_book_rounded,
+            title: 'Audiobooks',
+            desc: 'Eight sources, chapter by chapter',
+            info: '${AudiobookSource.values.length} sources',
+            active: false,
+            updateCount: 0,
+            onTap: () => open(const AudiobooksScreen()),
           ),
           if (sl.isRegistered<StremioManager>()) ...[
             const SizedBox(height: 12),
@@ -803,6 +815,13 @@ class _HubTvViewState extends State<_HubTvView> {
                       subtitle: 'SomaFM and Radio Browser',
                       tint: const Color(0xFF38BDF8),
                       onTap: () => _open(const RadioScreen()),
+                    ),
+                    row(
+                      icon: Icons.menu_book_rounded,
+                      title: 'Audiobooks',
+                      subtitle: 'Eight sources, chapter by chapter',
+                      tint: const Color(0xFFFBBF24),
+                      onTap: () => _open(const AudiobooksScreen()),
                     ),
                     if (sl.isRegistered<StremioManager>())
                       row(

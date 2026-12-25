@@ -166,10 +166,21 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// The hub is a lazy list, so a section only exists once scrolled into it.
+  Future<void> revealSection(WidgetTester tester, String title) async {
+    await tester.scrollUntilVisible(
+      find.text(title),
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('LNReader row shows up under MANGA & NOVEL with its source count',
       (tester) async {
     lnrService.seed(_pluginA);
     await pump(tester);
+    await revealSection(tester, 'MANGA & NOVEL');
 
     expect(find.text('MANGA & NOVEL'), findsOneWidget);
     expect(find.text('LNReader'), findsOneWidget);
@@ -180,6 +191,7 @@ void main() {
   testWidgets('tapping the LNReader row pushes LnReaderSourcesScreen',
       (tester) async {
     await pump(tester);
+    await revealSection(tester, 'LNReader');
 
     await tester.tap(find.text('LNReader'));
     await tester.pump();
@@ -211,6 +223,7 @@ void main() {
         ActiveSourceCubit(fallback: 'lnr:plugin-a'),
       );
       await pump(tester);
+      await revealSection(tester, 'LNReader');
 
       expect(find.text('ACTIVE'), findsOneWidget);
     },
