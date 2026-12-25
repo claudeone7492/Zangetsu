@@ -13922,6 +13922,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download trailer'**
   String get downloadTrailer;
+
+  /// No description provided for @shareTrailer.
+  ///
+  /// In en, this message translates to:
+  /// **'Share trailer'**
+  String get shareTrailer;
+
+  /// No description provided for @trailerShareLinkOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the trailer, so the link was shared instead'**
+  String get trailerShareLinkOnly;
 }
 
 class _AppLocalizationsDelegate

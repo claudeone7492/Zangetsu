@@ -7963,4 +7963,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get downloadTrailer => 'Download trailer';
+
+  @override
+  String get shareTrailer => 'Share trailer';
+
+  @override
+  String get trailerShareLinkOnly =>
+      'Couldn\'t save the trailer, so the link was shared instead';
 }

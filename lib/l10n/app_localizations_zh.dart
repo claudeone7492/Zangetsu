@@ -7615,6 +7615,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get downloadTrailer => 'Download trailer';
+
+  @override
+  String get shareTrailer => 'Share trailer';
+
+  @override
+  String get trailerShareLinkOnly =>
+      'Couldn\'t save the trailer, so the link was shared instead';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).

@@ -1908,12 +1908,13 @@ class _DetailViewState extends State<_DetailView>
 
   /// Push the in-app trailer player for a resolved YouTube id.
   void _openTrailer(String videoId) {
-    Navigator.of(
-      context,
-    ).push(
+    Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) =>
-            TrailerScreen(videoId: videoId, title: widget.item.title),
+        builder: (_) => TrailerScreen(
+          videoId: videoId,
+          title: widget.item.title,
+          item: widget.item,
+        ),
       ),
     );
   }

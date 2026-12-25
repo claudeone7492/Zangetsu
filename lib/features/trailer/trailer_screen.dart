@@ -5,10 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/di/injector.dart';
+import '../../core/models/media_item.dart';
 import '../../core/playback/mpv_tuning.dart';
 import '../../core/playback/playback_prefs.dart';
+import '../../core/share/my_referral_code.dart';
+import '../../core/share/trailer_share.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/trailer/trailer_service.dart';
@@ -24,12 +28,22 @@ import '../../l10n/l10n.dart';
 /// handing the user off to YouTube. The id is resolved upstream by
 /// [TrailerService] (AniList for anime, TMDB for movies/TV).
 class TrailerScreen extends StatefulWidget {
-  const TrailerScreen({super.key, required this.videoId, this.title});
+  const TrailerScreen({
+    super.key,
+    required this.videoId,
+    this.title,
+    this.item,
+  });
   final String videoId;
 
   /// Title the trailer belongs to, used only to name the saved file. Null
   /// falls back to the video id.
   final String? title;
+
+  /// The title being trailed. Share needs it: the link the Detail pill shares
+  /// is built from the item, not from a video id. Null hides the share action
+  /// rather than sharing a link that cannot reopen anything.
+  final MediaItem? item;
 
   @override
   State<TrailerScreen> createState() => _TrailerScreenState();
@@ -127,8 +141,14 @@ class _TrailerScreenState extends State<TrailerScreen> {
   /// uses for episodes (`<documents>/Zangetsu/<title>/`), so it sits with the
   /// rest of the offline library. YouTube's progressive streams are a single
   /// MP4 with audio muxed in, which is exactly what this writes out.
-  Future<void> _saveTrailer() async {
-    if (_saveProgress != null || _savedPath != null) return;
+  ///
+  /// Returns the saved path, or null on failure. [announce] is off when the
+  /// caller is about to open the share sheet, which is already feedback —
+  /// a "saved" snackbar underneath it would fire and vanish unseen.
+  Future<String?> _saveTrailer({bool announce = true}) async {
+    if (_saveProgress != null) return null;
+    final already = _savedPath;
+    if (already != null) return already;
     setState(() => _saveProgress = 0);
     try {
       var url = _muxedUrl;
@@ -152,21 +172,50 @@ class _TrailerScreenState extends State<TrailerScreen> {
           });
         },
       );
-      if (!mounted) return;
+      if (!mounted) return null;
       setState(() {
         _saveProgress = null;
         _savedPath = path;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.savedToDownloadsZangetsu)),
-      );
+      if (announce) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.savedToDownloadsZangetsu)),
+        );
+      }
+      return path;
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted) return null;
       setState(() => _saveProgress = null);
+      if (announce) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.downloadFailedCheckConnection)),
+        );
+      }
+      return null;
+    }
+  }
+
+  /// The trailer's own share action, deliberately unlike the Detail pill's:
+  /// that one sends the link alone, this one sends the trailer itself with the
+  /// same link as its caption, so a recipient can watch without opening
+  /// anything and can still tap through to the title. The download has to
+  /// finish first — a half-written MP4 arrives as an empty attachment — and a
+  /// save that fails falls back to sharing just the link rather than ending on
+  /// an error with nothing shared.
+  Future<void> _shareTrailer() async {
+    final item = widget.item;
+    if (item == null) return;
+    final path = await _saveTrailer(announce: false);
+    if (!mounted) return;
+    if (path == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.downloadFailedCheckConnection)),
+        SnackBar(content: Text(context.l10n.trailerShareLinkOnly)),
       );
     }
+    final referral = await MyReferralCode.current();
+    await SharePlus.instance.share(
+      trailerShareParams(item: item, path: path, referral: referral),
+    );
   }
 
   /// Same character rules the download manager applies to show folders.
@@ -209,17 +258,23 @@ class _TrailerScreenState extends State<TrailerScreen> {
                 ),
               ),
             ),
-            // Save button over the top-right. Only once the stream is open:
-            // there is nothing to save while it is still resolving, and the
-            // failure body has its own close action.
+            // Share + save over the top-right, in that order: send it, then
+            // keep it. Only once the stream is open — there is nothing to save
+            // or send while it is still resolving, and the failure body has its
+            // own close action.
             if (_resolved == true)
               Positioned(
                 top: 4,
                 right: 4,
-                child: Material(
-                  color: Colors.black.withValues(alpha: 0.45),
-                  shape: const CircleBorder(),
-                  child: _saveButton(),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (widget.item != null) ...[
+                      _headerCircle(child: _shareButton()),
+                      const SizedBox(width: 4),
+                    ],
+                    _headerCircle(child: _saveButton()),
+                  ],
                 ),
               ),
           ],
@@ -227,6 +282,20 @@ class _TrailerScreenState extends State<TrailerScreen> {
       ),
     );
   }
+
+  Widget _headerCircle({required Widget child}) => Material(
+    color: Colors.black.withValues(alpha: 0.45),
+    shape: const CircleBorder(),
+    child: child,
+  );
+
+  /// Shares the trailer file, not just a link — disabled while a save is
+  /// already running so a double tap cannot queue two.
+  Widget _shareButton() => IconButton(
+    icon: const Icon(Icons.ios_share_rounded, color: AppColors.textPrimary),
+    tooltip: context.l10n.shareTrailer,
+    onPressed: _saveProgress == null ? _shareTrailer : null,
+  );
 
   Widget _saveButton() {
     if (_saveProgress != null) {

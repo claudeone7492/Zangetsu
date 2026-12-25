@@ -821,5 +821,7 @@
   "saved": "Saved",
   "trailer": "Trailer",
   "playTrailer": "Watch trailer",
-  "downloadTrailer": "Download trailer"
+  "downloadTrailer": "Download trailer",
+  "shareTrailer": "Share trailer",
+  "trailerShareLinkOnly": "Couldn't save the trailer, so the link was shared instead"
 }
