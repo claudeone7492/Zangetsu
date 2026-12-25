@@ -8,7 +8,10 @@
     "noSeries",
     "newSeries",
     "deleteSeries",
-    "deleteSeriesConfirm"
+    "deleteSeriesConfirm",
+    "trailer",
+    "playTrailer",
+    "downloadTrailer"
   ],
 
   "de": [
@@ -20,7 +23,10 @@
     "noSeries",
     "newSeries",
     "deleteSeries",
-    "deleteSeriesConfirm"
+    "deleteSeriesConfirm",
+    "trailer",
+    "playTrailer",
+    "downloadTrailer"
   ],
 
   "es": [
@@ -32,7 +38,10 @@
     "noSeries",
     "newSeries",
     "deleteSeries",
-    "deleteSeriesConfirm"
+    "deleteSeriesConfirm",
+    "trailer",
+    "playTrailer",
+    "downloadTrailer"
   ],
 
   "fr": [
@@ -44,7 +53,10 @@
     "noSeries",
     "newSeries",
     "deleteSeries",
-    "deleteSeriesConfirm"
+    "deleteSeriesConfirm",
+    "trailer",
+    "playTrailer",
+    "downloadTrailer"
   ],
 
   "id": [
@@ -56,7 +68,10 @@
     "noSeries",
     "newSeries",
     "deleteSeries",
-    "deleteSeriesConfirm"
+    "deleteSeriesConfirm",
+    "trailer",
+    "playTrailer",
+    "downloadTrailer"
   ],
 
   "it": [
@@ -68,7 +83,10 @@
     "noSeries",
     "newSeries",
     "deleteSeries",
-    "deleteSeriesConfirm"
+    "deleteSeriesConfirm",
+    "trailer",
+    "playTrailer",
+    "downloadTrailer"
   ],
 
   "ja": [
@@ -80,7 +98,10 @@
     "noSeries",
     "newSeries",
     "deleteSeries",
-    "deleteSeriesConfirm"
+    "deleteSeriesConfirm",
+    "trailer",
+    "playTrailer",
+    "downloadTrailer"
   ],
 
   "pt": [
@@ -92,7 +113,10 @@
     "noSeries",
     "newSeries",
     "deleteSeries",
-    "deleteSeriesConfirm"
+    "deleteSeriesConfirm",
+    "trailer",
+    "playTrailer",
+    "downloadTrailer"
   ],
 
   "tr": [
@@ -104,7 +128,10 @@
     "noSeries",
     "newSeries",
     "deleteSeries",
-    "deleteSeriesConfirm"
+    "deleteSeriesConfirm",
+    "trailer",
+    "playTrailer",
+    "downloadTrailer"
   ],
 
   "zh": [
@@ -116,7 +143,10 @@
     "noSeries",
     "newSeries",
     "deleteSeries",
-    "deleteSeriesConfirm"
+    "deleteSeriesConfirm",
+    "trailer",
+    "playTrailer",
+    "downloadTrailer"
   ],
 
   "zh_TW": [
@@ -128,6 +158,9 @@
     "noSeries",
     "newSeries",
     "deleteSeries",
-    "deleteSeriesConfirm"
+    "deleteSeriesConfirm",
+    "trailer",
+    "playTrailer",
+    "downloadTrailer"
   ]
 }

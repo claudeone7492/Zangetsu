@@ -1910,7 +1910,12 @@ class _DetailViewState extends State<_DetailView>
   void _openTrailer(String videoId) {
     Navigator.of(
       context,
-    ).push(MaterialPageRoute(builder: (_) => TrailerScreen(videoId: videoId)));
+    ).push(
+      MaterialPageRoute(
+        builder: (_) =>
+            TrailerScreen(videoId: videoId, title: widget.item.title),
+      ),
+    );
   }
 
   /// Netflix-style download label for the FIRST episode of the current season,
@@ -2283,7 +2288,8 @@ class _DetailViewState extends State<_DetailView>
           if ((detail.dubCount ?? 0) > 0) 'dub',
         ],
         resolveEpisodes: _episodesByCategory,
-        initialSources: DownloadSourceCache.instance.sources(ep.url) ?? const [],
+        initialSources:
+            DownloadSourceCache.instance.sources(ep.url) ?? const [],
         resolve: (episode) =>
             resolveDownloadSources(episode.url, sourceId: item.sourceId),
         reload: (episode) => resolveDownloadSources(
@@ -2373,8 +2379,7 @@ class _DetailViewState extends State<_DetailView>
               // warmed the moment the detail lands, which is long before
               // anyone taps Download.
               listenWhen: (a, b) =>
-                  a.detail?.id != b.detail?.id ||
-                  a.category != b.category,
+                  a.detail?.id != b.detail?.id || a.category != b.category,
               listener: (context, state) =>
                   _warmDownloadCache(state.detail, state.category),
               builder: (context, state) {
@@ -2922,7 +2927,8 @@ class _DetailViewState extends State<_DetailView>
                 PromoCard(
                   promo: AdCatalogue.pick(0),
                   margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                  onTap: () => playPromoNow(context, promo: AdCatalogue.pick(0)),
+                  onTap: () =>
+                      playPromoNow(context, promo: AdCatalogue.pick(0)),
                 ),
               // Z Mode: matched source + "Wrong title?", kept with the
               // actions it controls instead of under the synopsis.
@@ -3033,7 +3039,7 @@ class _DetailViewState extends State<_DetailView>
           ),
         ),
 
-        // ── 6. Icon-over-label action row (My List / Trailer / Share / Web) ─
+        // ── 6. Icon-over-label action row (My List / Trailer / … / Web) ─────
         // "Trailer" is a CloudStream-style result action (recloudstream's
         // result fragment exposes a Trailer button); it opens the fullscreen
         // TrailerScreen and only appears once a trailer id has resolved.
@@ -3059,6 +3065,25 @@ class _DetailViewState extends State<_DetailView>
                       : context.l10n.addToMyList,
                   onTap: () => _openListSheet(detail),
                 ),
+                // Trailers exist for video titles only, and only once the
+                // metadata lookup has landed — a dead button on a title with
+                // no trailer is worse than the row growing by one icon.
+                if (!isReading)
+                  FutureBuilder<String?>(
+                    future: _trailerFuture,
+                    builder: (_, snap) {
+                      final id = snap.data;
+                      if (id == null || id.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+                      return _IconAction(
+                        icon: Icons.smart_display_rounded,
+                        label: context.l10n.trailer,
+                        tooltip: context.l10n.playTrailer,
+                        onTap: () => _openTrailer(id),
+                      );
+                    },
+                  ),
                 if (Platform.isAndroid &&
                     (_subscribed || (!state.episodesLoading && eps.isNotEmpty)))
                   _IconAction(

@@ -13904,6 +13904,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete this series? Your titles stay on My List.'**
   String get deleteSeriesConfirm;
+
+  /// No description provided for @trailer.
+  ///
+  /// In en, this message translates to:
+  /// **'Trailer'**
+  String get trailer;
+
+  /// No description provided for @playTrailer.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch trailer'**
+  String get playTrailer;
+
+  /// No description provided for @downloadTrailer.
+  ///
+  /// In en, this message translates to:
+  /// **'Download trailer'**
+  String get downloadTrailer;
 }
 
 class _AppLocalizationsDelegate

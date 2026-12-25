@@ -818,5 +818,8 @@
   "presenceBrowsingTitle": "Show browsing title",
   "presencePreview": "Preview",
   "comments": "Comments",
-  "saved": "Saved"
+  "saved": "Saved",
+  "trailer": "Trailer",
+  "playTrailer": "Watch trailer",
+  "downloadTrailer": "Download trailer"
 }

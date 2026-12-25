@@ -19,6 +19,16 @@
 //     request"}`; with it they return the full subject and the stream list.
 //     The web client builds the same value (`{"x-fetc-url":"h5sec "}` in its
 //     bundle), and it has to reach the edge as the raw byte 0xA0;
+//   * `x-fetch-thief: "everyday\u00A0"` — the same trick again, and it is what
+//     separates the real stream from the teaser. Without it `subject/play`
+//     still answers 200 with a well-formed stream entry, but that entry is a
+//     ~23-second / ~800KB MP4 that the CDN serves for every title in the
+//     catalogue (`.../other/2026/10/10/80da52722ee7de7a4303290af6783424.mp4`).
+//     The player opens it, shows one frame, and stalls out at the end of the
+//     clip. With the header the same call returns the real 1080p/480p entries
+//     with real durations and sizes. Both headers, plus
+//     `x-no-high-risk-restrict: 0`, are applied by the web client to `detail`,
+//     `subject/play` and `subject/play/v2` alike (see its `xS` table);
 //   * the request needs the PLAYER-PATH referer
 //     (`…/spa/videoPlayPage/movies/<slug>…`) or the site's title page — a
 //     bare origin referer or none returns an empty `streams` array with
@@ -75,9 +85,11 @@ function _headers(slug, extra, referer, origin) {
     'Origin': origin || PLAYER,
     'X-Client-Info': '{"timezone":"UTC"}',
     'X-Request-Lang': 'en',
-    // Ends in U+00A0 (non-breaking space) and must reach the edge as the
+    // Both end in U+00A0 (non-breaking space) and must reach the edge as the
     // single byte 0xA0 — see the gate note at the top of this file.
-    'X-Fetc-Url': 'h5sec\u00A0'
+    'X-Fetc-Url': 'h5sec\u00A0',
+    'X-Fetch-Thief': 'everyday\u00A0',
+    'X-No-High-Risk-Restrict': '0'
   };
   if (extra) { for (var k in extra) { if (extra.hasOwnProperty(k)) h[k] = extra[k]; } }
   return h;
@@ -475,6 +487,24 @@ function _container(url) {
   return 'unknown';
 }
 
+// A teaser is a real, playable MP4 that is far too short and far too small to
+// be the requested title. Short dramas run 1-3 minutes, so the bar is well
+// under that: 30 seconds AND under 2MB. Anything matching is a stub the edge
+// hands out when it does not consider the caller unlocked.
+function _looksTeaser(s) {
+  var dur = Number(s && s.duration);
+  var size = Number(String((s && s.size) || '').replace(/[^0-9]/g, ''));
+  if (!dur || !size) return false;
+  return dur <= 30 && size < 2000000;
+}
+
+function _allTeasers(streams) {
+  for (var i = 0; i < streams.length; i++) {
+    if (!_looksTeaser(streams[i])) return false;
+  }
+  return streams.length > 0;
+}
+
 function _play(p, attempt) {
   var path = '/wefeed-h5api-bff/subject/play?subjectId=' + encodeURIComponent(p.subjectId) +
     '&se=' + encodeURIComponent(p.se) + '&ep=' + encodeURIComponent(p.ep) +
@@ -484,6 +514,13 @@ function _play(p, attempt) {
       .concat(d.mp4 || []);
     if (!streams.length && attempt < 4) {
       return _delay(900 * (attempt + 1)).then(function () { return _play(p, attempt + 1); });
+    }
+    // A stub comes back when the edge rejects the session rather than the
+    // request: re-mint the guest token and ask again before handing the user a
+    // teaser to play.
+    if (_allTeasers(streams) && attempt < 2) {
+      _token = null;
+      return _delay(700 * (attempt + 1)).then(function () { return _play(p, attempt + 1); });
     }
     return streams;
   });
@@ -612,7 +649,8 @@ function getVideoSources(episodeUrl) {
       out.push({
         url: url,
         quality: quality,
-        label: [quality, format, s.codecName].filter(Boolean).join(' \u00B7 '),
+        label: [quality, format, s.codecName].filter(Boolean).join(' \u00B7 ') +
+          (_looksTeaser(s) ? ' \u00B7 Preview' : ''),
         container: _formatOf(s, url),
         headers: headers,
         kind: 'unknown',

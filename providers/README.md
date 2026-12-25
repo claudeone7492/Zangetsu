@@ -14,8 +14,9 @@ under `js_harness/`. A source that does not resolve fully is not added.
 | id | site | kind | notes |
 |---|---|---|---|
 | `iptv` | iptv-org | live TV | per-category M3U playlists (JsDelivr / GitHub Pages mirrors) |
-| `moviebox` | themoviebox.xyz | movie / shorts / live sports | `getLive` reads the `live:` match list; `getShorts` the short-drama subjects |
+| `moviebox` | themoviebox.xyz | movie / shorts / live sports | `getLive` reads the `live:` match list; `getShorts` the short-drama subjects. `/subject/play` sits behind two header gates — `x-fetc-url: h5sec\u00A0` **and** `x-fetch-thief: everyday\u00A0` (both values end in a non-breaking space); without the second the edge still answers 200, but with one 23-second 800 KB MP4 for every title |
 | `nollywood` | themoviebox.xyz | African movies / series | Nollywood/Yoruba/Naija/Nigerian/African rails and paged search; free full episodes via the MovieBox play API |
+| `nuvio_vod` | themoviedb.org + Nuvio plugins | movies / series (global, up to 2160p) | TMDB catalogue, playback from the Nuvio plugin pack (VidRock / VidNest / VidLink / VixSrc) via a CommonJS host; see below |
 | `pinedrama` | pinedrama.com | TikTok short dramas / AI dramas | genre rails + keyword search; every episode resolves to a full signed MP4 via `/api/episode/getEpisodePlayUrl` |
 | `ziztv` | ziztv.com | African AI dramas | public `/api/*` catalogue, 32 titles; free episodes resolve to Cloudflare Stream signed HLS, locked episodes are filtered out |
 | `streamfree` | streamfree.top | live sports | public JSON API + JW-Player embeds that mint signed HLS on `cdn1.strmfree.st` |
@@ -112,6 +113,30 @@ their English entries, so those sources keep resolving without a port:
 | `lnreader/lnreader-plugins` (`plugins/v3.0.0`) | LNReader novels (JS) | every English plugin |
 | `keiyoushi/extensions` | Mihon manga (native APK, Android) | MangaPanda, MangaFox, MangaHere and their `.onl`/`.fun` variants |
 | `m2k3a/mangayomi-extensions` + `kegareta-sauces` | Mangayomi manga/novel (Dart/JS) | every English manga/novel source |
+
+### Nuvio plugins
+
+Nuvio ships no hand-written movie/TV scrapers either: playback comes from
+*plugins*, one CommonJS file each exporting
+`getStreams(tmdbId, mediaType, season, episode, settings)`. `nuvio_vod` is the
+host for that contract, so a Nuvio plugin runs without a port:
+
+* the catalogue (rails, search, detail, episode list) comes from TMDB with the
+  key the app already embeds;
+* playback asks every plugin in `PLUGINS` — currently
+  `streamcraftlabs/nuvio-plugin` (VidRock, VidNest, VidLink, VixSrc) — and
+  merges the answers into ordinary `VideoSource`s, tagged with the plugin that
+  produced them;
+* plugin code is fetched once, cached for the session and evaluated inside the
+  JS runtime through a function-scope CommonJS shim (`module` / `exports` /
+  `require`-throws), so nothing is bundled that the pack does not own;
+* a plugin whose upstream is Cloudflare-gated returns `[]` instead of throwing,
+  and one dead scraper never empties the list.
+
+Adding a plugin is one entry in `PLUGINS`. Verified live with
+`RUN_LIVE=1 node --test js_harness/nuvio_vod.test.mjs`: Fight Club (TMDB 550)
+resolves 7 sources up to 2160p HLS with subtitles, and the top VidRock 1080p
+playlist answers `#EXTM3U`.
 
 The repositories also appear in the Sources screens, so any remaining language
 or source can be installed from the catalogue. Install markers live in

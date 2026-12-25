@@ -175,7 +175,7 @@
     {
       "id": "moviebox",
       "name": "MovieBox",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "type": "movie",
       "lang": "en",
       "file": "../providers/moviebox.js",
@@ -350,6 +350,16 @@
       "lang": "en",
       "file": "../providers/tapas.js",
       "logo": "https://tapas.io/favicon.ico",
+      "nsfw": false
+    },
+    {
+      "id": "nuvio_vod",
+      "name": "Nuvio Streams",
+      "version": "1.0.0",
+      "type": "movie",
+      "lang": "en",
+      "file": "../providers/nuvio_vod.js",
+      "logo": "https://www.themoviedb.org/favicon.ico",
       "nsfw": false
     }
   ]

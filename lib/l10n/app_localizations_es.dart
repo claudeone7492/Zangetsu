@@ -7958,4 +7958,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get deleteSeriesConfirm =>
       'Delete this series? Your titles stay on My List.';
+
+  @override
+  String get trailer => 'Trailer';
+
+  @override
+  String get playTrailer => 'Watch trailer';
+
+  @override
+  String get downloadTrailer => 'Download trailer';
 }

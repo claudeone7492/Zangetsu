@@ -1,6 +1,10 @@
+import 'dart:io';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../core/di/injector.dart';
 import '../../core/playback/playback_prefs.dart';
@@ -14,12 +18,17 @@ import '../../l10n/l10n.dart';
 /// Fullscreen in-app trailer playback. Extracts a direct muxed stream for the
 /// YouTube id (via [TrailerService.streamUrl]) and plays it natively with
 /// media_kit — NO iframe, NO YouTube chrome (related videos / endscreen /
-/// branding). Unmuted, with standard scrub/play-pause controls and a close
-/// button. The id is resolved upstream by [TrailerService] (AniList for anime,
-/// TMDB for movies/TV).
+/// branding). Unmuted, with standard scrub/play-pause controls, a close
+/// button, and a download button that saves the trailer itself instead of
+/// handing the user off to YouTube. The id is resolved upstream by
+/// [TrailerService] (AniList for anime, TMDB for movies/TV).
 class TrailerScreen extends StatefulWidget {
-  const TrailerScreen({super.key, required this.videoId});
+  const TrailerScreen({super.key, required this.videoId, this.title});
   final String videoId;
+
+  /// Title the trailer belongs to, used only to name the saved file. Null
+  /// falls back to the video id.
+  final String? title;
 
   @override
   State<TrailerScreen> createState() => _TrailerScreenState();
@@ -31,6 +40,15 @@ class _TrailerScreenState extends State<TrailerScreen> {
 
   // null = resolving; true = a stream is open; false = extraction failed.
   bool? _resolved;
+
+  /// The muxed progressive stream, kept so the download button has a single
+  /// file to save. HD playback is video+audio as two streams, so a HD session
+  /// asks [TrailerService] for the muxed cut when the button is pressed.
+  String? _muxedUrl;
+
+  /// 0..1 while a saved copy is in flight; null when idle.
+  double? _saveProgress;
+  String? _savedPath;
 
   @override
   void initState() {
@@ -50,6 +68,7 @@ class _TrailerScreenState extends State<TrailerScreen> {
     }
     final url = await svc.streamUrl(widget.videoId, low: false);
     if (!mounted) return;
+    _muxedUrl = url;
     if (url == null || url.isEmpty) {
       setState(() => _resolved = false);
       return;
@@ -80,7 +99,9 @@ class _TrailerScreenState extends State<TrailerScreen> {
           // mpv: load the audio-only stream as an external track and select it.
           try {
             await p.command(['audio-add', hd.audio, 'select']);
-          } catch (_) {/* audio failing shouldn't sink the HD attempt */}
+          } catch (_) {
+            /* audio failing shouldn't sink the HD attempt */
+          }
         }
         // Throttled 1080p stalls here — position never leaves zero.
         await _player.stream.position.firstWhere((pos) => pos > Duration.zero);
@@ -93,6 +114,61 @@ class _TrailerScreenState extends State<TrailerScreen> {
     } catch (_) {
       return false; // stalled/failed → caller falls back to 360p muxed
     }
+  }
+
+  /// Saves the trailer as an MP4 under the same folder the download manager
+  /// uses for episodes (`<documents>/Zangetsu/<title>/`), so it sits with the
+  /// rest of the offline library. YouTube's progressive streams are a single
+  /// MP4 with audio muxed in, which is exactly what this writes out.
+  Future<void> _saveTrailer() async {
+    if (_saveProgress != null || _savedPath != null) return;
+    setState(() => _saveProgress = 0);
+    try {
+      var url = _muxedUrl;
+      if (url == null || url.isEmpty) {
+        url = await sl<TrailerService>().streamUrl(widget.videoId, low: false);
+        _muxedUrl = url;
+      }
+      if (url == null || url.isEmpty) throw StateError('no stream');
+      final docs = await getApplicationDocumentsDirectory();
+      final safe = _safeName(widget.title ?? widget.videoId);
+      final dir = Directory('${docs.path}/Zangetsu/$safe');
+      await dir.create(recursive: true);
+      final path = '${dir.path}/${safe}_Trailer.mp4';
+      await Dio().download(
+        url,
+        path,
+        onReceiveProgress: (got, total) {
+          if (!mounted) return;
+          setState(() {
+            _saveProgress = total > 0 ? got / total : 0;
+          });
+        },
+      );
+      if (!mounted) return;
+      setState(() {
+        _saveProgress = null;
+        _savedPath = path;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.savedToDownloadsZangetsu)),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _saveProgress = null);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.downloadFailedCheckConnection)),
+      );
+    }
+  }
+
+  /// Same character rules the download manager applies to show folders.
+  static String _safeName(String raw) {
+    final cleaned = raw
+        .replaceAll(RegExp(r'[\\/:*?"<>|]'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    return cleaned.isEmpty ? 'Trailer' : cleaned;
   }
 
   @override
@@ -126,9 +202,51 @@ class _TrailerScreenState extends State<TrailerScreen> {
                 ),
               ),
             ),
+            // Save button over the top-right. Only once the stream is open:
+            // there is nothing to save while it is still resolving, and the
+            // failure body has its own close action.
+            if (_resolved == true)
+              Positioned(
+                top: 4,
+                right: 4,
+                child: Material(
+                  color: Colors.black.withValues(alpha: 0.45),
+                  shape: const CircleBorder(),
+                  child: _saveButton(),
+                ),
+              ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _saveButton() {
+    if (_saveProgress != null) {
+      return SizedBox(
+        width: 48,
+        height: 48,
+        child: Center(
+          child: SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(
+              value: _saveProgress == 0 ? null : _saveProgress,
+              strokeWidth: 2,
+              color: AppColors.textPrimary,
+            ),
+          ),
+        ),
+      );
+    }
+    final done = _savedPath != null;
+    return IconButton(
+      icon: Icon(
+        done ? Icons.download_done_rounded : Icons.download_rounded,
+        color: done ? AppColors.accent : AppColors.textPrimary,
+      ),
+      tooltip: done ? context.l10n.saved : context.l10n.downloadTrailer,
+      onPressed: done ? null : _saveTrailer,
     );
   }
 

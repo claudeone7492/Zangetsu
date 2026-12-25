@@ -134,6 +134,24 @@ live('movie: search -> detail -> single movie stream', async () => {
   assert.ok(sources.length >= 1, 'expected a source');
 });
 
+// The edge gates the real stream behind `x-fetch-thief`. A call without it
+// still answers 200 with one well-formed MP4 entry — the same 23-second,
+// ~800KB clip on macdn for every title in the catalogue — so the player opened,
+// showed a single frame, and stalled at the end of the teaser. This is the
+// regression guard: a movie must resolve to something that is not that stub.
+live('a movie resolves to the full stream, not the teaser stub', async () => {
+  const rows = JSON.parse(await callProvider('moviebox', 'search', ['love', 1, {}]));
+  const movie = rows.find((r) => r.url.indexOf('|1|') > 0) || rows[0];
+  const detail = JSON.parse(await callProvider('moviebox', 'getDetail', [movie.url, {}]));
+  const sources = JSON.parse(
+    await callProvider('moviebox', 'getVideoSources', [detail.episodes[0].url]));
+  assert.ok(sources.length >= 1, 'expected a source');
+  for (const s of sources) {
+    assert.ok(!/Preview/.test(s.label || ''), 'source is a teaser stub: ' + s.label);
+    assert.ok(!/macdn\.aoneroom\.com/.test(s.url), 'teaser CDN url: ' + s.url);
+  }
+});
+
 // The API reports `statusLive: "Living"` for fixtures that have not kicked off,
 // so a badge keyed on it marked every upcoming match live. Liveness must come
 // from `status === "MatchIng"`, which the mapped item surfaces as

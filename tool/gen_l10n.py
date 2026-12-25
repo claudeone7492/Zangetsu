@@ -31,6 +31,9 @@ BRANDS = {
 # Explicit keys (name -> english). Placeholders use {name} / ICU plural.
 EXPLICIT: list[tuple[str, str, dict]] = [
     # ── common ────────────────────────────────────────────────────────────
+    ("trailer", "Trailer", {}),
+    ("downloadTrailer", "Download trailer", {}),
+    ("playTrailer", "Watch trailer", {}),
     ("cancel", "Cancel", {}),
     ("ok", "OK", {}),
     ("save", "Save", {}),

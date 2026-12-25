@@ -4073,5 +4073,8 @@
   "noSeries": "No series",
   "newSeries": "New series",
   "deleteSeries": "Delete series",
-  "deleteSeriesConfirm": "Delete this series? Your titles stay on My List."
+  "deleteSeriesConfirm": "Delete this series? Your titles stay on My List.",
+  "trailer": "Trailer",
+  "playTrailer": "Watch trailer",
+  "downloadTrailer": "Download trailer"
 }
