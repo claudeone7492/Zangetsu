@@ -82,6 +82,7 @@ import '../reading/reader_prefs.dart';
 import '../playback/title_prefs.dart';
 import '../playback/watch_history.dart';
 import '../provider/cf_clearance_store.dart';
+import '../provider/cloudstream_defaults.dart';
 import '../provider/cloudstream_provider.dart';
 import '../provider/provider_downloader.dart';
 import '../provider/provider_manager.dart';
@@ -850,6 +851,13 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
   await CloudStreamManager.init();
   final csManager = CloudStreamManager();
   sl.registerSingleton<CloudStreamManager>(csManager);
+  if (!Hive.isBoxOpen('cloudstream_defaults')) {
+    await openBoxSafely<String>('cloudstream_defaults');
+  }
+  // The hub shipped with no repos at all, so the CloudStream tab opened empty
+  // on a fresh install. Seeding only fetches each repo's catalog (no plugin
+  // installs), off the boot path.
+  unawaited(seedDefaultCsRepos(csManager));
 
   // Aniyomi extension registry — empty on first launch; populated by the
   // guarded boot step below once the box and the channel are ready.

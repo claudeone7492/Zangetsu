@@ -113,6 +113,7 @@ their English entries, so those sources keep resolving without a port:
 | `lnreader/lnreader-plugins` (`plugins/v3.0.0`) | LNReader novels (JS) | every English plugin |
 | `keiyoushi/extensions` | Mihon manga (native APK, Android) | MangaPanda, MangaFox, MangaHere and their `.onl`/`.fun` variants |
 | `m2k3a/mangayomi-extensions` + `kegareta-sauces` | Mangayomi manga/novel (Dart/JS) | every English manga/novel source |
+| `phisher98/cloudstream-extensions-phisher`, `recloudstream/extensions` | CloudStream extensions (native, Android) | the repo catalog — plugins install one by one from the CloudStream tab |
 
 ### Nuvio plugins
 
