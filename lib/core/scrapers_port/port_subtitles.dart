@@ -73,3 +73,17 @@ SubtitleTrack _track(
     headers: headers,
   );
 }
+
+/// VyseTV's `subtitleTrack` (data/subtitles/subtitles.dart), which its anime
+/// servers call to build a track from a file they were given.
+SubtitleTrack subtitleTrack(
+  String id,
+  String provider,
+  String rawLang,
+  String url, {
+  String release = '',
+  String format = 'srt',
+  Map<String, String> headers = const {},
+}) =>
+    _track(id, provider, rawLang, url,
+        release: release, format: format, headers: headers);
