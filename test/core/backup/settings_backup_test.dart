@@ -194,6 +194,10 @@ void _driftGuard() {
       'lnreader_defaults': 'per-device auto-install marker',
       'mangayomi_defaults': 'per-device auto-install marker',
       'mihon_defaults': 'per-device auto-install marker',
+      'cloudstream_defaults': 'per-device auto-install marker',
+      // Ad cooldown timestamps (pause panel, exit interstitial). Restoring
+      // another device's clock would decide this device's next interruption.
+      'ad_placements': 'per-device ad cooldown clock',
       // A referral code parked until it can be applied. It belongs to the
       // account this install signed into; carrying it to another device would
       // redeem the friend's one-time code against the wrong account.

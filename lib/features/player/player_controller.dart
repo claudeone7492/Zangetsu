@@ -32,6 +32,7 @@ import '../../core/playback/audio_fx.dart';
 import '../../core/playback/hls.dart';
 import '../../core/playback/hls_segment_proxy.dart';
 import '../../core/playback/mpv_net_options.dart';
+import '../../core/playback/mpv_tuning.dart';
 import '../../core/playback/playback_prefs.dart';
 import '../../core/playback/source_health_store.dart';
 import '../../core/playback/stream_probe.dart';
@@ -933,7 +934,9 @@ class PlayerCubit extends Cubit<PlayerState> {
     // re-open the episode to make the preference take effect. Only while nothing
     // is selected yet — a track the viewer already has (embedded, or subtitles
     // turned off) must not be swapped out from under them.
-    if (playing != null && playing.subtitles.isNotEmpty && _wantedSubId == null) {
+    if (playing != null &&
+        playing.subtitles.isNotEmpty &&
+        _wantedSubId == null) {
       _subApplied = false;
       _tryApplySubPref();
     }
@@ -975,10 +978,7 @@ class PlayerCubit extends Cubit<PlayerState> {
         // [demuxerLavfOptions] / [streamLavfOptions]. Leaving a reconnect
         // string here too would leak that string into the first HLS open,
         // which is what made a stream stall for seconds at a time.
-        await p.setProperty(
-          'stream-lavf-o',
-          streamLavfOptions(hls: false),
-        );
+        await p.setProperty('stream-lavf-o', streamLavfOptions(hls: false));
         await p.setProperty('demuxer-lavf-o', demuxerLavfOptions());
         // ── Anti-buffering: prefetch a LARGE read-ahead. ──────────────────
         // mpv's default read-ahead is ~1s, so any CDN/network dip — made worse
@@ -989,16 +989,10 @@ class PlayerCubit extends Cubit<PlayerState> {
         // Buffer size + length come from the user's preset (Settings → Cache);
         // the 'default' preset returns exactly these numbers (60s / 128MiB /
         // 48MiB), so untouched installs are unchanged. 'low' shrinks them for
-        // low-RAM/TV, 'high' enlarges them.
+        // low-RAM/TV, 'high' enlarges them. Shared with the trailer player —
+        // see [applyStreamingTuning].
         final bufPrefs = sl<PlaybackPrefs>();
-        await p.setProperty('cache', 'yes');
-        await p.setProperty('cache-secs', '${bufPrefs.bufferSecs}');
-        await p.setProperty('demuxer-readahead-secs', '${bufPrefs.bufferSecs}');
-        await p.setProperty('demuxer-max-bytes', bufPrefs.bufferMaxBytes);
-        await p.setProperty(
-          'demuxer-max-back-bytes',
-          bufPrefs.bufferMaxBackBytes,
-        );
+        await applyStreamingTuning(p, bufPrefs);
         // ── A/V stays in sync after a mid-stream stall. ───────────────────────
         // Symptom this fixes: a movie/episode freezes mid-playback (host throttle
         // or a brief dip — not a visible "buffering"), and on recovery the audio
@@ -1024,11 +1018,9 @@ class PlayerCubit extends Cubit<PlayerState> {
         await p.setProperty('vd-lavc-threads', '4');
         await p.setProperty('vd-lavc-skiploopfilter', 'nonkey');
         await p.setProperty('vd-lavc-fast', 'yes');
-        // On a cache underrun, pause audio+video together and wait until a little
-        // is rebuffered before resuming, so they restart in lock-step instead of
-        // audio-ahead (mirrors ExoPlayer's buffer-for-playback-after-rebuffer).
-        await p.setProperty('cache-pause', 'yes');
-        await p.setProperty('cache-pause-wait', '2');
+        // cache-pause / cache-pause-wait are part of [applyStreamingTuning]:
+        // an underrun holds audio+video together so they restart in lock-step
+        // instead of audio-ahead (mirrors ExoPlayer's rebuffer behaviour).
         // ── In-app volume + boost. The gain uses mpv's NATIVE `volume` property
         // (softvol) with volume-max raised to 200 — a real up-to-2× software
         // gain, exactly like Aniyomi. NOT an af filter: media_kit's Android
@@ -3275,10 +3267,7 @@ class PlayerCubit extends Cubit<PlayerState> {
       // CloudStream) does natively. HLS reconnects per-segment already, so it
       // is cleared here rather than inheriting the file-host remedy.
       setupSteps.add(
-        () => plat.setProperty(
-          'stream-lavf-o',
-          streamLavfOptions(hls: isHls),
-        ),
+        () => plat.setProperty('stream-lavf-o', streamLavfOptions(hls: isHls)),
       );
       // Set mpv's `start` BEFORE loadfile so it opens AT the resume position (a
       // range request to that offset), the way CloudStream sets the start
@@ -4536,10 +4525,7 @@ class PlayerCubit extends Cubit<PlayerState> {
     await _applyAudioFilters();
   }
 
-  Future<void> _persist({
-    bool flush = false,
-    bool waitForCloud = true,
-  }) async {
+  Future<void> _persist({bool flush = false, bool waitForCloud = true}) async {
     if (peek) return; // just looking — leave saved progress alone
     // Snapshot everything before the first await. An episode switch (or a
     // late cloud push) otherwise lets the old position land under the NEW

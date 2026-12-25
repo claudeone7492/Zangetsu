@@ -7,6 +7,7 @@ import 'package:media_kit_video/media_kit_video.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/di/injector.dart';
+import '../../core/playback/mpv_tuning.dart';
 import '../../core/playback/playback_prefs.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
@@ -57,6 +58,12 @@ class _TrailerScreenState extends State<TrailerScreen> {
   }
 
   Future<void> _resolveAndOpen() async {
+    // Tune the stream before the first open. Without this the player runs on
+    // mpv's stock values — 1s of read-ahead, a 3s hold on every underrun — so a
+    // muxed cut that arrives at roughly realtime froze for seconds at a time,
+    // over and over. Same tuning the film player gets, same cache presets.
+    await applyStreamingTuning(_player.platform, sl<PlaybackPrefs>());
+    if (!mounted) return;
     final svc = sl<TrailerService>();
     // HD path (opt-in): 1080p video + a separate audio stream attached as an
     // external track. Falls through to the light muxed stream if HD extraction

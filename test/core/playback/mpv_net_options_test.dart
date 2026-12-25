@@ -21,7 +21,17 @@ void main() {
     test('progressive reconnect is bounded, so failover can take over', () {
       final o = streamLavfOptions(hls: false);
       expect(o, contains('reconnect_delay_max=2'));
-      expect(o, contains('reconnect_delay_total_max=10'));
+      expect(o, contains('reconnect_max_retries=20'));
+      expect(o, contains('reconnect_delay_total_max=30'));
+    });
+
+    test('keeps the retry backoff the older builds need', () {
+      // FFmpeg 7 dropped `reconnect_delay`, but a build without it retries a
+      // host that answers 200 and resets the body at once in a hot loop (80k
+      // attempts in a minute in the local drop test). The HLS string carries
+      // no reconnect at all, so neither does it carry a delay.
+      expect(streamLavfOptions(hls: false), contains('reconnect_delay=1'));
+      expect(streamLavfOptions(hls: true), isNot(contains('reconnect_delay=')));
     });
 
     test('HLS explicitly disables every reconnect switch', () {
@@ -55,8 +65,13 @@ void main() {
     test('a local master re-allows https with comma-escaped whitelist', () {
       final o = demuxerLavfOptions(localPlaylist: true);
       // mpv splits this option on commas, so the whitelist needs %len%.
-      expect(o, endsWith(',protocol_whitelist=%35%'
-          'file,crypto,data,http,https,tcp,tls'));
+      expect(
+        o,
+        endsWith(
+          ',protocol_whitelist=%35%'
+          'file,crypto,data,http,https,tcp,tls',
+        ),
+      );
     });
   });
 }
