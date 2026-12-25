@@ -36,6 +36,7 @@ import '../../core/playback/hls_segment_proxy.dart';
 import '../../core/playback/mpv_net_options.dart';
 import '../../core/playback/mpv_tuning.dart';
 import '../../core/playback/playback_prefs.dart';
+import '../../core/playback/stream_relay/stream_relay_service.dart';
 import '../../core/playback/source_health_store.dart';
 import '../../core/playback/stream_probe.dart';
 import '../../core/playback/filler_service.dart';
@@ -3237,6 +3238,15 @@ class PlayerCubit extends Cubit<PlayerState> {
       );
       if (g != _gen || isClosed || !_lifecycle.canContinue(openToken)) return;
       if (proxied != null) playUrl = proxied;
+    }
+    // A DASH manifest is not something mpv can open here (no mpd demuxer in
+    // media_kit's builds), and several vendored sources hand back exactly one.
+    // The local relay rewrites it to an HLS playlist of the same segments.
+    // Every other URL skips this untouched.
+    if (playUrlOverride == null && playUrl.startsWith('http')) {
+      final relayed = await StreamRelay.wrapIfNeeded(playUrl, headers: s.headers);
+      if (g != _gen || isClosed || !_lifecycle.canContinue(openToken)) return;
+      if (relayed != null) playUrl = relayed;
     }
     final plat = player.platform;
     final setupSteps = <Future<void> Function()>[];
