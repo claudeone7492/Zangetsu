@@ -1,0 +1,47 @@
+[
+ {
+  "stationuuid": "3c43e68e-a8bf-4d22-83e4-c7a944a3cb2a",
+  "name": "Christmas FM Non-stop!",
+  "url": "https://xmas-node1.zip.wf/live.aac",
+  "url_resolved": "https://xmas-node1.zip.wf/live.aac",
+  "tags": "advent,canti natalizi,canzoni di natale,carols,chansons de no\u00ebl,christmas,christmas carols,christmas choir,christmas classics,christmas hits,christmas instrumental,christmas jazz,christmas lounge,christmas music,christmas piano,christmas pop,christmas radio,christmas rock,christmas songs,festive music,happy holidays,holiday music,holiday radio,jingle bells,joulumusiikki,jul,kerstmis,lapland,laponia,lappi,lappland,last christmas,merry christmas,musica di natale,musica natalizia,musique de no\u00ebl,m\u00fasica navide\u00f1a,natal,natale,navidad,new year,no\u00ebl,pop christmas,rovaniemi,santa claus,santa radio,seasonal,silent night,traditional christmas,villancicos,weihnachten,weihnachtslieder,weihnachtsmusik,winter holidays,winter music,xmas,xmas songs",
+  "country": "Finland",
+  "countrycode": "FI",
+  "codec": "AAC",
+  "bitrate": 128,
+  "votes": 1494,
+  "favicon": "https://zip.wf/chfm.jpg",
+  "homepage": "https://armisa.it/natale",
+  "lastcheckok": 1
+ },
+ {
+  "stationuuid": "b1201e74-2979-44d8-866e-02f74347a8d0",
+  "name": "Radio Armisa",
+  "url": "https://onair.armisa.it/listen/armisa/radio.mp3",
+  "url_resolved": "https://onair.armisa.it/listen/armisa/radio.mp3",
+  "tags": "1980s,1990s,balera,dance,folk,italiana,liscio,oldies,pop,popolare,tradizione",
+  "country": "Italy",
+  "countrycode": "IT",
+  "codec": "MP3",
+  "bitrate": 0,
+  "votes": 1382,
+  "favicon": "https://armisa.it/assets/favicon/android-chrome-512x512.png",
+  "homepage": "https://armisa.it/",
+  "lastcheckok": 1
+ },
+ {
+  "stationuuid": "dead-0001",
+  "name": "Broken FM",
+  "url": "http://broken.example/s",
+  "url_resolved": "http://broken.example/s",
+  "tags": "test",
+  "country": "Testland",
+  "countrycode": "TL",
+  "codec": "MP3",
+  "bitrate": 128,
+  "votes": 0,
+  "favicon": "",
+  "homepage": "",
+  "lastcheckok": 0
+ }
+]

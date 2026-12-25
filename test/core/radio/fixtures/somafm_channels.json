@@ -1,0 +1,70 @@
+{
+ "channels": [
+  {
+   "id": "defcon",
+   "title": "DEF CON Radio",
+   "description": "Music for Hacking. The DEF CON Year-Round Channel.",
+   "genre": "electronic|specials",
+   "listeners": "115",
+   "lastPlaying": "Shen - Symbol Range",
+   "image": "https://api.somafm.com/logos/120/defcon120.png?v=1781243226",
+   "largeimage": "https://api.somafm.com/logos/256/defcon256.png?v=1781243225",
+   "xlimage": "https://api.somafm.com/logos/512/defcon512.png?v=1781243226",
+   "playlists": [
+    {
+     "url": "https://api.somafm.com/defcon256.pls",
+     "format": "mp3",
+     "quality": "highest"
+    },
+    {
+     "url": "https://api.somafm.com/defcon130.pls",
+     "format": "aac",
+     "quality": "highest"
+    },
+    {
+     "url": "https://api.somafm.com/defcon64.pls",
+     "format": "aacp",
+     "quality": "high"
+    },
+    {
+     "url": "https://api.somafm.com/defcon32.pls",
+     "format": "aacp",
+     "quality": "low"
+    }
+   ]
+  },
+  {
+   "id": "groovesalad",
+   "title": "Groove Salad",
+   "description": "A nicely chilled plate of ambient/downtempo beats and grooves.",
+   "genre": "ambient|electronic",
+   "listeners": "1361",
+   "lastPlaying": "Chris Coco - Before Sunset",
+   "image": "https://api.somafm.com/logos/120/groovesalad120.png?v=1780812672",
+   "largeimage": "https://api.somafm.com/logos/256/groovesalad256.png?v=1780812670",
+   "xlimage": "https://api.somafm.com/logos/512/groovesalad512.png?v=1780812671",
+   "playlists": [
+    {
+     "url": "https://api.somafm.com/groovesalad256.pls",
+     "format": "mp3",
+     "quality": "highest"
+    },
+    {
+     "url": "https://api.somafm.com/groovesalad130.pls",
+     "format": "aac",
+     "quality": "highest"
+    },
+    {
+     "url": "https://api.somafm.com/groovesalad64.pls",
+     "format": "aacp",
+     "quality": "high"
+    },
+    {
+     "url": "https://api.somafm.com/groovesalad32.pls",
+     "format": "aacp",
+     "quality": "low"
+    }
+   ]
+  }
+ ]
+}

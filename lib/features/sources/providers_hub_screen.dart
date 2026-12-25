@@ -35,6 +35,7 @@ import 'lnreader_sources_screen.dart';
 import 'js_pack_sources_screen.dart';
 import 'mangayomi_sources_screen.dart';
 import 'mihon_sources_screen.dart';
+import '../radio/radio_screen.dart';
 import 'ported_sources_screen.dart';
 import 'zangetsu_sources_screen.dart';
 import '../../l10n/l10n.dart';
@@ -260,6 +261,16 @@ class _HubPhoneView extends StatelessWidget {
             active: false,
             updateCount: 0,
             onTap: () => open(const PortedSourcesScreen()),
+          ),
+          const SizedBox(height: 12),
+          _EcoRow(
+            icon: Icons.radio_rounded,
+            title: 'Radio',
+            desc: 'SomaFM and the Radio Browser directory',
+            info: 'Live stations',
+            active: false,
+            updateCount: 0,
+            onTap: () => open(const RadioScreen()),
           ),
           if (sl.isRegistered<StremioManager>()) ...[
             const SizedBox(height: 12),
@@ -785,6 +796,13 @@ class _HubTvViewState extends State<_HubTvView> {
                           '${portedFilmSources.length} on',
                       tint: const Color(0xFF34D399),
                       onTap: () => _open(const PortedSourcesScreen()),
+                    ),
+                    row(
+                      icon: Icons.radio_rounded,
+                      title: 'Radio',
+                      subtitle: 'SomaFM and Radio Browser',
+                      tint: const Color(0xFF38BDF8),
+                      onTap: () => _open(const RadioScreen()),
                     ),
                     if (sl.isRegistered<StremioManager>())
                       row(

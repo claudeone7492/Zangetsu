@@ -191,6 +191,8 @@ import '../ui/ui_scale.dart';
 import '../ui/header_prefs.dart';
 import '../net/doh_dns.dart';
 import '../net/dns_providers.dart';
+import '../radio/radio_library.dart';
+import '../scrapers_port/ported_source_settings.dart';
 
 final GetIt sl = GetIt.instance;
 
@@ -317,6 +319,10 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
   // Cache of the signed-in user so the logged-in UI appears INSTANTLY on boot
   // (AuthCubit reads it before the network session check). See AuthCubit.restore.
   await openBoxSafely(AuthCubit.cacheBoxName);
+  // Opened at boot so SettingsBackup can read it: [SettingsBackup.build] skips
+  // closed boxes, so a lazily-opened one would look backed up and save nothing.
+  await openBoxSafely(RadioLibrary.boxName);
+  await openBoxSafely(PortedSourceSettings.boxName);
   await ProviderDownloader.init();
 
   // Appwrite first (no network on construct) — kept for mintJwt (the

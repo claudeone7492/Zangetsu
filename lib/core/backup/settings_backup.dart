@@ -61,6 +61,8 @@ class SettingsBackup {
     'websites', // the user's web sources
     'telegram_prefs', // Telegram channels the viewer added
     'dns_prefs', // resolver choice and the custom DoH endpoint
+    'radio_prefs', // favourite stations, recents and the user's own streams
+    'ported_source_prefs', // which ported sources and anime servers are on
   ];
 
   /// Returns a map of `{boxName: {key: value, ...}}` for every open box.
