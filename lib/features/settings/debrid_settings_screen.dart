@@ -12,7 +12,7 @@ import '../../core/theme/app_text.dart';
 import '../../core/ui/settings_widgets.dart';
 import '../../l10n/l10n.dart';
 
-/// Hub: routing mode, active service, Real-Debrid + TorBox connect rows.
+/// Hub: routing mode, active service, and one connect row per debrid backend.
 class DebridSettingsScreen extends StatefulWidget {
   const DebridSettingsScreen({super.key});
 

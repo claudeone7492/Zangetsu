@@ -4157,6 +4157,8 @@ class PlayerCubit extends Cubit<PlayerState> {
         title: title,
         episode: num,
         duration: dur,
+        tmdbId: tmdbId,
+        season: episodes[index].season,
       );
       if (index == state.currentIndex) _skips = s; // ignore if switched away
     } catch (_) {}

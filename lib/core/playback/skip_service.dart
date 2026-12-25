@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 /// One opening/ending interval to skip.
 class SkipInterval {
@@ -34,9 +35,11 @@ bool _skipEnabled(String type, bool op, bool ed, bool recap) =>
 /// Button text for an interval — a recap reads wrong as "Skip Opening".
 String skipLabel(String type) => isRecapSkip(type)
     ? 'Skip Recap'
-    : isEndingSkip(type)
-        ? 'Skip Ending'
-        : 'Skip Opening';
+    : type == 'preview'
+        ? 'Skip Preview'
+        : isEndingSkip(type)
+            ? 'Skip Ending'
+            : 'Skip Opening';
 
 /// The interval to auto-skip at [pos], or null when nothing should fire.
 ///
@@ -107,14 +110,32 @@ class SkipService {
     return mal;
   }
 
-  /// OP/ED/recap intervals for [episode] of the anime named [title]. [duration] is the
-  /// episode length (improves accuracy; 0 is tolerated). Empty when not anime
-  /// or not in the AniSkip DB.
+  /// Skip intervals for [episode] of [title], merged from the two databases
+  /// that know them: AniSkip (anime, keyed by MAL id) and TheIntroDB (anything
+  /// TMDB knows, keyed by [tmdbId]/[season]/[episode], which is where
+  /// live-action openings and end credits come from).
+  ///
+  /// [duration] is the episode length; 0 is tolerated. Empty when neither
+  /// database has this episode.
   Future<List<SkipInterval>> skipTimes({
     required String title,
     required int episode,
     required Duration duration,
+    int? tmdbId,
+    int? season,
   }) async {
+    final found = await Future.wait([
+      _aniSkip(title, episode, duration),
+      if (tmdbId != null) _introDb(tmdbId, season, episode, duration),
+    ]);
+    return _merge(found.expand((x) => x));
+  }
+
+  Future<List<SkipInterval>> _aniSkip(
+    String title,
+    int episode,
+    Duration duration,
+  ) async {
     final mal = await _malId(title);
     if (mal == null) return const [];
     try {
@@ -149,5 +170,93 @@ class SkipService {
     } catch (_) {
       return const [];
     }
+  }
+
+  final Map<String, List<SkipInterval>> _introDbCache = {};
+
+  /// Community-timed segments from TheIntroDB (api.theintrodb.org, no key).
+  Future<List<SkipInterval>> _introDb(
+    int tmdbId,
+    int? season,
+    int episode,
+    Duration length,
+  ) async {
+    final key = '$tmdbId|${season ?? ''}|$episode|${length.inSeconds}';
+    final cached = _introDbCache[key];
+    if (cached != null) return cached;
+    try {
+      final uri = Uri.https('api.theintrodb.org', '/v4/media', {
+        'tmdb_id': '$tmdbId',
+        if (season != null) 'season': '$season',
+        if (season != null) 'episode': '$episode',
+      });
+      final res = await _dio.getUri<dynamic>(
+        uri,
+        options: Options(
+          headers: const {'Accept': 'application/json'},
+          validateStatus: (s) => s != null && s < 500,
+        ),
+      );
+      if (res.statusCode != 200 || res.data is! Map) return const [];
+      final parsed = parseIntroDb(
+        (res.data as Map).cast<String, dynamic>(),
+        length,
+      );
+      _introDbCache[key] = parsed;
+      return parsed;
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// Maps TheIntroDB's `{intro, recap, preview, credits}` payload onto the
+  /// player's interval types. A missing `start_ms` means "from the top" and a
+  /// missing `end_ms` means "to the end of the episode".
+  @visibleForTesting
+  static List<SkipInterval> parseIntroDb(
+    Map<String, dynamic> json,
+    Duration length,
+  ) {
+    const kinds = {
+      'intro': 'op',
+      'recap': 'recap',
+      'preview': 'preview',
+      'credits': 'ed',
+    };
+    final out = <SkipInterval>[];
+    for (final entry in kinds.entries) {
+      final list = json[entry.key];
+      if (list is! List) continue;
+      for (final raw in list) {
+        if (raw is! Map) continue;
+        final startMs = (raw['start_ms'] as num?)?.toInt() ?? 0;
+        final endMs =
+            (raw['end_ms'] as num?)?.toInt() ?? length.inMilliseconds;
+        if (endMs <= startMs) continue;
+        out.add(
+          SkipInterval(
+            start: Duration(milliseconds: startMs),
+            end: Duration(milliseconds: endMs),
+            type: entry.value,
+          ),
+        );
+      }
+    }
+    out.sort((a, b) => a.start.compareTo(b.start));
+    return out;
+  }
+
+  /// One interval per stretch of runtime: AniSkip wins when the two databases
+  /// overlap, because it times anime openings frame-accurately.
+  static List<SkipInterval> _merge(Iterable<SkipInterval> all) {
+    final kept = <SkipInterval>[];
+    for (final iv in all) {
+      final overlaps = kept.any(
+        (k) => k.type == iv.type && iv.start < k.end && k.start < iv.end,
+      );
+      if (!overlaps) kept.add(iv);
+    }
+    kept.sort((a, b) => a.start.compareTo(b.start));
+    return kept;
   }
 }

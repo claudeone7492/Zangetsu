@@ -2,6 +2,8 @@ import 'debrid_prefs.dart';
 import 'debrid_provider.dart';
 import 'debrid_result.dart';
 import 'debrid_token_store.dart';
+import 'all_debrid_client.dart';
+import 'premiumize_client.dart';
 import 'real_debrid_client.dart';
 import 'torbox_client.dart';
 
@@ -12,12 +14,16 @@ class DebridResolver {
     Future<String?> Function(DebridService)? readToken,
     DebridClient? realDebrid,
     DebridClient? torbox,
+    DebridClient? allDebrid,
+    DebridClient? premiumize,
     this.preferTimeout = const Duration(seconds: 40),
     this.alwaysTimeout = const Duration(seconds: 120),
   })  : _readToken = readToken ?? DebridTokenStore.read,
         _clients = {
           DebridService.realDebrid: realDebrid ?? RealDebridClient(),
           DebridService.torbox: torbox ?? TorBoxClient(),
+          DebridService.allDebrid: allDebrid ?? AllDebridClient(),
+          DebridService.premiumize: premiumize ?? PremiumizeClient(),
         };
 
   final DebridPrefs prefs;

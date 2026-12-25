@@ -606,6 +606,8 @@ class TvAvNativePlayer {
             title: _skipTitle!,
             episode: epNo,
             duration: Duration(milliseconds: durMs),
+            tmdbId: _tmdbId,
+            season: ep.season,
           );
           return [
             for (final s in skips)

@@ -701,6 +701,8 @@ class _TvExoPlayerScreenState extends State<TvExoPlayerScreen> {
           title: title,
           episode: epNum,
           duration: Duration(milliseconds: c.duration.value),
+          tmdbId: widget.tmdbId,
+          season: ep.season,
         )
         .then((s) {
           if (mounted) setState(() => _skips = s);

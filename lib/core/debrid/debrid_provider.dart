@@ -5,22 +5,30 @@ import 'debrid_result.dart';
 
 enum DebridService {
   realDebrid,
-  torbox;
+  torbox,
+  allDebrid,
+  premiumize;
 
   String get displayName => switch (this) {
         realDebrid => 'Real-Debrid',
         torbox => 'TorBox',
+        allDebrid => 'AllDebrid',
+        premiumize => 'Premiumize',
       };
 
   /// Overlay copy while that service is resolving a magnet.
   String get phaseLabel => switch (this) {
         realDebrid => 'Resolving via Real-Debrid…',
         torbox => 'Waiting for TorBox…',
+        allDebrid => 'Resolving via AllDebrid…',
+        premiumize => 'Resolving via Premiumize…',
       };
 
   String get tokenHelpUrl => switch (this) {
         realDebrid => 'https://real-debrid.com/apitoken',
         torbox => 'https://torbox.app/settings',
+        allDebrid => 'https://alldebrid.com/apikeys',
+        premiumize => 'https://www.premiumize.me/account',
       };
 
   String get tokenHelp => switch (this) {
@@ -30,7 +38,20 @@ enum DebridService {
         torbox =>
           'Paste the API key from TorBox Settings. It stays on this device '
               'only — never in backup or the cloud.',
+        allDebrid =>
+          'Paste the API key from alldebrid.com/apikeys. It stays on this '
+              'device only — never in backup or the cloud.',
+        premiumize =>
+          'Paste the API key from premiumize.me/account. It stays on this '
+              'device only — never in backup or the cloud.',
       };
+
+  static DebridService? byName(String? raw) {
+    for (final s in values) {
+      if (s.name == raw) return s;
+    }
+    return null;
+  }
 }
 
 enum DebridMode {

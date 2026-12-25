@@ -175,13 +175,15 @@ class AudiobookScraper {
     try {
       final source = AudiobookSource.byId(book.source);
       if (source == null) return const [];
+      // Awaited so a site-level throw lands in this catch instead of escaping
+      // past it into the caller.
       if (source == AudiobookSource.soul) {
-        return _soulChapters(book.pageUrl);
+        return await _soulChapters(book.pageUrl);
       }
       if (source.isWordPress) {
-        return _wordPressChapters(book.pageUrl, source.id);
+        return await _wordPressChapters(book.pageUrl, source.id);
       }
-      return switch (source) {
+      return await switch (source) {
         AudiobookSource.audioAz => _audioAzChapters(book.pageUrl),
         AudiobookSource.audionest => _audionestChapters(book.audioBookId),
         AudiobookSource.librivox => _archiveChapters(book.audioBookId),

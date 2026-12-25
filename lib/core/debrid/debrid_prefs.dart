@@ -21,14 +21,8 @@ class DebridPrefs {
   Future<void> setMode(DebridMode value) => _box.put('mode', value.name);
 
   /// Last service the user picked. Null = "first connected".
-  DebridService? get activeService {
-    final raw = _box.get('activeService') as String?;
-    return switch (raw) {
-      'realDebrid' => DebridService.realDebrid,
-      'torbox' => DebridService.torbox,
-      _ => null,
-    };
-  }
+  DebridService? get activeService =>
+      DebridService.byName(_box.get('activeService') as String?);
 
   Future<void> setActiveService(DebridService? value) async {
     if (value == null) {

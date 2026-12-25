@@ -15,6 +15,8 @@ class DebridTokenStore {
   static String _key(DebridService s) => switch (s) {
         DebridService.realDebrid => 'debrid_real_debrid_token',
         DebridService.torbox => 'debrid_torbox_token',
+        DebridService.allDebrid => 'debrid_all_debrid_token',
+        DebridService.premiumize => 'debrid_premiumize_token',
       };
 
   static Future<String?> read(DebridService s) => _storage.read(key: _key(s));
