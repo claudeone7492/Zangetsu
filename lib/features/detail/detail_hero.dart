@@ -265,25 +265,25 @@ class _HeroTrailerState extends State<_HeroTrailer> with RouteAware {
     _restoreTrailer();
   }
 
-  /// Extract a stream for the banner and start it muted + looping. HD toggle on
-  /// → the 1080p video-only stream (the banner is muted, so no audio track is
-  /// needed); otherwise the light muxed 360p. Falls back to 360p if HD
-  /// extraction fails. On any failure we flip [_errored] and the cover stays.
+  /// Resolve a video track for the banner and start it muted + looping. The
+  /// banner is muted, so only the picture is needed; HD toggle on → up to
+  /// 1080p, otherwise the light track. Falls back to the light track if the
+  /// tall one fails. On any failure we flip [_errored] and the cover stays.
   Future<void> _resolveAndOpen() async {
     final svc = sl<TrailerService>();
-    final hdUrl = sl<PlaybackPrefs>().trailerHd
-        ? (await svc.streamUrlHd(widget.videoId))?.video
-        : null;
-    final url = hdUrl ?? await svc.streamUrl(widget.videoId, low: true);
+    final wantsHd = sl<PlaybackPrefs>().trailerHd;
+    final stream =
+        await svc.stream(widget.videoId, hd: wantsHd) ??
+        (wantsHd ? await svc.stream(widget.videoId) : null);
     if (!mounted) return;
-    if (url == null || url.isEmpty) {
+    if (stream == null || stream.video.isEmpty) {
       setState(() => _errored = true);
       return;
     }
-    _resolvedUrl = url;
-    _resolvedUrlIsHd = hdUrl != null;
+    _resolvedUrl = stream.video;
+    _resolvedUrlIsHd = wantsHd;
     if (_routeLifecycle.canCreatePlayer) {
-      await _openResolvedUrl(url, usedHd: _resolvedUrlIsHd);
+      await _openResolvedUrl(stream.video, usedHd: _resolvedUrlIsHd);
     }
   }
 
@@ -374,10 +374,7 @@ class _HeroTrailerState extends State<_HeroTrailer> with RouteAware {
           .timeout(const Duration(seconds: 7));
     } catch (_) {
       if (!mounted || player != _player) return;
-      final low = await sl<TrailerService>().streamUrl(
-        widget.videoId,
-        low: true,
-      );
+      final low = (await sl<TrailerService>().stream(widget.videoId))?.video;
       if (!mounted || player != _player || low == null || low.isEmpty) return;
       try {
         await lifecycle.trackOpen(

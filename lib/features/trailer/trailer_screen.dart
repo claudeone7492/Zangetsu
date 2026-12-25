@@ -79,68 +79,74 @@ class _TrailerScreenState extends State<TrailerScreen> {
     await applyStreamingTuning(_player.platform, sl<PlaybackPrefs>());
     if (!mounted) return;
     final svc = sl<TrailerService>();
-    // HD path (opt-in): 1080p video + a separate audio stream attached as an
-    // external track. Falls through to the light muxed stream if HD extraction
-    // or playback setup fails, so the trailer still plays.
-    if (sl<PlaybackPrefs>().trailerHd) {
-      final hd = await svc.streamUrlHd(widget.videoId);
-      if (!mounted) return;
-      if (hd != null && await _openHd(hd)) return;
-    }
-    final url = await svc.streamUrl(widget.videoId, low: false);
+    final wantsHd = sl<PlaybackPrefs>().trailerHd;
+    // YouTube's app clients serve the picture and the sound as two files, so
+    // the trailer opens the video track and attaches the audio one. Asking for
+    // a single muxed file is what used to fail here on nearly every video.
+    var stream = await svc.stream(widget.videoId, hd: wantsHd);
     if (!mounted) return;
-    _muxedUrl = url;
-    if (url == null || url.isEmpty) {
+    if (stream == null && wantsHd) {
+      stream = await svc.stream(widget.videoId);
+      if (!mounted) return;
+    }
+    if (stream == null) {
       setState(() => _resolved = false);
       return;
     }
-    try {
-      await _player.open(Media(url)); // unmuted, autoplay (default volume 100)
-      if (!mounted) return;
-      setState(() => _resolved = true);
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _resolved = false);
-    }
+    _muxedUrl = stream.muxed;
+    if (await _open(stream)) return;
+    if (!mounted) return;
+    // A tall adaptive track is throttled often enough that a stall is normal,
+    // not fatal: drop to the lightest one and play the trailer anyway.
+    final light = (stream.height ?? 0) > 480
+        ? await svc.stream(widget.videoId)
+        : null;
+    if (!mounted) return;
+    if (light != null && await _open(light)) return;
+    if (!mounted) return;
+    setState(() => _resolved = false);
   }
 
-  /// Opens a HD video stream and attaches its separate audio stream. Returns
-  /// true on success; false lets the caller fall back to the muxed stream.
+  /// Opens [stream] and waits for *real* playback (the position advancing)
+  /// within a deadline. Returns true when the trailer is actually running.
   ///
-  /// 1080p comes only as adaptive streams, which YouTube throttles — sometimes
-  /// to a dead stall. So we require *real* playback (the position advancing)
-  /// within a deadline; if it doesn't start, we bail to the reliable 360p muxed
-  /// stream rather than freeze on a spinner forever.
-  Future<bool> _openHd(({String video, String audio}) hd) async {
+  /// The wait is what makes a throttled adaptive track survivable: it stalls
+  /// silently rather than erroring, so the only signal that it is not going to
+  /// play is the position never leaving zero.
+  Future<bool> _open(TrailerStream stream) async {
     try {
       Future<void> setup() async {
-        await _player.open(Media(hd.video)); // unmuted, autoplay
+        await _player.open(Media(stream.video)); // unmuted, autoplay
+        final audio = stream.audio;
         final p = _player.platform;
-        if (p is NativePlayer) {
-          // mpv: load the audio-only stream as an external track and select it.
+        if (audio != null && audio.isNotEmpty && p is NativePlayer) {
+          // mpv: the audio-only stream becomes an external track.
           try {
-            await p.command(['audio-add', hd.audio, 'select']);
+            await p.command(['audio-add', audio, 'select']);
           } catch (_) {
-            /* audio failing shouldn't sink the HD attempt */
+            /* no audio is better than no trailer */
           }
         }
-        // Throttled 1080p stalls here — position never leaves zero.
         await _player.stream.position.firstWhere((pos) => pos > Duration.zero);
       }
 
-      await setup().timeout(const Duration(seconds: 8));
+      await setup().timeout(const Duration(seconds: 10));
       if (!mounted) return true;
       setState(() => _resolved = true);
       return true;
     } catch (_) {
-      return false; // stalled/failed → caller falls back to 360p muxed
+      return false;
     }
   }
 
   /// Saves the trailer as an MP4 under the same folder the download manager
   /// uses for episodes (`<documents>/Zangetsu/<title>/`), so it sits with the
-  /// rest of the offline library. YouTube's progressive streams are a single
-  /// MP4 with audio muxed in, which is exactly what this writes out.
+  /// rest of the offline library.
+  ///
+  /// Saving needs one file, and the clients that play trailers serve separate
+  /// picture and sound tracks, so this asks for a progressive file specifically.
+  /// When YouTube has none to give, nothing is written and the share action
+  /// sends the link instead — see [TrailerService.muxedUrl].
   ///
   /// Returns the saved path, or null on failure. [announce] is off when the
   /// caller is about to open the share sheet, which is already feedback —
@@ -153,7 +159,7 @@ class _TrailerScreenState extends State<TrailerScreen> {
     try {
       var url = _muxedUrl;
       if (url == null || url.isEmpty) {
-        url = await sl<TrailerService>().streamUrl(widget.videoId, low: false);
+        url = await sl<TrailerService>().muxedUrl(widget.videoId);
         _muxedUrl = url;
       }
       if (url == null || url.isEmpty) throw StateError('no stream');

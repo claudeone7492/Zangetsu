@@ -1,21 +1,62 @@
 import 'package:dio/dio.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 
+import '../app_config.dart';
 import '../models/provider_info.dart';
+import '../youtube/innertube_gateway.dart';
+import '../youtube/innertube_player.dart';
+import '../youtube/youtube_gateway.dart';
 
-/// Resolves a YouTube trailer id for a title from a metadata provider.
+/// A trailer's playable URLs.
 ///
-/// Streaming sources (AllAnime / NetMirror) don't expose trailers, so we match
-/// the title against a free/keyed metadata API and pull its YouTube trailer:
+/// YouTube's app clients no longer hand out muxed (video+audio in one file)
+/// streams, so a trailer is normally a video-only track plus an audio-only one
+/// that the player attaches as an external track. [muxed] is filled only when
+/// the response happened to include a progressive file, which is what a
+/// download wants.
+class TrailerStream {
+  const TrailerStream({
+    required this.video,
+    this.audio,
+    this.muxed,
+    this.height,
+    this.client,
+  });
+
+  final String video;
+  final String? audio;
+  final String? muxed;
+  final int? height;
+  final String? client;
+
+  bool get hasSeparateAudio => audio != null && audio!.isNotEmpty;
+}
+
+/// Resolves a YouTube trailer id for a title, then resolves that id to playable
+/// URLs.
+///
+/// Streaming sources (AllAnime / NetMirror) don't expose trailers, so the title
+/// is matched against a free/keyed metadata API:
 ///   • Anime  → AniList GraphQL (free, no key).
-///   • Movie/TV → TMDB (key-gated; gracefully disabled when [kTmdbApiKey] is
-///     empty).
+///   • Movie/TV → TMDB (key-gated; disabled when `kTmdbApiKey` is empty).
 ///
-/// Best-effort and cheap: every lookup is wrapped so any network/parse failure
-/// resolves to `null` rather than throwing — the caller just hides the button.
+/// Neither is required any more. When they have nothing — no TMDB key in the
+/// build, a title TMDB has no trailer for, an AniList entry with no trailer —
+/// the title is searched on YouTube and the best trailer-shaped result is used.
+/// That fallback is what stops "most titles have no trailer" being true: the
+/// metadata APIs only ever covered a slice of the catalogue, and the slice they
+/// missed is why the hero sat on a static cover.
 class TrailerService {
-  TrailerService(this._dio);
+  TrailerService(
+    this._dio, {
+    InnertubePlayer? player,
+    YoutubeGateway? search,
+  }) : _player = player ?? InnertubePlayer(),
+       _search = search ?? InnertubeGateway();
+
   final Dio _dio;
+  final InnertubePlayer _player;
+  final YoutubeGateway _search;
 
   static const String _anilistEndpoint = 'https://graphql.anilist.co';
   // TMDB v3 — api_key attached by the Dio interceptor (initDependencies).
@@ -26,7 +67,27 @@ class TrailerService {
       'id title{romaji english} trailer{ id site } } }';
 
   /// Returns a YouTube video id for the title, or null. Cheap + best-effort.
+  ///
+  /// Metadata first (it is the title's own trailer, not a search guess), then
+  /// YouTube search.
   Future<String?> youtubeId({
+    required String title,
+    String? englishTitle,
+    required ProviderType type,
+    String? year,
+  }) async {
+    final fromMetadata = await metadataTrailerId(
+      title: title,
+      englishTitle: englishTitle,
+      type: type,
+      year: year,
+    );
+    if (fromMetadata != null && fromMetadata.isNotEmpty) return fromMetadata;
+    return searchTrailerId(title: title, englishTitle: englishTitle, year: year);
+  }
+
+  /// The trailer id the metadata APIs know, or null.
+  Future<String?> metadataTrailerId({
     required String title,
     String? englishTitle,
     required ProviderType type,
@@ -48,65 +109,250 @@ class TrailerService {
     }
   }
 
-  // ── Direct stream extraction (youtube_explode_dart) ───────────────────────
-
-  /// Resolves a YouTube video [youtubeId] to a direct, muxed (video+audio)
-  /// stream URL that media_kit can play natively — no iframe, no YouTube
-  /// chrome. Returns null when extraction fails (then the caller falls back to
-  /// the static cover / a "trailer unavailable" message).
-  ///
-  /// Muxed streams from YouTube cap at ~360p, which is exactly what we want:
-  ///   • [low] = true  → the LOWEST muxed quality, a light stream for the
-  ///     autoplaying hero banner (cover-fitted, so the crop hides the low res).
-  ///   • [low] = false → the muxed stream with the HIGHEST bitrate, the best
-  ///     available for the fullscreen trailer.
-  ///
-  /// NOTE: googlevideo URLs are short-lived and can vary by region — resolve
-  /// them fresh each time you want to play (the hero / fullscreen do exactly
-  /// that), never persist them.
-  Future<String?> streamUrl(String youtubeId, {bool low = false}) async {
-    final yt = YoutubeExplode();
+  /// The trailer id YouTube search finds for the title, or null when nothing
+  /// scored like a trailer.
+  Future<String?> searchTrailerId({
+    required String title,
+    String? englishTitle,
+    String? year,
+  }) async {
+    final name = (englishTitle != null && englishTitle.trim().isNotEmpty)
+        ? englishTitle.trim()
+        : title.trim();
+    if (name.isEmpty) return null;
+    // "official trailer" is what the studios put in the title; asking for it
+    // is what keeps reviews and clips out of the top of the result list.
+    final query = [
+      name,
+      if (year != null && year.trim().isNotEmpty) year.trim(),
+      'official trailer',
+    ].join(' ');
     try {
-      final manifest = await yt.videos.streamsClient.getManifest(youtubeId);
-      final muxed = manifest.muxed; // mp4 video+audio
-      if (muxed.isEmpty) return null;
-      // sortByVideoQuality() is descending (best first), so .last is the
-      // lowest muxed quality — the light pick for the banner.
-      final pick = low
-          ? muxed.sortByVideoQuality().last
-          : muxed.withHighestBitrate();
-      return pick.url.toString();
+      final results = await _search.search(query);
+      return pickTrailer(results, title: name, year: year);
     } catch (_) {
       return null;
-    } finally {
-      yt.close();
     }
   }
 
-  /// HD variant of [streamUrl]: resolves a VIDEO-ONLY stream up to 1080p plus a
-  /// best AUDIO-ONLY stream. YouTube only offers anything above ~720p as
-  /// separate adaptive streams, so the caller plays [video] and attaches
-  /// [audio] as an external track (mpv `audio-add`). Returns null when the
-  /// video has no adaptive streams or extraction fails — the caller then falls
-  /// back to [streamUrl] (the light muxed 360p). Same short-lived-URL rule:
-  /// resolve fresh, never persist.
-  Future<({String video, String audio})?> streamUrlHd(String youtubeId) async {
+  /// Picks the most trailer-shaped result from a search page, or null.
+  ///
+  /// Pure and public so the scoring can be tested against real result shapes
+  /// without a network call. The rule that matters most is the duration window:
+  /// a "trailer" that runs 90 minutes is the film, and one that runs 40 seconds
+  /// is a clip — both play badly in the hero.
+  static String? pickTrailer(
+    List<YoutubeVideoInfo> results, {
+    required String title,
+    String? year,
+  }) {
+    if (results.isEmpty) return null;
+    final wanted = _tokens(title);
+    if (wanted.isEmpty) return results.first.id;
+
+    String? bestId;
+    var bestScore = 0.0;
+    for (final video in results) {
+      // A result that shares no word with the title is a different film, and
+      // one that shares less than half of it is a different film with a
+      // familiar word in the name. Neither may autoplay.
+      final score = _score(video, wanted: wanted, year: year);
+      if (score <= 0) continue;
+      if (score > bestScore) {
+        bestScore = score;
+        bestId = video.id;
+      }
+    }
+    // Below this, the "best" result is a guess about a different title. Better
+    // to leave the cover static than autoplay the wrong film's trailer.
+    return bestScore >= _minScore ? bestId : null;
+  }
+
+  static const double _minScore = 30;
+
+  static double _score(
+    YoutubeVideoInfo video, {
+    required Set<String> wanted,
+    String? year,
+  }) {
+    final haystack = _tokens('${video.title} ${video.author}');
+    final titleTokens = _tokens(video.title);
+    final authorTokens = _tokens(video.author);
+    final matched = wanted.where(titleTokens.contains).length;
+    if (matched == 0) return 0;
+    if (matched / wanted.length < 0.5) return 0;
+    var score = (matched / wanted.length) * 55;
+
+    final lower = video.title.toLowerCase();
+    if (lower.contains('trailer')) score += 25;
+    if (lower.contains('official')) score += 8;
+    if (lower.contains('teaser')) score += 4;
+
+    // Words that mean this is about the film rather than the film's trailer.
+    const wrongShape = [
+      'review',
+      'reaction',
+      'recap',
+      'explained',
+      'ending',
+      'behind the scenes',
+      'interview',
+      'commentary',
+      'full movie',
+      'full film',
+      'gameplay',
+      'fan made',
+      'fan trailer',
+      'concept',
+      'parody',
+      'spoiler',
+      'breakdown',
+      'how it',
+    ];
+    for (final word in wrongShape) {
+      if (lower.contains(word)) score -= 45;
+    }
+
+    // A regional dub of the same trailer plays fine but is the wrong audio for
+    // this app, so it only wins when nothing else matched.
+    const dubbed = [
+      'hindi',
+      'dub',
+      'tamil',
+      'telugu',
+      'malayalam',
+      'español',
+      'latino',
+      'subtitulado',
+      'vostfr',
+      'deutsch',
+      'français',
+    ];
+    for (final word in dubbed) {
+      if (lower.contains(word)) score -= 12;
+    }
+
+    // A channel named after a studio is more likely the rights holder than a
+    // re-uploader.
+    const studios = [
+      'pictures',
+      'studios',
+      'studio',
+      'official',
+      'netflix',
+      'hbo',
+      'warner',
+      'universal',
+      'paramount',
+      'sony',
+      'disney',
+      'marvel',
+      'lionsgate',
+      'a24',
+      'crunchyroll',
+      'aniplex',
+      'toei',
+      'mappa',
+      'ufotable',
+      'prime video',
+      'apple tv',
+      'amazon',
+    ];
+    if (studios.any(haystack.contains)) score += 8;
+
+    // The channel naming itself in the video — "Marvel Entertainment" uploading
+    // "Marvel Studios' …" — is the closest thing to proof that the rights
+    // holder posted it, which is what separates it from a re-upload of the same
+    // cut with the same words in the title.
+    if (authorTokens.any(titleTokens.contains)) score += 10;
+
+    // A trailing "(2019)" is a re-upload convention; studio uploads date their
+    // videos in the description instead.
+    if (RegExp(r'\(\d{4}\)\s*$').hasMatch(video.title)) score -= 8;
+
+    if (year != null && year.isNotEmpty) {
+      if (lower.contains(year)) score += 6;
+      final published = video.published?.year.toString();
+      if (published == year) score += 4;
+    }
+
+    final seconds = video.duration?.inSeconds ?? 0;
+    if (seconds == 0) {
+      // Unknown length is neither rewarded nor punished, but it must not
+      // outrank a result that is known to be the right shape.
+      score -= 5;
+    } else if (seconds >= 30 && seconds <= 300) {
+      score += 12;
+    } else if (seconds < 15 || seconds > 480) {
+      score -= 30;
+    }
+
+    return score;
+  }
+
+  static final RegExp _split = RegExp(r'[^a-z0-9]+');
+
+  static const Set<String> _stopWords = {
+    'the',
+    'a',
+    'an',
+    'and',
+    'of',
+    'in',
+    'on',
+    'to',
+    'part',
+    'vol',
+  };
+
+  static Set<String> _tokens(String text) => text
+      .toLowerCase()
+      .split(_split)
+      .where((t) => t.length > 1 && !_stopWords.contains(t))
+      .toSet();
+
+  // ── Playable URLs ─────────────────────────────────────────────────────────
+
+  /// Resolves [youtubeId] to the URLs a player can open.
+  ///
+  /// [hd] caps the video track at 1080p; without it the lightest sensible track
+  /// is chosen, which is what the cover-fitted hero wants. Returns null when
+  /// every client refused.
+  Future<TrailerStream?> stream(String youtubeId, {bool hd = false}) async {
+    if (youtubeId.isEmpty) return null;
+    final media = await _player.resolve(youtubeId);
+    if (media == null) return null;
+    final video = media.bestVideo(hd: hd);
+    if (video == null) return null;
+    return TrailerStream(
+      video: video.url,
+      audio: media.bestAudio()?.url,
+      muxed: media.bestMuxed?.url,
+      height: video.height,
+      client: media.client,
+    );
+  }
+
+  /// True when YouTube says the video itself is gone — the id is stale, and a
+  /// search hit is worth trying instead.
+  bool isGone(String youtubeId) => _player.isGone(youtubeId);
+
+  /// A progressive (video+audio) file for saving offline, or null.
+  ///
+  /// Separate from [stream] because saving needs one file and the ladder's
+  /// clients rarely serve one. This asks `youtube_explode_dart` as a second
+  /// opinion; when that fails too the caller shares the link instead of a file.
+  Future<String?> muxedUrl(String youtubeId) async {
+    if (youtubeId.isEmpty) return null;
     final yt = YoutubeExplode();
     try {
-      final manifest = await yt.videos.streamsClient.getManifest(youtubeId);
-      final videoOnly = manifest.videoOnly.toList();
-      final audioOnly = manifest.audioOnly;
-      if (videoOnly.isEmpty || audioOnly.isEmpty) return null;
-      // Highest quality at or below 1080p (a trailer doesn't need 1440/4K);
-      // if nothing is ≤1080p, take the lowest available (closest to 1080).
-      videoOnly.sort(
-        (a, b) => b.videoResolution.height.compareTo(a.videoResolution.height),
+      final manifest = await yt.videos.streamsClient.getManifest(
+        youtubeId,
+        requireWatchPage: false,
       );
-      final atMost1080 =
-          videoOnly.where((s) => s.videoResolution.height <= 1080);
-      final video = atMost1080.isNotEmpty ? atMost1080.first : videoOnly.last;
-      final audio = audioOnly.withHighestBitrate();
-      return (video: video.url.toString(), audio: audio.url.toString());
+      final muxed = manifest.muxed;
+      if (muxed.isEmpty) return null;
+      return muxed.withHighestBitrate().url.toString();
     } catch (_) {
       return null;
     } finally {
@@ -157,6 +403,9 @@ class TrailerService {
     String? englishTitle,
     String? year,
   }) async {
+    // Builds shipped without a TMDB key would only ever get a 401 here, once
+    // per detail page. Skip the round trip and go straight to search.
+    if (kTmdbApiKey.trim().isEmpty) return null;
     final query = (englishTitle != null && englishTitle.isNotEmpty)
         ? englishTitle
         : title;

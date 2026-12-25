@@ -106,19 +106,19 @@ class _NativeHeroTrailerState extends State<_NativeHeroTrailer>
   /// extraction fails. On any failure we flip [_errored] and the cover stays.
   Future<void> _resolveAndOpen() async {
     final svc = sl<TrailerService>();
-    final hdUrl = sl<PlaybackPrefs>().trailerHd
-        ? (await svc.streamUrlHd(widget.videoId))?.video
-        : null;
-    final url = hdUrl ?? await svc.streamUrl(widget.videoId, low: true);
+    final wantsHd = sl<PlaybackPrefs>().trailerHd;
+    final stream =
+        await svc.stream(widget.videoId, hd: wantsHd) ??
+        (wantsHd ? await svc.stream(widget.videoId) : null);
     if (!mounted) return;
-    if (url == null || url.isEmpty) {
+    if (stream == null || stream.video.isEmpty) {
       setState(() => _errored = true);
       return;
     }
-    _resolvedUrl = url;
-    _resolvedUrlIsHd = hdUrl != null;
+    _resolvedUrl = stream.video;
+    _resolvedUrlIsHd = wantsHd;
     if (_routeLifecycle.canCreatePlayer) {
-      await _openResolvedUrl(url, usedHd: _resolvedUrlIsHd);
+      await _openResolvedUrl(stream.video, usedHd: _resolvedUrlIsHd);
     }
   }
 
@@ -200,7 +200,7 @@ class _NativeHeroTrailerState extends State<_NativeHeroTrailer>
   }
 
   Future<void> _fallBackToLow(preview.VideoPlayerController player) async {
-    final low = await sl<TrailerService>().streamUrl(widget.videoId, low: true);
+    final low = (await sl<TrailerService>().stream(widget.videoId))?.video;
     if (!mounted || player != _player || low == null || low.isEmpty) return;
     _resolvedUrl = low;
     _resolvedUrlIsHd = false;

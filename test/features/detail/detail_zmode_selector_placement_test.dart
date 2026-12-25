@@ -322,20 +322,16 @@ class _FakeDownloadManager extends ChangeNotifier implements DownloadManager {
 class _FakeTrailerService extends TrailerService {
   _FakeTrailerService({this.result}) : super(Dio());
 
-  @override
-  Future<({String video, String audio})?> streamUrlHd(String youtubeId) async =>
-      (
-        video: 'https://example.test/hd.mp4',
-        audio: 'https://example.test/audio.m4a',
-      );
-
   final Future<String?>? result;
   int streamCalls = 0;
 
   @override
-  Future<String?> streamUrl(String youtubeId, {bool low = false}) async {
+  Future<TrailerStream?> stream(String youtubeId, {bool hd = false}) async {
     streamCalls++;
-    return 'https://example.test/trailer.mp4';
+    return TrailerStream(
+      video: hd ? 'https://example.test/hd.mp4' : 'https://example.test/sd.mp4',
+      audio: 'https://example.test/audio.m4a',
+    );
   }
 
   @override
@@ -752,7 +748,8 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
-    expect(service.streamCalls, 1);
+    // Two resolves: the tall track first, then the light one it falls back to.
+    expect(service.streamCalls, 2);
     expect(previewPlatform.calls.where((c) => c == 'create'), hasLength(2));
     expect(previewPlatform.calls, contains('play'));
     expect(tester.takeException(), isNull);
@@ -779,7 +776,8 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
-    expect(service.streamCalls, 1);
+    // Two resolves: the tall track first, then the light one it falls back to.
+    expect(service.streamCalls, 2);
     expect(previewPlatform.calls.where((c) => c == 'create'), hasLength(2));
     expect(previewPlatform.calls, contains('play'));
     expect(tester.takeException(), isNull);
