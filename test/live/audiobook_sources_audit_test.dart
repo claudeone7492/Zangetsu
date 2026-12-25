@@ -41,18 +41,33 @@ void main() {
   );
 
   test(
+    'progressive search paints before the slowest source answers',
+    () async {
+      // A source can answer nothing on a bad run; ask twice before judging.
+      var emissions = await scraper.searchProgressive('dune').toList();
+      if (emissions.isEmpty || emissions.last.isEmpty) {
+        emissions = await scraper.searchProgressive('dune').toList();
+      }
+
+      expect(emissions.length, greaterThan(1));
+      for (var i = 1; i < emissions.length; i++) {
+        expect(
+          emissions[i].length,
+          greaterThanOrEqualTo(emissions[i - 1].length),
+          reason: 'emission $i lost books the previous one had',
+        );
+      }
+      expect(emissions.last, hasLength(greaterThan(5)));
+    },
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
+
+  test(
     'the first book of each source yields playable chapters',
     () async {
       for (final source in AudiobookSource.values) {
-        final books = await _retry(() => scraper.search(queryFor(source)));
-        final mine = books.where((b) => b.source == source.id).toList();
-        expect(mine, isNotEmpty, reason: '${source.id} had no results');
+        final chapters = await _chaptersFor(source);
 
-        var chapters = <AudiobookChapter>[];
-        for (final book in mine.take(3)) {
-          chapters = await scraper.chapters(book);
-          if (chapters.isNotEmpty) break;
-        }
         // ignore: avoid_print
         print(
           '${source.id}: ${chapters.length} chapters'
@@ -72,6 +87,26 @@ void main() {
     },
     timeout: const Timeout(Duration(minutes: 12)),
   );
+}
+
+/// audiobooks4soul decrypts every chapter through a rate limited endpoint, so a
+/// run can legitimately come back empty; give it a second, slower try before
+/// calling the source dead.
+Future<List<AudiobookChapter>> _chaptersFor(AudiobookSource source) async {
+  final scraper = AudiobookScraper();
+  final query = source == AudiobookSource.librivox ? 'sherlock' : 'dune';
+  final books = await _retry(() => scraper.search(query));
+  final mine = books.where((b) => b.source == source.id).toList();
+  expect(mine, isNotEmpty, reason: '${source.id} had no results');
+
+  for (var attempt = 0; attempt < 2; attempt++) {
+    for (final book in mine.skip(attempt * 3).take(3)) {
+      final chapters = await scraper.chapters(book);
+      if (chapters.isNotEmpty) return chapters;
+    }
+    await Future<void>.delayed(const Duration(seconds: 3));
+  }
+  return const [];
 }
 
 Future<List<Audiobook>> _retry(Future<List<Audiobook>> Function() run) async {

@@ -94,12 +94,45 @@ class AudiobookScraper {
               return const <Audiobook>[];
             }),
     ];
-    final merged = deduplicate((await Future.wait(futures)).expand((x) => x));
+    return _rank((await Future.wait(futures)).expand((x) => x), clean);
+  }
+
+  /// [search] with the merge published as each source answers: the quick sites
+  /// show up in under a second instead of waiting on the slowest.
+  Stream<List<Audiobook>> searchProgressive(
+    String query, {
+    int perSource = 20,
+  }) {
+    final clean = query.trim();
+    if (clean.isEmpty) return Stream.value(const []);
+    final controller = StreamController<List<Audiobook>>();
+    final arrived = <Audiobook>[];
+    var pending = AudiobookSource.values.length;
+    for (final source in AudiobookSource.values) {
+      _searchOne(source, clean, perSource)
+          .timeout(const Duration(seconds: 8), onTimeout: () => const [])
+          .catchError((Object e) {
+            debugPrint('audiobook ${source.id} failed: $e');
+            return const <Audiobook>[];
+          })
+          .then((books) {
+            arrived.addAll(books);
+            if (!controller.isClosed) {
+              controller.add(_rank(arrived, clean));
+            }
+            if (--pending == 0 && !controller.isClosed) controller.close();
+          });
+    }
+    return controller.stream;
+  }
+
+  static List<Audiobook> _rank(Iterable<Audiobook> books, String query) {
+    final merged = deduplicate(books);
     merged.sort(
       (a, b) => RelevanceScorer.score(
         title: b.title,
-        query: clean,
-      ).compareTo(RelevanceScorer.score(title: a.title, query: clean)),
+        query: query,
+      ).compareTo(RelevanceScorer.score(title: a.title, query: query)),
     );
     return merged;
   }
@@ -123,6 +156,22 @@ class AudiobookScraper {
   /// Fetches playable chapters for [book]. Empty when the site changed shape;
   /// callers treat that as "this book cannot be played", never as a crash.
   Future<List<AudiobookChapter>> chapters(Audiobook book) async {
+    final cached = _chapterCache[book.pageUrl];
+    if (cached != null) return cached;
+    final chapters = await _loadChapters(book);
+    // Only successes are kept: a book that failed today may work tomorrow.
+    if (chapters.isNotEmpty) {
+      if (_chapterCache.length >= 8) {
+        _chapterCache.remove(_chapterCache.keys.first);
+      }
+      _chapterCache[book.pageUrl] = chapters;
+    }
+    return chapters;
+  }
+
+  static final _chapterCache = <String, List<AudiobookChapter>>{};
+
+  Future<List<AudiobookChapter>> _loadChapters(Audiobook book) async {
     try {
       final source = AudiobookSource.byId(book.source);
       if (source == null) return const [];
@@ -318,32 +367,47 @@ class AudiobookScraper {
       final end = start + 6 > blobs.length ? blobs.length : start + 6;
       await Future.wait([
         for (var i = start; i < end; i++)
-          () async {
-            try {
-              final res = await _get(
-                'https://audiobooks4soul.com/wp-content/plugins/'
-                'custom-story-audio/inc/security/decrypt.php'
-                '?encrypted=${Uri.encodeComponent(blobs[i])}',
-                headers: {
-                  'User-Agent': _userAgent,
-                  'Referer': 'https://audiobooks4soul.com/',
-                },
-              );
-              final url = res.body.trim();
-              if (res.statusCode == 200 &&
-                  url.startsWith('http') &&
-                  !url.contains('Soulful_Exploration')) {
-                decrypted[i] = url;
-              }
-            } catch (_) {
-              // A single unreadable blob must not lose the rest of the book.
-            }
-          }(),
+          _decryptSoulBlob(blobs[i]).then((url) => decrypted[i] = url),
       ]);
+      // The endpoint answers 429 if asked faster than this.
+      if (end < blobs.length) {
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+      }
     }
     return _titled([
       for (final url in decrypted) ?url,
     ], referer: 'https://audiobooks4soul.com');
+  }
+
+  /// Their decrypt endpoint is rate limited (HTTP 429). One blob answering
+  /// too fast must not cost the whole book, so a refusal earns a single slow
+  /// retry instead of a dropped chapter.
+  Future<String?> _decryptSoulBlob(String blob) async {
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        final res = await _get(
+          'https://audiobooks4soul.com/wp-content/plugins/'
+          'custom-story-audio/inc/security/decrypt.php'
+          '?encrypted=${Uri.encodeComponent(blob)}',
+          headers: {
+            'User-Agent': _userAgent,
+            'Referer': 'https://audiobooks4soul.com/',
+          },
+        );
+        if (res.statusCode == 429 || res.statusCode == 403) {
+          await Future<void>.delayed(const Duration(milliseconds: 900));
+          continue;
+        }
+        final url = res.body.trim();
+        if (res.statusCode != 200 || !url.startsWith('http')) return null;
+        // Chapter one decrypts to the site's own demo file.
+        if (url.contains('Soulful_Exploration')) return null;
+        return url;
+      } catch (_) {
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      }
+    }
+    return null;
   }
 
   @visibleForTesting

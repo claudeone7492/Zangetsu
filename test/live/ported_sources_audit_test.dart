@@ -31,8 +31,7 @@ void main() {
       if (scraper == null) continue;
       final probes = [
         for (final e in _filmProbes.entries)
-          if (!(s.filmsOnly && e.value.isTv) &&
-              !(s.showsOnly && !e.value.isTv))
+          if (!(s.filmsOnly && e.value.isTv) && !(s.showsOnly && !e.value.isTv))
             e,
       ];
       final parts = await Future.wait([

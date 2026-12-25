@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../core/audiobooks/audiobook_model.dart';
@@ -28,43 +30,53 @@ class _AudiobooksScreenState extends State<AudiobooksScreen> {
   bool _searched = false;
   String? _error;
   AudiobookSource? _only;
+  StreamSubscription<List<Audiobook>>? _sub;
 
   @override
   void dispose() {
+    _sub?.cancel();
     _search.dispose();
     super.dispose();
   }
 
-  Future<void> _run(String value) async {
+  void _run(String value) {
     final query = value.trim();
+    _sub?.cancel();
     if (query.isEmpty) {
       setState(() {
         _books = const [];
         _searched = false;
         _error = null;
+        _loading = false;
       });
       return;
     }
     setState(() {
+      _books = const [];
       _loading = true;
       _error = null;
     });
-    try {
-      final books = await _scraper.search(query);
-      if (!mounted) return;
-      setState(() {
-        _books = books;
-        _loading = false;
-        _searched = true;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = '$e';
-        _loading = false;
-        _searched = true;
-      });
-    }
+    _sub = _scraper
+        .searchProgressive(query)
+        .listen(
+          (books) {
+            if (!mounted) return;
+            setState(() {
+              _books = books;
+              _loading = false;
+              _searched = true;
+            });
+          },
+          onError: (Object e) {
+            if (!mounted) return;
+            setState(() {
+              _error = '$e';
+              _loading = false;
+              _searched = true;
+            });
+          },
+          cancelOnError: true,
+        );
   }
 
   List<Audiobook> get _visible => _only == null
