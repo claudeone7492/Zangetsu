@@ -6,6 +6,7 @@ import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../core/di/injector.dart';
 import '../../core/models/media_item.dart';
@@ -56,6 +57,12 @@ class _TrailerScreenState extends State<TrailerScreen> {
   // null = resolving; true = a stream is open; false = extraction failed.
   bool? _resolved;
 
+  /// Every direct stream was refused, so the official player is used instead.
+  /// It is the only path left when YouTube walls the visitor: the embedded
+  /// player authenticates itself, which is exactly what extracting raw URLs
+  /// cannot do without a PO token.
+  bool _embed = false;
+
   /// The muxed progressive stream, kept so the download button has a single
   /// file to save. HD playback is video+audio as two streams, so a HD session
   /// asks [TrailerService] for the muxed cut when the button is pressed.
@@ -104,7 +111,10 @@ class _TrailerScreenState extends State<TrailerScreen> {
     if (!mounted) return;
     if (light != null && await _open(light)) return;
     if (!mounted) return;
-    setState(() => _resolved = false);
+    setState(() {
+      _resolved = false;
+      _embed = true;
+    });
   }
 
   /// Opens [stream] and waits for *real* playback (the position advancing)
@@ -116,10 +126,39 @@ class _TrailerScreenState extends State<TrailerScreen> {
   Future<bool> _open(TrailerStream stream) async {
     try {
       Future<void> setup() async {
-        await _player.open(Media(stream.video)); // unmuted, autoplay
-        final audio = stream.audio;
         final p = _player.platform;
-        if (audio != null && audio.isNotEmpty && p is NativePlayer) {
+        if (p is NativePlayer) {
+          // These URLs belong to one client identity; asking for them without
+          // it is what made googlevideo answer 403 to the player itself.
+          final ua = stream.userAgent;
+          if (ua != null && ua.isNotEmpty) {
+            try {
+              await p.command(['set', 'user-agent', ua]);
+            } catch (_) {
+              /* the default UA often still works */
+            }
+          }
+          try {
+            await p.command([
+              'set',
+              'http-header-fields',
+              'Referer: https://www.youtube.com/',
+            ]);
+          } catch (_) {
+            /* optional */
+          }
+        }
+        // An HLS playlist carries picture and sound together and needs the
+        // identity headers on every segment request, which is what
+        // `httpHeaders` on the media does.
+        await _player.open(
+          Media(stream.video, httpHeaders: stream.hls ? stream.httpHeaders : null),
+        ); // unmuted, autoplay
+        final audio = stream.audio;
+        if (!stream.hls &&
+            audio != null &&
+            audio.isNotEmpty &&
+            p is NativePlayer) {
           // mpv: the audio-only stream becomes an external track.
           try {
             await p.command(['audio-add', audio, 'select']);
@@ -337,6 +376,12 @@ class _TrailerScreenState extends State<TrailerScreen> {
       case null:
         return BrandLoader(label: context.l10n.loadingTrailer);
       case false:
+        if (_embed) {
+          return AspectRatio(
+            aspectRatio: 16 / 9,
+            child: _EmbeddedTrailer(videoId: widget.videoId),
+          );
+        }
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -367,4 +412,35 @@ class _TrailerScreenState extends State<TrailerScreen> {
         );
     }
   }
+}
+
+/// The official embedded player, used when YouTube refuses every direct stream.
+///
+/// Extracting raw URLs is what gives this screen its controls and its download
+/// button, but the URLs only work while the identity that requested them is in
+/// good standing with YouTube. When it is not — no PO token, a walled visitor —
+/// the embed is the one path that still plays: it is the same player
+/// youtube.com hands out, so it authenticates itself.
+class _EmbeddedTrailer extends StatefulWidget {
+  const _EmbeddedTrailer({required this.videoId});
+
+  final String videoId;
+
+  @override
+  State<_EmbeddedTrailer> createState() => _EmbeddedTrailerState();
+}
+
+class _EmbeddedTrailerState extends State<_EmbeddedTrailer> {
+  late final WebViewController _controller = WebViewController()
+    ..setJavaScriptMode(JavaScriptMode.unrestricted)
+    ..setBackgroundColor(const Color(0xFF000000))
+    ..loadRequest(
+      Uri.parse(
+        'https://www.youtube.com/embed/${widget.videoId}'
+        '?autoplay=1&playsinline=1&rel=0&modestbranding=1',
+      ),
+    );
+
+  @override
+  Widget build(BuildContext context) => WebViewWidget(controller: _controller);
 }

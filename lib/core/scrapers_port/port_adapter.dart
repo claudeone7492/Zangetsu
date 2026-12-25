@@ -93,7 +93,9 @@ List<VideoSource> videoSourcesFrom(List<FoundStream> found, String sourceName) {
 String _quality(String raw, String url) {
   final q = raw.trim();
   if (q.isEmpty || q.toLowerCase() == 'auto') {
-    return RegExp(r'2160|4k', caseSensitive: false).hasMatch(url) ? '4K' : 'Auto';
+    return RegExp(r'2160|4k', caseSensitive: false).hasMatch(url)
+        ? '4K'
+        : 'Auto';
   }
   return q;
 }
@@ -101,7 +103,9 @@ String _quality(String raw, String url) {
 SourceContainer _container(String? type, String url) {
   final t = (type ?? '').toLowerCase();
   final u = url.toLowerCase();
-  if (t == 'hls' || t == 'm3u8' || u.contains('.m3u8')) return SourceContainer.hls;
+  if (t == 'hls' || t == 'm3u8' || u.contains('.m3u8')) {
+    return SourceContainer.hls;
+  }
   if (t == 'mp4' || t == 'mkv' || u.endsWith('.mp4') || u.endsWith('.mkv')) {
     return SourceContainer.mp4;
   }

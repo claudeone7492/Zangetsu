@@ -165,6 +165,34 @@ void main() {
     });
   });
 
+  group('HLS', () {
+    test('a response that carries a playlist is playable even with no format URLs', () {
+      final media = YouTubeMedia.parse({
+        'playabilityStatus': {'status': 'OK'},
+        'videoDetails': {'videoId': 'Way9Dexny3w'},
+        'streamingData': {
+          'hlsManifestUrl': 'https://manifest.googlevideo.com/api/manifest/hls_playlist/x.m3u8',
+          'adaptiveFormats': [
+            {'itag': 137, 'url': 'https://rr1---sn-x.googlevideo.com/v137', 'mimeType': 'video/mp4; codecs="avc1.640028"', 'height': 1080},
+          ],
+        },
+      }, client: 'VISIONOS');
+      expect(media, isNotNull);
+      expect(media!.hlsUrl, startsWith('https://manifest.googlevideo.com'));
+      expect(media.isEmpty, isFalse);
+    });
+
+    test('a response with no playlist leaves the field null', () {
+      final media = YouTubeMedia.parse(_response(), client: 'VISIONOS');
+      expect(media?.hlsUrl, isNull);
+    });
+
+    test('the user agent of a ladder client is recoverable by name', () {
+      expect(InnertubePlayer.userAgentFor('VISIONOS'), contains('AppleWebKit'));
+      expect(InnertubePlayer.userAgentFor('nope'), isNull);
+    });
+  });
+
   group('client ladder', () {
     test('leads with the client that serves direct URLs', () {
       expect(streamClients.first.name, 'VISIONOS');

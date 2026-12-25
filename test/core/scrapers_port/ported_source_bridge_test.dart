@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
+import 'package:watch_app/core/scrapers_port/anime/anime_sources.dart';
 import 'package:watch_app/core/scrapers_port/ported_source_bridge.dart';
 import 'package:watch_app/core/scrapers_port/ported_source_settings.dart';
 
@@ -87,6 +88,39 @@ void main() {
     expect(settings.enabledIds, contains('vidup'));
   });
 
+  test('anime servers are on by default and switch independently', () async {
+    final settings = PortedSourceSettings.instance;
+    await settings.load();
+    expect(settings.animeEnabledIds.length, animeServers.length);
+
+    await settings.setAnimeEnabled('MegaPlay', false);
+    expect(settings.isAnimeEnabled('MegaPlay'), isFalse);
+    expect(settings.animeEnabledIds, isNot(contains('MegaPlay')));
+    // A film source switch is a different list.
+    expect(settings.isEnabled('cinejoy'), isTrue);
+  });
+
+  test('enable all covers anime too', () async {
+    final settings = PortedSourceSettings.instance;
+    await settings.load();
+    await settings.setAnimeEnabled('123Anime', false);
+    await settings.setAll(true);
+    expect(settings.animeEnabledIds, contains('123Anime'));
+  });
+
+  test('anime switches persist across a reload', () async {
+    final settings = PortedSourceSettings.instance;
+    await settings.load();
+    await settings.setOn(true);
+    await settings.setAnimeEnabled('ReCloud', false);
+
+    settings.debugReset(loaded: false);
+    await settings.load();
+
+    expect(settings.isAnimeEnabled('ReCloud'), isFalse);
+    expect(settings.isAnimeEnabled('MegaPlay'), isTrue);
+  });
+
   test('a disabled set resolves to nothing without touching the network', () async {
     final settings = PortedSourceSettings.instance;
     await settings.load();
@@ -97,3 +131,4 @@ void main() {
     expect(out, isEmpty);
   });
 }
+

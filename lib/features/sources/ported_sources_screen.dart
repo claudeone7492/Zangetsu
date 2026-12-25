@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/scrapers_port/anime/anime_sources.dart';
 import '../../core/scrapers_port/port_film_source.dart';
 import '../../core/scrapers_port/ported_source_settings.dart';
 import '../../core/theme/app_colors.dart';
@@ -39,6 +40,13 @@ class _PortedSourcesScreenState extends State<PortedSourcesScreen> {
   @override
   Widget build(BuildContext context) {
     final q = _query.trim().toLowerCase();
+    final anime = [
+      for (final s in animeServers)
+        if (q.isEmpty ||
+            s.name.toLowerCase().contains(q) ||
+            s.note.toLowerCase().contains(q))
+          s,
+    ];
     final sources = [
       for (final s in portedFilmSources)
         if (q.isEmpty ||
@@ -92,7 +100,26 @@ class _PortedSourcesScreenState extends State<PortedSourcesScreen> {
             ),
           ),
           for (final s in sources) _tile(s),
-          if (sources.isEmpty)
+          if (q.isEmpty) ...[
+            const Divider(color: AppColors.hairline, height: 24),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
+              child: Text(
+                'Anime servers · ${_settings.animeEnabledCount} of '
+                '${animeServers.length} on',
+                style: AppText.body.copyWith(color: AppColors.textPrimary),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+              child: Text(
+                'Asked by AniList identity when an episode opens.',
+                style: AppText.caption.copyWith(color: AppColors.textSecondary),
+              ),
+            ),
+            for (final s in anime) _animeTile(s),
+          ],
+          if (sources.isEmpty && q.isNotEmpty)
             Padding(
               padding: const EdgeInsets.all(24),
               child: Text(
@@ -104,6 +131,19 @@ class _PortedSourcesScreenState extends State<PortedSourcesScreen> {
       ),
     );
   }
+
+  Widget _animeTile(AnimeServer s) => SwitchListTile(
+    value: _settings.isAnimeEnabled(s.name),
+    onChanged: (v) => _settings.setAnimeEnabled(s.name, v),
+    title: Text(
+      s.name,
+      style: AppText.body.copyWith(color: AppColors.textPrimary),
+    ),
+    subtitle: Text(
+      [s.note, if (s.adult) 'adult only'].join(' · '),
+      style: AppText.caption.copyWith(color: AppColors.textSecondary),
+    ),
+  );
 
   Widget _tile(FilmSource s) {
     final tags = [

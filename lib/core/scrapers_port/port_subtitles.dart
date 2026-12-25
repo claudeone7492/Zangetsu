@@ -41,10 +41,20 @@ SubtitleTrack streamSubtitle(
 }) {
   var lang = rawLang.trim();
   if (lang.isEmpty || lang.toLowerCase() == 'und') {
-    final name = Uri.tryParse(url)?.pathSegments.where((p) => p.isNotEmpty).lastOrNull ?? '';
+    final name =
+        Uri.tryParse(url)?.pathSegments.where((p) => p.isNotEmpty).lastOrNull ??
+        '';
     lang = name.contains('.') ? name.substring(0, name.lastIndexOf('.')) : name;
   }
-  return _track('$_streamId$n', provider, lang, url, release: release, format: format, headers: headers);
+  return _track(
+    '$_streamId$n',
+    provider,
+    lang,
+    url,
+    release: release,
+    format: format,
+    headers: headers,
+  );
 }
 
 /// It came with the link playing ([streamSubtitle]).
@@ -84,6 +94,12 @@ SubtitleTrack subtitleTrack(
   String release = '',
   String format = 'srt',
   Map<String, String> headers = const {},
-}) =>
-    _track(id, provider, rawLang, url,
-        release: release, format: format, headers: headers);
+}) => _track(
+  id,
+  provider,
+  rawLang,
+  url,
+  release: release,
+  format: format,
+  headers: headers,
+);

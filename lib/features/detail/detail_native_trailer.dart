@@ -41,6 +41,7 @@ class _NativeHeroTrailerState extends State<_NativeHeroTrailer>
   Future<void> _playerTeardown = Future<void>.value();
   String? _resolvedUrl;
   bool _resolvedUrlIsHd = false;
+  Map<String, String> _resolvedHeaders = const {};
 
   @override
   void initState() {
@@ -117,6 +118,9 @@ class _NativeHeroTrailerState extends State<_NativeHeroTrailer>
     }
     _resolvedUrl = stream.video;
     _resolvedUrlIsHd = wantsHd;
+    // A playlist is fetched again for every segment, so the headers have to
+    // ride with the media rather than sit on one request.
+    _resolvedHeaders = stream.httpHeaders;
     if (_routeLifecycle.canCreatePlayer) {
       await _openResolvedUrl(stream.video, usedHd: _resolvedUrlIsHd);
     }
@@ -133,7 +137,12 @@ class _NativeHeroTrailerState extends State<_NativeHeroTrailer>
         ModalRoute.of(context)?.isCurrent == false) {
       return;
     }
-    final player = preview.VideoPlayerController.networkUrl(Uri.parse(url));
+    final player = preview.VideoPlayerController.networkUrl(
+      Uri.parse(url),
+      // The URL was issued to one YouTube client identity; without its headers
+      // the platform player gets a 403 instead of a video.
+      httpHeaders: _resolvedHeaders,
+    );
     final lifecycle = PlayerLifecycleGate();
     _playerLifecycle = lifecycle;
     final openToken = lifecycle.beginOpen();

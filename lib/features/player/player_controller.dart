@@ -3244,7 +3244,10 @@ class PlayerCubit extends Cubit<PlayerState> {
     // The local relay rewrites it to an HLS playlist of the same segments.
     // Every other URL skips this untouched.
     if (playUrlOverride == null && playUrl.startsWith('http')) {
-      final relayed = await StreamRelay.wrapIfNeeded(playUrl, headers: s.headers);
+      final relayed = await StreamRelay.wrapIfNeeded(
+        playUrl,
+        headers: s.headers,
+      );
       if (g != _gen || isClosed || !_lifecycle.canContinue(openToken)) return;
       if (relayed != null) playUrl = relayed;
     }
@@ -3753,6 +3756,7 @@ class PlayerCubit extends Cubit<PlayerState> {
       // Nothing the app's own source knows about played: ask the vendored
       // VyseTV set before giving up, so a title only they carry still opens.
       if (refined.isEmpty) refined = await _portedFallback(epUrl);
+      if (refined.isEmpty) refined = await _animeFallback(epUrl);
       sw.stop();
       debugPrint(
         '[player-timing] resolve ${sw.elapsedMilliseconds}ms '
@@ -3762,6 +3766,7 @@ class PlayerCubit extends Cubit<PlayerState> {
       // Extras from the ports arrive after playback has already started, so
       // they only ever add rows to the picker.
       if (refined.isNotEmpty) unawaited(_mergePortedSources(epUrl));
+      if (refined.isNotEmpty) unawaited(_mergeAnimeSources(epUrl));
       return refined;
     } catch (_) {
       sw.stop();
@@ -3808,6 +3813,45 @@ class PlayerCubit extends Cubit<PlayerState> {
     if (query == null) return;
     try {
       final ported = await PortedSources.resolve(query);
+      if (ported.isNotEmpty) mergeArrivedStreams(epUrl, ported);
+    } catch (_) {
+      // A port outage must never cost the user what is already playing.
+    }
+  }
+
+  /// The anime servers are keyed by AniList identity and one episode number,
+  /// so they are asked only when the player is on a numbered episode — a film
+  /// has nothing to ask them with.
+  bool _animePortsApplyTo(String epUrl) =>
+      !localOnly &&
+      !isLiveHandle(epUrl) &&
+      episodes.isNotEmpty &&
+      currentEpisode.number != null;
+
+  /// Last resort for anime after the app's own source and the film ports.
+  Future<List<VideoSource>> _animeFallback(String epUrl) async {
+    if (!_animePortsApplyTo(epUrl)) return const [];
+    try {
+      return await PortedAnime.resolve(
+        malId: malId,
+        title: showTitle,
+        episode: currentEpisode.number!.round(),
+      );
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// Folds the anime servers' streams into the picker once they land, on the
+  /// same additive terms as the film ports.
+  Future<void> _mergeAnimeSources(String epUrl) async {
+    if (!_animePortsApplyTo(epUrl)) return;
+    try {
+      final ported = await PortedAnime.resolve(
+        malId: malId,
+        title: showTitle,
+        episode: currentEpisode.number!.round(),
+      );
       if (ported.isNotEmpty) mergeArrivedStreams(epUrl, ported);
     } catch (_) {
       // A port outage must never cost the user what is already playing.

@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'yt_hls.dart';
+
 /// Resolves a YouTube video id to stream URLs by asking innertube's `/player`
 /// directly, with the client identities a real YouTube app uses.
 ///
@@ -47,6 +49,10 @@ class InnertubePlayer {
   /// when four more are queued behind it.
   static const Duration perClientTimeout = Duration(seconds: 6);
 
+  /// How long one URL probe gets. A refusal is answered immediately; this only
+  /// bounds a dead connection.
+  static const Duration probeTimeout = Duration(seconds: 5);
+
   String? _visitorData;
 
   /// Resolves [videoId] to playable URLs, or null when every client refused.
@@ -62,7 +68,7 @@ class InnertubePlayer {
 
     for (final client in streamClients) {
       final media = await _ask(videoId, client);
-      if (media != null) {
+      if (media != null && await _servesMedia(media, client)) {
         _cache[videoId] = _CachedMedia(media);
         return media;
       }
@@ -74,11 +80,102 @@ class InnertubePlayer {
     _visitorData = null;
     for (final client in streamClients) {
       final media = await _ask(videoId, client);
-      if (media != null) {
+      if (media != null && await _servesMedia(media, client)) {
         _cache[videoId] = _CachedMedia(media);
         return media;
       }
       if (_gone.contains(videoId)) return null;
+    }
+    return null;
+  }
+
+  /// Where one client's media is handed on only after a byte of it came back.
+  ///
+  /// A `/player` response is not a promise: the URLs it carries are refused
+  /// with a 403 when the identity that asked for them is not the one YouTube
+  /// is willing to serve, and no amount of retrying the *player* changes that.
+  /// Opening such a URL gives the player a file that never loads, which reads
+  /// to the user as "trailer unavailable" a few seconds later. Probing costs
+  /// one round trip and turns that into a fast fallback to the next client.
+  Future<bool> _servesMedia(YouTubeMedia media, InnertubeClient client) async {
+    final hls = media.hlsUrl;
+    if (hls != null) {
+      // The master playlist proves the visitor is allowed to stream this video,
+      // and it is the URL the player will actually be given.
+      return _isPlaylist(await _fetch(hls, userAgent: client.userAgent));
+    }
+    final track = media.bestVideo(hd: false) ?? media.bestMuxed;
+    if (track == null) return false;
+    return serves(track.url, userAgent: client.userAgent);
+  }
+
+  /// Narrows [masterUrl] to one rendition playlist at most [maxHeight] tall.
+  ///
+  /// Handing a player the master makes it probe every rendition before it shows
+  /// a frame; a single variant starts straight away. Returns null when the
+  /// playlist cannot be read, so the caller can fall back to a raw format.
+  Future<String?> narrowHls(
+    String masterUrl, {
+    required int maxHeight,
+    String? userAgent,
+  }) async {
+    final master = await _fetch(masterUrl, userAgent: userAgent);
+    if (master == null || !_isPlaylist(master)) return null;
+    final variants = YtHls.variants(master, Uri.parse(masterUrl));
+    final chosen = YtHls.pick(variants, maxHeight: maxHeight);
+    if (chosen == null) return null;
+    if (!_isPlaylist(await _fetch(chosen.url, userAgent: userAgent))) return null;
+    return chosen.url;
+  }
+
+  Future<String?> _fetch(String url, {String? userAgent}) async {
+    try {
+      final response = await _http
+          .get(
+            Uri.parse(url),
+            headers: {
+              if (userAgent != null && userAgent.isNotEmpty)
+                'user-agent': userAgent,
+            },
+          )
+          .timeout(probeTimeout);
+      if (response.statusCode != 200) return null;
+      return response.body;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static bool _isPlaylist(String? body) =>
+      body != null && body.startsWith('#EXTM3U');
+
+  /// Whether [url] is actually being served. A ranged request is enough: it is
+  /// the same authorisation check a full download answers, at a few kilobytes.
+  Future<bool> serves(String url, {String? userAgent}) async {
+    if (url.isEmpty) return false;
+    try {
+      final response = await _http
+          .get(
+            Uri.parse(url),
+            headers: {
+              'range': 'bytes=0-2047',
+              if (userAgent != null && userAgent.isNotEmpty)
+                'user-agent': userAgent,
+            },
+          )
+          .timeout(probeTimeout);
+      return response.statusCode == 200 || response.statusCode == 206;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// The User-Agent of the client named [client], when it is still on the
+  /// ladder. googlevideo binds a stream URL to the identity that requested it,
+  /// so a player opening one without that header can be refused.
+  static String? userAgentFor(String client) {
+    for (final candidate in streamClients) {
+      if (candidate.name == client) return candidate.userAgent;
     }
     return null;
   }
@@ -355,6 +452,7 @@ class YouTubeMedia {
     required this.audio,
     required this.muxed,
     required this.client,
+    this.hlsUrl,
     this.title,
     this.author,
   });
@@ -366,11 +464,16 @@ class YouTubeMedia {
   /// Progressive (video+audio in one file), best first. Usually empty for the
   /// clients on [streamClients] — YouTube stopped serving muxed files to them.
   final List<YouTubeFormat> muxed;
+
+  /// The HLS master playlist, when the client served one. This is the only
+  /// shape of stream YouTube actually hands out to a request without a PO
+  /// token: the per-format URLs beside it are refused with an empty 403.
+  final String? hlsUrl;
   final String client;
   final String? title;
   final String? author;
 
-  bool get isEmpty => video.isEmpty && muxed.isEmpty;
+  bool get isEmpty => video.isEmpty && muxed.isEmpty && hlsUrl == null;
 
   /// The video track to play: [hd] caps at 1080p, otherwise the lightest
   /// sensible one (the hero banner is cover-fitted, so resolution is wasted
@@ -430,12 +533,16 @@ class YouTubeMedia {
       final format = YouTubeFormat.fromJson(entry);
       if (format != null && format.isVideo) muxed.add(format);
     }
-    if (video.isEmpty && muxed.isEmpty) return null;
+    if (video.isEmpty && muxed.isEmpty && streaming['hlsManifestUrl'] is! String) {
+      return null;
+    }
     final details = data['videoDetails'];
+    final hls = streaming['hlsManifestUrl'];
     return YouTubeMedia(
       video: video,
       audio: audio,
       muxed: muxed,
+      hlsUrl: hls is String && hls.startsWith('https://') ? hls : null,
       client: client,
       title: details is Map ? details['title']?.toString() : null,
       author: details is Map ? details['author']?.toString() : null,

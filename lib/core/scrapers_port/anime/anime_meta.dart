@@ -47,7 +47,8 @@ class Anime {
       native: '${t['native'] ?? ''}',
       synonyms: ((j['synonyms'] as List?) ?? const []).cast<String>(),
       format: '${j['format'] ?? ''}',
-      year: (j['seasonYear'] as num?)?.toInt() ??
+      year:
+          (j['seasonYear'] as num?)?.toInt() ??
           (start?['year'] as num?)?.toInt(),
       started: (start?['year'] as num?) == null
           ? null
@@ -78,7 +79,7 @@ class AniList {
     String query, [
     Map<String, dynamic> variables = const {},
   ]) async {
-    for (var attempt = 0;; attempt++) {
+    for (var attempt = 0; ; attempt++) {
       final r = await netClient
           .post(
             Uri.parse(_url),
@@ -115,6 +116,42 @@ class AniList {
             _details.remove(id);
             throw e;
           });
+
+  static final _byMal = <int, Future<Anime?>>{};
+
+  /// The title AniList keeps for a MyAnimeList id, or null when it has none
+  /// (a film, a special the sources don't carry).
+  static Future<Anime?> byMalId(int malId) => _byMal[malId] ??= _one(
+    'query (\$m: Int) { Media(idMal: \$m, type: ANIME) { $_fields } }',
+    {'m': malId},
+  ).catchError((Object _) => null);
+
+  static final _byTitle = <String, Future<Anime?>>{};
+
+  /// The AniList title that best matches [title], as AniList's own search
+  /// ranks it. Null when nothing matches.
+  static Future<Anime?> searchOne(String title) {
+    final key = title.trim().toLowerCase();
+    if (key.isEmpty) return Future.value(null);
+    return _byTitle[key] ??= _one(
+      'query (\$s: String) { Page(perPage: 1) '
+      '{ media(search: \$s, type: ANIME) { $_fields } } }',
+      {'s': title},
+    ).catchError((Object _) => null);
+  }
+
+  static Future<Anime?> _one(String q, Map<String, dynamic> variables) async {
+    final data = await query(q, variables);
+    final media = data['Page'] is Map
+        ? ((data['Page'] as Map)['media'] as List?)?.firstOrNull
+        : data['Media'];
+    if (media is! Map) return null;
+    return Anime.fromJson(media.cast<String, dynamic>());
+  }
+
+  static const _fields =
+      'id idMal title { romaji english native } synonyms '
+      'format seasonYear startDate { year month day } isAdult';
 
   static const _detailsQuery = '''
 query (\$id: Int) {

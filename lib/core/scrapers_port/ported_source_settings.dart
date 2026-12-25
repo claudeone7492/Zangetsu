@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
 
 import '../hive/safe_box.dart';
+import 'anime/anime_sources.dart' show animeServers;
 import 'port_film_source.dart';
 
 /// Which vendored VyseTV sources are asked, and whether the whole set is on.
@@ -17,9 +18,11 @@ class PortedSourceSettings extends ChangeNotifier {
   static const boxName = 'ported_source_prefs';
   static const _keyOn = 'on';
   static const _keyOff = 'off';
+  static const _keyAnimeOff = 'animeOff';
 
   bool _on = false;
   Set<String> _off = <String>{};
+  Set<String> _animeOff = <String>{};
   bool _loaded = false;
 
   bool get isOn => _on;
@@ -31,6 +34,16 @@ class PortedSourceSettings extends ChangeNotifier {
   ];
 
   bool isEnabled(String id) => !_off.contains(id);
+
+  /// Anime servers to ask, in [animeServers] order (MegaPlay first).
+  List<String> get animeEnabledIds => [
+    for (final s in animeServers)
+      if (!_animeOff.contains(s.name)) s.name,
+  ];
+
+  bool isAnimeEnabled(String name) => !_animeOff.contains(name);
+
+  int get animeEnabledCount => animeEnabledIds.length;
 
   int get enabledCount => enabledIds.length;
 
@@ -49,6 +62,10 @@ class PortedSourceSettings extends ChangeNotifier {
     _on = box.get(_keyOn) == true;
     final raw = box.get(_keyOff);
     _off = raw is List ? {for (final e in raw) '$e'} : <String>{};
+    final animeRaw = box.get(_keyAnimeOff);
+    _animeOff = animeRaw is List
+        ? {for (final e in animeRaw) '$e'}
+        : <String>{};
     _loaded = true;
     notifyListeners();
   }
@@ -67,10 +84,18 @@ class PortedSourceSettings extends ChangeNotifier {
     await _saveOff();
   }
 
+  Future<void> setAnimeEnabled(String name, bool value) async {
+    value ? _animeOff.remove(name) : _animeOff.add(name);
+    _loaded = true;
+    notifyListeners();
+    await _saveOff();
+  }
+
   /// Turns every ported source on or off at once, switching the whole set on
   /// when they are being enabled.
   Future<void> setAll(bool value) async {
     _off = value ? <String>{} : {for (final s in portedFilmSources) s.id};
+    _animeOff = value ? <String>{} : {for (final s in animeServers) s.name};
     notifyListeners();
     await _saveOff();
     if (value && !_on) await setOn(true);
@@ -78,14 +103,22 @@ class PortedSourceSettings extends ChangeNotifier {
 
   Future<void> _saveOff() async {
     if (Hive.isBoxOpen(boxName)) {
-      await Hive.box(boxName).put(_keyOff, _off.toList()..sort());
+      final box = Hive.box(boxName);
+      await box.put(_keyOff, _off.toList()..sort());
+      await box.put(_keyAnimeOff, _animeOff.toList()..sort());
     }
   }
 
   @visibleForTesting
-  void debugReset({bool on = false, Set<String> off = const {}, bool loaded = true}) {
+  void debugReset({
+    bool on = false,
+    Set<String> off = const {},
+    Set<String> animeOff = const {},
+    bool loaded = true,
+  }) {
     _on = on;
     _off = {...off};
+    _animeOff = {...animeOff};
     _loaded = loaded;
   }
 }

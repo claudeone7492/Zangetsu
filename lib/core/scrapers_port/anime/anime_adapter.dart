@@ -27,9 +27,11 @@ Future<List<VideoSource>> runAnimeServers({
       s
           .fetch(anime, episode)
           .timeout(timeout)
-          .then((stream) => stream == null
-              ? const <VideoSource>[]
-              : videoSourcesFrom([_found(stream.source)], s.name))
+          .then(
+            (stream) => stream == null
+                ? const <VideoSource>[]
+                : videoSourcesFrom([_found(stream.source)], s.name),
+          )
           .catchError((Object _) => const <VideoSource>[]),
   ]);
 
@@ -43,13 +45,13 @@ Future<List<VideoSource>> runAnimeServers({
 
 /// An anime server's stream as the shared converter expects it.
 FoundStream _found(StreamSource s) => FoundStream(
-      url: s.url,
-      server: s.server,
-      quality: s.quality.isEmpty ? 'Auto' : s.quality,
-      type: s.hls ? 'hls' : 'mp4',
-      headers: s.headers,
-      audio: s.audio,
-      qualities: s.qualities,
-      subtitles: s.subtitles,
-      thumbsVtt: s.thumbsVtt,
-    );
+  url: s.url,
+  server: s.server,
+  quality: s.quality.isEmpty ? 'Auto' : s.quality,
+  type: s.hls ? 'hls' : 'mp4',
+  headers: s.headers,
+  audio: s.audio,
+  qualities: s.qualities,
+  subtitles: s.subtitles,
+  thumbsVtt: s.thumbsVtt,
+);

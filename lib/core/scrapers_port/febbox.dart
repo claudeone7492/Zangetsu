@@ -41,20 +41,27 @@ const _showboxDefaults = <String, Object>{
 const _febboxBase = 'https://www.febbox.com';
 const _shareBase = 'https://www.showbox.media';
 const _appAgent = 'okhttp/3.2.0';
-const _febboxHeaders = {'user-agent': sdkUA, 'x-requested-with': 'XMLHttpRequest'};
+const _febboxHeaders = {
+  'user-agent': sdkUA,
+  'x-requested-with': 'XMLHttpRequest',
+};
 
 String _md5(String s) => md5.convert(utf8.encode(s)).toString();
 
 /// febbox.js encryptTripleDES: 3DES in CBC with PKCS7 padding, as base64.
 String showboxEncrypt(String text) {
-  final cipher = PaddedBlockCipherImpl(PKCS7Padding(), CBCBlockCipher(DESedeEngine()))
-    ..init(
-      true,
-      PaddedBlockCipherParameters<CipherParameters, CipherParameters>(
-        ParametersWithIV(KeyParameter(Uint8List.fromList(utf8.encode(_showboxKey))), Uint8List.fromList(utf8.encode(_showboxIv))),
-        null,
-      ),
-    );
+  final cipher =
+      PaddedBlockCipherImpl(PKCS7Padding(), CBCBlockCipher(DESedeEngine()))
+        ..init(
+          true,
+          PaddedBlockCipherParameters<CipherParameters, CipherParameters>(
+            ParametersWithIV(
+              KeyParameter(Uint8List.fromList(utf8.encode(_showboxKey))),
+              Uint8List.fromList(utf8.encode(_showboxIv)),
+            ),
+            null,
+          ),
+        );
   return base64.encode(cipher.process(Uint8List.fromList(utf8.encode(text))));
 }
 
@@ -62,14 +69,20 @@ String showboxEncrypt(String text) {
 /// token it ends with.
 String showboxForm(Map<String, Object?> payload) {
   final enc = showboxEncrypt(json.encode(payload));
-  final body = json.encode({'app_key': _md5(_showboxAppKey), 'verify': _md5('${_md5(_showboxAppKey)}$_showboxKey$enc'), 'encrypt_data': enc});
-  return Uri(queryParameters: {
-    'data': base64.encode(utf8.encode(body)),
-    'appid': '${_showboxDefaults['APPID']}',
-    'platform': '${_showboxDefaults['PLATFORM']}',
-    'version': '${_showboxDefaults['VERSION']}',
-    'medium': '${_showboxDefaults['MEDIUM']}',
-  }).query;
+  final body = json.encode({
+    'app_key': _md5(_showboxAppKey),
+    'verify': _md5('${_md5(_showboxAppKey)}$_showboxKey$enc'),
+    'encrypt_data': enc,
+  });
+  return Uri(
+    queryParameters: {
+      'data': base64.encode(utf8.encode(body)),
+      'appid': '${_showboxDefaults['APPID']}',
+      'platform': '${_showboxDefaults['PLATFORM']}',
+      'version': '${_showboxDefaults['VERSION']}',
+      'medium': '${_showboxDefaults['MEDIUM']}',
+    },
+  ).query;
 }
 
 final _rng = Random.secure();
@@ -77,15 +90,23 @@ final _rng = Random.secure();
 Future<dynamic> _showbox(String module, Map<String, Object?> params) async {
   final form = showboxForm({
     ..._showboxDefaults,
-    'expired_date': DateTime.now().millisecondsSinceEpoch ~/ 1000 + 60 * 60 * 12,
+    'expired_date':
+        DateTime.now().millisecondsSinceEpoch ~/ 1000 + 60 * 60 * 12,
     'module': module,
     ...params,
   });
-  final token = [for (var i = 0; i < 16; i++) _rng.nextInt(256).toRadixString(16).padLeft(2, '0')].join();
+  final token = [
+    for (var i = 0; i < 16; i++)
+      _rng.nextInt(256).toRadixString(16).padLeft(2, '0'),
+  ].join();
   return fetchJson(
     _showboxBase,
     method: 'POST',
-    headers: {'Platform': '${_showboxDefaults['PLATFORM']}', 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': _appAgent},
+    headers: {
+      'Platform': '${_showboxDefaults['PLATFORM']}',
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'User-Agent': _appAgent,
+    },
     body: utf8.encode('$form&token$token'),
     timeout: const Duration(seconds: 8),
   );
@@ -93,12 +114,17 @@ Future<dynamic> _showbox(String module, Map<String, Object?> params) async {
 
 /// febbox.js titleSimilarity.
 double febboxTitleMatch(String? a, String? b) {
-  String norm(String? s) => (s ?? '').toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+  String norm(String? s) => (s ?? '')
+      .toLowerCase()
+      .replaceAll(RegExp(r'[^a-z0-9]'), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
   final na = norm(a), nb = norm(b);
   if (na == nb) return 1;
   if (na.contains(nb) || nb.contains(na)) return .85;
   final wordsA = na.split(' ').toSet(), wordsB = nb.split(' ');
-  return wordsB.where(wordsA.contains).length / max(wordsA.length, wordsB.length);
+  return wordsB.where(wordsA.contains).length /
+      max(wordsA.length, wordsB.length);
 }
 
 /// febbox.js parseQuality: FebBox's word for a size ('4K', '1080P', 'ORG') as VyseTV names it.
@@ -115,13 +141,21 @@ String febboxQuality(String? label) {
 
 /// febbox.js parseFebboxQualityHtml: each size FebBox has of a file, as its page lists them.
 List<({String url, String quality})> febboxQualities(String html) => [
-  for (final m in RegExp(r'<div[^>]*class="file_quality"[^>]*data-url="([^"]+)"[^>]*data-quality="([^"]+)"', caseSensitive: false).allMatches(html))
+  for (final m in RegExp(
+    r'<div[^>]*class="file_quality"[^>]*data-url="([^"]+)"[^>]*data-quality="([^"]+)"',
+    caseSensitive: false,
+  ).allMatches(html))
     (url: m[1]!.replaceAll('&amp;', '&'), quality: m[2]!),
 ];
 
 /// Who a token belongs to, and how much of the account's traffic is left.
 class FebBoxUser {
-  const FebBoxUser({required this.name, this.vip = false, this.limitMb = 0, this.usedMb = 0});
+  const FebBoxUser({
+    required this.name,
+    this.vip = false,
+    this.limitMb = 0,
+    this.usedMb = 0,
+  });
   final String name;
   final bool vip;
   final num limitMb;
@@ -129,10 +163,16 @@ class FebBoxUser {
 
   num get leftMb => max(0, limitMb - usedMb);
 
-  static String _size(num mb) => mb >= 1024 ? '${(mb / 1024).toStringAsFixed(mb >= 10240 ? 0 : 1)} GB' : '${mb.round()} MB';
+  static String _size(num mb) => mb >= 1024
+      ? '${(mb / 1024).toStringAsFixed(mb >= 10240 ? 0 : 1)} GB'
+      : '${mb.round()} MB';
 
   /// 'ayman · VIP · 82 GB of 100 GB left'.
-  String get describe => [name, if (vip) 'VIP', if (limitMb > 0) '${_size(leftMb)} of ${_size(limitMb)} left'].join(' · ');
+  String get describe => [
+    name,
+    if (vip) 'VIP',
+    if (limitMb > 0) '${_size(leftMb)} of ${_size(limitMb)} left',
+  ].join(' · ');
 }
 
 /// A token as people paste it: the cookie's value, without "ui=", quotes or the ";" after it.
@@ -151,10 +191,15 @@ Future<FebBoxUser?> febboxUser(String token) async {
   if (t.isEmpty) return null;
   final r = await fetchRaw(
     '$_febboxBase/console/user_cards',
-    headers: {..._febboxHeaders, 'cookie': 'ui=$t', 'accept': 'application/json, text/javascript, */*; q=0.01'},
+    headers: {
+      ..._febboxHeaders,
+      'cookie': 'ui=$t',
+      'accept': 'application/json, text/javascript, */*; q=0.01',
+    },
     timeout: const Duration(seconds: 8),
   );
-  if (r.statusCode >= 500) throw HttpException('FebBox answered ${r.statusCode}');
+  if (r.statusCode >= 500)
+    throw HttpException('FebBox answered ${r.statusCode}');
   if (r.statusCode < 200 || r.statusCode >= 300) return null;
   final dynamic data;
   try {
@@ -166,14 +211,19 @@ Future<FebBoxUser?> febboxUser(String token) async {
   final user = dig(data, ['data', 'user']), flow = dig(data, ['data', 'flow']);
   num n(dynamic v) => v is num ? v : (num.tryParse('${v ?? ''}') ?? 0);
   return FebBoxUser(
-    name: '${firstTruthy([dig(user, ['username']), dig(user, ['email'])]) ?? 'Your account'}',
+    name:
+        '${firstTruthy([
+              dig(user, ['username']),
+              dig(user, ['email']),
+            ]) ?? 'Your account'}',
     vip: truthy(dig(user, ['is_vip'])),
     limitMb: n(dig(flow, ['traffic_limit_mb'])),
     usedMb: n(dig(flow, ['traffic_usage_mb'])),
   );
 }
 
-bool _isDir(dynamic f) => f is Map && (f['is_dir'] == 1 || f['is_dir'] == '1' || f['is_dir'] == true);
+bool _isDir(dynamic f) =>
+    f is Map && (f['is_dir'] == 1 || f['is_dir'] == '1' || f['is_dir'] == true);
 String _name(dynamic f) => '${dig(f, ['file_name']) ?? ''}'.toLowerCase();
 
 /// The folder of season [s] among [files]: named for it exactly, then with it in its name (as a
@@ -182,7 +232,11 @@ dynamic febboxSeason(List<dynamic> files, int s) {
   final dirs = files.where(_isDir).toList();
   final pad = '$s'.padLeft(2, '0');
   final named = RegExp('season\\s*0*$s(?!\\d)');
-  return dirs.where((f) => _name(f) == 'season $s' || _name(f) == 's$pad').firstOrNull ?? dirs.where((f) => named.hasMatch(_name(f))).firstOrNull ?? dirs.firstOrNull;
+  return dirs
+          .where((f) => _name(f) == 'season $s' || _name(f) == 's$pad')
+          .firstOrNull ??
+      dirs.where((f) => named.hasMatch(_name(f))).firstOrNull ??
+      dirs.firstOrNull;
 }
 
 /// Episode [e] of season [s] among a season folder's [files]: by its name (s01e05, 1x05,
@@ -191,7 +245,9 @@ dynamic febboxSeason(List<dynamic> files, int s) {
 dynamic febboxEpisode(List<dynamic> files, int s, int e) {
   final list = files.where((f) => !_isDir(f)).toList();
   final ep = '$e'.padLeft(2, '0'), sp = '$s'.padLeft(2, '0');
-  final named = RegExp('s${sp}e$ep(?!\\d)|s${s}e$ep(?!\\d)|(?<!\\d)${s}x$ep(?!\\d)|episode\\s*0*$e(?!\\d)|ep$ep(?!\\d)|e$ep(?!\\d)');
+  final named = RegExp(
+    's${sp}e$ep(?!\\d)|s${s}e$ep(?!\\d)|(?<!\\d)${s}x$ep(?!\\d)|episode\\s*0*$e(?!\\d)|ep$ep(?!\\d)|e$ep(?!\\d)',
+  );
   final hit = list.where((f) => named.hasMatch(_name(f))).firstOrNull;
   if (hit != null) return hit;
   list.sort((a, b) => _name(a).compareTo(_name(b)));
@@ -210,7 +266,12 @@ Future<List<FoundStream>> febbox(FilmQuery q) async {
     final title = meta.title.isNotEmpty ? meta.title : meta.originalTitle;
     if (title.isEmpty) return const [];
 
-    final search = await _showbox('Search5', {'keyword': title, 'type': q.isTv ? 'tv' : 'movie', 'page': 1, 'pagelimit': 10});
+    final search = await _showbox('Search5', {
+      'keyword': title,
+      'type': q.isTv ? 'tv' : 'movie',
+      'page': 1,
+      'pagelimit': 10,
+    });
     final results = dig(search, ['data']);
     if (results is! List || results.isEmpty) return const [];
     final wanted = q.isTv ? 2 : 1;
@@ -219,7 +280,10 @@ Future<List<FoundStream>> febbox(FilmQuery q) async {
     for (final r in results) {
       var score = febboxTitleMatch(title, str(dig(r, ['title'])));
       score += dig(r, ['box_type']) == wanted ? .2 : -.15;
-      if (meta.year != null && truthy(dig(r, ['year'])) && '${dig(r, ['year'])}' == '${meta.year}') score += .15;
+      if (meta.year != null &&
+          truthy(dig(r, ['year'])) &&
+          '${dig(r, ['year'])}' == '${meta.year}')
+        score += .15;
       if (score > bestScore) {
         bestScore = score;
         best = r;
@@ -228,16 +292,26 @@ Future<List<FoundStream>> febbox(FilmQuery q) async {
     if (best == null || bestScore < .5) return const [];
 
     final share = await fetchJson(
-      '$_shareBase/index/share_link?id=${dig(best, ['id'])}&type=${firstTruthy([dig(best, ['box_type'])]) ?? wanted}',
+      '$_shareBase/index/share_link?id=${dig(best, ['id'])}&type=${firstTruthy([
+            dig(best, ['box_type']),
+          ]) ?? wanted}',
       headers: {'User-Agent': _appAgent},
       timeout: const Duration(seconds: 6),
     );
     final shareKey = '${dig(share, ['data', 'link']) ?? ''}'.split('/').last;
     if (shareKey.isEmpty) return const [];
 
-    final headers = {..._febboxHeaders, 'cookie': 'ui=$token', 'referer': '$_febboxBase/share/$shareKey'};
+    final headers = {
+      ..._febboxHeaders,
+      'cookie': 'ui=$token',
+      'referer': '$_febboxBase/share/$shareKey',
+    };
     Future<List<dynamic>> filesIn(Object parent) async {
-      final r = await fetchJson('$_febboxBase/file/file_share_list?share_key=$shareKey&pwd=&parent_id=$parent&is_html=0', headers: headers, timeout: const Duration(seconds: 8));
+      final r = await fetchJson(
+        '$_febboxBase/file/file_share_list?share_key=$shareKey&pwd=&parent_id=$parent&is_html=0',
+        headers: headers,
+        timeout: const Duration(seconds: 8),
+      );
       return (dig(r, ['data', 'file_list']) as List?) ?? const [];
     }
 
@@ -247,7 +321,11 @@ Future<List<FoundStream>> febbox(FilmQuery q) async {
     if (q.isTv) {
       final folder = febboxSeason(top, q.season ?? 1);
       if (folder == null) return const [];
-      final episode = febboxEpisode(await filesIn('${dig(folder, ['fid'])}'), q.season ?? 1, q.episode ?? 1);
+      final episode = febboxEpisode(
+        await filesIn('${dig(folder, ['fid'])}'),
+        q.season ?? 1,
+        q.episode ?? 1,
+      );
       if (episode == null) return const [];
       targets = [episode];
     } else {
@@ -257,26 +335,45 @@ Future<List<FoundStream>> febbox(FilmQuery q) async {
     final hls = <FoundStream>[], files = <FoundStream>[];
     for (final file in targets) {
       try {
-        final r = await fetchJson('$_febboxBase/console/video_quality_list?fid=${dig(file, ['fid'])}', headers: headers, timeout: const Duration(seconds: 8));
+        final r = await fetchJson(
+          '$_febboxBase/console/video_quality_list?fid=${dig(file, ['fid'])}',
+          headers: headers,
+          timeout: const Duration(seconds: 8),
+        );
         final sizes = <({String label, String url})>[];
         for (final s in febboxQualities('${dig(r, ['html']) ?? ''}')) {
           if (!s.url.startsWith('http')) continue;
           final label = febboxQuality(s.quality);
           if (s.url.contains('.m3u8')) {
-            hls.add(FoundStream(url: s.url, server: 'FebBox', quality: label, type: 'hls'));
+            hls.add(
+              FoundStream(
+                url: s.url,
+                server: 'FebBox',
+                quality: label,
+                type: 'hls',
+              ),
+            );
           } else if (!sizes.any((x) => x.label == label)) {
             sizes.add((label: label, url: s.url));
           }
         }
         if (sizes.isEmpty) continue;
-        final start = ([...sizes]..sort((a, b) => _startOrder.indexOf(a.label).compareTo(_startOrder.indexOf(b.label)))).first;
-        files.add(FoundStream(
-          url: start.url,
-          server: 'FebBox',
-          quality: start.label,
-          type: start.url.toLowerCase().contains('.mkv') ? 'mkv' : 'mp4',
-          qualities: sizes.length > 1 ? sizes : const [],
-        ));
+        final start =
+            ([...sizes]..sort(
+                  (a, b) => _startOrder
+                      .indexOf(a.label)
+                      .compareTo(_startOrder.indexOf(b.label)),
+                ))
+                .first;
+        files.add(
+          FoundStream(
+            url: start.url,
+            server: 'FebBox',
+            quality: start.label,
+            type: start.url.toLowerCase().contains('.mkv') ? 'mkv' : 'mp4',
+            qualities: sizes.length > 1 ? sizes : const [],
+          ),
+        );
       } catch (_) {}
     }
     return [...hls, ...files];

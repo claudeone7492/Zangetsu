@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 
@@ -21,6 +23,8 @@ class TrailerStream {
     this.muxed,
     this.height,
     this.client,
+    this.userAgent,
+    this.hls = false,
   });
 
   final String video;
@@ -28,6 +32,20 @@ class TrailerStream {
   final String? muxed;
   final int? height;
   final String? client;
+
+  /// [video] is an HLS variant playlist rather than a file. The picture and the
+  /// sound are inside it, so the player opens it alone.
+  final bool hls;
+
+  /// The identity the URLs were issued to. googlevideo answers 403 to a
+  /// request that does not present it, so a player has to send it along.
+  final String? userAgent;
+
+  /// What the player should send for these URLs to be accepted.
+  Map<String, String> get httpHeaders => {
+    if (userAgent != null && userAgent!.isNotEmpty) 'User-Agent': userAgent!,
+    'Referer': 'https://www.youtube.com/',
+  };
 
   bool get hasSeparateAudio => audio != null && audio!.isNotEmpty;
 }
@@ -318,19 +336,93 @@ class TrailerService {
   /// [hd] caps the video track at 1080p; without it the lightest sensible track
   /// is chosen, which is what the cover-fitted hero wants. Returns null when
   /// every client refused.
+  ///
+  /// Two extraction paths are started together, because they fail in different
+  /// places. The innertube ladder gives the best picture, but its URLs are only
+  /// handed on once they have proved they serve bytes (see
+  /// `InnertubePlayer.serves`); `youtube_explode_dart` asks the old watch-page
+  /// client for a progressive file, which the ladder's clients never offer.
+  /// Racing them means one wait instead of two when the ladder is walled.
   Future<TrailerStream?> stream(String youtubeId, {bool hd = false}) async {
     if (youtubeId.isEmpty) return null;
+    final progressive = _progressiveStream(youtubeId);
+    unawaited(progressive);
+
     final media = await _player.resolve(youtubeId);
-    if (media == null) return null;
-    final video = media.bestVideo(hd: hd);
-    if (video == null) return null;
-    return TrailerStream(
-      video: video.url,
-      audio: media.bestAudio()?.url,
-      muxed: media.bestMuxed?.url,
-      height: video.height,
-      client: media.client,
-    );
+    if (media != null) {
+      final userAgent = InnertubePlayer.userAgentFor(media.client);
+      final maxHeight = hd ? 1080 : 480;
+      final hls = media.hlsUrl;
+      if (hls != null) {
+        final variant = await _player.narrowHls(
+          hls,
+          maxHeight: maxHeight,
+          userAgent: userAgent,
+        );
+        if (variant != null) {
+          return TrailerStream(
+            video: variant,
+            height: maxHeight,
+            client: '${media.client}-hls',
+            userAgent: userAgent,
+            hls: true,
+          );
+        }
+      }
+      final video = media.bestVideo(hd: hd);
+      if (video != null) {
+        return TrailerStream(
+          video: video.url,
+          audio: media.bestAudio()?.url,
+          muxed: media.bestMuxed?.url,
+          height: video.height,
+          client: media.client,
+          userAgent: userAgent,
+        );
+      }
+    }
+    return progressive;
+  }
+
+  /// The `youtube_explode_dart` path: a muxed 360p file when YouTube still
+  /// serves one to the watch-page client, else its adaptive pair. Both are
+  /// probed, so a walled 403 comes back as null rather than as a URL that
+  /// strands the player.
+  Future<TrailerStream?> _progressiveStream(String youtubeId) async {
+    final yt = YoutubeExplode();
+    try {
+      final manifest = await yt.videos.streamsClient.getManifest(
+        youtubeId,
+        requireWatchPage: false,
+      );
+      final muxed = manifest.muxed.isEmpty
+          ? null
+          : manifest.muxed.withHighestBitrate();
+      if (muxed != null && await _player.serves(muxed.url.toString())) {
+        return TrailerStream(
+          video: muxed.url.toString(),
+          muxed: muxed.url.toString(),
+          height: muxed.videoResolution.height,
+          client: 'progressive',
+        );
+      }
+      if (manifest.videoOnly.isEmpty) return null;
+      final video = manifest.videoOnly.withHighestBitrate();
+      if (!await _player.serves(video.url.toString())) return null;
+      final audio = manifest.audioOnly.isEmpty
+          ? null
+          : manifest.audioOnly.withHighestBitrate();
+      return TrailerStream(
+        video: video.url.toString(),
+        audio: audio?.url.toString(),
+        height: video.videoResolution.height,
+        client: 'progressive-adaptive',
+      );
+    } catch (_) {
+      return null;
+    } finally {
+      yt.close();
+    }
   }
 
   /// True when YouTube says the video itself is gone — the id is stale, and a
@@ -340,24 +432,21 @@ class TrailerService {
   /// A progressive (video+audio) file for saving offline, or null.
   ///
   /// Separate from [stream] because saving needs one file and the ladder's
-  /// clients rarely serve one. This asks `youtube_explode_dart` as a second
-  /// opinion; when that fails too the caller shares the link instead of a file.
+  /// clients rarely serve one. Returns only URLs that proved they serve bytes,
+  /// so a save never starts on a file YouTube will refuse halfway.
   Future<String?> muxedUrl(String youtubeId) async {
     if (youtubeId.isEmpty) return null;
-    final yt = YoutubeExplode();
-    try {
-      final manifest = await yt.videos.streamsClient.getManifest(
-        youtubeId,
-        requireWatchPage: false,
-      );
-      final muxed = manifest.muxed;
-      if (muxed.isEmpty) return null;
-      return muxed.withHighestBitrate().url.toString();
-    } catch (_) {
-      return null;
-    } finally {
-      yt.close();
+    final media = await _player.resolve(youtubeId);
+    final muxed = media?.bestMuxed;
+    if (media != null &&
+        muxed != null &&
+        await _player.serves(
+          muxed.url,
+          userAgent: InnertubePlayer.userAgentFor(media.client),
+        )) {
+      return muxed.url;
     }
+    return (await _progressiveStream(youtubeId))?.muxed;
   }
 
   // ── Anime: AniList GraphQL ────────────────────────────────────────────────

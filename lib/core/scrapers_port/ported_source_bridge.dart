@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart' show debugPrint;
 
 import '../models/video_source.dart';
+import 'anime/anime_adapter.dart';
+import 'anime/anime_meta.dart';
 import 'common.dart';
 import 'port_adapter.dart';
 import 'ported_source_settings.dart';
@@ -46,13 +48,49 @@ class PortedSources {
     final ids = settings.enabledIds;
     if (ids.isEmpty) return const [];
     try {
-      return await runPortedSources(
-        query: query,
-        only: ids,
+      return await runPortedSources(query: query, only: ids, timeout: timeout);
+    } catch (e) {
+      debugPrint('[ported] resolve failed: $e');
+      return const [];
+    }
+  }
+}
+
+/// Bridges VyseTV's anime servers into the app. They are keyed by AniList
+/// identity rather than TMDB, so the MAL id the player already has is looked up
+/// on AniList first (falling back to the title), and everything after that
+/// behaves like a film source: parallel, timed out, additive.
+class PortedAnime {
+  PortedAnime._();
+
+  /// Streams every enabled anime server has for [episode]. Empty when the set
+  /// is off, nothing is enabled, or the title isn't on AniList.
+  static Future<List<VideoSource>> resolve({
+    int? malId,
+    String? title,
+    required int episode,
+    Duration timeout = const Duration(seconds: 25),
+  }) async {
+    final settings = PortedSourceSettings.instance;
+    await settings.load();
+    if (!settings.isOn) return const [];
+    final names = settings.animeEnabledIds;
+    if (names.isEmpty) return const [];
+    try {
+      final anime =
+          (malId != null && malId > 0 ? await AniList.byMalId(malId) : null) ??
+          (title != null && title.trim().isNotEmpty
+              ? await AniList.searchOne(title)
+              : null);
+      if (anime == null) return const [];
+      return await runAnimeServers(
+        anime: anime,
+        episode: episode,
+        only: names,
         timeout: timeout,
       );
     } catch (e) {
-      debugPrint('[ported] resolve failed: $e');
+      debugPrint('[ported] anime resolve failed: $e');
       return const [];
     }
   }
