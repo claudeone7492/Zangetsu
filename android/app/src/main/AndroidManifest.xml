@@ -142,6 +142,38 @@
                      the edgesenterprise.com/join page (see OpenLinkService). -->
                 <data android:scheme="zangetsu" android:host="referral"/>
             </intent-filter>
+            <!-- App Links: a shared title's own URL.
+                 Without this, tapping a share link opens a browser tab that can
+                 only fire `zangetsu://open?…` from script — and Chrome (Android
+                 11+) drops a custom-scheme launch that was not caused by a
+                 user's tap, so the page's 2s timer ran out and served the APK
+                 to someone who already had the app installed.
+                 With it, Android hands `https://edgesenterprise.com/open/?…`
+                 (and the same page under its old domain) straight to the app.
+                 Verification needs https://edgesenterprise.com/.well-known/
+                 assetlinks.json to name this package + signing cert; until it
+                 is reachable the link still opens in the browser, which is
+                 where the page's tap-to-open button takes over.
+                 New share links use edgesenterprise.com only: a domain that
+                 fails verification must not take a verified one down with it,
+                 and Android verifies per host. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="edgesenterprise.com"
+                      android:pathPrefix="/open"/>
+            </intent-filter>
+            <!-- Older share links (zangetsu.online/open/). Not autoVerify: that
+                 host is not ours to verify, and the filter simply gives those
+                 links a chooser entry instead of nothing. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="zangetsu.online"
+                      android:pathPrefix="/open"/>
+            </intent-filter>
             <!-- Keep the hostless Discord callback separate from tracker hosts. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>

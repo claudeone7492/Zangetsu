@@ -4,7 +4,8 @@ import '../models/provider_info.dart';
 import 'referral_link.dart';
 
 /// Encodes a [MediaItem] into a short shareable web link and decodes an incoming
-/// `zangetsu://open?…` deep link back into a [MediaItem].
+/// link — `zangetsu://open?…` or the page's own `https://…/open/?…` — back into
+/// a [MediaItem].
 ///
 /// The shared link is an HTTPS URL to the site's `/open/` page:
 ///   `https://…/Zangetsu-Site/open/?s=<source>&u=<url>&t=<title>&y=<a|m>&c=<cover>`
@@ -82,20 +83,37 @@ class ShareLink {
   /// because the item is what the screen needs and the code is a side effect
   /// the caller may not be able to act on.
   static String? referralOf(Uri uri) {
-    if (uri.scheme != Environment.openLinkScheme ||
-        uri.host != Environment.openLinkHost) {
-      return null;
-    }
+    if (!isOpenUri(uri)) return null;
     return ReferralLink.normalize(uri.queryParameters['r']);
   }
+
+  /// Whether [uri] carries a shared title.
+  ///
+  /// Two shapes, same payload: the site page (`https://…/open/?s=…`, what App
+  /// Links delivers when Android has verified the domain — no browser at all)
+  /// and the custom scheme the page fires when it has not
+  /// (`zangetsu://open?s=…`).
+  static bool isOpenUri(Uri uri) {
+    if (uri.scheme == Environment.openLinkScheme &&
+        uri.host == Environment.openLinkHost) {
+      return true;
+    }
+    if (uri.scheme != 'http' && uri.scheme != 'https') return false;
+    for (final site in Environment.openLinkSites) {
+      final page = Uri.parse(site);
+      if (uri.host == page.host && _trimPath(uri.path) == _trimPath(page.path)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  static String _trimPath(String path) => path.replaceAll(RegExp(r'/+$'), '');
 
   /// Parse a `zangetsu://open?s=…&u=…` deep link into a [MediaItem], or null
   /// when [uri] is not an open-link or is missing the source/url.
   static MediaItem? parse(Uri uri) {
-    if (uri.scheme != Environment.openLinkScheme ||
-        uri.host != Environment.openLinkHost) {
-      return null;
-    }
+    if (!isOpenUri(uri)) return null;
     final q = uri.queryParameters;
     final s = q['s'], u = q['u'];
     if (s == null || s.isEmpty || u == null || u.isEmpty) return null;

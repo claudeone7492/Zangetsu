@@ -57,6 +57,16 @@ class Environment {
   /// a title shared into a chat has to open where [siteBaseUrl] is blocked.
   static const String siteOpenUrl = 'https://edgesenterprise.com/open/';
 
+  /// The same page under the old domain. Share links issued before the move
+  /// (and the Discord button built from them) still point here, so the payload
+  /// has to stay readable or those links land nowhere.
+  static const String legacySiteOpenUrl = '$siteBaseUrl/open/';
+
+  /// Every `https://…/open/` page that can carry a shared title. App Links
+  /// hands these straight to the app when the domain is verified; when it is
+  /// not, the page falls back to [openLinkScheme]://[openLinkHost].
+  static const List<String> openLinkSites = [siteOpenUrl, legacySiteOpenUrl];
+
   /// TV pairing page on the website. Used when someone opens a shared/https
   /// pair link in a browser; the page can hand off to the app via
   /// `zangetsu://pair`. App-facing TV QRs encode the deeplink directly.

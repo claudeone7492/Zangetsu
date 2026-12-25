@@ -98,11 +98,16 @@ void main() {
         ),
         isNull,
       );
+    });
+
+    test('the https page link carries the code too', () {
+      // App Links delivers the page URL itself, not the custom scheme, so the
+      // code has to be readable from that shape as well.
       expect(
         ShareLink.referralOf(
-          Uri.parse('https://edgesenterprise.com/open?r=ZANGABC123'),
+          Uri.parse('https://edgesenterprise.com/open/?r=ZANGABC123'),
         ),
-        isNull,
+        'ZANGABC123',
       );
     });
 
@@ -114,6 +119,59 @@ void main() {
       expect(parsed?.sourceId, 'cs:hiAnime');
       expect(parsed?.title, 'One Piece');
       expect(ShareLink.referralOf(deep), 'ZANGABC123');
+    });
+  });
+
+  group('ShareLink.parse on the https page link', () {
+    test('the share URL itself parses into the item', () {
+      final item = MediaItem(
+        id: 'https://hianime.to/watch/one-piece-100',
+        title: 'One Piece',
+        url: 'https://hianime.to/watch/one-piece-100',
+        type: ProviderType.movie,
+        sourceId: 'cs:hiAnime',
+        cover: 'https://cdn.example/cover.jpg',
+        savedFrom: 'hianime',
+      );
+      final shared = Uri.parse(ShareLink.forItem(item, referral: 'ZANG-ABC123'));
+      // Exactly what Android hands the app once the domain is verified — the
+      // browser (and its blocked custom-scheme launch) never runs.
+      expect(shared.scheme, 'https');
+      final parsed = ShareLink.parse(shared);
+      expect(parsed?.sourceId, 'cs:hiAnime');
+      expect(parsed?.title, 'One Piece');
+      expect(parsed?.url, item.url);
+      expect(parsed?.cover, item.cover);
+      expect(parsed?.savedFrom, 'hianime');
+      expect(parsed?.type, ProviderType.movie);
+      expect(ShareLink.referralOf(shared), 'ZANGABC123');
+    });
+
+    test('a page without its trailing slash is the same link', () {
+      final parsed = ShareLink.parse(
+        Uri.parse('https://edgesenterprise.com/open?s=cs:hiAnime&u=https://x/y'),
+      );
+      expect(parsed?.sourceId, 'cs:hiAnime');
+    });
+
+    test('the old domain still parses', () {
+      final parsed = ShareLink.parse(
+        Uri.parse(
+          'https://zangetsu.online/open/?s=cs:hiAnime&u=https://x/y&t=One+Piece',
+        ),
+      );
+      expect(parsed?.title, 'One Piece');
+    });
+
+    test('other pages on the same host are not share links', () {
+      for (final url in [
+        'https://edgesenterprise.com/join?c=ZANGABC123',
+        'https://edgesenterprise.com/',
+        'https://example.com/open/?s=cs:hiAnime&u=https://x/y',
+      ]) {
+        expect(ShareLink.parse(Uri.parse(url)), isNull, reason: url);
+        expect(ShareLink.referralOf(Uri.parse(url)), isNull, reason: url);
+      }
     });
   });
 }
