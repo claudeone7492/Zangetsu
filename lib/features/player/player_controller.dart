@@ -18,6 +18,8 @@ import '../../core/app_mode.dart';
 import '../../core/di/injector.dart';
 import '../../core/discord/discord_presence.dart';
 import '../../core/live/live_handles.dart';
+import '../../core/scrapers_port/common.dart' show FilmQuery;
+import '../../core/scrapers_port/ported_source_bridge.dart';
 import '../../core/discord/discord_rpc.dart';
 import '../../core/share/share_link.dart';
 import '../../core/logging/app_logger.dart';
@@ -3738,12 +3740,18 @@ class PlayerCubit extends Cubit<PlayerState> {
       } catch (_) {
         // A probe outage must never cost the user a playable link list.
       }
+      // Nothing the app's own source knows about played: ask the vendored
+      // VyseTV set before giving up, so a title only they carry still opens.
+      if (refined.isEmpty) refined = await _portedFallback(epUrl);
       sw.stop();
       debugPrint(
         '[player-timing] resolve ${sw.elapsedMilliseconds}ms '
         '(${out.length} links, ${refined.length} playable)',
       );
       _notePlayback(ok: refined.isNotEmpty);
+      // Extras from the ports arrive after playback has already started, so
+      // they only ever add rows to the picker.
+      if (refined.isNotEmpty) unawaited(_mergePortedSources(epUrl));
       return refined;
     } catch (_) {
       sw.stop();
@@ -3752,6 +3760,47 @@ class PlayerCubit extends Cubit<PlayerState> {
       );
       _notePlayback(ok: false);
       rethrow;
+    }
+  }
+
+  /// The episode's TMDB identity for the vendored sources, or null when there
+  /// is nothing to ask them with.
+  FilmQuery? _portedQuery() {
+    final ep = episodes.isEmpty ? null : currentEpisode;
+    return PortedSources.queryFor(
+      tmdbId: tmdbId,
+      isTv: tmdbIsTv,
+      season: ep?.season,
+      episodeNumber: ep?.number,
+    );
+  }
+
+  bool _portedAppliesTo(String epUrl) =>
+      tmdbId != null && !localOnly && !isLiveHandle(epUrl);
+
+  /// Last resort when the app's own source produced nothing playable.
+  Future<List<VideoSource>> _portedFallback(String epUrl) async {
+    if (!_portedAppliesTo(epUrl)) return const [];
+    final query = _portedQuery();
+    if (query == null) return const [];
+    try {
+      return await PortedSources.resolve(query);
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// Folds the ports' streams into the picker once they land. Additive only:
+  /// the playing stream is never re-picked, exactly like a polled source.
+  Future<void> _mergePortedSources(String epUrl) async {
+    if (!_portedAppliesTo(epUrl)) return;
+    final query = _portedQuery();
+    if (query == null) return;
+    try {
+      final ported = await PortedSources.resolve(query);
+      if (ported.isNotEmpty) mergeArrivedStreams(epUrl, ported);
+    } catch (_) {
+      // A port outage must never cost the user what is already playing.
     }
   }
 

@@ -1,0 +1,99 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive/hive.dart';
+import 'package:watch_app/core/scrapers_port/ported_source_bridge.dart';
+import 'package:watch_app/core/scrapers_port/ported_source_settings.dart';
+
+void main() {
+  late Directory dir;
+
+  setUpAll(() async {
+    dir = await Directory.systemTemp.createTemp('ported_prefs');
+    Hive.init(dir.path);
+  });
+
+  tearDownAll(() async {
+    await Hive.close();
+    await dir.delete(recursive: true);
+  });
+
+  setUp(() async {
+    final box = await Hive.openBox(PortedSourceSettings.boxName);
+    await box.clear();
+    PortedSourceSettings.instance.debugReset(loaded: false);
+  });
+
+  test('a film needs only its TMDB id', () {
+    final q = PortedSources.queryFor(tmdbId: 603, isTv: false);
+    expect(q, isNotNull);
+    expect(q!.tmdbId, 603);
+    expect(q.isTv, isFalse);
+  });
+
+  test('a show needs a season and an episode number', () {
+    expect(PortedSources.queryFor(tmdbId: 1399, isTv: true), isNull);
+    expect(
+      PortedSources.queryFor(tmdbId: 1399, isTv: true, season: 1),
+      isNull,
+    );
+    final q = PortedSources.queryFor(
+      tmdbId: 1399,
+      isTv: true,
+      season: 2,
+      episodeNumber: 5.0,
+    );
+    expect(q, isNotNull);
+    expect(q!.season, 2);
+    expect(q.episode, 5);
+  });
+
+  test('no TMDB id means nothing to ask', () {
+    expect(PortedSources.queryFor(tmdbId: null, isTv: false), isNull);
+    expect(PortedSources.queryFor(tmdbId: 0, isTv: false), isNull);
+  });
+
+  test('the set is off until asked for, and every source starts on', () async {
+    final settings = PortedSourceSettings.instance;
+    await settings.load();
+    expect(settings.isOn, isFalse);
+    expect(settings.enabledCount, settings.enabledIds.length);
+    expect(settings.enabledIds, isNotEmpty);
+    expect(settings.enabledIds.every(settings.isEnabled), isTrue);
+  });
+
+  test('switches persist across a reload', () async {
+    final settings = PortedSourceSettings.instance;
+    await settings.load();
+    await settings.setOn(true);
+    await settings.setEnabled('cinejoy', false);
+
+    settings.debugReset(loaded: false);
+    await settings.load();
+
+    expect(settings.isOn, isTrue);
+    expect(settings.isEnabled('cinejoy'), isFalse);
+    expect(settings.enabledIds, isNot(contains('cinejoy')));
+  });
+
+  test('enable all switches the set on and clears the off list', () async {
+    final settings = PortedSourceSettings.instance;
+    await settings.load();
+    await settings.setEnabled('vidup', false);
+    await settings.setAll(true);
+
+    expect(settings.isOn, isTrue);
+    expect(settings.enabledIds.length, settings.enabledIds.toSet().length);
+    expect(settings.enabledIds, contains('vidup'));
+  });
+
+  test('a disabled set resolves to nothing without touching the network', () async {
+    final settings = PortedSourceSettings.instance;
+    await settings.load();
+    await settings.setOn(false);
+    final out = await PortedSources.resolve(
+      PortedSources.queryFor(tmdbId: 603, isTv: false)!,
+    );
+    expect(out, isEmpty);
+  });
+}

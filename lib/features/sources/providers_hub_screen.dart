@@ -15,6 +15,8 @@ import '../../core/models/provider_info.dart';
 import '../../core/provider/cloudstream_provider.dart';
 import '../../core/provider/provider_manager.dart';
 import '../../core/provider/provider_registry.dart';
+import '../../core/scrapers_port/port_film_source.dart';
+import '../../core/scrapers_port/ported_source_settings.dart';
 import '../../core/stremio/stremio_manager.dart';
 import '../../core/stremio/stremio_ref.dart';
 import '../../core/provider/provider_repo_registry.dart';
@@ -33,6 +35,7 @@ import 'lnreader_sources_screen.dart';
 import 'js_pack_sources_screen.dart';
 import 'mangayomi_sources_screen.dart';
 import 'mihon_sources_screen.dart';
+import 'ported_sources_screen.dart';
 import 'zangetsu_sources_screen.dart';
 import '../../l10n/l10n.dart';
 
@@ -245,6 +248,18 @@ class _HubPhoneView extends StatelessWidget {
             active: activeIsZangetsu && !activeIsReading,
             updateCount: zUpdates,
             onTap: () => open(const ZangetsuSourcesScreen()),
+          ),
+          const SizedBox(height: 12),
+          _EcoRow(
+            icon: Icons.swap_horiz_rounded,
+            title: 'VyseTV sources',
+            desc: 'Ported film and show sources',
+            info:
+                '${PortedSourceSettings.instance.enabledCount} of '
+                '${portedFilmSources.length} on',
+            active: false,
+            updateCount: 0,
+            onTap: () => open(const PortedSourcesScreen()),
           ),
           if (sl.isRegistered<StremioManager>()) ...[
             const SizedBox(height: 12),
@@ -761,6 +776,15 @@ class _HubTvViewState extends State<_HubTvView> {
                       subtitle: '$zangetsuCount installed',
                       tint: AppColors.accent,
                       onTap: () => _open(const ZangetsuSourcesScreen()),
+                    ),
+                    row(
+                      icon: Icons.swap_horiz_rounded,
+                      title: 'VyseTV sources',
+                      subtitle:
+                          '${PortedSourceSettings.instance.enabledCount} of '
+                          '${portedFilmSources.length} on',
+                      tint: const Color(0xFF34D399),
+                      onTap: () => _open(const PortedSourcesScreen()),
                     ),
                     if (sl.isRegistered<StremioManager>())
                       row(
