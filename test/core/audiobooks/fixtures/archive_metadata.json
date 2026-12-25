@@ -1,0 +1,29 @@
+{
+  "metadata": {
+    "identifier": "aventurasdesherlockholmes_2110_librivox"
+  },
+  "files": [
+    {
+      "name": "aventurasdesherlockholmes_01_doyle.mp3",
+      "title": "01 - Un esc\u00e1ndalo en Bohemia",
+      "length": "4224.48",
+      "format": "VBR MP3"
+    },
+    {
+      "name": "aventurasdesherlockholmes_01_doyle_128kb.mp3",
+      "title": "01 - Un esc\u00e1ndalo en Bohemia",
+      "length": "4224.47",
+      "format": "128Kbps MP3"
+    },
+    {
+      "name": "aventurasdesherlockholmes_01_doyle_64kb.mp3",
+      "title": "01 - Un esc\u00e1ndalo en Bohemia",
+      "length": "4224.5",
+      "format": "64Kbps MP3"
+    },
+    {
+      "name": "cover.jpg",
+      "format": "JPEG"
+    }
+  ]
+}
