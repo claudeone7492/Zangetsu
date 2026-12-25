@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
 
 import '../hive/safe_box.dart';
-import 'anime/anime_sources.dart' show animeServers;
+import 'anime/anime_registry.dart' show workingAnimeServers;
 import 'port_film_source.dart';
 
 /// Which vendored VyseTV sources are asked, and whether the whole set is on.
@@ -37,7 +37,7 @@ class PortedSourceSettings extends ChangeNotifier {
 
   /// Anime servers to ask, in [animeServers] order (MegaPlay first).
   List<String> get animeEnabledIds => [
-    for (final s in animeServers)
+    for (final s in workingAnimeServers)
       if (!_animeOff.contains(s.name)) s.name,
   ];
 
@@ -95,7 +95,9 @@ class PortedSourceSettings extends ChangeNotifier {
   /// when they are being enabled.
   Future<void> setAll(bool value) async {
     _off = value ? <String>{} : {for (final s in portedFilmSources) s.id};
-    _animeOff = value ? <String>{} : {for (final s in animeServers) s.name};
+    _animeOff = value
+        ? <String>{}
+        : {for (final s in workingAnimeServers) s.name};
     notifyListeners();
     await _saveOff();
     if (value && !_on) await setOn(true);

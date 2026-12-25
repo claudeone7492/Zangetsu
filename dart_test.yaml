@@ -9,3 +9,10 @@
 tags:
   ffi:
     skip: "Requires the native QuickJS FFI plugin; run on-device."
+
+  # Reaches out to every provider for real, to decide what stays in the
+  # verified registries. Run deliberately:
+  #
+  #   flutter test --tags live test/live/ported_sources_audit_test.dart
+  live:
+    skip: "Hits every provider over the network; run with --tags live."

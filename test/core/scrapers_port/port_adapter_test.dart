@@ -17,9 +17,20 @@ const _caption = SubtitleTrack(
 
 void main() {
   test('every ported VyseTV source is registered', () {
-    expect(portedFilmSources.length, 68);
-    expect(portedFilmSources.map((s) => s.id).toSet().length, 68);
-    expect(portedFilmSources.where((s) => s.scraper == null), isEmpty);
+    expect(allPortedFilmSources.length, 68);
+    expect(allPortedFilmSources.map((s) => s.id).toSet().length, 68);
+    expect(allPortedFilmSources.where((s) => s.scraper == null), isEmpty);
+  });
+
+  test('only verified sources are ever asked', () {
+    expect(portedFilmSources, isNotEmpty);
+    for (final s in portedFilmSources) {
+      expect(verifiedSources.containsKey(s.id), isTrue, reason: s.id);
+    }
+    expect(
+      portedFilmSources.length,
+      lessThanOrEqualTo(allPortedFilmSources.length),
+    );
   });
 
   test('a size ladder becomes one picker row per rung, best first', () {

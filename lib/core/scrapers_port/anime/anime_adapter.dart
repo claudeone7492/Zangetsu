@@ -3,7 +3,7 @@ import '../common.dart' show FoundStream;
 import '../port_adapter.dart' show videoSourcesFrom;
 import 'anime_meta.dart' show Anime;
 import 'anime_models.dart' show StreamSource;
-import 'anime_sources.dart' show animeServersFor;
+import 'anime_registry.dart' show workingAnimeServers;
 
 /// Every anime server that carries [anime], asked for [episode].
 ///
@@ -18,8 +18,9 @@ Future<List<VideoSource>> runAnimeServers({
 }) async {
   final wanted = only?.toSet();
   final servers = [
-    for (final s in animeServersFor(anime))
-      if (wanted == null || wanted.contains(s.name)) s,
+    for (final s in workingAnimeServers)
+      if (s.adult == anime.isAdult)
+        if (wanted == null || wanted.contains(s.name)) s,
   ];
 
   final results = await Future.wait([

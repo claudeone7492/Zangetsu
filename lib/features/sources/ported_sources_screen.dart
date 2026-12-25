@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/scrapers_port/anime/anime_registry.dart';
 import '../../core/scrapers_port/anime/anime_sources.dart';
 import '../../core/scrapers_port/port_film_source.dart';
 import '../../core/scrapers_port/ported_source_settings.dart';
@@ -41,7 +42,7 @@ class _PortedSourcesScreenState extends State<PortedSourcesScreen> {
   Widget build(BuildContext context) {
     final q = _query.trim().toLowerCase();
     final anime = [
-      for (final s in animeServers)
+      for (final s in workingAnimeServers)
         if (q.isEmpty ||
             s.name.toLowerCase().contains(q) ||
             s.note.toLowerCase().contains(q))
@@ -106,7 +107,7 @@ class _PortedSourcesScreenState extends State<PortedSourcesScreen> {
               padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
               child: Text(
                 'Anime servers · ${_settings.animeEnabledCount} of '
-                '${animeServers.length} on',
+                '${workingAnimeServers.length} on',
                 style: AppText.body.copyWith(color: AppColors.textPrimary),
               ),
             ),

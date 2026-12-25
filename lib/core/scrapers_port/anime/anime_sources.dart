@@ -1284,7 +1284,9 @@ final _anvAnswers =
 /// The cookie, from a page of the site (the newest episode its feed lists, else one known to
 /// be there); kept 20 hours.
 Future<String?> _anvCookieNow({bool fresh = false}) async {
-  if (!fresh && _anvCookie != null && DateTime.now().isBefore(_anvCookieUntil)) {
+  if (!fresh &&
+      _anvCookie != null &&
+      DateTime.now().isBefore(_anvCookieUntil)) {
     return _anvCookie;
   }
   var page = '$_anv/anime/aoki-denshou-welsh-shedar-626fd-episode-5';
@@ -1356,7 +1358,9 @@ Future<({Map data, String? cookie})?> _anvEpisode(Anime a, int episode) {
       cookie = await _anvCookieNow(fresh: true);
       (status, data) = await post(cookie);
     }
-    if (data is! Map || data['status'] != 'ready' || data['variants'] is! List) {
+    if (data is! Map ||
+        data['status'] != 'ready' ||
+        data['variants'] is! List) {
       return null;
     }
     return (data: data, cookie: cookie);

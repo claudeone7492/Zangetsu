@@ -35,5 +35,39 @@ class FilmSource {
   bool get isReady => ready?.call() ?? true;
 }
 
-/// Every ported source, in VyseTV's default order.
-final List<FilmSource> portedFilmSources = portedSources;
+/// The sources confirmed to hand back a real, playable stream, with the day
+/// they were checked. Every entry here answered for at least one of The Matrix,
+/// Dune: Part Two or a Game of Thrones episode on that date.
+///
+/// A source that fails its check is taken out of [portedFilmSources] rather
+/// than left in and switched off: asking a broken source costs every open a
+/// timeout, and a list of dead switches is noise. Re-check and re-add the day
+/// its endpoint is fixed.
+const verifiedSources = <String, String>{
+  'cinejoy': '2026-12-10',
+  '111477': '2026-12-10',
+  'vidlink': '2026-12-10',
+  'meowtv': '2026-12-10',
+  'vidzee': '2026-12-10',
+  'yastream': '2026-12-10',
+  'watchout': '2026-12-10',
+  'streamrip': '2026-12-10',
+  'vidrock': '2026-12-10',
+  '4movies': '2026-12-10',
+  'cinezo': '2026-12-10',
+  'xpass': '2026-12-10',
+};
+
+/// Every ported source that is known to work, in VyseTV's default order.
+///
+/// The vendored scrapers that are not in [verifiedSources] stay in
+/// `scrapers.dart` as reference for the day their endpoint is reverse
+/// engineered, but nothing here reaches for them.
+final List<FilmSource> portedFilmSources = [
+  for (final s in portedSources)
+    if (verifiedSources.containsKey(s.id)) s,
+];
+
+/// The whole vendored set, verified or not — for the audit that decides
+/// [verifiedSources], never for playback.
+final List<FilmSource> allPortedFilmSources = portedSources;

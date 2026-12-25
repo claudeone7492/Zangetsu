@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
-import 'package:watch_app/core/scrapers_port/anime/anime_sources.dart';
+import 'package:watch_app/core/scrapers_port/anime/anime_registry.dart';
 import 'package:watch_app/core/scrapers_port/ported_source_bridge.dart';
 import 'package:watch_app/core/scrapers_port/ported_source_settings.dart';
 
@@ -34,10 +34,7 @@ void main() {
 
   test('a show needs a season and an episode number', () {
     expect(PortedSources.queryFor(tmdbId: 1399, isTv: true), isNull);
-    expect(
-      PortedSources.queryFor(tmdbId: 1399, isTv: true, season: 1),
-      isNull,
-    );
+    expect(PortedSources.queryFor(tmdbId: 1399, isTv: true, season: 1), isNull);
     final q = PortedSources.queryFor(
       tmdbId: 1399,
       isTv: true,
@@ -80,18 +77,18 @@ void main() {
   test('enable all switches the set on and clears the off list', () async {
     final settings = PortedSourceSettings.instance;
     await settings.load();
-    await settings.setEnabled('vidup', false);
+    await settings.setEnabled('vidrock', false);
     await settings.setAll(true);
 
     expect(settings.isOn, isTrue);
     expect(settings.enabledIds.length, settings.enabledIds.toSet().length);
-    expect(settings.enabledIds, contains('vidup'));
+    expect(settings.enabledIds, contains('vidrock'));
   });
 
   test('anime servers are on by default and switch independently', () async {
     final settings = PortedSourceSettings.instance;
     await settings.load();
-    expect(settings.animeEnabledIds.length, animeServers.length);
+    expect(settings.animeEnabledIds.length, workingAnimeServers.length);
 
     await settings.setAnimeEnabled('MegaPlay', false);
     expect(settings.isAnimeEnabled('MegaPlay'), isFalse);
@@ -103,32 +100,34 @@ void main() {
   test('enable all covers anime too', () async {
     final settings = PortedSourceSettings.instance;
     await settings.load();
-    await settings.setAnimeEnabled('123Anime', false);
+    await settings.setAnimeEnabled('ANV', false);
     await settings.setAll(true);
-    expect(settings.animeEnabledIds, contains('123Anime'));
+    expect(settings.animeEnabledIds, contains('ANV'));
   });
 
   test('anime switches persist across a reload', () async {
     final settings = PortedSourceSettings.instance;
     await settings.load();
     await settings.setOn(true);
-    await settings.setAnimeEnabled('ReCloud', false);
+    await settings.setAnimeEnabled('ZokoAnime', false);
 
     settings.debugReset(loaded: false);
     await settings.load();
 
-    expect(settings.isAnimeEnabled('ReCloud'), isFalse);
+    expect(settings.isAnimeEnabled('ZokoAnime'), isFalse);
     expect(settings.isAnimeEnabled('MegaPlay'), isTrue);
   });
 
-  test('a disabled set resolves to nothing without touching the network', () async {
-    final settings = PortedSourceSettings.instance;
-    await settings.load();
-    await settings.setOn(false);
-    final out = await PortedSources.resolve(
-      PortedSources.queryFor(tmdbId: 603, isTv: false)!,
-    );
-    expect(out, isEmpty);
-  });
+  test(
+    'a disabled set resolves to nothing without touching the network',
+    () async {
+      final settings = PortedSourceSettings.instance;
+      await settings.load();
+      await settings.setOn(false);
+      final out = await PortedSources.resolve(
+        PortedSources.queryFor(tmdbId: 603, isTv: false)!,
+      );
+      expect(out, isEmpty);
+    },
+  );
 }
-
