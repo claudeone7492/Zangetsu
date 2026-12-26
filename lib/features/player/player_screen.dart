@@ -103,6 +103,7 @@ import 'shader_presets.dart';
 import 'drm_player_screen.dart';
 import '../../l10n/l10n.dart';
 import 'player_skins.dart';
+import '../../core/media_server/media_server_progress.dart';
 
 part 'player_cast_panel.dart';
 part 'player_overlays.dart';
@@ -228,6 +229,7 @@ class PlayerScreen extends StatefulWidget {
     this.resumeEpisodeId,
     this.resumeEpisodeNumber,
     this.resumePosition = Duration.zero,
+    this.progress,
     this.history,
     this.showTitle,
     this.showDescription,
@@ -323,6 +325,11 @@ class PlayerScreen extends StatefulWidget {
   /// the per-episode ResumeStore key no longer matches. Zero (the default) for
   /// fresh plays, which fall back to the normal ResumeStore lookup.
   final Duration resumePosition;
+
+  /// Tells a media server where playback is. Null for every source that is not
+  /// a Jellyfin/Emby item, which is almost all of them: the server keeps its own
+  /// Continue-watching row, and only it knows what the reports mean.
+  final MediaServerProgress? progress;
 
   // Optional show-context threaded into history (Continue Watching feed).
   final WatchHistory? history;
@@ -1559,6 +1566,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
   StreamSubscription<bool>? _bufferingSub;
   bool _wakelockOn = false;
 
+  // Server reporting. The position stream fires many times a second, so the
+  // seam throttles its own network calls.
+  StreamSubscription<Duration>? _serverProgressSub;
+  Duration _serverPosition = Duration.zero;
+  bool _serverStarted = false;
+
   // A DRM (clearkey CENC/DASH) source can't play in mpv, so the controller calls
   // this instead of opening it: open the ExoPlayer-backed [DrmPlayerScreen] (which
   // does clearkey natively) for this episode's sources, then leave this
@@ -1632,7 +1645,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
     // Bind the wake-lock to playback now that the player exists: on while
     // playing/buffering, released on pause. Set up here (not _initInApp) because
     // _c isn't built until this point.
-    _playingSub = _c.player.stream.playing.listen((_) => _syncWakelock());
+    _playingSub = _c.player.stream.playing.listen((playing) {
+      _syncWakelock();
+      if (!playing) unawaited(widget.progress?.paused(_serverPosition) ??
+          Future<void>.value());
+    });
     _bufferingSub = _c.player.stream.buffering.listen((_) => _syncWakelock());
     _syncWakelock();
 
@@ -1677,6 +1694,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       if (done) _onEpisodeComplete();
     });
     _adPositionSub = _c.player.stream.position.listen(_onAdPosition);
+    _wireServerProgress();
     _adDurationSub = _c.player.stream.duration.listen((d) {
       if (d <= Duration.zero) return;
       _adRuntime = d;
@@ -1693,6 +1711,22 @@ class _PlayerScreenState extends State<PlayerScreen> {
     );
     if (mounted) setState(() => _ready = true);
     _scheduleHide();
+  }
+
+  /// Starts the server session on the first real position tick rather than on
+  /// open: opening a source sweeps resolvers, and a server told "playing" for a
+  /// link the viewer never chose would put a row in their Continue watching.
+  void _wireServerProgress() {
+    final progress = widget.progress;
+    if (progress == null) return;
+    _serverProgressSub = _c.player.stream.position.listen((position) {
+      _serverPosition = position;
+      if (!_serverStarted) {
+        _serverStarted = true;
+        unawaited(progress.started(position: position));
+      }
+      unawaited(progress.update(position));
+    });
   }
 
   void _wireRoom(WatchTogetherController room) {
@@ -1851,6 +1885,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
   @override
   void dispose() {
     _orientationTurns?.cancel();
+    _serverProgressSub?.cancel();
+    unawaited(
+      widget.progress?.stopped(position: _serverPosition) ??
+          Future<void>.value(),
+    );
     _disposeDub();
     AppLogger.instance.log(
       '[player-route] dispose ready=$_ready '
