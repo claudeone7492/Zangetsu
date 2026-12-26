@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../core/vendored/usenet/usenet_streams.dart';
+import '../usenet/usenet_search_screen.dart';
 import 'dart:ui' show FramePhase;
 
 import 'package:flutter/scheduler.dart';
@@ -37,19 +39,39 @@ import '../../core/zmode/playback_resolver.dart';
 Future<SourceProbe?> showEpisodeSourcesSheet(
   BuildContext context, {
   required Episode episode,
+  String? showTitle,
+  int? year,
+  int? season,
 }) => showDialog<SourceProbe>(
   context: context,
   builder: (_) => Dialog(
     backgroundColor: AppColors.surface,
     insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 40),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-    child: _EpisodeSourcesBody(episode: episode),
+    child: _EpisodeSourcesBody(
+      episode: episode,
+      showTitle: showTitle,
+      year: year,
+      season: season,
+    ),
   ),
 );
 
 class _EpisodeSourcesBody extends StatefulWidget {
-  const _EpisodeSourcesBody({required this.episode});
+  const _EpisodeSourcesBody({
+    required this.episode,
+    this.showTitle,
+    this.year,
+    this.season,
+  });
   final Episode episode;
+
+  /// Enough of the title to search an indexer for it. Null when the sheet was
+  /// opened without one, which hides the Usenet row rather than offering a
+  /// search for an empty string.
+  final String? showTitle;
+  final int? year;
+  final int? season;
 
   @override
   State<_EpisodeSourcesBody> createState() => _EpisodeSourcesBodyState();
@@ -191,6 +213,26 @@ class _EpisodeSourcesBodyState extends State<_EpisodeSourcesBody> {
     super.dispose();
   }
 
+  /// Indexers are not sources: they hold no library and nothing to install, so
+  /// they never appear in the probe sweep above. Equipment matters too — a
+  /// release is only worth showing if the box can actually fetch it — so this
+  /// hands the title over and lets that screen explain itself.
+  void _searchUsenet() {
+    final nav = Navigator.of(context);
+    nav.pop();
+    nav.push(
+      UsenetSearchScreen.route(
+        initial: AddonTarget(
+          type: widget.episode.number == null ? 'movie' : 'series',
+          title: widget.showTitle!,
+          year: widget.year,
+          season: widget.season,
+          episode: widget.episode.number?.toInt(),
+        ),
+      ),
+    );
+  }
+
   String get _status {
     // Nothing installed at all: there is no survey to report on, and "none of
     // the 0 checked" would be a nonsense sentence in front of a new user.
@@ -301,6 +343,13 @@ class _EpisodeSourcesBodyState extends State<_EpisodeSourcesBody> {
                 _WideButton(
                   label: 'Check the remaining ${_total - _asked.length}',
                   onTap: _start,
+                ),
+              ],
+              if (widget.showTitle != null) ...[
+                const SizedBox(height: 8),
+                _WideButton(
+                  label: context.l10n.usenetSearchReleases,
+                  onTap: _searchUsenet,
                 ),
               ],
             ],

@@ -24,10 +24,15 @@ import '../../l10n/l10n.dart';
 /// filters, [UsenetPlay] opens the NZB over NNTP and answers with an HTTP
 /// address on localhost the player reads as it would a remote file.
 class UsenetSearchScreen extends StatefulWidget {
-  const UsenetSearchScreen({super.key});
+  const UsenetSearchScreen({super.key, this.initial});
 
-  static Route<void> route() =>
-      MaterialPageRoute(builder: (_) => const UsenetSearchScreen());
+  /// What to search for. The Sources sheet on a title passes this so the
+  /// screen opens already asking, instead of making the viewer retype the
+  /// name they just tapped.
+  final AddonTarget? initial;
+
+  static Route<void> route({AddonTarget? initial}) =>
+      MaterialPageRoute(builder: (_) => UsenetSearchScreen(initial: initial));
 
   @override
   State<UsenetSearchScreen> createState() => _UsenetSearchScreenState();
@@ -46,6 +51,21 @@ class _UsenetSearchScreenState extends State<UsenetSearchScreen> {
   List<AddonStream> _results = const [];
   List<String> _failures = const [];
   bool _searched = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initial;
+    if (initial == null) return;
+    _query.text = initial.title ?? '';
+    if (initial.year != null) _year.text = '${initial.year}';
+    _series = initial.season != null && initial.episode != null;
+    if (initial.season != null) _season.text = '${initial.season}';
+    if (initial.episode != null) _episode.text = '${initial.episode}';
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _search();
+    });
+  }
 
   @override
   void dispose() {

@@ -1809,7 +1809,13 @@ class _DetailViewState extends State<_DetailView>
   /// sources have it, and get to take one — rather than watch a spinner and be
   /// handed whichever source happened to answer first.
   Future<bool> _sweepForEpisode(Episode ep) async {
-    final picked = await showEpisodeSourcesSheet(context, episode: ep);
+    final picked = await showEpisodeSourcesSheet(
+      context,
+      episode: ep,
+      showTitle: context.read<DetailCubit>().state.detail?.title,
+      year: int.tryParse(context.read<DetailCubit>().state.detail?.year ?? ''),
+      season: ep.season,
+    );
     if (picked == null || !mounted) return false;
     // Hand the resolver the result the sheet already has, so opening the
     // player doesn't repeat the work the viewer just watched happen.
