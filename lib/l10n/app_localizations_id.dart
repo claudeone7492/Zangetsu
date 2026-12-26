@@ -8202,4 +8202,41 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get paywallCopyReference => 'Salin referensi';
+
+  @override
+  String get youtubeMovies => 'Film';
+
+  @override
+  String get youtubeMusic => 'Musik';
+
+  @override
+  String get youtubeGaming => 'Gaming';
+
+  @override
+  String get youtubeComedy => 'Komedi';
+
+  @override
+  String get youtubeNews => 'Berita';
+
+  @override
+  String get adminRevokeAccess => 'Cabut akses?';
+
+  @override
+  String get adminRemoveSeat => 'Hapus kursi?';
+
+  @override
+  String get adminDeviceActions => 'Tindakan perangkat';
+
+  @override
+  String get adminPaywallConfig => 'Konfigurasi paywall';
+
+  @override
+  String get adminOperatorSecurity => 'Keamanan operator';
+
+  @override
+  String get adminOperatorSecurityBody =>
+      'Ganti kata sandi yang dipakai konsol ini.';
+
+  @override
+  String get searchAudiobooks => 'Cari buku audio';
 }

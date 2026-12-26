@@ -7887,6 +7887,42 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get paywallCopyReference => '复制参考号';
+
+  @override
+  String get youtubeMovies => '电影';
+
+  @override
+  String get youtubeMusic => '音乐';
+
+  @override
+  String get youtubeGaming => '游戏';
+
+  @override
+  String get youtubeComedy => '喜剧';
+
+  @override
+  String get youtubeNews => '新闻';
+
+  @override
+  String get adminRevokeAccess => '撤销访问权限？';
+
+  @override
+  String get adminRemoveSeat => '移除此席位？';
+
+  @override
+  String get adminDeviceActions => '设备操作';
+
+  @override
+  String get adminPaywallConfig => '付费墙配置';
+
+  @override
+  String get adminOperatorSecurity => '运营方安全';
+
+  @override
+  String get adminOperatorSecurityBody => '更换此控制台使用的密码。';
+
+  @override
+  String get searchAudiobooks => '搜索有声书';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -15772,4 +15808,40 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get paywallCopyReference => '複製參考號';
+
+  @override
+  String get youtubeMovies => '電影';
+
+  @override
+  String get youtubeMusic => '音樂';
+
+  @override
+  String get youtubeGaming => '遊戲';
+
+  @override
+  String get youtubeComedy => '喜劇';
+
+  @override
+  String get youtubeNews => '新聞';
+
+  @override
+  String get adminRevokeAccess => '撤銷存取權限？';
+
+  @override
+  String get adminRemoveSeat => '移除此席位？';
+
+  @override
+  String get adminDeviceActions => '裝置操作';
+
+  @override
+  String get adminPaywallConfig => '付費牆設定';
+
+  @override
+  String get adminOperatorSecurity => '營運方安全';
+
+  @override
+  String get adminOperatorSecurityBody => '更換此主控台使用的密碼。';
+
+  @override
+  String get searchAudiobooks => '搜尋有聲書';
 }

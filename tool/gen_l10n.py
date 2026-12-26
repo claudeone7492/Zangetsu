@@ -353,6 +353,18 @@ EXPLICIT: list[tuple[str, str, dict]] = [
     ("novelBionicReading", "Bionic reading", {}),
     ("paywallCopyCode", "Copy code", {}),
     ("paywallCopyReference", "Copy reference", {}),
+    ("youtubeMovies", "Movies", {}),
+    ("youtubeMusic", "Music", {}),
+    ("youtubeGaming", "Gaming", {}),
+    ("youtubeComedy", "Comedy", {}),
+    ("youtubeNews", "News", {}),
+    ("adminRevokeAccess", "Revoke access?", {}),
+    ("adminRemoveSeat", "Remove seat?", {}),
+    ("adminDeviceActions", "Device actions", {}),
+    ("adminPaywallConfig", "Paywall config", {}),
+    ("adminOperatorSecurity", "Operator security", {}),
+    ("adminOperatorSecurityBody", "Rotate the password used by this console.", {}),
+    ("searchAudiobooks", "Search audiobooks", {}),
 ]
 # (key, en, placeholders) — placeholders empty dict means none
 

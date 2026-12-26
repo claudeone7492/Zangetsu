@@ -3858,5 +3858,17 @@
   "liveSportsResults": "結果",
   "novelBionicReading": "バイオニック読書",
   "paywallCopyCode": "コードをコピー",
-  "paywallCopyReference": "参照番号をコピー"
+  "paywallCopyReference": "参照番号をコピー",
+  "youtubeMovies": "映画",
+  "youtubeMusic": "音楽",
+  "youtubeGaming": "ゲーム",
+  "youtubeComedy": "コメディ",
+  "youtubeNews": "ニュース",
+  "adminRevokeAccess": "アクセスを取り消しますか？",
+  "adminRemoveSeat": "シートを解除しますか？",
+  "adminDeviceActions": "デバイスの操作",
+  "adminPaywallConfig": "ペイウォール設定",
+  "adminOperatorSecurity": "運営者のセキュリティ",
+  "adminOperatorSecurityBody": "このコンソールのパスワードを変更します。",
+  "searchAudiobooks": "オーディオブックを検索"
 }

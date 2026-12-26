@@ -3858,5 +3858,17 @@
   "liveSportsResults": "结果",
   "novelBionicReading": "仿生阅读",
   "paywallCopyCode": "复制代码",
-  "paywallCopyReference": "复制参考号"
+  "paywallCopyReference": "复制参考号",
+  "youtubeMovies": "电影",
+  "youtubeMusic": "音乐",
+  "youtubeGaming": "游戏",
+  "youtubeComedy": "喜剧",
+  "youtubeNews": "新闻",
+  "adminRevokeAccess": "撤销访问权限？",
+  "adminRemoveSeat": "移除此席位？",
+  "adminDeviceActions": "设备操作",
+  "adminPaywallConfig": "付费墙配置",
+  "adminOperatorSecurity": "运营方安全",
+  "adminOperatorSecurityBody": "更换此控制台使用的密码。",
+  "searchAudiobooks": "搜索有声书"
 }

@@ -221,7 +221,7 @@ class _Console extends StatelessWidget {
               onGrant: (row) => _grant(context, cubit, row),
               onRevoke: (row) => _confirm(
                 context,
-                title: 'Revoke access?',
+                title: context.l10n.adminRevokeAccess,
                 body: 'Immediately end this device\'s active period.',
                 cta: 'Revoke',
                 onConfirm: () => cubit.revokeSubscription(row.fingerprint),
@@ -229,7 +229,7 @@ class _Console extends StatelessWidget {
               onBlock: (row) => _block(context, cubit, row),
               onRevokeSeat: (row) => _confirm(
                 context,
-                title: 'Remove seat?',
+                title: context.l10n.adminRemoveSeat,
                 body: 'Detach this device from the plan it is riding on.',
                 cta: 'Remove seat',
                 onConfirm: () => cubit.revokeSeat(
@@ -895,7 +895,7 @@ class _DevicesTable extends StatelessWidget {
                   DataCell(Text(cell, style: AppText.caption)),
                 DataCell(
                   PopupMenuButton<String>(
-                    tooltip: 'Device actions',
+                    tooltip: context.l10n.adminDeviceActions,
                     onSelected: (value) {
                       switch (value) {
                         case 'refresh':
@@ -1095,7 +1095,7 @@ class _OverviewTab extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         _Panel(
-          title: 'Paywall config',
+          title: context.l10n.adminPaywallConfig,
           subtitle:
               'Pricing and discounts are server-owned. Every app reads these '
               'values before it quotes a price.',
@@ -1117,8 +1117,8 @@ class _OverviewTab extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         _Panel(
-          title: 'Operator security',
-          subtitle: 'Rotate the password used by this console.',
+          title: context.l10n.adminOperatorSecurity,
+          subtitle: context.l10n.adminOperatorSecurityBody,
           child: Align(
             alignment: Alignment.centerLeft,
             child: OutlinedButton.icon(

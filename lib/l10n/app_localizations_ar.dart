@@ -8225,4 +8225,41 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get paywallCopyReference => 'نسخ المرجع';
+
+  @override
+  String get youtubeMovies => 'أفلام';
+
+  @override
+  String get youtubeMusic => 'موسيقى';
+
+  @override
+  String get youtubeGaming => 'الألعاب';
+
+  @override
+  String get youtubeComedy => 'كوميديا';
+
+  @override
+  String get youtubeNews => 'أخبار';
+
+  @override
+  String get adminRevokeAccess => 'إلغاء الوصول؟';
+
+  @override
+  String get adminRemoveSeat => 'إزالة المقعد؟';
+
+  @override
+  String get adminDeviceActions => 'إجراءات الجهاز';
+
+  @override
+  String get adminPaywallConfig => 'إعداد الدفع';
+
+  @override
+  String get adminOperatorSecurity => 'أمان المشغّل';
+
+  @override
+  String get adminOperatorSecurityBody =>
+      'غيّر كلمة المرور المستخدمة في هذه الواجهة.';
+
+  @override
+  String get searchAudiobooks => 'ابحث في الكتب الصوتية';
 }

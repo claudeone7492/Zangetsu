@@ -8199,4 +8199,41 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get paywallCopyReference => 'Referansı kopyala';
+
+  @override
+  String get youtubeMovies => 'Filmler';
+
+  @override
+  String get youtubeMusic => 'Müzik';
+
+  @override
+  String get youtubeGaming => 'Oyun';
+
+  @override
+  String get youtubeComedy => 'Komedi';
+
+  @override
+  String get youtubeNews => 'Haberler';
+
+  @override
+  String get adminRevokeAccess => 'Erişim iptal edilsin mi?';
+
+  @override
+  String get adminRemoveSeat => 'Koltuk kaldırılsın mı?';
+
+  @override
+  String get adminDeviceActions => 'Cihaz işlemleri';
+
+  @override
+  String get adminPaywallConfig => 'Ödeme duvarı yapılandırması';
+
+  @override
+  String get adminOperatorSecurity => 'Operatör güvenliği';
+
+  @override
+  String get adminOperatorSecurityBody =>
+      'Bu konsolun kullandığı parolayı yenileyin.';
+
+  @override
+  String get searchAudiobooks => 'Sesli kitap ara';
 }

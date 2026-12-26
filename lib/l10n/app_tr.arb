@@ -3897,5 +3897,17 @@
   "liveSportsResults": "Sonuçlar",
   "novelBionicReading": "Biyonik okuma",
   "paywallCopyCode": "Kodu kopyala",
-  "paywallCopyReference": "Referansı kopyala"
+  "paywallCopyReference": "Referansı kopyala",
+  "youtubeMovies": "Filmler",
+  "youtubeMusic": "Müzik",
+  "youtubeGaming": "Oyun",
+  "youtubeComedy": "Komedi",
+  "youtubeNews": "Haberler",
+  "adminRevokeAccess": "Erişim iptal edilsin mi?",
+  "adminRemoveSeat": "Koltuk kaldırılsın mı?",
+  "adminDeviceActions": "Cihaz işlemleri",
+  "adminPaywallConfig": "Ödeme duvarı yapılandırması",
+  "adminOperatorSecurity": "Operatör güvenliği",
+  "adminOperatorSecurityBody": "Bu konsolun kullandığı parolayı yenileyin.",
+  "searchAudiobooks": "Sesli kitap ara"
 }

@@ -3858,5 +3858,17 @@
   "liveSportsResults": "Résultats",
   "novelBionicReading": "Lecture bionique",
   "paywallCopyCode": "Copier le code",
-  "paywallCopyReference": "Copier la référence"
+  "paywallCopyReference": "Copier la référence",
+  "youtubeMovies": "Films",
+  "youtubeMusic": "Musique",
+  "youtubeGaming": "Jeux vidéo",
+  "youtubeComedy": "Humour",
+  "youtubeNews": "Actualités",
+  "adminRevokeAccess": "Révoquer l’accès ?",
+  "adminRemoveSeat": "Retirer le siège ?",
+  "adminDeviceActions": "Actions de l’appareil",
+  "adminPaywallConfig": "Configuration du paywall",
+  "adminOperatorSecurity": "Sécurité de l’opérateur",
+  "adminOperatorSecurityBody": "Renouveler le mot de passe de cette console.",
+  "searchAudiobooks": "Rechercher des livres audio"
 }

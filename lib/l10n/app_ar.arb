@@ -3898,5 +3898,17 @@
   "liveSportsResults": "النتائج",
   "novelBionicReading": "القراءة الحيوية",
   "paywallCopyCode": "نسخ الرمز",
-  "paywallCopyReference": "نسخ المرجع"
+  "paywallCopyReference": "نسخ المرجع",
+  "youtubeMovies": "أفلام",
+  "youtubeMusic": "موسيقى",
+  "youtubeGaming": "الألعاب",
+  "youtubeComedy": "كوميديا",
+  "youtubeNews": "أخبار",
+  "adminRevokeAccess": "إلغاء الوصول؟",
+  "adminRemoveSeat": "إزالة المقعد؟",
+  "adminDeviceActions": "إجراءات الجهاز",
+  "adminPaywallConfig": "إعداد الدفع",
+  "adminOperatorSecurity": "أمان المشغّل",
+  "adminOperatorSecurityBody": "غيّر كلمة المرور المستخدمة في هذه الواجهة.",
+  "searchAudiobooks": "ابحث في الكتب الصوتية"
 }

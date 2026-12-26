@@ -3858,5 +3858,17 @@
   "liveSportsResults": "Ergebnisse",
   "novelBionicReading": "Bionisches Lesen",
   "paywallCopyCode": "Code kopieren",
-  "paywallCopyReference": "Referenz kopieren"
+  "paywallCopyReference": "Referenz kopieren",
+  "youtubeMovies": "Filme",
+  "youtubeMusic": "Musik",
+  "youtubeGaming": "Gaming",
+  "youtubeComedy": "Comedy",
+  "youtubeNews": "Nachrichten",
+  "adminRevokeAccess": "Zugriff entziehen?",
+  "adminRemoveSeat": "Platz entfernen?",
+  "adminDeviceActions": "Geräteaktionen",
+  "adminPaywallConfig": "Paywall-Konfiguration",
+  "adminOperatorSecurity": "Betreibersicherheit",
+  "adminOperatorSecurityBody": "Das Passwort dieser Konsole erneuern.",
+  "searchAudiobooks": "Hörbücher suchen"
 }

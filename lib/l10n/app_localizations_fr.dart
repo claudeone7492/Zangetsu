@@ -8259,4 +8259,41 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get paywallCopyReference => 'Copier la référence';
+
+  @override
+  String get youtubeMovies => 'Films';
+
+  @override
+  String get youtubeMusic => 'Musique';
+
+  @override
+  String get youtubeGaming => 'Jeux vidéo';
+
+  @override
+  String get youtubeComedy => 'Humour';
+
+  @override
+  String get youtubeNews => 'Actualités';
+
+  @override
+  String get adminRevokeAccess => 'Révoquer l’accès ?';
+
+  @override
+  String get adminRemoveSeat => 'Retirer le siège ?';
+
+  @override
+  String get adminDeviceActions => 'Actions de l’appareil';
+
+  @override
+  String get adminPaywallConfig => 'Configuration du paywall';
+
+  @override
+  String get adminOperatorSecurity => 'Sécurité de l’opérateur';
+
+  @override
+  String get adminOperatorSecurityBody =>
+      'Renouveler le mot de passe de cette console.';
+
+  @override
+  String get searchAudiobooks => 'Rechercher des livres audio';
 }

@@ -7948,4 +7948,40 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get paywallCopyReference => '参照番号をコピー';
+
+  @override
+  String get youtubeMovies => '映画';
+
+  @override
+  String get youtubeMusic => '音楽';
+
+  @override
+  String get youtubeGaming => 'ゲーム';
+
+  @override
+  String get youtubeComedy => 'コメディ';
+
+  @override
+  String get youtubeNews => 'ニュース';
+
+  @override
+  String get adminRevokeAccess => 'アクセスを取り消しますか？';
+
+  @override
+  String get adminRemoveSeat => 'シートを解除しますか？';
+
+  @override
+  String get adminDeviceActions => 'デバイスの操作';
+
+  @override
+  String get adminPaywallConfig => 'ペイウォール設定';
+
+  @override
+  String get adminOperatorSecurity => '運営者のセキュリティ';
+
+  @override
+  String get adminOperatorSecurityBody => 'このコンソールのパスワードを変更します。';
+
+  @override
+  String get searchAudiobooks => 'オーディオブックを検索';
 }

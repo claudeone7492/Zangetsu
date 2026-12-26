@@ -381,6 +381,19 @@ const _strings = <String, String>{
   'novelBionicReading': 'Bionic reading',
   'paywallCopyCode': 'Copy code',
   'paywallCopyReference': 'Copy reference',
+  // the youtube topic rows, the admin console and the audiobook search
+  'youtubeMovies': 'Movies',
+  'youtubeMusic': 'Music',
+  'youtubeGaming': 'Gaming',
+  'youtubeComedy': 'Comedy',
+  'youtubeNews': 'News',
+  'adminRevokeAccess': 'Revoke access?',
+  'adminRemoveSeat': 'Remove seat?',
+  'adminDeviceActions': 'Device actions',
+  'adminPaywallConfig': 'Paywall config',
+  'adminOperatorSecurity': 'Operator security',
+  'adminOperatorSecurityBody': 'Rotate the password used by this console.',
+  'searchAudiobooks': 'Search audiobooks',
 };
 
 /// Words that are genuinely spelled the same in the target language, so the
@@ -395,6 +408,8 @@ const _legitCognates = <String, Set<String>>{
     'usenetEngine', // German UIs say "Engine"
     'usenetHost', // "Host" is the German field name
     'usenetPort', // "Port" is the German field name
+    'youtubeGaming', // German YouTube labels the topic "Gaming"
+    'youtubeComedy', // German listings use "Comedy", not "Komödie"
   },
   'es': {
     'paywallPlan', // Spanish uses "Plan"
@@ -420,6 +435,7 @@ const _legitCognates = <String, Set<String>>{
     'usenetHost', // "Host" is the Indonesian field name
     'usenetPort', // "Port" is the Indonesian field name
     'usenetEpisode', // Indonesian uses "Episode"
+    'youtubeGaming', // Indonesian YouTube keeps the loanword "Gaming"
   },
   'it': {
     'profileAccount', // Italian "Account" is correct Italian
@@ -818,6 +834,18 @@ String _value(AppLocalizations l, String key) => switch (key) {
   'novelBionicReading' => l.novelBionicReading,
   'paywallCopyCode' => l.paywallCopyCode,
   'paywallCopyReference' => l.paywallCopyReference,
+  'youtubeMovies' => l.youtubeMovies,
+  'youtubeMusic' => l.youtubeMusic,
+  'youtubeGaming' => l.youtubeGaming,
+  'youtubeComedy' => l.youtubeComedy,
+  'youtubeNews' => l.youtubeNews,
+  'adminRevokeAccess' => l.adminRevokeAccess,
+  'adminRemoveSeat' => l.adminRemoveSeat,
+  'adminDeviceActions' => l.adminDeviceActions,
+  'adminPaywallConfig' => l.adminPaywallConfig,
+  'adminOperatorSecurity' => l.adminOperatorSecurity,
+  'adminOperatorSecurityBody' => l.adminOperatorSecurityBody,
+  'searchAudiobooks' => l.searchAudiobooks,
   _ => throw ArgumentError('key $key is registered but not mapped in _value'),
 };
 

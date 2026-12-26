@@ -44,6 +44,7 @@ import '../../core/zmode/zmode_prefs.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../l10n/l10n.dart';
+import 'section_titles.dart';
 import '../../l10n/ui_strings.dart';
 import '../../core/tv/tv_focusable.dart';
 import '../../core/ui/featured_hero.dart';
@@ -555,7 +556,7 @@ class _HomeScreenTvState extends State<HomeScreenTv> {
       context,
       MaterialPageRoute(
         builder: (_) => SeeAllScreen(
-          title: section.title,
+          title: sectionTitle(context, section.title),
           items: section.items,
           onTap: sourceCatalogue ? _openSourceCatalogueDetail : _openDetail,
           onLongPress: _showInfo,

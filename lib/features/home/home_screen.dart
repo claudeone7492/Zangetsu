@@ -50,6 +50,7 @@ import '../../core/theme/app_text.dart';
 import '../../core/zmode/zmode_prefs.dart';
 import '../../l10n/l10n.dart';
 import '../../l10n/ui_strings.dart';
+import 'section_titles.dart';
 import '../../core/announce/announcement.dart';
 import '../announce/announcement_sheet.dart';
 import '../community/community_sheet.dart';
@@ -1206,7 +1207,7 @@ class _HomeViewState extends State<_HomeView>
     final items = section.items;
     return _animated(
       ContentRow(
-        title: section.title,
+        title: sectionTitle(context, section.title),
         itemWidth: posterRowWidth(context),
         itemHeight: posterRowHeight(context),
         itemCount: items.length,
@@ -1478,7 +1479,7 @@ class _HomeViewState extends State<_HomeView>
       context,
       MaterialPageRoute(
         builder: (_) => SeeAllScreen(
-          title: section.title,
+          title: sectionTitle(context, section.title),
           items: section.items,
           onTap: sourceCatalogue ? _openSourceCatalogueDetail : _openDetail,
           onLongPress: sourceCatalogue ? _showSourceCatalogueInfo : _showInfo,

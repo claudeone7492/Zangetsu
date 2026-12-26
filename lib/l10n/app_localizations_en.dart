@@ -8164,4 +8164,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paywallCopyReference => 'Copy reference';
+
+  @override
+  String get youtubeMovies => 'Movies';
+
+  @override
+  String get youtubeMusic => 'Music';
+
+  @override
+  String get youtubeGaming => 'Gaming';
+
+  @override
+  String get youtubeComedy => 'Comedy';
+
+  @override
+  String get youtubeNews => 'News';
+
+  @override
+  String get adminRevokeAccess => 'Revoke access?';
+
+  @override
+  String get adminRemoveSeat => 'Remove seat?';
+
+  @override
+  String get adminDeviceActions => 'Device actions';
+
+  @override
+  String get adminPaywallConfig => 'Paywall config';
+
+  @override
+  String get adminOperatorSecurity => 'Operator security';
+
+  @override
+  String get adminOperatorSecurityBody =>
+      'Rotate the password used by this console.';
+
+  @override
+  String get searchAudiobooks => 'Search audiobooks';
 }

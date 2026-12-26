@@ -14432,6 +14432,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copy reference'**
   String get paywallCopyReference;
+
+  /// No description provided for @youtubeMovies.
+  ///
+  /// In en, this message translates to:
+  /// **'Movies'**
+  String get youtubeMovies;
+
+  /// No description provided for @youtubeMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get youtubeMusic;
+
+  /// No description provided for @youtubeGaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Gaming'**
+  String get youtubeGaming;
+
+  /// No description provided for @youtubeComedy.
+  ///
+  /// In en, this message translates to:
+  /// **'Comedy'**
+  String get youtubeComedy;
+
+  /// No description provided for @youtubeNews.
+  ///
+  /// In en, this message translates to:
+  /// **'News'**
+  String get youtubeNews;
+
+  /// No description provided for @adminRevokeAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke access?'**
+  String get adminRevokeAccess;
+
+  /// No description provided for @adminRemoveSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove seat?'**
+  String get adminRemoveSeat;
+
+  /// No description provided for @adminDeviceActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Device actions'**
+  String get adminDeviceActions;
+
+  /// No description provided for @adminPaywallConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'Paywall config'**
+  String get adminPaywallConfig;
+
+  /// No description provided for @adminOperatorSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Operator security'**
+  String get adminOperatorSecurity;
+
+  /// No description provided for @adminOperatorSecurityBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate the password used by this console.'**
+  String get adminOperatorSecurityBody;
+
+  /// No description provided for @searchAudiobooks.
+  ///
+  /// In en, this message translates to:
+  /// **'Search audiobooks'**
+  String get searchAudiobooks;
 }
 
 class _AppLocalizationsDelegate

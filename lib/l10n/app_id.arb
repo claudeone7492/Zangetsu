@@ -3898,5 +3898,17 @@
   "liveSportsResults": "Hasil",
   "novelBionicReading": "Pembacaan bionik",
   "paywallCopyCode": "Salin kode",
-  "paywallCopyReference": "Salin referensi"
+  "paywallCopyReference": "Salin referensi",
+  "youtubeMovies": "Film",
+  "youtubeMusic": "Musik",
+  "youtubeGaming": "Gaming",
+  "youtubeComedy": "Komedi",
+  "youtubeNews": "Berita",
+  "adminRevokeAccess": "Cabut akses?",
+  "adminRemoveSeat": "Hapus kursi?",
+  "adminDeviceActions": "Tindakan perangkat",
+  "adminPaywallConfig": "Konfigurasi paywall",
+  "adminOperatorSecurity": "Keamanan operator",
+  "adminOperatorSecurityBody": "Ganti kata sandi yang dipakai konsol ini.",
+  "searchAudiobooks": "Cari buku audio"
 }

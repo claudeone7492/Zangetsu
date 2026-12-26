@@ -10,6 +10,7 @@ import '../../core/models/video_source.dart';
 import '../../core/playback/resume_store.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
+import '../../l10n/l10n.dart';
 import '../player/player_screen.dart';
 
 /// Audiobooks from the eight sources that answered the live probe: search
@@ -110,7 +111,7 @@ class _AudiobooksScreenState extends State<AudiobooksScreen> {
               decoration: InputDecoration(
                 isDense: true,
                 prefixIcon: const Icon(Icons.search_rounded),
-                hintText: 'Search audiobooks',
+                hintText: context.l10n.searchAudiobooks,
                 hintStyle: AppText.body.copyWith(color: AppColors.textTertiary),
                 suffixIcon: _search.text.isEmpty
                     ? null
