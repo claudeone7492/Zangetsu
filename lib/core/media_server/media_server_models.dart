@@ -158,6 +158,30 @@ class MediaItem {
       type == 'Series' || type == 'Season' || type == 'BoxSet';
   bool get isPlayable => type == 'Movie' || type == 'Episode' || type == 'Video';
 
+  /// A copy with the play state replaced. [clearResume] drops the resume point,
+  /// which a null [resumePosition] cannot express on its own.
+  MediaItem copyWith({
+    bool? played,
+    Duration? resumePosition,
+    bool clearResume = false,
+  }) => MediaItem(
+    id: id,
+    name: name,
+    type: type,
+    seriesId: seriesId,
+    seriesName: seriesName,
+    seasonId: seasonId,
+    seasonNumber: seasonNumber,
+    episodeNumber: episodeNumber,
+    year: year,
+    overview: overview,
+    runTime: runTime,
+    imageTag: imageTag,
+    backdropTag: backdropTag,
+    played: played ?? this.played,
+    resumePosition: clearResume ? null : (resumePosition ?? this.resumePosition),
+  );
+
   /// `S2E4` for an episode, so a list of them reads at a glance.
   String? get episodeCode {
     final s = seasonNumber;
@@ -183,6 +207,26 @@ class PlaybackTarget {
   /// is packaged that way; a direct play is not, whatever its container.
   final bool hls;
   final String? mediaSourceId;
+}
+
+/// What the player has to say about the item it is playing.
+///
+/// Jellyfin and Emby both take these on the same paths with the same bodies;
+/// nothing outside them is read. Pausing is not its own path — it is
+/// [progress] with `IsPaused` set — which is why it is an event here rather
+/// than a flag on a single call.
+enum PlaybackReport {
+  /// Playback began: opens the session the rest of the reports belong to.
+  started,
+
+  /// Playback is at the reported position and moving.
+  progress,
+
+  /// Playback is held at the reported position.
+  paused,
+
+  /// Playback ended at the reported position.
+  stopped,
 }
 
 /// A server could not be reached, refused the sign-in, or answered something

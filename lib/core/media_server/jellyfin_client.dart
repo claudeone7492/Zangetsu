@@ -301,21 +301,40 @@ class JellyfinClient {
     }
   }
 
-  /// Tells the server playback started or stopped, which is what makes its
-  /// "Continue watching" row move.
+  /// Tells the server what playback is doing, which is what makes its
+  /// "Continue watching" row move and its played flags settle.
+  ///
+  /// [position] is how far in playback has reached. Every path here answers an
+  /// empty body; the server's side of the bargain — advancing the resume point,
+  /// clearing it at the end — is its own.
   Future<void> reportPlayback(
     MediaServer server,
     String itemId, {
-    required bool stopped,
+    required PlaybackReport report,
     Duration position = Duration.zero,
     String? mediaSourceId,
   }) async {
-    await _send('POST', '/Sessions/Playing${stopped ? '/Stopped' : ''}', body: {
+    final body = <String, Object?>{
       'ItemId': itemId,
       'PositionTicks': position.inMicroseconds * 10,
       'MediaSourceId': ?mediaSourceId,
-      if (stopped) 'Failed': false,
-    });
+    };
+    switch (report) {
+      case PlaybackReport.started:
+        await _send('POST', '/Sessions/Playing', body: body);
+      case PlaybackReport.progress:
+        await _send('POST', '/Sessions/Playing/Progress', body: body);
+      case PlaybackReport.paused:
+        await _send('POST', '/Sessions/Playing/Progress', body: {
+          ...body,
+          'IsPaused': true,
+        });
+      case PlaybackReport.stopped:
+        await _send('POST', '/Sessions/Playing/Stopped', body: {
+          ...body,
+          'Failed': false,
+        });
+    }
   }
 
   void close() => _http.close();

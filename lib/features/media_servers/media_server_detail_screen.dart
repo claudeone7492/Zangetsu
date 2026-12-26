@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/media_server/jellyfin_client.dart';
 import '../../core/media_server/media_server_models.dart';
 import '../../core/media_server/media_server_store.dart';
 import '../../core/theme/app_colors.dart';
@@ -9,15 +10,23 @@ import 'media_server_play.dart';
 
 /// A film or a series, opened: the film plays from here; a series lists its
 /// seasons, and the chosen season its episodes, each one a tap from playing.
+///
+/// The app bar carries the one thing this screen changes on the server: whether
+/// the item counts as watched. Jellyfin's own apps read that flag, and its
+/// Continue-watching row drops the item once it is set.
 class MediaServerDetailScreen extends StatefulWidget {
   const MediaServerDetailScreen({
     super.key,
     required this.server,
     required this.item,
+    this.client,
   });
 
   final MediaServer server;
   final MediaItem item;
+
+  /// Injected by tests; the app builds one from the stored token.
+  final JellyfinClient? client;
 
   static Route<void> route({
     required MediaServer server,
@@ -31,9 +40,15 @@ class MediaServerDetailScreen extends StatefulWidget {
 }
 
 class _MediaServerDetailScreenState extends State<MediaServerDetailScreen> {
-  late final _client = MediaServerStore.clientFor(widget.server);
+  late final _client =
+      widget.client ?? MediaServerStore.clientFor(widget.server);
   Future<List<MediaItem>>? _episodes;
   bool _opening = false;
+
+  /// The item as the server now says it is: marking it watched also drops the
+  /// resume point, so the play button has to stop offering "Resume".
+  late MediaItem _item = widget.item;
+  bool _marking = false;
 
   @override
   void initState() {
@@ -43,6 +58,32 @@ class _MediaServerDetailScreenState extends State<MediaServerDetailScreen> {
 
   Future<List<MediaItem>> _loadEpisodes() =>
       _client.episodes(widget.server, widget.item.id);
+
+  /// Marks the item watched on the server, or unwatched again. The server is
+  /// the record: the flag survives this screen, and every other Jellyfin app in
+  /// the house reads it.
+  Future<void> _toggleWatched() async {
+    final l10n = context.l10n;
+    final next = !_item.played;
+    setState(() => _marking = true);
+    try {
+      await _client.setPlayed(widget.server, _item.id, next);
+      if (!mounted) return;
+      setState(() => _item = _item.copyWith(played: next, clearResume: next));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(next ? l10n.markedAsWatched : l10n.markedUnwatched),
+        ),
+      );
+    } on MediaServerException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message), backgroundColor: AppColors.danger),
+      );
+    } finally {
+      if (mounted) setState(() => _marking = false);
+    }
+  }
 
   Future<void> _play(MediaItem item) async {
     setState(() => _opening = true);
@@ -67,9 +108,24 @@ class _MediaServerDetailScreenState extends State<MediaServerDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final item = widget.item;
+    final item = _item;
     return Scaffold(
-      appBar: AppBar(title: Text(item.name)),
+      appBar: AppBar(
+        title: Text(item.name),
+        actions: [
+          if (item.isPlayable)
+            IconButton(
+              tooltip: l10n.mediaServerWatched,
+              onPressed: _marking ? null : _toggleWatched,
+              icon: Icon(
+                item.played
+                    ? Icons.check_circle_rounded
+                    : Icons.check_circle_outline_rounded,
+                color: item.played ? AppColors.accent : null,
+              ),
+            ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 40),
         children: [
