@@ -3877,5 +3877,11 @@
   "settingsDevicesOnPlan": "このプランのデバイス",
   "settingsDevicesOnPlanBody": "このプランを共有、または利用中のデバイスを確認",
   "parityPasteNuvioExport": "Nuvio の JSON エクスポートを貼り付け",
-  "parityPasteBackupJson": "展開したバックアップ JSON を貼り付け"
+  "parityPasteBackupJson": "展開したバックアップ JSON を貼り付け",
+  "music": "音楽",
+  "musicBlurb": "曲を検索してアルバムを再生",
+  "searchSongs": "曲を検索",
+  "noSongsFound": "曲が見つかりません",
+  "albums": "アルバム",
+  "artists": "アーティスト"
 }

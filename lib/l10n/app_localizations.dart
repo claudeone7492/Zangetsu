@@ -14546,6 +14546,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paste the unpacked backup JSON'**
   String get parityPasteBackupJson;
+
+  /// No description provided for @music.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get music;
+
+  /// No description provided for @musicBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Search songs, play albums'**
+  String get musicBlurb;
+
+  /// No description provided for @searchSongs.
+  ///
+  /// In en, this message translates to:
+  /// **'Search songs'**
+  String get searchSongs;
+
+  /// No description provided for @noSongsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No songs found'**
+  String get noSongsFound;
+
+  /// No description provided for @albums.
+  ///
+  /// In en, this message translates to:
+  /// **'Albums'**
+  String get albums;
+
+  /// No description provided for @artists.
+  ///
+  /// In en, this message translates to:
+  /// **'Artists'**
+  String get artists;
 }
 
 class _AppLocalizationsDelegate

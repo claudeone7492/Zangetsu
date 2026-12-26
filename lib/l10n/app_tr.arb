@@ -3916,5 +3916,11 @@
   "settingsDevicesOnPlan": "Bu plandaki cihazlar",
   "settingsDevicesOnPlanBody": "Bu planı paylaş veya hangi cihazlarda kullanıldığını gör",
   "parityPasteNuvioExport": "Nuvio JSON dışa aktarımını yapıştır",
-  "parityPasteBackupJson": "Açılmış yedek JSON’u yapıştır"
+  "parityPasteBackupJson": "Açılmış yedek JSON’u yapıştır",
+  "music": "Müzik",
+  "musicBlurb": "Şarkı ara, albüm çal",
+  "searchSongs": "Şarkı ara",
+  "noSongsFound": "Şarkı bulunamadı",
+  "albums": "Albümler",
+  "artists": "Sanatçılar"
 }

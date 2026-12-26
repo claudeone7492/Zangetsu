@@ -3917,5 +3917,11 @@
   "settingsDevicesOnPlan": "Dispositivos neste plano",
   "settingsDevicesOnPlanBody": "Partilhe este plano ou veja onde está a ser usado",
   "parityPasteNuvioExport": "Cole a exportação JSON do Nuvio",
-  "parityPasteBackupJson": "Cole o JSON de cópia de segurança descompactado"
+  "parityPasteBackupJson": "Cole o JSON de cópia de segurança descompactado",
+  "music": "Música",
+  "musicBlurb": "Pesquise músicas, reproduza álbuns",
+  "searchSongs": "Pesquisar músicas",
+  "noSongsFound": "Nenhuma música encontrada",
+  "albums": "Álbuns",
+  "artists": "Artistas"
 }

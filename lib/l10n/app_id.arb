@@ -3917,5 +3917,11 @@
   "settingsDevicesOnPlan": "Perangkat di paket ini",
   "settingsDevicesOnPlanBody": "Bagikan paket ini, atau lihat perangkat yang memakainya",
   "parityPasteNuvioExport": "Tempel ekspor JSON Nuvio",
-  "parityPasteBackupJson": "Tempel JSON cadangan yang sudah diekstrak"
+  "parityPasteBackupJson": "Tempel JSON cadangan yang sudah diekstrak",
+  "music": "Musik",
+  "musicBlurb": "Cari lagu, putar album",
+  "searchSongs": "Cari lagu",
+  "noSongsFound": "Lagu tidak ditemukan",
+  "albums": "Album",
+  "artists": "Artis"
 }

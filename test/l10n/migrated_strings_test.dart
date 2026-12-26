@@ -402,6 +402,13 @@ const _strings = <String, String>{
   'settingsDevicesOnPlanBody': 'Share this plan, or see what it is running on',
   'parityPasteNuvioExport': 'Paste the Nuvio JSON export',
   'parityPasteBackupJson': 'Paste the unpacked backup JSON',
+  // the music screens: title, blurb, search, empty state, two strips
+  'music': 'Music',
+  'musicBlurb': 'Search songs, play albums',
+  'searchSongs': 'Search songs',
+  'noSongsFound': 'No songs found',
+  'albums': 'Albums',
+  'artists': 'Artists',
 };
 
 /// Words that are genuinely spelled the same in the target language, so the
@@ -427,6 +434,7 @@ const _legitCognates = <String, Set<String>>{
   },
   'fr': {
     'posterLayoutPortrait', // French "Portrait" is correct French
+    'albums', // "Albums" is the French word
     'adminTitle', // French UIs say "Admin" too
     'homeTvSourcePrefix', // French "Source" is the French word
     'collections', // "Collections" is a French word
@@ -861,6 +869,12 @@ String _value(AppLocalizations l, String key) => switch (key) {
   'settingsDevicesOnPlanBody' => l.settingsDevicesOnPlanBody,
   'parityPasteNuvioExport' => l.parityPasteNuvioExport,
   'parityPasteBackupJson' => l.parityPasteBackupJson,
+  'music' => l.music,
+  'musicBlurb' => l.musicBlurb,
+  'searchSongs' => l.searchSongs,
+  'noSongsFound' => l.noSongsFound,
+  'albums' => l.albums,
+  'artists' => l.artists,
   _ => throw ArgumentError('key $key is registered but not mapped in _value'),
 };
 

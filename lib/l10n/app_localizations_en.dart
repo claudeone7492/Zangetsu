@@ -8225,4 +8225,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get parityPasteBackupJson => 'Paste the unpacked backup JSON';
+
+  @override
+  String get music => 'Music';
+
+  @override
+  String get musicBlurb => 'Search songs, play albums';
+
+  @override
+  String get searchSongs => 'Search songs';
+
+  @override
+  String get noSongsFound => 'No songs found';
+
+  @override
+  String get albums => 'Albums';
+
+  @override
+  String get artists => 'Artists';
 }

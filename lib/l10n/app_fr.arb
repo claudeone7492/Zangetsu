@@ -3877,5 +3877,11 @@
   "settingsDevicesOnPlan": "Appareils sur cette offre",
   "settingsDevicesOnPlanBody": "Partagez cette offre ou voyez ce sur quoi elle tourne",
   "parityPasteNuvioExport": "Collez l’export JSON Nuvio",
-  "parityPasteBackupJson": "Collez le JSON de sauvegarde décompressé"
+  "parityPasteBackupJson": "Collez le JSON de sauvegarde décompressé",
+  "music": "Musique",
+  "musicBlurb": "Recherchez des titres, écoutez des albums",
+  "searchSongs": "Rechercher des titres",
+  "noSongsFound": "Aucun titre trouvé",
+  "albums": "Albums",
+  "artists": "Artistes"
 }

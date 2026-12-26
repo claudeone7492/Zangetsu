@@ -8005,4 +8005,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get parityPasteBackupJson => '展開したバックアップ JSON を貼り付け';
+
+  @override
+  String get music => '音楽';
+
+  @override
+  String get musicBlurb => '曲を検索してアルバムを再生';
+
+  @override
+  String get searchSongs => '曲を検索';
+
+  @override
+  String get noSongsFound => '曲が見つかりません';
+
+  @override
+  String get albums => 'アルバム';
+
+  @override
+  String get artists => 'アーティスト';
 }

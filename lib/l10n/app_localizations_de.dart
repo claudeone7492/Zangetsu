@@ -8318,4 +8318,22 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get parityPasteBackupJson => 'Entpacktes Backup-JSON einfügen';
+
+  @override
+  String get music => 'Musik';
+
+  @override
+  String get musicBlurb => 'Songs suchen, Alben abspielen';
+
+  @override
+  String get searchSongs => 'Songs suchen';
+
+  @override
+  String get noSongsFound => 'Keine Songs gefunden';
+
+  @override
+  String get albums => 'Alben';
+
+  @override
+  String get artists => 'Künstler';
 }

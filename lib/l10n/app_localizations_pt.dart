@@ -8319,4 +8319,22 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get parityPasteBackupJson =>
       'Cole o JSON de cópia de segurança descompactado';
+
+  @override
+  String get music => 'Música';
+
+  @override
+  String get musicBlurb => 'Pesquise músicas, reproduza álbuns';
+
+  @override
+  String get searchSongs => 'Pesquisar músicas';
+
+  @override
+  String get noSongsFound => 'Nenhuma música encontrada';
+
+  @override
+  String get albums => 'Álbuns';
+
+  @override
+  String get artists => 'Artistas';
 }

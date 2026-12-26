@@ -3877,5 +3877,11 @@
   "settingsDevicesOnPlan": "此套餐中的设备",
   "settingsDevicesOnPlanBody": "分享此套餐，或查看它正在哪些设备上使用",
   "parityPasteNuvioExport": "粘贴 Nuvio 的 JSON 导出",
-  "parityPasteBackupJson": "粘贴解压后的备份 JSON"
+  "parityPasteBackupJson": "粘贴解压后的备份 JSON",
+  "music": "音乐",
+  "musicBlurb": "搜索歌曲，播放专辑",
+  "searchSongs": "搜索歌曲",
+  "noSongsFound": "未找到歌曲",
+  "albums": "专辑",
+  "artists": "艺人"
 }

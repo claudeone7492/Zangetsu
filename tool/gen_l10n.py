@@ -372,6 +372,12 @@ EXPLICIT: list[tuple[str, str, dict]] = [
     ("settingsDevicesOnPlanBody", "Share this plan, or see what it is running on", {}),
     ("parityPasteNuvioExport", "Paste the Nuvio JSON export", {}),
     ("parityPasteBackupJson", "Paste the unpacked backup JSON", {}),
+    ("music", "Music", {}),
+    ("musicBlurb", "Search songs, play albums", {}),
+    ("searchSongs", "Search songs", {}),
+    ("noSongsFound", "No songs found", {}),
+    ("albums", "Albums", {}),
+    ("artists", "Artists", {}),
 ]
 # (key, en, placeholders) — placeholders empty dict means none
 

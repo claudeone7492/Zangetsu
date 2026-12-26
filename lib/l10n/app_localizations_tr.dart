@@ -8259,4 +8259,22 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get parityPasteBackupJson => 'Açılmış yedek JSON’u yapıştır';
+
+  @override
+  String get music => 'Müzik';
+
+  @override
+  String get musicBlurb => 'Şarkı ara, albüm çal';
+
+  @override
+  String get searchSongs => 'Şarkı ara';
+
+  @override
+  String get noSongsFound => 'Şarkı bulunamadı';
+
+  @override
+  String get albums => 'Albümler';
+
+  @override
+  String get artists => 'Sanatçılar';
 }

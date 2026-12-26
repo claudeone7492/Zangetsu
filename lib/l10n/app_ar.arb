@@ -3917,5 +3917,11 @@
   "settingsDevicesOnPlan": "الأجهزة على هذه الخطة",
   "settingsDevicesOnPlanBody": "شارك هذه الخطة، أو اطّلع على ما يعمل عليها",
   "parityPasteNuvioExport": "ألصق تصدير JSON من Nuvio",
-  "parityPasteBackupJson": "ألصق نسخة JSON الاحتياطية غير المضغوطة"
+  "parityPasteBackupJson": "ألصق نسخة JSON الاحتياطية غير المضغوطة",
+  "music": "الموسيقى",
+  "musicBlurb": "ابحث عن الأغاني وشغّل الألبومات",
+  "searchSongs": "ابحث عن الأغاني",
+  "noSongsFound": "لم يتم العثور على أغانٍ",
+  "albums": "الألبومات",
+  "artists": "الفنانون"
 }

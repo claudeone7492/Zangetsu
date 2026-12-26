@@ -3877,5 +3877,11 @@
   "settingsDevicesOnPlan": "Geräte in diesem Tarif",
   "settingsDevicesOnPlanBody": "Teile diesen Tarif oder sieh nach, worauf er läuft",
   "parityPasteNuvioExport": "Nuvio-JSON-Export einfügen",
-  "parityPasteBackupJson": "Entpacktes Backup-JSON einfügen"
+  "parityPasteBackupJson": "Entpacktes Backup-JSON einfügen",
+  "music": "Musik",
+  "musicBlurb": "Songs suchen, Alben abspielen",
+  "searchSongs": "Songs suchen",
+  "noSongsFound": "Keine Songs gefunden",
+  "albums": "Alben",
+  "artists": "Künstler"
 }

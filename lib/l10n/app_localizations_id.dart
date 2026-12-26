@@ -8264,4 +8264,22 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get parityPasteBackupJson =>
       'Tempel JSON cadangan yang sudah diekstrak';
+
+  @override
+  String get music => 'Musik';
+
+  @override
+  String get musicBlurb => 'Cari lagu, putar album';
+
+  @override
+  String get searchSongs => 'Cari lagu';
+
+  @override
+  String get noSongsFound => 'Lagu tidak ditemukan';
+
+  @override
+  String get albums => 'Album';
+
+  @override
+  String get artists => 'Artis';
 }

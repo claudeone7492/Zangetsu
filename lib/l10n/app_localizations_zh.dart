@@ -7944,6 +7944,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get parityPasteBackupJson => '粘贴解压后的备份 JSON';
+
+  @override
+  String get music => '音乐';
+
+  @override
+  String get musicBlurb => '搜索歌曲，播放专辑';
+
+  @override
+  String get searchSongs => '搜索歌曲';
+
+  @override
+  String get noSongsFound => '未找到歌曲';
+
+  @override
+  String get albums => '专辑';
+
+  @override
+  String get artists => '艺人';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -15886,4 +15904,22 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get parityPasteBackupJson => '貼上解壓後的備份 JSON';
+
+  @override
+  String get music => '音樂';
+
+  @override
+  String get musicBlurb => '搜尋歌曲，播放專輯';
+
+  @override
+  String get searchSongs => '搜尋歌曲';
+
+  @override
+  String get noSongsFound => '找不到歌曲';
+
+  @override
+  String get albums => '專輯';
+
+  @override
+  String get artists => '藝人';
 }

@@ -8285,4 +8285,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get parityPasteBackupJson => 'ألصق نسخة JSON الاحتياطية غير المضغوطة';
+
+  @override
+  String get music => 'الموسيقى';
+
+  @override
+  String get musicBlurb => 'ابحث عن الأغاني وشغّل الألبومات';
+
+  @override
+  String get searchSongs => 'ابحث عن الأغاني';
+
+  @override
+  String get noSongsFound => 'لم يتم العثور على أغانٍ';
+
+  @override
+  String get albums => 'الألبومات';
+
+  @override
+  String get artists => 'الفنانون';
 }

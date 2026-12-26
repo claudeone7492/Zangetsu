@@ -8321,4 +8321,22 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get parityPasteBackupJson =>
       'Collez le JSON de sauvegarde décompressé';
+
+  @override
+  String get music => 'Musique';
+
+  @override
+  String get musicBlurb => 'Recherchez des titres, écoutez des albums';
+
+  @override
+  String get searchSongs => 'Rechercher des titres';
+
+  @override
+  String get noSongsFound => 'Aucun titre trouvé';
+
+  @override
+  String get albums => 'Albums';
+
+  @override
+  String get artists => 'Artistes';
 }

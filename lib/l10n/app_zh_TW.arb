@@ -3878,5 +3878,11 @@
   "settingsDevicesOnPlan": "此方案中的裝置",
   "settingsDevicesOnPlanBody": "分享此方案，或查看它正在哪些裝置上使用",
   "parityPasteNuvioExport": "貼上 Nuvio 的 JSON 匯出",
-  "parityPasteBackupJson": "貼上解壓後的備份 JSON"
+  "parityPasteBackupJson": "貼上解壓後的備份 JSON",
+  "music": "音樂",
+  "musicBlurb": "搜尋歌曲，播放專輯",
+  "searchSongs": "搜尋歌曲",
+  "noSongsFound": "找不到歌曲",
+  "albums": "專輯",
+  "artists": "藝人"
 }
