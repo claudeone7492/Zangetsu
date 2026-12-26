@@ -96,3 +96,6 @@ android/.kotlin/
 
 # Local agent scratch logs and helper scripts (never committed).
 /.agent_logs/
+
+# Native libs pulled by the vyse_usenet gradle task (34 MB, per-ABI)
+packages/vyse_usenet/android/src/main/jniLibs/
