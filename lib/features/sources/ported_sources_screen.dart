@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/scrapers_port/anime/anime_registry.dart';
 import '../../core/scrapers_port/anime/anime_sources.dart';
+import '../../core/scrapers_port/febbox_account.dart';
+import '../../core/scrapers_port/febbox.dart' show FebBoxUser;
 import '../../core/scrapers_port/port_film_source.dart';
 import '../../core/scrapers_port/ported_source_settings.dart';
 import '../../core/theme/app_colors.dart';
@@ -147,6 +149,85 @@ class _PortedSourcesScreenState extends State<PortedSourcesScreen> {
   );
 
   Widget _tile(FilmSource s) {
+    if (s.id == 'febbox') {
+      return Column(children: [_switchTile(s), _febBoxAccount()]);
+    }
+    return _switchTile(s);
+  }
+
+  /// FebBox is the half of MovieBox that needs an account: showbox finds the
+  /// title, the account's cookie turns the share into files.
+  Widget _febBoxAccount() => ValueListenableBuilder<bool>(
+    valueListenable: FebBox.signedIn,
+    builder: (context, signedIn, _) => ValueListenableBuilder<FebBoxUser?>(
+      valueListenable: FebBox.user,
+      builder: (context, user, _) => ListTile(
+        dense: true,
+        title: Text(
+          signedIn
+              ? 'Signed in${user == null ? '' : ' · ${user.describe}'}'
+              : 'Not signed in',
+          style: AppText.caption.copyWith(color: AppColors.textSecondary),
+        ),
+        trailing: TextButton(
+          onPressed: () => _askFebBoxToken(signedIn),
+          child: Text(signedIn ? 'Sign out' : 'Add token'),
+        ),
+      ),
+    ),
+  );
+
+  Future<void> _askFebBoxToken(bool signedIn) async {
+    if (signedIn) {
+      await FebBox.signOut();
+      return;
+    }
+    final controller = TextEditingController();
+    final token = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('FebBox token'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(
+            labelText: 'ui cookie from febbox.com',
+            hintText: 'Paste the value, not "ui="',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, controller.text),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    if (token == null || token.trim().isEmpty || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final who = await FebBox.signIn(token);
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            who == null
+                ? "FebBox didn't accept that token."
+                : 'Signed in to FebBox (${who.describe}).',
+          ),
+        ),
+      );
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text("Couldn't reach FebBox. Try again.")),
+      );
+    }
+  }
+
+  Widget _switchTile(FilmSource s) {
     final tags = [
       if (s.filmsOnly) 'films only',
       if (s.showsOnly) 'episodes only',

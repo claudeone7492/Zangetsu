@@ -3825,7 +3825,14 @@ Future<List<FoundStream>> braflix(FilmQuery q) async {
 /// caller, and why a teaser is refused rather than offered.
 Future<List<FoundStream>> moviebox(FilmQuery q) async {
   try {
-    return await movieBoxH5(q);
+    final h5 = await movieBoxH5(q);
+    if (h5.isNotEmpty) return h5;
+  } catch (_) {}
+  // The web player gates its files; the app's own API (Showbox, which is the
+  // same catalogue) answers a signed-in FebBox account. See febbox_account.dart.
+  if (!febboxReady()) return const [];
+  try {
+    return await febbox(q);
   } catch (_) {
     return const [];
   }

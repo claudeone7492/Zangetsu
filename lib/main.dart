@@ -72,6 +72,7 @@ import 'features/paywall/trial_countdown_badge.dart';
 import 'features/privacy/app_lock_gate.dart';
 import 'features/profiles/profile_launch_gate.dart';
 import 'features/shell/root_shell.dart';
+import 'core/scrapers_port/febbox_account.dart';
 import 'features/watch_together/ui/party_bar.dart';
 import 'features/watch_together/watch_together_controller.dart';
 
@@ -213,6 +214,10 @@ Future<void> main() async {
       } catch (e, st) {
         AppLogger.instance.logError(e, st);
       }
+      // FebBox's token decides whether one of the vendored sources may be
+      // asked at all, and it lives in the keychain — read it before the shell
+      // can open a film.
+      unawaited(FebBox.initialize());
       // Dependency init happens inside the boot gate so the splash shows
       // immediately instead of a blank screen.
       runApp(WatchApp(bootOffline: bootOffline));
