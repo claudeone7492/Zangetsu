@@ -4078,5 +4078,98 @@
   "playTrailer": "Watch trailer",
   "downloadTrailer": "Download trailer",
   "shareTrailer": "Share trailer",
-  "trailerShareLinkOnly": "Couldn't save the trailer, so the link was shared instead"
+  "trailerShareLinkOnly": "Couldn't save the trailer, so the link was shared instead",
+  "usenet": "Usenet",
+  "usenetBlurb": "Newznab indexers are searched from this device and what they find plays from your own NNTP providers.",
+  "usenetSearchReleases": "Search releases",
+  "usenetSearchHint": "Film or series name",
+  "usenetMovie": "Movie",
+  "usenetSeries": "Series",
+  "usenetSeason": "Season",
+  "usenetEpisode": "Episode",
+  "usenetYear": "Year",
+  "usenetProviders": "Providers",
+  "usenetIndexers": "Indexers",
+  "usenetRanking": "Ranking and filters",
+  "usenetEngine": "Engine",
+  "usenetAddProvider": "Add provider",
+  "usenetAddIndexer": "Add indexer",
+  "usenetHost": "Host",
+  "usenetPort": "Port",
+  "usenetTls": "TLS",
+  "usenetUsername": "Username",
+  "usenetPriority": "Priority",
+  "usenetApiUrl": "API URL",
+  "usenetApiPath": "API path",
+  "usenetApiKey": "API key",
+  "usenetSort": "Sort",
+  "usenetPreset": "Sorting profile",
+  "usenetMinResolution": "Minimum resolution",
+  "usenetMaxSize": "Maximum size (GB)",
+  "usenetMaxAge": "Maximum age (days)",
+  "usenetMaxResults": "Results per search",
+  "usenetFetch": "Reads per indexer search",
+  "usenetTestProvider": "Test provider",
+  "usenetTestIndexer": "Test indexer",
+  "usenetNoSources": "Add a provider and an indexer to search.",
+  "usenetNothingFound": "Nothing found.",
+  "usenetProvidersCount": "{count, plural, =0{No providers} =1{1 provider} other{{count} providers}}",
+  "@usenetProvidersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "usenetIndexersCount": "{count, plural, =0{No indexers} =1{1 indexer} other{{count} indexers}}",
+  "@usenetIndexersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "usenetPrewarm": "Keep the engine warm",
+  "usenetCacheNzb": "Cache NZB files",
+  "usenetPrefetch": "Open the first result ahead",
+  "usenetReadAhead": "Read ahead (MB)",
+  "usenetMaxConnections": "Connection limit",
+  "usenetAllowPrivate": "Allow private network addresses",
+  "usenetFallback": "Retry with the next provider",
+  "usenetHoleFilling": "Fill missing articles from lower priorities",
+  "usenetProgressive": "Show results as each indexer answers",
+  "usenetHideDuplicates": "Hide repeated releases",
+  "usenetShowReleaseNames": "Show release names",
+  "usenetExcludeLowQuality": "Exclude low quality",
+  "usenetExcludeFullDisc": "Exclude full disc images",
+  "usenetIndexerFallback": "Search lower priorities only as fallback",
+  "usenetAvailableFirst": "Available releases first",
+  "usenetMemoryProfile": "Engine memory profile",
+  "mediaServers": "Media servers",
+  "mediaServersBlurb": "Your own Jellyfin or Emby server. Films and episodes stream from it, and what you watch is marked there.",
+  "mediaServerAdd": "Add server",
+  "mediaServerAddress": "Server address",
+  "mediaServerSignIn": "Sign in",
+  "mediaServerConnecting": "Connecting…",
+  "mediaServerConnectingHint": "Signing in and reading the libraries.",
+  "mediaServerLibraries": "Libraries",
+  "mediaServerContinue": "Continue watching",
+  "mediaServerNextUp": "Next up",
+  "mediaServerEmpty": "Nothing here yet.",
+  "mediaServerPlay": "Play",
+  "mediaServerResume": "Resume",
+  "mediaServerEpisodes": "Episodes",
+  "mediaServerSeason": "Season {number}",
+  "@mediaServerSeason": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaServerPending": "Reading your servers…",
+  "mediaServerNotSetUp": "No server added yet.",
+  "mediaServerLeave": "Remove server",
+  "mediaServerLeaveConfirm": "Remove this server? The app forgets its sign-in; the server itself is unchanged.",
+  "mediaServerWatched": "Watched"
 }

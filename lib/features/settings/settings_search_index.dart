@@ -30,6 +30,8 @@ abstract final class LeafParent {
   static const privacy = 'privacy';
   static const storage = 'storage';
   static const downloads = 'downloads';
+  static const usenet = 'usenet';
+  static const mediaServers = 'mediaServers';
 }
 
 class SettingsLeaf {
@@ -599,5 +601,42 @@ final settingsLeaves = <SettingsLeaf>[
     LeafParent.downloads,
     (l) => l.keepDownloadsPrivate,
     keywords: 'private hidden app storage downloads folder',
+  ),
+  // Usenet → UsenetScreen
+  SettingsLeaf(
+    LeafParent.usenet,
+    (l) => l.usenetSearchReleases,
+    keywords: 'nzb release search indexer',
+  ),
+  SettingsLeaf(
+    LeafParent.usenet,
+    (l) => l.usenetProviders,
+    keywords: 'nntp newsgroup server account astra usenet express eweka',
+  ),
+  SettingsLeaf(
+    LeafParent.usenet,
+    (l) => l.usenetIndexers,
+    keywords: 'newznab indexer api key prowlarr nzbhydra nzbgeek',
+  ),
+  SettingsLeaf(
+    LeafParent.usenet,
+    (l) => l.usenetRanking,
+    keywords: 'sort filter quality resolution duplicates fallback',
+  ),
+  SettingsLeaf(
+    LeafParent.usenet,
+    (l) => l.usenetEngine,
+    keywords: 'memory profile prewarm cache read ahead connections',
+  ),
+  // Media servers → MediaServersScreen
+  SettingsLeaf(
+    LeafParent.mediaServers,
+    (l) => l.mediaServerAdd,
+    keywords: 'jellyfin emby plex server address login connect',
+  ),
+  SettingsLeaf(
+    LeafParent.mediaServers,
+    (l) => l.mediaServerContinue,
+    keywords: 'resume continue watching part way progress',
   ),
 ];

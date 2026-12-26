@@ -99,6 +99,9 @@ import 'settings_daily_picks.dart';
 import 'tracker_settings_screen.dart';
 import '../sources/source_health_screen.dart';
 import '../sources/sources_screen.dart';
+import '../media_servers/media_servers_screen.dart';
+import '../usenet/usenet_screen.dart';
+
 import 'source_priority_screen.dart';
 import 'parity_tools_screen.dart';
 import 'player_controls_screen.dart';
@@ -988,6 +991,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
         await _push(const SourcesScreen());
         if (mounted) setState(() {});
       },
+    ),
+    _SettingsEntry(
+      section: SettingsSection.sources,
+      icon: Icons.dns_rounded,
+      id: LeafParent.mediaServers,
+      title: l10n.mediaServers,
+      subtitle: l10n.mediaServersBlurb,
+      keywords:
+          'jellyfin emby plex server streaming library posters continue watching',
+      onTap: () => _push(const MediaServersScreen()),
+    ),
+    _SettingsEntry(
+      section: SettingsSection.sources,
+      icon: Icons.cloud_download_outlined,
+      id: LeafParent.usenet,
+      title: l10n.usenet,
+      subtitle: l10n.usenetBlurb,
+      keywords:
+          'usenet nzb newznab indexer nntp provider sabnzbd articles binaries',
+      onTap: () => _push(const UsenetScreen()),
     ),
     _SettingsEntry(
       section: SettingsSection.sources,

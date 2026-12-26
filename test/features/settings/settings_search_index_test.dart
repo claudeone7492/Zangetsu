@@ -70,6 +70,8 @@ void main() {
         LeafParent.privacy,
         LeafParent.storage,
         LeafParent.downloads,
+        LeafParent.usenet,
+        LeafParent.mediaServers,
       };
       for (final l in settingsLeaves) {
         expect(known, contains(l.parentId));

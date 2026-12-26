@@ -1,0 +1,265 @@
+import 'package:flutter/material.dart';
+
+import '../../core/media_server/jellyfin_client.dart';
+import '../../core/media_server/media_server_models.dart';
+import '../../core/media_server/media_server_store.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_text.dart';
+import '../../l10n/l10n.dart';
+import 'media_server_detail_screen.dart';
+import 'media_server_library_screen.dart';
+import 'media_server_play.dart';
+
+/// One server, opened: what was being watched, what is next, and its libraries.
+///
+/// The rows are the server's own: `Resume` and `NextUp` are what Jellyfin's
+/// home screen shows, so the app agrees with every other client in the house.
+class MediaServerHomeScreen extends StatefulWidget {
+  const MediaServerHomeScreen({super.key, required this.server, this.client});
+
+  final MediaServer server;
+
+  /// Injected by tests; the app builds one from the stored token.
+  final JellyfinClient? client;
+
+  static Route<void> route(MediaServer server) =>
+      MaterialPageRoute(builder: (_) => MediaServerHomeScreen(server: server));
+
+  @override
+  State<MediaServerHomeScreen> createState() => _MediaServerHomeScreenState();
+}
+
+class _MediaServerHomeScreenState extends State<MediaServerHomeScreen> {
+  late final _client =
+      widget.client ?? MediaServerStore.clientFor(widget.server);
+
+  Future<List<MediaLibrary>>? _libraries;
+  Future<List<MediaItem>>? _resume;
+  Future<List<MediaItem>>? _nextUp;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  void _load() {
+    _libraries = _client.libraries(widget.server);
+    _resume = _client.resume(widget.server);
+    _nextUp = _client.nextUp(widget.server);
+  }
+
+  Future<void> _refresh() async {
+    setState(_load);
+    await Future.wait([_libraries!, _resume!, _nextUp!]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.server.name)),
+      body: RefreshIndicator(
+        onRefresh: _refresh,
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: 32),
+          children: [
+            _Row(
+              title: l10n.mediaServerContinue,
+              future: _resume!,
+              server: widget.server,
+              onRetry: _refresh,
+            ),
+            _Row(
+              title: l10n.mediaServerNextUp,
+              future: _nextUp!,
+              server: widget.server,
+              onRetry: _refresh,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+              child: Text(l10n.mediaServerLibraries, style: AppText.headline),
+            ),
+            FutureBuilder<List<MediaLibrary>>(
+              future: _libraries,
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return _ErrorLine(
+                    message: '${snapshot.error}',
+                    onRetry: _refresh,
+                  );
+                }
+                final libraries = snapshot.data;
+                if (libraries == null) {
+                  return const _LoadingLine();
+                }
+                if (libraries.isEmpty) {
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+                    child: Text(l10n.mediaServerEmpty, style: AppText.caption),
+                  );
+                }
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final library in libraries)
+                        ActionChip(
+                          avatar: Icon(
+                            library.wantsPosters
+                                ? Icons.movie_outlined
+                                : Icons.queue_music_rounded,
+                            size: 18,
+                          ),
+                          label: Text(library.name),
+                          onPressed: () => Navigator.push(
+                            context,
+                            MediaServerLibraryScreen.route(
+                              server: widget.server,
+                              library: library,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Row extends StatelessWidget {
+  const _Row({
+    required this.title,
+    required this.future,
+    required this.server,
+    required this.onRetry,
+  });
+
+  final String title;
+  final Future<List<MediaItem>> future;
+  final MediaServer server;
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<MediaItem>>(
+      future: future,
+      builder: (context, snapshot) {
+        final items = snapshot.data ?? const <MediaItem>[];
+        // Nothing to say yet, or nothing to say at all: the row stays out of
+        // the way rather than showing an empty heading.
+        if (items.isEmpty && !snapshot.hasError) {
+          return snapshot.connectionState == ConnectionState.waiting
+              ? const _LoadingLine()
+              : const SizedBox.shrink();
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+              child: Text(title, style: AppText.headline),
+            ),
+            if (snapshot.hasError)
+              _ErrorLine(message: '${snapshot.error}', onRetry: onRetry)
+            else
+              SizedBox(
+                height: 236,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: items.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 10),
+                  itemBuilder: (context, i) => _Card(
+                    server: server,
+                    item: items[i],
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _Card extends StatelessWidget {
+  const _Card({required this.server, required this.item});
+
+  final MediaServer server;
+  final MediaItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MediaServerDetailScreen.route(server: server, item: item),
+      ),
+      child: SizedBox(
+        width: 110,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            MediaServerPoster(server: server, item: item, width: 110),
+            const SizedBox(height: 6),
+            Text(
+              item.name,
+              style: AppText.caption,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            if (item.episodeCode case final code?)
+              Text(code, style: AppText.caption),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LoadingLine extends StatelessWidget {
+  const _LoadingLine();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
+    child: LinearProgressIndicator(minHeight: 2),
+  );
+}
+
+class _ErrorLine extends StatelessWidget {
+  const _ErrorLine({required this.message, required this.onRetry});
+
+  final String message;
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              message,
+              style: AppText.caption.copyWith(color: AppColors.danger),
+            ),
+          ),
+          TextButton(
+            onPressed: () => onRetry(),
+            child: Text(context.l10n.retry),
+          ),
+        ],
+      ),
+    );
+  }
+}

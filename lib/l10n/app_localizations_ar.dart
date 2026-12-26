@@ -7955,4 +7955,245 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get trailerShareLinkOnly =>
       'Couldn\'t save the trailer, so the link was shared instead';
+
+  @override
+  String get usenet => 'Usenet';
+
+  @override
+  String get usenetBlurb =>
+      'Newznab indexers are searched from this device and what they find plays from your own NNTP providers.';
+
+  @override
+  String get usenetSearchReleases => 'Search releases';
+
+  @override
+  String get usenetSearchHint => 'Film or series name';
+
+  @override
+  String get usenetMovie => 'Movie';
+
+  @override
+  String get usenetSeries => 'Series';
+
+  @override
+  String get usenetSeason => 'Season';
+
+  @override
+  String get usenetEpisode => 'Episode';
+
+  @override
+  String get usenetYear => 'Year';
+
+  @override
+  String get usenetProviders => 'Providers';
+
+  @override
+  String get usenetIndexers => 'Indexers';
+
+  @override
+  String get usenetRanking => 'Ranking and filters';
+
+  @override
+  String get usenetEngine => 'Engine';
+
+  @override
+  String get usenetAddProvider => 'Add provider';
+
+  @override
+  String get usenetAddIndexer => 'Add indexer';
+
+  @override
+  String get usenetHost => 'Host';
+
+  @override
+  String get usenetPort => 'Port';
+
+  @override
+  String get usenetTls => 'TLS';
+
+  @override
+  String get usenetUsername => 'Username';
+
+  @override
+  String get usenetPriority => 'Priority';
+
+  @override
+  String get usenetApiUrl => 'API URL';
+
+  @override
+  String get usenetApiPath => 'API path';
+
+  @override
+  String get usenetApiKey => 'API key';
+
+  @override
+  String get usenetSort => 'Sort';
+
+  @override
+  String get usenetPreset => 'Sorting profile';
+
+  @override
+  String get usenetMinResolution => 'Minimum resolution';
+
+  @override
+  String get usenetMaxSize => 'Maximum size (GB)';
+
+  @override
+  String get usenetMaxAge => 'Maximum age (days)';
+
+  @override
+  String get usenetMaxResults => 'Results per search';
+
+  @override
+  String get usenetFetch => 'Reads per indexer search';
+
+  @override
+  String get usenetTestProvider => 'Test provider';
+
+  @override
+  String get usenetTestIndexer => 'Test indexer';
+
+  @override
+  String get usenetNoSources => 'Add a provider and an indexer to search.';
+
+  @override
+  String get usenetNothingFound => 'Nothing found.';
+
+  @override
+  String usenetProvidersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count providers',
+      one: '1 provider',
+      zero: 'No providers',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String usenetIndexersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count indexers',
+      one: '1 indexer',
+      zero: 'No indexers',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get usenetPrewarm => 'Keep the engine warm';
+
+  @override
+  String get usenetCacheNzb => 'Cache NZB files';
+
+  @override
+  String get usenetPrefetch => 'Open the first result ahead';
+
+  @override
+  String get usenetReadAhead => 'Read ahead (MB)';
+
+  @override
+  String get usenetMaxConnections => 'Connection limit';
+
+  @override
+  String get usenetAllowPrivate => 'Allow private network addresses';
+
+  @override
+  String get usenetFallback => 'Retry with the next provider';
+
+  @override
+  String get usenetHoleFilling => 'Fill missing articles from lower priorities';
+
+  @override
+  String get usenetProgressive => 'Show results as each indexer answers';
+
+  @override
+  String get usenetHideDuplicates => 'Hide repeated releases';
+
+  @override
+  String get usenetShowReleaseNames => 'Show release names';
+
+  @override
+  String get usenetExcludeLowQuality => 'Exclude low quality';
+
+  @override
+  String get usenetExcludeFullDisc => 'Exclude full disc images';
+
+  @override
+  String get usenetIndexerFallback =>
+      'Search lower priorities only as fallback';
+
+  @override
+  String get usenetAvailableFirst => 'Available releases first';
+
+  @override
+  String get usenetMemoryProfile => 'Engine memory profile';
+
+  @override
+  String get mediaServers => 'Media servers';
+
+  @override
+  String get mediaServersBlurb =>
+      'Your own Jellyfin or Emby server. Films and episodes stream from it, and what you watch is marked there.';
+
+  @override
+  String get mediaServerAdd => 'Add server';
+
+  @override
+  String get mediaServerAddress => 'Server address';
+
+  @override
+  String get mediaServerSignIn => 'Sign in';
+
+  @override
+  String get mediaServerConnecting => 'Connecting…';
+
+  @override
+  String get mediaServerConnectingHint =>
+      'Signing in and reading the libraries.';
+
+  @override
+  String get mediaServerLibraries => 'Libraries';
+
+  @override
+  String get mediaServerContinue => 'Continue watching';
+
+  @override
+  String get mediaServerNextUp => 'Next up';
+
+  @override
+  String get mediaServerEmpty => 'Nothing here yet.';
+
+  @override
+  String get mediaServerPlay => 'Play';
+
+  @override
+  String get mediaServerResume => 'Resume';
+
+  @override
+  String get mediaServerEpisodes => 'Episodes';
+
+  @override
+  String mediaServerSeason(int number) {
+    return 'Season $number';
+  }
+
+  @override
+  String get mediaServerPending => 'Reading your servers…';
+
+  @override
+  String get mediaServerNotSetUp => 'No server added yet.';
+
+  @override
+  String get mediaServerLeave => 'Remove server';
+
+  @override
+  String get mediaServerLeaveConfirm =>
+      'Remove this server? The app forgets its sign-in; the server itself is unchanged.';
+
+  @override
+  String get mediaServerWatched => 'Watched';
 }

@@ -13934,6 +13934,438 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t save the trailer, so the link was shared instead'**
   String get trailerShareLinkOnly;
+
+  /// No description provided for @usenet.
+  ///
+  /// In en, this message translates to:
+  /// **'Usenet'**
+  String get usenet;
+
+  /// No description provided for @usenetBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Newznab indexers are searched from this device and what they find plays from your own NNTP providers.'**
+  String get usenetBlurb;
+
+  /// No description provided for @usenetSearchReleases.
+  ///
+  /// In en, this message translates to:
+  /// **'Search releases'**
+  String get usenetSearchReleases;
+
+  /// No description provided for @usenetSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Film or series name'**
+  String get usenetSearchHint;
+
+  /// No description provided for @usenetMovie.
+  ///
+  /// In en, this message translates to:
+  /// **'Movie'**
+  String get usenetMovie;
+
+  /// No description provided for @usenetSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'Series'**
+  String get usenetSeries;
+
+  /// No description provided for @usenetSeason.
+  ///
+  /// In en, this message translates to:
+  /// **'Season'**
+  String get usenetSeason;
+
+  /// No description provided for @usenetEpisode.
+  ///
+  /// In en, this message translates to:
+  /// **'Episode'**
+  String get usenetEpisode;
+
+  /// No description provided for @usenetYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get usenetYear;
+
+  /// No description provided for @usenetProviders.
+  ///
+  /// In en, this message translates to:
+  /// **'Providers'**
+  String get usenetProviders;
+
+  /// No description provided for @usenetIndexers.
+  ///
+  /// In en, this message translates to:
+  /// **'Indexers'**
+  String get usenetIndexers;
+
+  /// No description provided for @usenetRanking.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranking and filters'**
+  String get usenetRanking;
+
+  /// No description provided for @usenetEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine'**
+  String get usenetEngine;
+
+  /// No description provided for @usenetAddProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Add provider'**
+  String get usenetAddProvider;
+
+  /// No description provided for @usenetAddIndexer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add indexer'**
+  String get usenetAddIndexer;
+
+  /// No description provided for @usenetHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Host'**
+  String get usenetHost;
+
+  /// No description provided for @usenetPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Port'**
+  String get usenetPort;
+
+  /// No description provided for @usenetTls.
+  ///
+  /// In en, this message translates to:
+  /// **'TLS'**
+  String get usenetTls;
+
+  /// No description provided for @usenetUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get usenetUsername;
+
+  /// No description provided for @usenetPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get usenetPriority;
+
+  /// No description provided for @usenetApiUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'API URL'**
+  String get usenetApiUrl;
+
+  /// No description provided for @usenetApiPath.
+  ///
+  /// In en, this message translates to:
+  /// **'API path'**
+  String get usenetApiPath;
+
+  /// No description provided for @usenetApiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'API key'**
+  String get usenetApiKey;
+
+  /// No description provided for @usenetSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get usenetSort;
+
+  /// No description provided for @usenetPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorting profile'**
+  String get usenetPreset;
+
+  /// No description provided for @usenetMinResolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum resolution'**
+  String get usenetMinResolution;
+
+  /// No description provided for @usenetMaxSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum size (GB)'**
+  String get usenetMaxSize;
+
+  /// No description provided for @usenetMaxAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum age (days)'**
+  String get usenetMaxAge;
+
+  /// No description provided for @usenetMaxResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Results per search'**
+  String get usenetMaxResults;
+
+  /// No description provided for @usenetFetch.
+  ///
+  /// In en, this message translates to:
+  /// **'Reads per indexer search'**
+  String get usenetFetch;
+
+  /// No description provided for @usenetTestProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Test provider'**
+  String get usenetTestProvider;
+
+  /// No description provided for @usenetTestIndexer.
+  ///
+  /// In en, this message translates to:
+  /// **'Test indexer'**
+  String get usenetTestIndexer;
+
+  /// No description provided for @usenetNoSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a provider and an indexer to search.'**
+  String get usenetNoSources;
+
+  /// No description provided for @usenetNothingFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found.'**
+  String get usenetNothingFound;
+
+  /// No description provided for @usenetProvidersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No providers} =1{1 provider} other{{count} providers}}'**
+  String usenetProvidersCount(int count);
+
+  /// No description provided for @usenetIndexersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No indexers} =1{1 indexer} other{{count} indexers}}'**
+  String usenetIndexersCount(int count);
+
+  /// No description provided for @usenetPrewarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the engine warm'**
+  String get usenetPrewarm;
+
+  /// No description provided for @usenetCacheNzb.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache NZB files'**
+  String get usenetCacheNzb;
+
+  /// No description provided for @usenetPrefetch.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the first result ahead'**
+  String get usenetPrefetch;
+
+  /// No description provided for @usenetReadAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read ahead (MB)'**
+  String get usenetReadAhead;
+
+  /// No description provided for @usenetMaxConnections.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection limit'**
+  String get usenetMaxConnections;
+
+  /// No description provided for @usenetAllowPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow private network addresses'**
+  String get usenetAllowPrivate;
+
+  /// No description provided for @usenetFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry with the next provider'**
+  String get usenetFallback;
+
+  /// No description provided for @usenetHoleFilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill missing articles from lower priorities'**
+  String get usenetHoleFilling;
+
+  /// No description provided for @usenetProgressive.
+  ///
+  /// In en, this message translates to:
+  /// **'Show results as each indexer answers'**
+  String get usenetProgressive;
+
+  /// No description provided for @usenetHideDuplicates.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide repeated releases'**
+  String get usenetHideDuplicates;
+
+  /// No description provided for @usenetShowReleaseNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Show release names'**
+  String get usenetShowReleaseNames;
+
+  /// No description provided for @usenetExcludeLowQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude low quality'**
+  String get usenetExcludeLowQuality;
+
+  /// No description provided for @usenetExcludeFullDisc.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude full disc images'**
+  String get usenetExcludeFullDisc;
+
+  /// No description provided for @usenetIndexerFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Search lower priorities only as fallback'**
+  String get usenetIndexerFallback;
+
+  /// No description provided for @usenetAvailableFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Available releases first'**
+  String get usenetAvailableFirst;
+
+  /// No description provided for @usenetMemoryProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine memory profile'**
+  String get usenetMemoryProfile;
+
+  /// No description provided for @mediaServers.
+  ///
+  /// In en, this message translates to:
+  /// **'Media servers'**
+  String get mediaServers;
+
+  /// No description provided for @mediaServersBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own Jellyfin or Emby server. Films and episodes stream from it, and what you watch is marked there.'**
+  String get mediaServersBlurb;
+
+  /// No description provided for @mediaServerAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add server'**
+  String get mediaServerAdd;
+
+  /// No description provided for @mediaServerAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Server address'**
+  String get mediaServerAddress;
+
+  /// No description provided for @mediaServerSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get mediaServerSignIn;
+
+  /// No description provided for @mediaServerConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get mediaServerConnecting;
+
+  /// No description provided for @mediaServerConnectingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in and reading the libraries.'**
+  String get mediaServerConnectingHint;
+
+  /// No description provided for @mediaServerLibraries.
+  ///
+  /// In en, this message translates to:
+  /// **'Libraries'**
+  String get mediaServerLibraries;
+
+  /// No description provided for @mediaServerContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue watching'**
+  String get mediaServerContinue;
+
+  /// No description provided for @mediaServerNextUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Next up'**
+  String get mediaServerNextUp;
+
+  /// No description provided for @mediaServerEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet.'**
+  String get mediaServerEmpty;
+
+  /// No description provided for @mediaServerPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get mediaServerPlay;
+
+  /// No description provided for @mediaServerResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get mediaServerResume;
+
+  /// No description provided for @mediaServerEpisodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Episodes'**
+  String get mediaServerEpisodes;
+
+  /// No description provided for @mediaServerSeason.
+  ///
+  /// In en, this message translates to:
+  /// **'Season {number}'**
+  String mediaServerSeason(int number);
+
+  /// No description provided for @mediaServerPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading your servers…'**
+  String get mediaServerPending;
+
+  /// No description provided for @mediaServerNotSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'No server added yet.'**
+  String get mediaServerNotSetUp;
+
+  /// No description provided for @mediaServerLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove server'**
+  String get mediaServerLeave;
+
+  /// No description provided for @mediaServerLeaveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this server? The app forgets its sign-in; the server itself is unchanged.'**
+  String get mediaServerLeaveConfirm;
+
+  /// No description provided for @mediaServerWatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Watched'**
+  String get mediaServerWatched;
 }
 
 class _AppLocalizationsDelegate

@@ -7,7 +7,7 @@ import 'package:watch_app/core/lnreader/novel_cloudflare.dart';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart'
-    show ValueNotifier, debugPrint, kDebugMode;
+    show ValueNotifier, debugPrint, kDebugMode, kIsWeb;
 import 'package:flutter/services.dart' show MethodChannel, rootBundle;
 import 'package:get_it/get_it.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -37,6 +37,8 @@ import '../playback/my_list.dart';
 import '../performance/perf_mode.dart';
 import '../playback/net_tuning.dart';
 import '../dub/dub_engine.dart';
+import '../media_server/media_server_store.dart';
+import '../vendored/usenet/usenet.dart';
 import '../vendored/usenet/usenet_settings.dart';
 import '../music/music_downloads.dart';
 import '../music/music_library.dart';
@@ -346,6 +348,22 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
     await UsenetSettings.initialize();
   } catch (_) {
     // Same: no preferences plugin leaves the upstream defaults in place.
+  }
+  // The built-in Usenet source reads what releases did before, and keeps the
+  // engine in step with the app's lifecycle. Android only: the engine is an
+  // Android plugin, and every other platform has no library to start.
+  if (!kIsWeb && Platform.isAndroid) {
+    unawaited(
+      Usenet.initialize().catchError((Object _) {}, test: (e) => true),
+    );
+  }
+  // Ported media servers: the signed-in servers are read before the first
+  // screen so Settings and the browse pages can tell "none added" from
+  // "not read yet".
+  try {
+    await MediaServerStore.load();
+  } catch (_) {
+    // No keychain (tests, headless): the list stays empty and marked unread.
   }
   await openBoxSafely(PortedSourceSettings.boxName);
   await ProviderDownloader.init();

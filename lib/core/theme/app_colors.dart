@@ -24,6 +24,10 @@ abstract class AppColors {
   static const textTertiary = Color(0xFF6E6E78);
   static const hairline = Color(0x14FFFFFF);
 
+  /// Errors and destructive confirmations: a lighter red than the accent, so
+  /// it still reads as a warning when the accent itself is red.
+  static const Color danger = Color(0xFFFF6B6B);
+
   /// The original coral-red signature — the default accent.
   static const Color defaultAccent = Color(0xFFFF4D57);
 
