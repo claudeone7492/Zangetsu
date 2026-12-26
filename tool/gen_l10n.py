@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Generate app_*.arb from the explicit catalog + UI-string scrape."""
+"""Generate app_*.arb from the explicit catalog + UI-string scrape.
+
+This only writes the ARB files. To turn them into the Dart catalog run
+`scripts/gen_l10n.sh`, not `flutter gen-l10n`: the generator replaces the three
+explicit delegates in lib/l10n/app_localizations.dart with a spread, and the
+wrapper puts them back.
+"""
 from __future__ import annotations
 
 import json
