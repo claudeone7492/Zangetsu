@@ -7,6 +7,7 @@ import 'dart:typed_data';
 
 import 'package:pointycastle/export.dart' as pc;
 
+import 'moviebox_token.dart';
 import 'port_subtitles.dart' show SubtitleTrack, streamSubtitle;
 import 'common.dart';
 
@@ -474,18 +475,36 @@ Future<List<FoundStream>> shegu(FilmQuery q) async {
       if (found.isNotEmpty) return found;
     }
   } catch (_) {}
-  return _sheguMovieBox(q);
+  return movieBoxH5(q, source: 'Shegu');
 }
 
 String? _sheguToken, _sheguDomain;
 DateTime _sheguUntil = DateTime(0);
 
-Future<List<FoundStream>> _sheguMovieBox(FilmQuery q) async {
+/// MovieBox, through the web player's own API (`h5-api.aoneroom.com`).
+///
+/// The `net79.cc` / `net27.cc` hosts this source used to read are both gone
+/// from DNS, which is why the source answered nothing. This is the API the
+/// moviebox.ph site itself talks to; `shegu` falls back to it too.
+///
+/// The catch, measured on 2026-12-26 against three titles and two episodes:
+/// an anonymous token is answered with one MP4 of 23 seconds and 824 KB for
+/// every subject, with `resolution: 0` and `freeNum: 0`. That is a teaser, not
+/// the film, and it is worse than no answer because it plays. So a stream has
+/// to survive [movieBoxIsTeaser] before it is offered, and a signed-in account's
+/// token from [MovieBoxToken] is used in place of the anonymous one when there
+/// is one.
+Future<List<FoundStream>> movieBoxH5(
+  FilmQuery q, {
+  String source = 'MovieBox',
+}) async {
   const api = 'https://h5-api.aoneroom.com/wefeed-h5api-bff';
   const site = 'https://moviebox.ph';
   const ua =
       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36';
-  if (_sheguToken == null || DateTime.now().isAfter(_sheguUntil)) {
+  final account = MovieBoxToken.value;
+  if (account.isEmpty &&
+      (_sheguToken == null || DateTime.now().isAfter(_sheguUntil))) {
     final r = await fetchRaw(
       '$api/media-player/get-domain',
       headers: const {'User-Agent': ua, 'Referer': '$site/', 'Origin': site},
@@ -502,7 +521,8 @@ Future<List<FoundStream>> _sheguMovieBox(FilmQuery q) async {
         : 'https://netfilm.world';
     _sheguUntil = DateTime.now().add(const Duration(hours: 1));
   }
-  final token = _sheguToken!, domain = _sheguDomain!;
+  final token = account.isEmpty ? _sheguToken! : account;
+  final domain = _sheguDomain ?? 'https://netfilm.world';
   final meta = await getTmdbMetadata(q.id, q.isTv);
   final title = meta.title;
   if (title.isEmpty) return const [];
@@ -525,7 +545,7 @@ Future<List<FoundStream>> _sheguMovieBox(FilmQuery q) async {
     body: json.encode({
       'keyword': title,
       'page': 1,
-      'perPage': 6,
+      'perPage': 10,
       'subjectType': tv ? 2 : 1,
     }),
     timeout: const Duration(seconds: 5),
@@ -537,41 +557,7 @@ Future<List<FoundStream>> _sheguMovieBox(FilmQuery q) async {
           ])
           as List?) ??
       const [];
-  if (items.isEmpty) return const [];
-  String norm(String s) => s.toLowerCase().replaceAll(RegExp('[^a-z0-9]'), '');
-  final want = norm(title);
-  // its "[Hindi]" / "(French dub)" copies
-  String? dub(dynamic it) => RegExp(
-    r'[[(]\s*([a-z]{3,})(?:\s+dub(?:bed)?)?\s*[\])]',
-    caseSensitive: false,
-  ).firstMatch('${dig(it, ['title']) ?? ''}')?[1];
-  String bare(dynamic it) => norm(
-    '${dig(it, ['title']) ?? ''}'
-        .replaceAll(RegExp(r'\s*[[(][^\])]*[\])]'), '')
-        .replaceAll(RegExp(r'\s+S\d+(-\d+)?\s*$', caseSensitive: false), ''),
-  );
-  int? yearOf(dynamic it) =>
-      int.tryParse('${dig(it, ['year']) ?? ''}') ??
-      int.tryParse(
-        RegExp(r'^\d{4}').stringMatch('${dig(it, ['releaseDate']) ?? ''}') ??
-            '',
-      );
-  bool fits(dynamic it) {
-    final have = bare(it);
-    if (have.isEmpty || (!have.contains(want) && !want.contains(have)))
-      return false;
-    final y = yearOf(it);
-    return tv || meta.year == null || y == null || (y - meta.year!).abs() <= 1;
-  }
-
-  // Not in the engine: it took the first result when none was the title (MovieBox's search
-  // for "Interstellar" answered with an unrelated 2016 film); a result that isn't it is no answer.
-  final pick =
-      items
-          .where((it) => fits(it) && bare(it) == want && dub(it) == null)
-          .firstOrNull ??
-      items.where((it) => fits(it) && dub(it) == null).firstOrNull ??
-      items.where(fits).firstOrNull;
+  final pick = movieBoxPick(items, title, year: meta.year, tv: tv);
   if (pick == null) return const [];
   final id = dig(pick, ['subjectId']), path = dig(pick, ['detailPath']);
   if (id == null || path is! String) return const [];
@@ -587,18 +573,15 @@ Future<List<FoundStream>> _sheguMovieBox(FilmQuery q) async {
   );
   final streams = (dig(play, ['data', 'streams']) as List?) ?? const [];
   final files = [
-    for (final s in streams)
-      if (dig(s, ['url']) is String && (s['url'] as String).startsWith('http'))
-        _DlFile(
-          url: s['url'] as String,
-          quality: '${dig(s, ['resolutions']) ?? '1080'}',
-        ),
+    for (final f in movieBoxFiles(streams, runtime: meta.runtime))
+      _DlFile(url: f.url, quality: f.quality),
   ];
-  final language = dub(pick);
+  if (files.isEmpty) return const [];
+  final language = movieBoxDub(pick);
   return [
     for (final f in _fileLinks(
       files,
-      source: 'Shegu',
+      source: source,
       minutes: meta.runtime,
       headers: {'Referer': '$domain/'},
     ))
@@ -615,6 +598,106 @@ Future<List<FoundStream>> _sheguMovieBox(FilmQuery q) async {
               qualities: f.qualities,
             ),
   ];
+}
+
+/// A title with nothing but letters and digits, for comparing two names.
+String _movieBoxNorm(String s) =>
+    s.toLowerCase().replaceAll(RegExp('[^a-z0-9]'), '');
+
+/// "[Hindi]" / "(French dub)" in a result's title: who it was dubbed for.
+String? movieBoxDub(dynamic item) => RegExp(
+  r'[[(]\s*([a-z]{3,})(?:\s+dub(?:bed)?)?\s*[\])]',
+  caseSensitive: false,
+).firstMatch('${dig(item, ['title']) ?? ''}')?[1];
+
+String _movieBoxBare(dynamic item) => _movieBoxNorm(
+  '${dig(item, ['title']) ?? ''}'
+      .replaceAll(RegExp(r'\s*[[(][^\])]*[\])]'), '')
+      .replaceAll(RegExp(r'\s+S\d+(-\d+)?\s*$', caseSensitive: false), ''),
+);
+
+int? _movieBoxYear(dynamic item) =>
+    int.tryParse('${dig(item, ['year']) ?? ''}') ??
+    int.tryParse(
+      RegExp(r'^\d{4}').stringMatch('${dig(item, ['releaseDate']) ?? ''}') ??
+          '',
+    );
+
+/// Which search result is the title asked for, or null.
+///
+/// MovieBox's search answers "Interstellar" with a 2016 film of another name,
+/// and "Dune" with the 1984 one first. Taking the first result plays the wrong
+/// film, so a result has to clear three gates: the bare title matches, the year
+/// is within one (films only — a series is listed per season), and a dubbed
+/// copy of the right title loses to the original.
+dynamic movieBoxPick(List items, String title, {int? year, bool tv = false}) {
+  final want = _movieBoxNorm(title);
+  if (want.isEmpty) return null;
+  bool fits(dynamic it) {
+    final have = _movieBoxBare(it);
+    if (have.isEmpty || (!have.contains(want) && !want.contains(have)))
+      return false;
+    final y = _movieBoxYear(it);
+    return tv || year == null || y == null || (y - year).abs() <= 1;
+  }
+
+  return items
+          .where(
+            (it) =>
+                fits(it) &&
+                _movieBoxBare(it) == want &&
+                movieBoxDub(it) == null,
+          )
+          .firstOrNull ??
+      items.where((it) => fits(it) && movieBoxDub(it) == null).firstOrNull ??
+      items.where(fits).firstOrNull;
+}
+
+/// Is this stream the film, or the slice of nothing the API hands an anonymous
+/// caller?
+///
+/// The teaser is one fixed file: 23 seconds, 824 KB, `resolution: 0`. Real
+/// entries carry a resolution and a duration in minutes' worth of seconds. A
+/// stream is refused when its duration is under a minute, or when it has no
+/// resolution and is smaller than 2 MB — either way it cannot be the title.
+bool movieBoxIsTeaser(Map stream, {int? runtime}) {
+  final url = stream['url'];
+  if (url is! String || !url.startsWith('http')) return true;
+  final res = int.tryParse(
+    '${stream['resolutions'] ?? stream['resolution'] ?? ''}',
+  );
+  final secs = int.tryParse('${stream['duration'] ?? ''}');
+  final bytes = int.tryParse('${stream['size'] ?? ''}');
+  if (secs != null && secs > 0 && secs < 60) return true;
+  if ((res == null || res == 0) && bytes != null && bytes < 2000000)
+    return true;
+  if (runtime != null &&
+      runtime > 5 &&
+      secs != null &&
+      secs > 60 &&
+      secs < runtime * 20) {
+    return true;
+  }
+  return false;
+}
+
+/// The streams that are worth offering, in the order the API gave them.
+List<({String url, String quality})> movieBoxFiles(
+  List streams, {
+  int? runtime,
+}) {
+  final out = <({String url, String quality})>[];
+  final seen = <String>{};
+  for (final s in streams) {
+    if (s is! Map) continue;
+    if (movieBoxIsTeaser(s, runtime: runtime)) continue;
+    final url = '${s['url']}';
+    if (!seen.add(url)) continue;
+    final res =
+        int.tryParse('${s['resolutions'] ?? s['resolution'] ?? ''}') ?? 0;
+    out.add((url: url, quality: res > 0 ? '${res}p' : ''));
+  }
+  return out;
 }
 
 /// Rivo (rivo.st): four servers asked at once, every HLS stream they give, and their subtitles.
