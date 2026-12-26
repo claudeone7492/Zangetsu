@@ -32,6 +32,7 @@ abstract final class LeafParent {
   static const downloads = 'downloads';
   static const usenet = 'usenet';
   static const mediaServers = 'mediaServers';
+  static const music = 'music';
 }
 
 class SettingsLeaf {

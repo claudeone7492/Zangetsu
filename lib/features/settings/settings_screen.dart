@@ -100,6 +100,7 @@ import 'tracker_settings_screen.dart';
 import '../sources/source_health_screen.dart';
 import '../sources/sources_screen.dart';
 import '../media_servers/media_servers_screen.dart';
+import '../music/music_screen.dart';
 import '../usenet/usenet_screen.dart';
 
 import 'source_priority_screen.dart';
@@ -1001,6 +1002,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       keywords:
           'jellyfin emby plex server streaming library posters continue watching',
       onTap: () => _push(const MediaServersScreen()),
+    ),
+    _SettingsEntry(
+      section: SettingsSection.sources,
+      icon: Icons.music_note_rounded,
+      id: LeafParent.music,
+      title: l10n.contentSongs,
+      keywords: 'music songs deezer youtube audio albums artist playlist',
+      onTap: () => _push(const MusicScreen()),
     ),
     _SettingsEntry(
       section: SettingsSection.sources,
