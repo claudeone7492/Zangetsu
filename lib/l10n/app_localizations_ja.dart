@@ -2211,7 +2211,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noEpisodesAvailableFromThisSource => 'このソースにエピソードがありません';
 
   @override
-  String get episodesNotYetAired => 'Episodes not yet aired — check back later';
+  String get episodesNotYetAired => 'まだ放送されていないエピソードです — 後でもう一度確認してください';
 
   @override
   String get noEpisodesMatchYourSearch => '検索に一致するエピソードがありません';
@@ -4217,8 +4217,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'インストーラーを開けませんでした。システム設定で「不明なアプリのインストールを許可する」を有効にしてから、もう一度お試しください。';
 
   @override
-  String get finishInstallingToContinue =>
-      'Finish installing the update to continue.';
+  String get finishInstallingToContinue => '続行するにはアップデートのインストールを完了してください。';
 
   @override
   String get downloadFailedCheckConnection =>
@@ -5894,7 +5893,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dailyPicksMorning => '朝';
 
   @override
-  String get dailyPicksMidday => 'Midday';
+  String get dailyPicksMidday => '昼';
 
   @override
   String get dailyPicksAfternoon => '昼';
@@ -5903,7 +5902,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dailyPicksEvening => '夜';
 
   @override
-  String get dailyPicksNight => 'Night';
+  String get dailyPicksNight => '夜';
 
   @override
   String get dailyPicksNow => '今日のおすすめを今すぐ送る';
@@ -7651,148 +7650,145 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tmdbPopularPersianMovies => '人気のペルシャ映画';
 
   @override
-  String get addToSeries => 'Add to series';
+  String get addToSeries => 'シリーズに追加';
 
   @override
-  String get noSeries => 'No series';
+  String get noSeries => 'シリーズなし';
 
   @override
-  String get newSeries => 'New series';
+  String get newSeries => '新しいシリーズ';
 
   @override
-  String get deleteSeries => 'Delete series';
+  String get deleteSeries => 'シリーズを削除';
 
   @override
-  String get deleteSeriesConfirm =>
-      'Delete this series? Your titles stay on My List.';
+  String get deleteSeriesConfirm => 'このシリーズを削除しますか？作品はマイリストに残ります。';
 
   @override
-  String get trailer => 'Trailer';
+  String get trailer => '予告編';
 
   @override
-  String get playTrailer => 'Watch trailer';
+  String get playTrailer => '予告編を見る';
 
   @override
-  String get downloadTrailer => 'Download trailer';
+  String get downloadTrailer => '予告編をダウンロード';
 
   @override
-  String get shareTrailer => 'Share trailer';
+  String get shareTrailer => '予告編を共有';
 
   @override
-  String get trailerShareLinkOnly =>
-      'Couldn\'t save the trailer, so the link was shared instead';
+  String get trailerShareLinkOnly => '予告編を保存できなかったため、代わりにリンクを共有しました';
 
   @override
   String get usenet => 'Usenet';
 
   @override
   String get usenetBlurb =>
-      'Newznab indexers are searched from this device and what they find plays from your own NNTP providers.';
+      'Newznab インデクサーはこの端末から検索され、見つかったものは自分の NNTP プロバイダーから再生されます。';
 
   @override
-  String get usenetSearchReleases => 'Search releases';
+  String get usenetSearchReleases => 'リリースを検索';
 
   @override
-  String get usenetSearchHint => 'Film or series name';
+  String get usenetSearchHint => '映画名またはシリーズ名';
 
   @override
-  String get usenetMovie => 'Movie';
+  String get usenetMovie => '映画';
 
   @override
-  String get usenetSeries => 'Series';
+  String get usenetSeries => 'シリーズ';
 
   @override
-  String get usenetSeason => 'Season';
+  String get usenetSeason => 'シーズン';
 
   @override
-  String get usenetEpisode => 'Episode';
+  String get usenetEpisode => 'エピソード';
 
   @override
-  String get usenetYear => 'Year';
+  String get usenetYear => '年';
 
   @override
-  String get usenetProviders => 'Providers';
+  String get usenetProviders => 'プロバイダー';
 
   @override
-  String get usenetIndexers => 'Indexers';
+  String get usenetIndexers => 'インデクサー';
 
   @override
-  String get usenetRanking => 'Ranking and filters';
+  String get usenetRanking => '並び順とフィルター';
 
   @override
-  String get usenetEngine => 'Engine';
+  String get usenetEngine => 'エンジン';
 
   @override
-  String get usenetAddProvider => 'Add provider';
+  String get usenetAddProvider => 'プロバイダーを追加';
 
   @override
-  String get usenetAddIndexer => 'Add indexer';
+  String get usenetAddIndexer => 'インデクサーを追加';
 
   @override
-  String get usenetHost => 'Host';
+  String get usenetHost => 'ホスト';
 
   @override
-  String get usenetPort => 'Port';
+  String get usenetPort => 'ポート';
 
   @override
   String get usenetTls => 'TLS';
 
   @override
-  String get usenetUsername => 'Username';
+  String get usenetUsername => 'ユーザー名';
 
   @override
-  String get usenetPriority => 'Priority';
+  String get usenetPriority => '優先度';
 
   @override
   String get usenetApiUrl => 'API URL';
 
   @override
-  String get usenetApiPath => 'API path';
+  String get usenetApiPath => 'API パス';
 
   @override
-  String get usenetApiKey => 'API key';
+  String get usenetApiKey => 'API キー';
 
   @override
-  String get usenetSort => 'Sort';
+  String get usenetSort => '並べ替え';
 
   @override
-  String get usenetPreset => 'Sorting profile';
+  String get usenetPreset => '並べ替えプロファイル';
 
   @override
-  String get usenetMinResolution => 'Minimum resolution';
+  String get usenetMinResolution => '最小解像度';
 
   @override
-  String get usenetMaxSize => 'Maximum size (GB)';
+  String get usenetMaxSize => '最大サイズ (GB)';
 
   @override
-  String get usenetMaxAge => 'Maximum age (days)';
+  String get usenetMaxAge => '最大経過日数 (日)';
 
   @override
-  String get usenetMaxResults => 'Results per search';
+  String get usenetMaxResults => '1 回の検索あたりの結果数';
 
   @override
-  String get usenetFetch => 'Reads per indexer search';
+  String get usenetFetch => 'インデクサー検索あたりの読み取り数';
 
   @override
-  String get usenetTestProvider => 'Test provider';
+  String get usenetTestProvider => 'プロバイダーをテスト';
 
   @override
-  String get usenetTestIndexer => 'Test indexer';
+  String get usenetTestIndexer => 'インデクサーをテスト';
 
   @override
-  String get usenetNoSources => 'Add a provider and an indexer to search.';
+  String get usenetNoSources => '検索するにはプロバイダーとインデクサーを追加してください。';
 
   @override
-  String get usenetNothingFound => 'Nothing found.';
+  String get usenetNothingFound => '見つかりませんでした。';
 
   @override
   String usenetProvidersCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count providers',
-      one: '1 provider',
-      zero: 'No providers',
+      other: '$count 件のプロバイダー',
+      zero: 'プロバイダーなし',
     );
     return '$_temp0';
   }
@@ -7802,126 +7798,123 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count indexers',
-      one: '1 indexer',
-      zero: 'No indexers',
+      other: '$count 件のインデクサー',
+      zero: 'インデクサーなし',
     );
     return '$_temp0';
   }
 
   @override
-  String get usenetPrewarm => 'Keep the engine warm';
+  String get usenetPrewarm => 'エンジンを常に準備しておく';
 
   @override
-  String get usenetCacheNzb => 'Cache NZB files';
+  String get usenetCacheNzb => 'NZB ファイルをキャッシュ';
 
   @override
-  String get usenetPrefetch => 'Open the first result ahead';
+  String get usenetPrefetch => '最初の結果を先に開く';
 
   @override
-  String get usenetReadAhead => 'Read ahead (MB)';
+  String get usenetReadAhead => '先読み (MB)';
 
   @override
-  String get usenetMaxConnections => 'Connection limit';
+  String get usenetMaxConnections => '接続数の上限';
 
   @override
-  String get usenetAllowPrivate => 'Allow private network addresses';
+  String get usenetAllowPrivate => 'プライベートネットワークのアドレスを許可';
 
   @override
-  String get usenetFallback => 'Retry with the next provider';
+  String get usenetFallback => '次のプロバイダーで再試行';
 
   @override
-  String get usenetHoleFilling => 'Fill missing articles from lower priorities';
+  String get usenetHoleFilling => '優先度の低いプロバイダーで不足記事を補完';
 
   @override
-  String get usenetProgressive => 'Show results as each indexer answers';
+  String get usenetProgressive => '各インデクサーの応答ごとに結果を表示';
 
   @override
-  String get usenetHideDuplicates => 'Hide repeated releases';
+  String get usenetHideDuplicates => '重複したリリースを隠す';
 
   @override
-  String get usenetShowReleaseNames => 'Show release names';
+  String get usenetShowReleaseNames => 'リリース名を表示';
 
   @override
-  String get usenetExcludeLowQuality => 'Exclude low quality';
+  String get usenetExcludeLowQuality => '低品質を除外';
 
   @override
-  String get usenetExcludeFullDisc => 'Exclude full disc images';
+  String get usenetExcludeFullDisc => 'ディスク全体のイメージを除外';
 
   @override
-  String get usenetIndexerFallback =>
-      'Search lower priorities only as fallback';
+  String get usenetIndexerFallback => '優先度の低いインデクサーは補助としてのみ検索';
 
   @override
-  String get usenetAvailableFirst => 'Available releases first';
+  String get usenetAvailableFirst => '利用可能なリリースを先に';
 
   @override
-  String get usenetMemoryProfile => 'Engine memory profile';
+  String get usenetMemoryProfile => 'エンジンのメモリプロファイル';
 
   @override
-  String get mediaServers => 'Media servers';
+  String get mediaServers => 'メディアサーバー';
 
   @override
   String get mediaServersBlurb =>
-      'Your own Jellyfin or Emby server. Films and episodes stream from it, and what you watch is marked there.';
+      '自分の Jellyfin または Emby サーバーです。映画やエピソードはそこから再生され、視聴状況もそこに記録されます。';
 
   @override
-  String get mediaServerAdd => 'Add server';
+  String get mediaServerAdd => 'サーバーを追加';
 
   @override
-  String get mediaServerAddress => 'Server address';
+  String get mediaServerAddress => 'サーバーアドレス';
 
   @override
-  String get mediaServerSignIn => 'Sign in';
+  String get mediaServerSignIn => 'サインイン';
 
   @override
-  String get mediaServerConnecting => 'Connecting…';
+  String get mediaServerConnecting => '接続中…';
 
   @override
-  String get mediaServerConnectingHint =>
-      'Signing in and reading the libraries.';
+  String get mediaServerConnectingHint => 'サインインしてライブラリを読み込んでいます。';
 
   @override
-  String get mediaServerLibraries => 'Libraries';
+  String get mediaServerLibraries => 'ライブラリ';
 
   @override
-  String get mediaServerContinue => 'Continue watching';
+  String get mediaServerContinue => '続きを見る';
 
   @override
-  String get mediaServerNextUp => 'Next up';
+  String get mediaServerNextUp => '次のエピソード';
 
   @override
-  String get mediaServerEmpty => 'Nothing here yet.';
+  String get mediaServerEmpty => 'ここにはまだ何もありません。';
 
   @override
-  String get mediaServerPlay => 'Play';
+  String get mediaServerPlay => '再生';
 
   @override
-  String get mediaServerResume => 'Resume';
+  String get mediaServerResume => '再開';
 
   @override
-  String get mediaServerEpisodes => 'Episodes';
+  String get mediaServerEpisodes => 'エピソード';
 
   @override
   String mediaServerSeason(int number) {
-    return 'Season $number';
+    return 'シーズン $number';
   }
 
   @override
-  String get mediaServerPending => 'Reading your servers…';
+  String get mediaServerPending => 'サーバーを読み込んでいます…';
 
   @override
-  String get mediaServerNotSetUp => 'No server added yet.';
+  String get mediaServerNotSetUp => 'サーバーがまだ追加されていません。';
 
   @override
-  String get mediaServerLeave => 'Remove server';
+  String get mediaServerLeave => 'サーバーを削除';
 
   @override
   String get mediaServerLeaveConfirm =>
-      'Remove this server? The app forgets its sign-in; the server itself is unchanged.';
+      'このサーバーを削除しますか？アプリはサインイン情報を忘れますが、サーバー自体は変更されません。';
 
   @override
-  String get mediaServerWatched => 'Watched';
+  String get mediaServerWatched => '視聴済み';
 
   @override
   String get mediaServerAddressHint => 'https://media.example.com:8096';

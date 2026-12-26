@@ -2276,7 +2276,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا توجد حلقات متاحة من هذا المصدر';
 
   @override
-  String get episodesNotYetAired => 'Episodes not yet aired — check back later';
+  String get episodesNotYetAired => 'حلقات لم تُعرض بعد — تحقق لاحقًا';
 
   @override
   String get noEpisodesMatchYourSearch => 'لا توجد حلقات تطابق بحثك';
@@ -4361,8 +4361,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر فتح المُثبِّت. فعّل «تثبيت التطبيقات غير المعروفة» لـ Zangetsu في إعدادات النظام ثم أعد المحاولة.';
 
   @override
-  String get finishInstallingToContinue =>
-      'Finish installing the update to continue.';
+  String get finishInstallingToContinue => 'أكمل تثبيت التحديث للمتابعة.';
 
   @override
   String get downloadFailedCheckConnection =>
@@ -6115,7 +6114,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dailyPicksMorning => 'الصباح';
 
   @override
-  String get dailyPicksMidday => 'Midday';
+  String get dailyPicksMidday => 'منتصف النهار';
 
   @override
   String get dailyPicksAfternoon => 'بعد الظهر';
@@ -6124,7 +6123,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dailyPicksEvening => 'المساء';
 
   @override
-  String get dailyPicksNight => 'Night';
+  String get dailyPicksNight => 'الليل';
 
   @override
   String get dailyPicksNow => 'إرسال اختيارات اليوم الآن';
@@ -7925,148 +7924,147 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tmdbPopularPersianMovies => 'أفلام فارسية شائعة';
 
   @override
-  String get addToSeries => 'Add to series';
+  String get addToSeries => 'إضافة إلى المسلسلات';
 
   @override
-  String get noSeries => 'No series';
+  String get noSeries => 'لا مسلسلات';
 
   @override
-  String get newSeries => 'New series';
+  String get newSeries => 'مسلسل جديد';
 
   @override
-  String get deleteSeries => 'Delete series';
+  String get deleteSeries => 'حذف المسلسل';
 
   @override
-  String get deleteSeriesConfirm =>
-      'Delete this series? Your titles stay on My List.';
+  String get deleteSeriesConfirm => 'حذف هذا المسلسل؟ ستبقى أعمالك في قائمتي.';
 
   @override
-  String get trailer => 'Trailer';
+  String get trailer => 'الإعلان';
 
   @override
-  String get playTrailer => 'Watch trailer';
+  String get playTrailer => 'شاهد الإعلان';
 
   @override
-  String get downloadTrailer => 'Download trailer';
+  String get downloadTrailer => 'تنزيل الإعلان';
 
   @override
-  String get shareTrailer => 'Share trailer';
+  String get shareTrailer => 'مشاركة الإعلان';
 
   @override
   String get trailerShareLinkOnly =>
-      'Couldn\'t save the trailer, so the link was shared instead';
+      'تعذّر حفظ الإعلان، لذا تمت مشاركة الرابط بدلًا منه';
 
   @override
-  String get usenet => 'Usenet';
+  String get usenet => 'يوزنت';
 
   @override
   String get usenetBlurb =>
-      'Newznab indexers are searched from this device and what they find plays from your own NNTP providers.';
+      'تُبحث فهارس Newznab من هذا الجهاز، وما تجده يُشغَّل عبر موفّري NNTP الخاصين بك.';
 
   @override
-  String get usenetSearchReleases => 'Search releases';
+  String get usenetSearchReleases => 'ابحث عن الإصدارات';
 
   @override
-  String get usenetSearchHint => 'Film or series name';
+  String get usenetSearchHint => 'اسم فيلم أو مسلسل';
 
   @override
-  String get usenetMovie => 'Movie';
+  String get usenetMovie => 'فيلم';
 
   @override
-  String get usenetSeries => 'Series';
+  String get usenetSeries => 'مسلسل';
 
   @override
-  String get usenetSeason => 'Season';
+  String get usenetSeason => 'الموسم';
 
   @override
-  String get usenetEpisode => 'Episode';
+  String get usenetEpisode => 'الحلقة';
 
   @override
-  String get usenetYear => 'Year';
+  String get usenetYear => 'السنة';
 
   @override
-  String get usenetProviders => 'Providers';
+  String get usenetProviders => 'الموفّرون';
 
   @override
-  String get usenetIndexers => 'Indexers';
+  String get usenetIndexers => 'الفهارس';
 
   @override
-  String get usenetRanking => 'Ranking and filters';
+  String get usenetRanking => 'الترتيب والفلاتر';
 
   @override
-  String get usenetEngine => 'Engine';
+  String get usenetEngine => 'المحرّك';
 
   @override
-  String get usenetAddProvider => 'Add provider';
+  String get usenetAddProvider => 'إضافة موفّر';
 
   @override
-  String get usenetAddIndexer => 'Add indexer';
+  String get usenetAddIndexer => 'إضافة فهرس';
 
   @override
-  String get usenetHost => 'Host';
+  String get usenetHost => 'المضيف';
 
   @override
-  String get usenetPort => 'Port';
+  String get usenetPort => 'المنفذ';
 
   @override
   String get usenetTls => 'TLS';
 
   @override
-  String get usenetUsername => 'Username';
+  String get usenetUsername => 'اسم المستخدم';
 
   @override
-  String get usenetPriority => 'Priority';
+  String get usenetPriority => 'الأولوية';
 
   @override
-  String get usenetApiUrl => 'API URL';
+  String get usenetApiUrl => 'رابط API';
 
   @override
-  String get usenetApiPath => 'API path';
+  String get usenetApiPath => 'مسار API';
 
   @override
-  String get usenetApiKey => 'API key';
+  String get usenetApiKey => 'مفتاح API';
 
   @override
-  String get usenetSort => 'Sort';
+  String get usenetSort => 'الفرز';
 
   @override
-  String get usenetPreset => 'Sorting profile';
+  String get usenetPreset => 'ملف تعريف الفرز';
 
   @override
-  String get usenetMinResolution => 'Minimum resolution';
+  String get usenetMinResolution => 'أدنى دقة';
 
   @override
-  String get usenetMaxSize => 'Maximum size (GB)';
+  String get usenetMaxSize => 'أقصى حجم (GB)';
 
   @override
-  String get usenetMaxAge => 'Maximum age (days)';
+  String get usenetMaxAge => 'أقصى عمر (أيام)';
 
   @override
-  String get usenetMaxResults => 'Results per search';
+  String get usenetMaxResults => 'النتائج لكل بحث';
 
   @override
-  String get usenetFetch => 'Reads per indexer search';
+  String get usenetFetch => 'عمليات القراءة لكل بحث في الفهرس';
 
   @override
-  String get usenetTestProvider => 'Test provider';
+  String get usenetTestProvider => 'اختبار الموفّر';
 
   @override
-  String get usenetTestIndexer => 'Test indexer';
+  String get usenetTestIndexer => 'اختبار الفهرس';
 
   @override
-  String get usenetNoSources => 'Add a provider and an indexer to search.';
+  String get usenetNoSources => 'أضف موفّرًا وفهرسًا للبحث.';
 
   @override
-  String get usenetNothingFound => 'Nothing found.';
+  String get usenetNothingFound => 'لم يُعثر على شيء.';
 
   @override
   String usenetProvidersCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count providers',
-      one: '1 provider',
-      zero: 'No providers',
+      other: '$count موفّر',
+      one: 'موفّر واحد',
+      zero: 'لا موفّرين',
     );
     return '$_temp0';
   }
@@ -8076,126 +8074,124 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count indexers',
-      one: '1 indexer',
-      zero: 'No indexers',
+      other: '$count فهرس',
+      one: 'فهرس واحد',
+      zero: 'لا فهارس',
     );
     return '$_temp0';
   }
 
   @override
-  String get usenetPrewarm => 'Keep the engine warm';
+  String get usenetPrewarm => 'إبقاء المحرّك جاهزًا';
 
   @override
-  String get usenetCacheNzb => 'Cache NZB files';
+  String get usenetCacheNzb => 'تخزين ملفات NZB مؤقتًا';
 
   @override
-  String get usenetPrefetch => 'Open the first result ahead';
+  String get usenetPrefetch => 'فتح النتيجة الأولى مسبقًا';
 
   @override
-  String get usenetReadAhead => 'Read ahead (MB)';
+  String get usenetReadAhead => 'القراءة المسبقة (MB)';
 
   @override
-  String get usenetMaxConnections => 'Connection limit';
+  String get usenetMaxConnections => 'حد الاتصالات';
 
   @override
-  String get usenetAllowPrivate => 'Allow private network addresses';
+  String get usenetAllowPrivate => 'السماح بعناوين الشبكة الخاصة';
 
   @override
-  String get usenetFallback => 'Retry with the next provider';
+  String get usenetFallback => 'إعادة المحاولة مع الموفّر التالي';
 
   @override
-  String get usenetHoleFilling => 'Fill missing articles from lower priorities';
+  String get usenetHoleFilling => 'تكميل المقالات الناقصة من أولويات أدنى';
 
   @override
-  String get usenetProgressive => 'Show results as each indexer answers';
+  String get usenetProgressive => 'عرض النتائج فور استجابة كل فهرس';
 
   @override
-  String get usenetHideDuplicates => 'Hide repeated releases';
+  String get usenetHideDuplicates => 'إخفاء الإصدارات المكررة';
 
   @override
-  String get usenetShowReleaseNames => 'Show release names';
+  String get usenetShowReleaseNames => 'عرض أسماء الإصدارات';
 
   @override
-  String get usenetExcludeLowQuality => 'Exclude low quality';
+  String get usenetExcludeLowQuality => 'استبعاد الجودة المنخفضة';
 
   @override
-  String get usenetExcludeFullDisc => 'Exclude full disc images';
+  String get usenetExcludeFullDisc => 'استبعاد صور الأقراص الكاملة';
 
   @override
-  String get usenetIndexerFallback =>
-      'Search lower priorities only as fallback';
+  String get usenetIndexerFallback => 'البحث في الأولويات الأدنى كبديل فقط';
 
   @override
-  String get usenetAvailableFirst => 'Available releases first';
+  String get usenetAvailableFirst => 'الإصدارات المتاحة أولًا';
 
   @override
-  String get usenetMemoryProfile => 'Engine memory profile';
+  String get usenetMemoryProfile => 'ملف تعريف ذاكرة المحرّك';
 
   @override
-  String get mediaServers => 'Media servers';
+  String get mediaServers => 'خوادم الوسائط';
 
   @override
   String get mediaServersBlurb =>
-      'Your own Jellyfin or Emby server. Films and episodes stream from it, and what you watch is marked there.';
+      'خادم Jellyfin أو Emby خاص بك. تُبثّ الأفلام والحلقات منه، وما تشاهده يُسجَّل هناك.';
 
   @override
-  String get mediaServerAdd => 'Add server';
+  String get mediaServerAdd => 'إضافة خادم';
 
   @override
-  String get mediaServerAddress => 'Server address';
+  String get mediaServerAddress => 'عنوان الخادم';
 
   @override
-  String get mediaServerSignIn => 'Sign in';
+  String get mediaServerSignIn => 'تسجيل الدخول';
 
   @override
-  String get mediaServerConnecting => 'Connecting…';
+  String get mediaServerConnecting => 'جارٍ الاتصال…';
 
   @override
-  String get mediaServerConnectingHint =>
-      'Signing in and reading the libraries.';
+  String get mediaServerConnectingHint => 'جارٍ تسجيل الدخول وقراءة المكتبات.';
 
   @override
-  String get mediaServerLibraries => 'Libraries';
+  String get mediaServerLibraries => 'المكتبات';
 
   @override
-  String get mediaServerContinue => 'Continue watching';
+  String get mediaServerContinue => 'متابعة المشاهدة';
 
   @override
-  String get mediaServerNextUp => 'Next up';
+  String get mediaServerNextUp => 'التالي';
 
   @override
-  String get mediaServerEmpty => 'Nothing here yet.';
+  String get mediaServerEmpty => 'لا شيء هنا بعد.';
 
   @override
-  String get mediaServerPlay => 'Play';
+  String get mediaServerPlay => 'تشغيل';
 
   @override
-  String get mediaServerResume => 'Resume';
+  String get mediaServerResume => 'استئناف';
 
   @override
-  String get mediaServerEpisodes => 'Episodes';
+  String get mediaServerEpisodes => 'الحلقات';
 
   @override
   String mediaServerSeason(int number) {
-    return 'Season $number';
+    return 'الموسم $number';
   }
 
   @override
-  String get mediaServerPending => 'Reading your servers…';
+  String get mediaServerPending => 'جارٍ قراءة خوادمك…';
 
   @override
-  String get mediaServerNotSetUp => 'No server added yet.';
+  String get mediaServerNotSetUp => 'لم تُضف أي خادم بعد.';
 
   @override
-  String get mediaServerLeave => 'Remove server';
+  String get mediaServerLeave => 'إزالة الخادم';
 
   @override
   String get mediaServerLeaveConfirm =>
-      'Remove this server? The app forgets its sign-in; the server itself is unchanged.';
+      'إزالة هذا الخادم؟ سينسى التطبيق بيانات تسجيل الدخول؛ والخادم نفسه لن يتغير.';
 
   @override
-  String get mediaServerWatched => 'Watched';
+  String get mediaServerWatched => 'تمت المشاهدة';
 
   @override
   String get mediaServerAddressHint => 'https://media.example.com:8096';

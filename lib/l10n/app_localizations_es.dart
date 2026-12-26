@@ -2280,7 +2280,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'No hay episodios en esta fuente';
 
   @override
-  String get episodesNotYetAired => 'Episodes not yet aired — check back later';
+  String get episodesNotYetAired =>
+      'Episodios aún no emitidos: vuelve a comprobarlo más adelante';
 
   @override
   String get noEpisodesMatchYourSearch =>
@@ -4357,7 +4358,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get finishInstallingToContinue =>
-      'Finish installing the update to continue.';
+      'Termina de instalar la actualización para continuar.';
 
   @override
   String get downloadFailedCheckConnection =>
@@ -6086,7 +6087,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dailyPicksMorning => 'Mañana';
 
   @override
-  String get dailyPicksMidday => 'Midday';
+  String get dailyPicksMidday => 'Mediodía';
 
   @override
   String get dailyPicksAfternoon => 'Tarde';
@@ -6095,7 +6096,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dailyPicksEvening => 'Noche';
 
   @override
-  String get dailyPicksNight => 'Night';
+  String get dailyPicksNight => 'Noche';
 
   @override
   String get dailyPicksNow => 'Enviar las sugerencias de hoy ahora';
@@ -7944,148 +7945,149 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tmdbPopularPersianMovies => 'Películas persas populares';
 
   @override
-  String get addToSeries => 'Add to series';
+  String get addToSeries => 'Añadir a series';
 
   @override
-  String get noSeries => 'No series';
+  String get noSeries => 'Sin series';
 
   @override
-  String get newSeries => 'New series';
+  String get newSeries => 'Nueva serie';
 
   @override
-  String get deleteSeries => 'Delete series';
+  String get deleteSeries => 'Eliminar serie';
 
   @override
   String get deleteSeriesConfirm =>
-      'Delete this series? Your titles stay on My List.';
+      '¿Eliminar esta serie? Tus títulos se quedan en Mi lista.';
 
   @override
-  String get trailer => 'Trailer';
+  String get trailer => 'Tráiler';
 
   @override
-  String get playTrailer => 'Watch trailer';
+  String get playTrailer => 'Ver tráiler';
 
   @override
-  String get downloadTrailer => 'Download trailer';
+  String get downloadTrailer => 'Descargar tráiler';
 
   @override
-  String get shareTrailer => 'Share trailer';
+  String get shareTrailer => 'Compartir tráiler';
 
   @override
   String get trailerShareLinkOnly =>
-      'Couldn\'t save the trailer, so the link was shared instead';
+      'No se pudo guardar el tráiler, así que se compartió el enlace';
 
   @override
   String get usenet => 'Usenet';
 
   @override
   String get usenetBlurb =>
-      'Newznab indexers are searched from this device and what they find plays from your own NNTP providers.';
+      'Los indexadores Newznab se buscan desde este dispositivo y lo que encuentran se reproduce con tus propios proveedores NNTP.';
 
   @override
-  String get usenetSearchReleases => 'Search releases';
+  String get usenetSearchReleases => 'Buscar lanzamientos';
 
   @override
-  String get usenetSearchHint => 'Film or series name';
+  String get usenetSearchHint => 'Nombre de película o serie';
 
   @override
-  String get usenetMovie => 'Movie';
+  String get usenetMovie => 'Película';
 
   @override
-  String get usenetSeries => 'Series';
+  String get usenetSeries => 'Serie';
 
   @override
-  String get usenetSeason => 'Season';
+  String get usenetSeason => 'Temporada';
 
   @override
-  String get usenetEpisode => 'Episode';
+  String get usenetEpisode => 'Episodio';
 
   @override
-  String get usenetYear => 'Year';
+  String get usenetYear => 'Año';
 
   @override
-  String get usenetProviders => 'Providers';
+  String get usenetProviders => 'Proveedores';
 
   @override
-  String get usenetIndexers => 'Indexers';
+  String get usenetIndexers => 'Indexadores';
 
   @override
-  String get usenetRanking => 'Ranking and filters';
+  String get usenetRanking => 'Clasificación y filtros';
 
   @override
-  String get usenetEngine => 'Engine';
+  String get usenetEngine => 'Motor';
 
   @override
-  String get usenetAddProvider => 'Add provider';
+  String get usenetAddProvider => 'Añadir proveedor';
 
   @override
-  String get usenetAddIndexer => 'Add indexer';
+  String get usenetAddIndexer => 'Añadir indexador';
 
   @override
   String get usenetHost => 'Host';
 
   @override
-  String get usenetPort => 'Port';
+  String get usenetPort => 'Puerto';
 
   @override
   String get usenetTls => 'TLS';
 
   @override
-  String get usenetUsername => 'Username';
+  String get usenetUsername => 'Usuario';
 
   @override
-  String get usenetPriority => 'Priority';
+  String get usenetPriority => 'Prioridad';
 
   @override
-  String get usenetApiUrl => 'API URL';
+  String get usenetApiUrl => 'URL de la API';
 
   @override
-  String get usenetApiPath => 'API path';
+  String get usenetApiPath => 'Ruta de la API';
 
   @override
-  String get usenetApiKey => 'API key';
+  String get usenetApiKey => 'Clave de la API';
 
   @override
-  String get usenetSort => 'Sort';
+  String get usenetSort => 'Ordenar';
 
   @override
-  String get usenetPreset => 'Sorting profile';
+  String get usenetPreset => 'Perfil de ordenación';
 
   @override
-  String get usenetMinResolution => 'Minimum resolution';
+  String get usenetMinResolution => 'Resolución mínima';
 
   @override
-  String get usenetMaxSize => 'Maximum size (GB)';
+  String get usenetMaxSize => 'Tamaño máximo (GB)';
 
   @override
-  String get usenetMaxAge => 'Maximum age (days)';
+  String get usenetMaxAge => 'Antigüedad máxima (días)';
 
   @override
-  String get usenetMaxResults => 'Results per search';
+  String get usenetMaxResults => 'Resultados por búsqueda';
 
   @override
-  String get usenetFetch => 'Reads per indexer search';
+  String get usenetFetch => 'Lecturas por búsqueda en el indexador';
 
   @override
-  String get usenetTestProvider => 'Test provider';
+  String get usenetTestProvider => 'Probar proveedor';
 
   @override
-  String get usenetTestIndexer => 'Test indexer';
+  String get usenetTestIndexer => 'Probar indexador';
 
   @override
-  String get usenetNoSources => 'Add a provider and an indexer to search.';
+  String get usenetNoSources =>
+      'Añade un proveedor y un indexador para buscar.';
 
   @override
-  String get usenetNothingFound => 'Nothing found.';
+  String get usenetNothingFound => 'No se encontró nada.';
 
   @override
   String usenetProvidersCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count providers',
-      one: '1 provider',
-      zero: 'No providers',
+      other: '$count proveedores',
+      one: '1 proveedor',
+      zero: 'Sin proveedores',
     );
     return '$_temp0';
   }
@@ -8095,126 +8097,128 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count indexers',
-      one: '1 indexer',
-      zero: 'No indexers',
+      other: '$count indexadores',
+      one: '1 indexador',
+      zero: 'Sin indexadores',
     );
     return '$_temp0';
   }
 
   @override
-  String get usenetPrewarm => 'Keep the engine warm';
+  String get usenetPrewarm => 'Mantener el motor listo';
 
   @override
-  String get usenetCacheNzb => 'Cache NZB files';
+  String get usenetCacheNzb => 'Guardar en caché los archivos NZB';
 
   @override
-  String get usenetPrefetch => 'Open the first result ahead';
+  String get usenetPrefetch => 'Abrir el primer resultado por adelantado';
 
   @override
-  String get usenetReadAhead => 'Read ahead (MB)';
+  String get usenetReadAhead => 'Lectura anticipada (MB)';
 
   @override
-  String get usenetMaxConnections => 'Connection limit';
+  String get usenetMaxConnections => 'Límite de conexiones';
 
   @override
-  String get usenetAllowPrivate => 'Allow private network addresses';
+  String get usenetAllowPrivate => 'Permitir direcciones de red privadas';
 
   @override
-  String get usenetFallback => 'Retry with the next provider';
+  String get usenetFallback => 'Reintentar con el siguiente proveedor';
 
   @override
-  String get usenetHoleFilling => 'Fill missing articles from lower priorities';
+  String get usenetHoleFilling =>
+      'Completar artículos faltantes desde prioridades inferiores';
 
   @override
-  String get usenetProgressive => 'Show results as each indexer answers';
+  String get usenetProgressive =>
+      'Mostrar resultados en cuanto responde cada indexador';
 
   @override
-  String get usenetHideDuplicates => 'Hide repeated releases';
+  String get usenetHideDuplicates => 'Ocultar lanzamientos repetidos';
 
   @override
-  String get usenetShowReleaseNames => 'Show release names';
+  String get usenetShowReleaseNames => 'Mostrar nombres de lanzamiento';
 
   @override
-  String get usenetExcludeLowQuality => 'Exclude low quality';
+  String get usenetExcludeLowQuality => 'Excluir baja calidad';
 
   @override
-  String get usenetExcludeFullDisc => 'Exclude full disc images';
+  String get usenetExcludeFullDisc => 'Excluir imágenes de disco completo';
 
   @override
   String get usenetIndexerFallback =>
-      'Search lower priorities only as fallback';
+      'Buscar en prioridades inferiores solo como respaldo';
 
   @override
-  String get usenetAvailableFirst => 'Available releases first';
+  String get usenetAvailableFirst => 'Lanzamientos disponibles primero';
 
   @override
-  String get usenetMemoryProfile => 'Engine memory profile';
+  String get usenetMemoryProfile => 'Perfil de memoria del motor';
 
   @override
-  String get mediaServers => 'Media servers';
+  String get mediaServers => 'Servidores multimedia';
 
   @override
   String get mediaServersBlurb =>
-      'Your own Jellyfin or Emby server. Films and episodes stream from it, and what you watch is marked there.';
+      'Tu propio servidor Jellyfin o Emby. Las películas y los episodios se reproducen desde él y lo que ves queda marcado allí.';
 
   @override
-  String get mediaServerAdd => 'Add server';
+  String get mediaServerAdd => 'Añadir servidor';
 
   @override
-  String get mediaServerAddress => 'Server address';
+  String get mediaServerAddress => 'Dirección del servidor';
 
   @override
-  String get mediaServerSignIn => 'Sign in';
+  String get mediaServerSignIn => 'Iniciar sesión';
 
   @override
-  String get mediaServerConnecting => 'Connecting…';
+  String get mediaServerConnecting => 'Conectando…';
 
   @override
   String get mediaServerConnectingHint =>
-      'Signing in and reading the libraries.';
+      'Iniciando sesión y leyendo las bibliotecas.';
 
   @override
-  String get mediaServerLibraries => 'Libraries';
+  String get mediaServerLibraries => 'Bibliotecas';
 
   @override
-  String get mediaServerContinue => 'Continue watching';
+  String get mediaServerContinue => 'Seguir viendo';
 
   @override
-  String get mediaServerNextUp => 'Next up';
+  String get mediaServerNextUp => 'A continuación';
 
   @override
-  String get mediaServerEmpty => 'Nothing here yet.';
+  String get mediaServerEmpty => 'Aquí todavía no hay nada.';
 
   @override
-  String get mediaServerPlay => 'Play';
+  String get mediaServerPlay => 'Reproducir';
 
   @override
-  String get mediaServerResume => 'Resume';
+  String get mediaServerResume => 'Reanudar';
 
   @override
-  String get mediaServerEpisodes => 'Episodes';
+  String get mediaServerEpisodes => 'Episodios';
 
   @override
   String mediaServerSeason(int number) {
-    return 'Season $number';
+    return 'Temporada $number';
   }
 
   @override
-  String get mediaServerPending => 'Reading your servers…';
+  String get mediaServerPending => 'Leyendo tus servidores…';
 
   @override
-  String get mediaServerNotSetUp => 'No server added yet.';
+  String get mediaServerNotSetUp => 'Aún no has añadido ningún servidor.';
 
   @override
-  String get mediaServerLeave => 'Remove server';
+  String get mediaServerLeave => 'Quitar servidor';
 
   @override
   String get mediaServerLeaveConfirm =>
-      'Remove this server? The app forgets its sign-in; the server itself is unchanged.';
+      '¿Quitar este servidor? La app olvida su sesión; el servidor no cambia.';
 
   @override
-  String get mediaServerWatched => 'Watched';
+  String get mediaServerWatched => 'Visto';
 
   @override
   String get mediaServerAddressHint => 'https://media.example.com:8096';

@@ -2199,7 +2199,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noEpisodesAvailableFromThisSource => '此来源没有可用剧集';
 
   @override
-  String get episodesNotYetAired => 'Episodes not yet aired — check back later';
+  String get episodesNotYetAired => '剧集尚未播出——请稍后再查看';
 
   @override
   String get noEpisodesMatchYourSearch => '没有符合搜索的剧集';
@@ -4186,8 +4186,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '安装程序无法打开。请在系统设置中为 Zangetsu 启用“安装未知应用”，然后重试。';
 
   @override
-  String get finishInstallingToContinue =>
-      'Finish installing the update to continue.';
+  String get finishInstallingToContinue => '请完成更新安装后继续。';
 
   @override
   String get downloadFailedCheckConnection => '下载失败——请检查您的网络连接并重试。';
@@ -5844,7 +5843,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dailyPicksMorning => '早上';
 
   @override
-  String get dailyPicksMidday => 'Midday';
+  String get dailyPicksMidday => '中午';
 
   @override
   String get dailyPicksAfternoon => '下午';
@@ -5853,7 +5852,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dailyPicksEvening => '晚上';
 
   @override
-  String get dailyPicksNight => 'Night';
+  String get dailyPicksNight => '夜晚';
 
   @override
   String get dailyPicksNow => '立即发送今日推荐';
@@ -7592,148 +7591,144 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tmdbPopularPersianMovies => '热门波斯语电影';
 
   @override
-  String get addToSeries => 'Add to series';
+  String get addToSeries => '添加到剧集';
 
   @override
-  String get noSeries => 'No series';
+  String get noSeries => '没有剧集';
 
   @override
-  String get newSeries => 'New series';
+  String get newSeries => '新建剧集';
 
   @override
-  String get deleteSeries => 'Delete series';
+  String get deleteSeries => '删除剧集';
 
   @override
-  String get deleteSeriesConfirm =>
-      'Delete this series? Your titles stay on My List.';
+  String get deleteSeriesConfirm => '删除此剧集？你的影片仍保留在我的列表中。';
 
   @override
-  String get trailer => 'Trailer';
+  String get trailer => '预告片';
 
   @override
-  String get playTrailer => 'Watch trailer';
+  String get playTrailer => '观看预告片';
 
   @override
-  String get downloadTrailer => 'Download trailer';
+  String get downloadTrailer => '下载预告片';
 
   @override
-  String get shareTrailer => 'Share trailer';
+  String get shareTrailer => '分享预告片';
 
   @override
-  String get trailerShareLinkOnly =>
-      'Couldn\'t save the trailer, so the link was shared instead';
+  String get trailerShareLinkOnly => '无法保存预告片，已改为分享链接';
 
   @override
   String get usenet => 'Usenet';
 
   @override
-  String get usenetBlurb =>
-      'Newznab indexers are searched from this device and what they find plays from your own NNTP providers.';
+  String get usenetBlurb => 'Newznab 索引器在本机搜索，找到的内容通过你自己的 NNTP 提供商播放。';
 
   @override
-  String get usenetSearchReleases => 'Search releases';
+  String get usenetSearchReleases => '搜索资源';
 
   @override
-  String get usenetSearchHint => 'Film or series name';
+  String get usenetSearchHint => '电影或剧集名称';
 
   @override
-  String get usenetMovie => 'Movie';
+  String get usenetMovie => '电影';
 
   @override
-  String get usenetSeries => 'Series';
+  String get usenetSeries => '剧集';
 
   @override
-  String get usenetSeason => 'Season';
+  String get usenetSeason => '季';
 
   @override
-  String get usenetEpisode => 'Episode';
+  String get usenetEpisode => '集';
 
   @override
-  String get usenetYear => 'Year';
+  String get usenetYear => '年份';
 
   @override
-  String get usenetProviders => 'Providers';
+  String get usenetProviders => '提供商';
 
   @override
-  String get usenetIndexers => 'Indexers';
+  String get usenetIndexers => '索引器';
 
   @override
-  String get usenetRanking => 'Ranking and filters';
+  String get usenetRanking => '排序与筛选';
 
   @override
-  String get usenetEngine => 'Engine';
+  String get usenetEngine => '引擎';
 
   @override
-  String get usenetAddProvider => 'Add provider';
+  String get usenetAddProvider => '添加提供商';
 
   @override
-  String get usenetAddIndexer => 'Add indexer';
+  String get usenetAddIndexer => '添加索引器';
 
   @override
-  String get usenetHost => 'Host';
+  String get usenetHost => '主机';
 
   @override
-  String get usenetPort => 'Port';
+  String get usenetPort => '端口';
 
   @override
   String get usenetTls => 'TLS';
 
   @override
-  String get usenetUsername => 'Username';
+  String get usenetUsername => '用户名';
 
   @override
-  String get usenetPriority => 'Priority';
+  String get usenetPriority => '优先级';
 
   @override
-  String get usenetApiUrl => 'API URL';
+  String get usenetApiUrl => 'API 地址';
 
   @override
-  String get usenetApiPath => 'API path';
+  String get usenetApiPath => 'API 路径';
 
   @override
-  String get usenetApiKey => 'API key';
+  String get usenetApiKey => 'API 密钥';
 
   @override
-  String get usenetSort => 'Sort';
+  String get usenetSort => '排序';
 
   @override
-  String get usenetPreset => 'Sorting profile';
+  String get usenetPreset => '排序方案';
 
   @override
-  String get usenetMinResolution => 'Minimum resolution';
+  String get usenetMinResolution => '最低分辨率';
 
   @override
-  String get usenetMaxSize => 'Maximum size (GB)';
+  String get usenetMaxSize => '最大大小（GB）';
 
   @override
-  String get usenetMaxAge => 'Maximum age (days)';
+  String get usenetMaxAge => '最长期限（天）';
 
   @override
-  String get usenetMaxResults => 'Results per search';
+  String get usenetMaxResults => '每次搜索的结果数';
 
   @override
-  String get usenetFetch => 'Reads per indexer search';
+  String get usenetFetch => '每个索引器搜索的读取次数';
 
   @override
-  String get usenetTestProvider => 'Test provider';
+  String get usenetTestProvider => '测试提供商';
 
   @override
-  String get usenetTestIndexer => 'Test indexer';
+  String get usenetTestIndexer => '测试索引器';
 
   @override
-  String get usenetNoSources => 'Add a provider and an indexer to search.';
+  String get usenetNoSources => '添加一个提供商和一个索引器即可搜索。';
 
   @override
-  String get usenetNothingFound => 'Nothing found.';
+  String get usenetNothingFound => '未找到任何内容。';
 
   @override
   String usenetProvidersCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count providers',
-      one: '1 provider',
-      zero: 'No providers',
+      other: '$count 个提供商',
+      zero: '没有提供商',
     );
     return '$_temp0';
   }
@@ -7743,126 +7738,122 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count indexers',
-      one: '1 indexer',
-      zero: 'No indexers',
+      other: '$count 个索引器',
+      zero: '没有索引器',
     );
     return '$_temp0';
   }
 
   @override
-  String get usenetPrewarm => 'Keep the engine warm';
+  String get usenetPrewarm => '让引擎保持就绪';
 
   @override
-  String get usenetCacheNzb => 'Cache NZB files';
+  String get usenetCacheNzb => '缓存 NZB 文件';
 
   @override
-  String get usenetPrefetch => 'Open the first result ahead';
+  String get usenetPrefetch => '提前打开第一个结果';
 
   @override
-  String get usenetReadAhead => 'Read ahead (MB)';
+  String get usenetReadAhead => '预读（MB）';
 
   @override
-  String get usenetMaxConnections => 'Connection limit';
+  String get usenetMaxConnections => '连接数上限';
 
   @override
-  String get usenetAllowPrivate => 'Allow private network addresses';
+  String get usenetAllowPrivate => '允许私有网络地址';
 
   @override
-  String get usenetFallback => 'Retry with the next provider';
+  String get usenetFallback => '改用下一个提供商重试';
 
   @override
-  String get usenetHoleFilling => 'Fill missing articles from lower priorities';
+  String get usenetHoleFilling => '从较低优先级补全缺失的文章';
 
   @override
-  String get usenetProgressive => 'Show results as each indexer answers';
+  String get usenetProgressive => '每个索引器返回时就显示结果';
 
   @override
-  String get usenetHideDuplicates => 'Hide repeated releases';
+  String get usenetHideDuplicates => '隐藏重复资源';
 
   @override
-  String get usenetShowReleaseNames => 'Show release names';
+  String get usenetShowReleaseNames => '显示资源名称';
 
   @override
-  String get usenetExcludeLowQuality => 'Exclude low quality';
+  String get usenetExcludeLowQuality => '排除低质量资源';
 
   @override
-  String get usenetExcludeFullDisc => 'Exclude full disc images';
+  String get usenetExcludeFullDisc => '排除完整光盘镜像';
 
   @override
-  String get usenetIndexerFallback =>
-      'Search lower priorities only as fallback';
+  String get usenetIndexerFallback => '仅在回退时搜索较低优先级';
 
   @override
-  String get usenetAvailableFirst => 'Available releases first';
+  String get usenetAvailableFirst => '可用资源优先';
 
   @override
-  String get usenetMemoryProfile => 'Engine memory profile';
+  String get usenetMemoryProfile => '引擎内存方案';
 
   @override
-  String get mediaServers => 'Media servers';
+  String get mediaServers => '媒体服务器';
 
   @override
   String get mediaServersBlurb =>
-      'Your own Jellyfin or Emby server. Films and episodes stream from it, and what you watch is marked there.';
+      '你自己的 Jellyfin 或 Emby 服务器。电影和剧集从该服务器串流播放，观看记录也会保存在那里。';
 
   @override
-  String get mediaServerAdd => 'Add server';
+  String get mediaServerAdd => '添加服务器';
 
   @override
-  String get mediaServerAddress => 'Server address';
+  String get mediaServerAddress => '服务器地址';
 
   @override
-  String get mediaServerSignIn => 'Sign in';
+  String get mediaServerSignIn => '登录';
 
   @override
-  String get mediaServerConnecting => 'Connecting…';
+  String get mediaServerConnecting => '正在连接…';
 
   @override
-  String get mediaServerConnectingHint =>
-      'Signing in and reading the libraries.';
+  String get mediaServerConnectingHint => '正在登录并读取媒体库。';
 
   @override
-  String get mediaServerLibraries => 'Libraries';
+  String get mediaServerLibraries => '媒体库';
 
   @override
-  String get mediaServerContinue => 'Continue watching';
+  String get mediaServerContinue => '继续观看';
 
   @override
-  String get mediaServerNextUp => 'Next up';
+  String get mediaServerNextUp => '接下来';
 
   @override
-  String get mediaServerEmpty => 'Nothing here yet.';
+  String get mediaServerEmpty => '这里还什么都没有。';
 
   @override
-  String get mediaServerPlay => 'Play';
+  String get mediaServerPlay => '播放';
 
   @override
-  String get mediaServerResume => 'Resume';
+  String get mediaServerResume => '继续播放';
 
   @override
-  String get mediaServerEpisodes => 'Episodes';
+  String get mediaServerEpisodes => '剧集';
 
   @override
   String mediaServerSeason(int number) {
-    return 'Season $number';
+    return '第 $number 季';
   }
 
   @override
-  String get mediaServerPending => 'Reading your servers…';
+  String get mediaServerPending => '正在读取你的服务器…';
 
   @override
-  String get mediaServerNotSetUp => 'No server added yet.';
+  String get mediaServerNotSetUp => '尚未添加服务器。';
 
   @override
-  String get mediaServerLeave => 'Remove server';
+  String get mediaServerLeave => '移除服务器';
 
   @override
-  String get mediaServerLeaveConfirm =>
-      'Remove this server? The app forgets its sign-in; the server itself is unchanged.';
+  String get mediaServerLeaveConfirm => '移除此服务器？应用会忘记登录信息，服务器本身不受影响。';
 
   @override
-  String get mediaServerWatched => 'Watched';
+  String get mediaServerWatched => '已观看';
 
   @override
   String get mediaServerAddressHint => 'https://media.example.com:8096';
@@ -10063,6 +10054,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get noEpisodesAvailableFromThisSource => '此來源沒有可用集數';
 
   @override
+  String get episodesNotYetAired => '尚未播出的集數——請稍後再查看';
+
+  @override
   String get noEpisodesMatchYourSearch => '沒有符合搜尋的集數';
 
   @override
@@ -12047,6 +12041,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
       '安裝程式無法開啟。請在系統設定中為 Zangetsu 啟用「安裝未知應用程式」選項，然後重試。';
 
   @override
+  String get finishInstallingToContinue => '請完成更新安裝後繼續。';
+
+  @override
   String get downloadFailedCheckConnection => '下載失敗—請檢查您的網路連線並重試。';
 
   @override
@@ -13701,10 +13698,16 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get dailyPicksMorning => '早上';
 
   @override
+  String get dailyPicksMidday => '中午';
+
+  @override
   String get dailyPicksAfternoon => '下午';
 
   @override
   String get dailyPicksEvening => '晚上';
+
+  @override
+  String get dailyPicksNight => '夜晚';
 
   @override
   String get dailyPicksNow => '立即傳送今日推薦';
@@ -15441,4 +15444,272 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get tmdbPopularPersianMovies => '熱門波斯語電影';
+
+  @override
+  String get addToSeries => '加入影集';
+
+  @override
+  String get noSeries => '沒有影集';
+
+  @override
+  String get newSeries => '新增影集';
+
+  @override
+  String get deleteSeries => '刪除影集';
+
+  @override
+  String get deleteSeriesConfirm => '要刪除這部影集嗎？你的影片仍會保留在我的清單中。';
+
+  @override
+  String get trailer => '預告片';
+
+  @override
+  String get playTrailer => '觀看預告片';
+
+  @override
+  String get downloadTrailer => '下載預告片';
+
+  @override
+  String get shareTrailer => '分享預告片';
+
+  @override
+  String get trailerShareLinkOnly => '無法儲存預告片，因此改為分享連結';
+
+  @override
+  String get usenet => 'Usenet';
+
+  @override
+  String get usenetBlurb => 'Newznab 索引器會在本機搜尋，找到的內容則透過你自己的 NNTP 供應商播放。';
+
+  @override
+  String get usenetSearchReleases => '搜尋資源';
+
+  @override
+  String get usenetSearchHint => '電影或影集名稱';
+
+  @override
+  String get usenetMovie => '電影';
+
+  @override
+  String get usenetSeries => '影集';
+
+  @override
+  String get usenetSeason => '季';
+
+  @override
+  String get usenetEpisode => '集';
+
+  @override
+  String get usenetYear => '年份';
+
+  @override
+  String get usenetProviders => '供應商';
+
+  @override
+  String get usenetIndexers => '索引器';
+
+  @override
+  String get usenetRanking => '排序與篩選';
+
+  @override
+  String get usenetEngine => '引擎';
+
+  @override
+  String get usenetAddProvider => '新增供應商';
+
+  @override
+  String get usenetAddIndexer => '新增索引器';
+
+  @override
+  String get usenetHost => '主機';
+
+  @override
+  String get usenetPort => '連接埠';
+
+  @override
+  String get usenetTls => 'TLS';
+
+  @override
+  String get usenetUsername => '使用者名稱';
+
+  @override
+  String get usenetPriority => '優先順序';
+
+  @override
+  String get usenetApiUrl => 'API 位址';
+
+  @override
+  String get usenetApiPath => 'API 路徑';
+
+  @override
+  String get usenetApiKey => 'API 金鑰';
+
+  @override
+  String get usenetSort => '排序';
+
+  @override
+  String get usenetPreset => '排序設定';
+
+  @override
+  String get usenetMinResolution => '最低解析度';
+
+  @override
+  String get usenetMaxSize => '大小上限（GB）';
+
+  @override
+  String get usenetMaxAge => '最長期限（天）';
+
+  @override
+  String get usenetMaxResults => '每次搜尋的結果數';
+
+  @override
+  String get usenetFetch => '每個索引器搜尋的讀取次數';
+
+  @override
+  String get usenetTestProvider => '測試供應商';
+
+  @override
+  String get usenetTestIndexer => '測試索引器';
+
+  @override
+  String get usenetNoSources => '新增一個供應商和一個索引器即可搜尋。';
+
+  @override
+  String get usenetNothingFound => '找不到任何內容。';
+
+  @override
+  String usenetProvidersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個供應商',
+      zero: '沒有供應商',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String usenetIndexersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個索引器',
+      zero: '沒有索引器',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get usenetPrewarm => '讓引擎保持待命';
+
+  @override
+  String get usenetCacheNzb => '快取 NZB 檔案';
+
+  @override
+  String get usenetPrefetch => '預先開啟第一個結果';
+
+  @override
+  String get usenetReadAhead => '預讀（MB）';
+
+  @override
+  String get usenetMaxConnections => '連線數上限';
+
+  @override
+  String get usenetAllowPrivate => '允許私人網路位址';
+
+  @override
+  String get usenetFallback => '改用下一個供應商重試';
+
+  @override
+  String get usenetHoleFilling => '從較低優先順序補齊缺少的文章';
+
+  @override
+  String get usenetProgressive => '每個索引器回應時就顯示結果';
+
+  @override
+  String get usenetHideDuplicates => '隱藏重複資源';
+
+  @override
+  String get usenetShowReleaseNames => '顯示資源名稱';
+
+  @override
+  String get usenetExcludeLowQuality => '排除低品質資源';
+
+  @override
+  String get usenetExcludeFullDisc => '排除完整光碟映像';
+
+  @override
+  String get usenetIndexerFallback => '僅在備援時搜尋較低優先順序';
+
+  @override
+  String get usenetAvailableFirst => '可用資源優先';
+
+  @override
+  String get usenetMemoryProfile => '引擎記憶體設定';
+
+  @override
+  String get mediaServers => '媒體伺服器';
+
+  @override
+  String get mediaServersBlurb =>
+      '你自己的 Jellyfin 或 Emby 伺服器。電影和影集由該伺服器串流播放，觀看記錄也會保存在那裡。';
+
+  @override
+  String get mediaServerAdd => '新增伺服器';
+
+  @override
+  String get mediaServerAddress => '伺服器位址';
+
+  @override
+  String get mediaServerSignIn => '登入';
+
+  @override
+  String get mediaServerConnecting => '正在連線…';
+
+  @override
+  String get mediaServerConnectingHint => '正在登入並讀取媒體庫。';
+
+  @override
+  String get mediaServerLibraries => '媒體庫';
+
+  @override
+  String get mediaServerContinue => '繼續觀看';
+
+  @override
+  String get mediaServerNextUp => '接下來';
+
+  @override
+  String get mediaServerEmpty => '這裡還沒有任何內容。';
+
+  @override
+  String get mediaServerPlay => '播放';
+
+  @override
+  String get mediaServerResume => '繼續播放';
+
+  @override
+  String get mediaServerEpisodes => '集數';
+
+  @override
+  String mediaServerSeason(int number) {
+    return '第 $number 季';
+  }
+
+  @override
+  String get mediaServerPending => '正在讀取你的伺服器…';
+
+  @override
+  String get mediaServerNotSetUp => '尚未新增伺服器。';
+
+  @override
+  String get mediaServerLeave => '移除伺服器';
+
+  @override
+  String get mediaServerLeaveConfirm => '要移除這台伺服器嗎？應用程式會忘記登入資訊，伺服器本身不受影響。';
+
+  @override
+  String get mediaServerWatched => '已觀看';
+
+  @override
+  String get mediaServerAddressHint => 'https://media.example.com:8096';
 }
