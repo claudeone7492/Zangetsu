@@ -17,6 +17,15 @@
 #   scripts/gen_l10n.sh                 # regenerate + restore, the normal call
 #   scripts/gen_l10n.sh --no-nullable-getter   # extra flags go to flutter
 #
+# `flutter pub get` regenerates the file too, because pubspec.yaml sets
+# `generate: true` and pub get drives codegen — so a plain `pub get`, with no
+# l10n work in sight, reverts the block on its own. That revert did land twice
+# in this port. Run `scripts/gen_l10n.sh` (or at least
+# `scripts/check_l10n_delegates.sh`) after a pub get, and when the analyzer
+# suddenly reports thousands of errors right after a generation, re-run
+# `flutter pub get` and then the analyzer before believing the count: stale
+# package resolution produces phantom errors that look like your own breakage.
+#
 # Exit codes: 0 when the delegates are explicit afterwards, 1 when the
 # generator failed, 2 when app_localizations.dart no longer has a shape this
 # script recognises (the selector moved upstream — fix the script, not the
@@ -78,3 +87,7 @@ if DOC_EXPLICIT not in text or LIST_EXPLICIT not in text:
 PATH.write_text(text, encoding='utf-8')
 print('gen_l10n.sh: restored the explicit delegates in', PATH)
 PY
+
+# The restore above is the fix; this is the assertion that it worked, and the
+# same check CI runs on its own.
+bash scripts/check_l10n_delegates.sh

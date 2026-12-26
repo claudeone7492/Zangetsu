@@ -185,8 +185,13 @@ now answers `true`, and Parity tools says so.
 
 
 - Flutter **3.44.9**, Dart **3.12.2**, JDK 17, at `/workspace/toolchain/...`.
-- `flutter gen-l10n` must run after any `.arb` edit; generated files are
-  committed (`lib/l10n/app_localizations*.dart`).
+- After any `.arb` edit run `scripts/gen_l10n.sh`, not `flutter gen-l10n`:
+  the generator replaces the three explicit delegates in
+  `lib/l10n/app_localizations.dart` with a spread, and the wrapper puts them
+  back. `flutter pub get` regenerates as well (`generate: true`), so a plain
+  pub get reverts them too; `scripts/check_l10n_delegates.sh` exits non-zero
+  when that has happened. The generated files are committed
+  (`lib/l10n/app_localizations*.dart`).
 - Android package `com.spyou.watch_app`; Telegram Kotlin lives in
   `kotlin/com/spyou/watch_app/telegram/`, TDLib's Java in
   `java/org/drinkless/tdlib/`.
