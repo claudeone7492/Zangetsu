@@ -195,6 +195,11 @@ dependencies:
   currency_converter: ^3.0.0
   # Used by the YouTube source's innertube calls (search JSON), not only tests.
   http: ^1.6.0
+  unorm_dart: ^0.3.0
+  # VyseTV's Usenet engine: a Go program the Android build installs beside the
+  # app's native libraries. Vendored at packages/vyse_usenet.
+  vyse_usenet:
+    path: packages/vyse_usenet
 dev_dependencies:
   video_player_platform_interface: ^6.9.0
   flutter_test:

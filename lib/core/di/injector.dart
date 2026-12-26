@@ -37,6 +37,7 @@ import '../playback/my_list.dart';
 import '../performance/perf_mode.dart';
 import '../playback/net_tuning.dart';
 import '../dub/dub_engine.dart';
+import '../vendored/usenet/usenet_settings.dart';
 import '../music/music_downloads.dart';
 import '../music/music_library.dart';
 import '../music/music_prefs.dart';
@@ -338,6 +339,13 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
   } catch (_) {
     // No preferences plugin (tests, headless) → the music module keeps its
     // in-memory defaults.
+  }
+  // Ported Usenet module: the engine's profile, read-ahead and cache choices
+  // are read from prefs, so they must be in memory before the first search.
+  try {
+    await UsenetSettings.initialize();
+  } catch (_) {
+    // Same: no preferences plugin leaves the upstream defaults in place.
   }
   await openBoxSafely(PortedSourceSettings.boxName);
   await ProviderDownloader.init();
