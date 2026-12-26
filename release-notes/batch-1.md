@@ -4,11 +4,6 @@ Everything on `port/lanes` since it diverged from `main` at `00c8f67`, in one
 batch: the VyseTV ports that were already on the branch, and the localization
 work that finished them.
 
-> The batch note: the section headings below are the ones this lane has been
-> using. `docs/lanes/lane-c-ship.md` is not in the tree — not on `main`, not on
-> `port/lanes` — so this grouping is a proposal, not a copy. Say the word and
-> it gets regrouped to whatever that document actually specifies.
-
 ## Highlights
 
 - **Usenet.** Search the Newznab indexers you own from the device, and play
