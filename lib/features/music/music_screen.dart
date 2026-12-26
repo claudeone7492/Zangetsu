@@ -7,6 +7,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../l10n/l10n.dart';
 import 'music_focus.dart';
+import 'music_now_playing_screen.dart';
 import 'music_collection_screen.dart';
 
 /// Browse the music the engine already knows how to play.
@@ -77,8 +78,11 @@ class _MusicScreenState extends State<MusicScreen> {
         data.playlists.isEmpty;
   }
 
-  Future<void> _play(int index) =>
-      MusicPlayer.instance.playQueue(_data?.tracks ?? const [], start: index);
+  Future<void> _play(int index) async {
+    await MusicPlayer.instance.playQueue(_data!.tracks, start: index);
+    if (!mounted) return;
+    await Navigator.of(context).push(MusicNowPlayingScreen.route());
+  }
 
   @override
   Widget build(BuildContext context) {

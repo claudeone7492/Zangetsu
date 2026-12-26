@@ -7,6 +7,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../l10n/l10n.dart';
 import 'music_focus.dart';
+import 'music_now_playing_screen.dart';
 
 /// One album's or one artist's tracks, with a header worth looking at.
 ///
@@ -122,8 +123,11 @@ class _MusicCollectionScreenState extends State<MusicCollectionScreen> {
                 }
                 final track = tracks[i - 1];
                 return MusicTap(
-                  onTap: () =>
-                      MusicPlayer.instance.playQueue(tracks, start: i - 1),
+                  onTap: () async {
+                      await MusicPlayer.instance.playQueue(tracks, start: i - 1);
+                      if (!mounted) return;
+                      await Navigator.of(context).push(MusicNowPlayingScreen.route());
+                    },
                   label: track.title,
                   radius: 12,
                   child: ListTile(
