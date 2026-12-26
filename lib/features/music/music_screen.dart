@@ -6,6 +6,7 @@ import '../../core/music/music_track.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../l10n/l10n.dart';
+import 'music_focus.dart';
 import 'music_collection_screen.dart';
 
 /// Browse the music the engine already knows how to play.
@@ -157,7 +158,11 @@ class _MusicScreenState extends State<MusicScreen> {
                 itemCount: (_data?.tracks.length ?? 0) + 0,
                 itemBuilder: (context, i) {
                   final track = _data!.tracks[i];
-                  return ListTile(
+                  return MusicTap(
+                    onTap: () => _play(i),
+                    label: '${track.title} — ${track.artist}',
+                    radius: 12,
+                    child: ListTile(
                     leading: track.coverUrl.isEmpty
                         ? const Icon(Icons.music_note_rounded)
                         : Image.network(
@@ -175,6 +180,7 @@ class _MusicScreenState extends State<MusicScreen> {
                       style: AppText.caption,
                     ),
                     onTap: () => _play(i),
+                    ),
                   );
                 },
               ),
@@ -225,8 +231,10 @@ class _Card extends StatelessWidget {
   final bool round;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => MusicTap(
     onTap: onTap,
+    label: title,
+    radius: round ? 44 : 6,
     child: Container(
       width: 92,
       margin: const EdgeInsets.only(right: 12),

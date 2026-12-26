@@ -6,6 +6,7 @@ import '../../core/music/music_track.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../l10n/l10n.dart';
+import 'music_focus.dart';
 
 /// One album's or one artist's tracks, with a header worth looking at.
 ///
@@ -120,7 +121,12 @@ class _MusicCollectionScreenState extends State<MusicCollectionScreen> {
                   );
                 }
                 final track = tracks[i - 1];
-                return ListTile(
+                return MusicTap(
+                  onTap: () =>
+                      MusicPlayer.instance.playQueue(tracks, start: i - 1),
+                  label: track.title,
+                  radius: 12,
+                  child: ListTile(
                   title: Text(track.title, style: AppText.body),
                   trailing: Text(
                     _duration(track.durationSeconds),
@@ -128,6 +134,7 @@ class _MusicCollectionScreenState extends State<MusicCollectionScreen> {
                   ),
                   onTap: () =>
                       MusicPlayer.instance.playQueue(tracks, start: i - 1),
+                  ),
                 );
               },
             ),
