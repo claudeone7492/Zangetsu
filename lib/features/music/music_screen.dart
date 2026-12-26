@@ -6,6 +6,7 @@ import '../../core/music/music_track.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../l10n/l10n.dart';
+import 'music_collection_screen.dart';
 
 /// Browse the music the engine already knows how to play.
 ///
@@ -32,7 +33,7 @@ class MusicScreen extends StatefulWidget {
 class _MusicScreenState extends State<MusicScreen> {
   final _query = TextEditingController();
 
-  List<MusicTrack> _tracks = const [];
+  MusicSearchData? _data;
   bool _busy = false;
   bool _asked = false;
 
@@ -59,13 +60,24 @@ class _MusicScreenState extends State<MusicScreen> {
     }
     if (!mounted) return;
     setState(() {
-      _tracks = data.tracks;
+      _data = data;
       _busy = false;
     });
   }
 
+  /// A term can match an album or an artist and no individual track, and saying
+  /// "no results" over a screen full of album sleeves would be a lie.
+  bool get _nothingFound {
+    final data = _data;
+    if (data == null) return false;
+    return data.tracks.isEmpty &&
+        data.albums.isEmpty &&
+        data.artists.isEmpty &&
+        data.playlists.isEmpty;
+  }
+
   Future<void> _play(int index) =>
-      MusicPlayer.instance.playQueue(_tracks, start: index);
+      MusicPlayer.instance.playQueue(_data?.tracks ?? const [], start: index);
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +113,7 @@ class _MusicScreenState extends State<MusicScreen> {
               padding: EdgeInsets.all(24),
               child: CircularProgressIndicator(),
             )
-          else if (_asked && _tracks.isEmpty)
+          else if (_asked && _nothingFound)
             Padding(
               padding: const EdgeInsets.all(24),
               child: Text(
@@ -111,11 +123,40 @@ class _MusicScreenState extends State<MusicScreen> {
               ),
             )
           else
+            if (_data != null && _data!.albums.isNotEmpty)
+              _Strip(
+                children: [
+                  for (final album in _data!.albums)
+                    _Card(
+                      imageUrl: album.coverUrl,
+                      title: album.title,
+                      subtitle: album.artistName,
+                      onTap: () =>
+                          Navigator.push(context, MusicCollectionScreen.album(album)),
+                    ),
+                ],
+              ),
+            if (_data != null && _data!.artists.isNotEmpty)
+              _Strip(
+                children: [
+                  for (final artist in _data!.artists)
+                    _Card(
+                      imageUrl: artist.pictureUrl,
+                      title: artist.name,
+                      subtitle: '',
+                      round: true,
+                      onTap: () => Navigator.push(
+                        context,
+                        MusicCollectionScreen.artist(artist),
+                      ),
+                    ),
+                ],
+              ),
             Expanded(
               child: ListView.builder(
-                itemCount: _tracks.length,
+                itemCount: (_data?.tracks.length ?? 0) + 0,
                 itemBuilder: (context, i) {
-                  final track = _tracks[i];
+                  final track = _data!.tracks[i];
                   return ListTile(
                     leading: track.coverUrl.isEmpty
                         ? const Icon(Icons.music_note_rounded)
@@ -148,4 +189,86 @@ class _MusicScreenState extends State<MusicScreen> {
     final s = seconds % 60;
     return '$m:${s.toString().padLeft(2, '0')}';
   }
+}
+
+/// A horizontal run of covers. Unlabelled on purpose: the search already asked
+/// what the viewer meant, and a row of album sleeves among track titles explains
+/// itself without a heading that would need eleven translations.
+class _Strip extends StatelessWidget {
+  const _Strip({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 132,
+    child: ListView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      children: children,
+    ),
+  );
+}
+
+class _Card extends StatelessWidget {
+  const _Card({
+    required this.imageUrl,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    this.round = false,
+  });
+
+  final String imageUrl;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final bool round;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: onTap,
+    child: Container(
+      width: 92,
+      margin: const EdgeInsets.only(right: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(round ? 44 : 6),
+            child: imageUrl.isEmpty
+                ? const SizedBox(
+                    width: 84,
+                    height: 84,
+                    child: Icon(Icons.music_note_rounded),
+                  )
+                : Image.network(
+                    imageUrl,
+                    width: 84,
+                    height: 84,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const SizedBox(
+                      width: 84,
+                      height: 84,
+                      child: Icon(Icons.music_note_rounded),
+                    ),
+                  ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            title,
+            style: AppText.caption,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          if (subtitle.isNotEmpty)
+            Text(
+              subtitle,
+              style: AppText.caption,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+        ],
+      ),
+    ),
+  );
 }
