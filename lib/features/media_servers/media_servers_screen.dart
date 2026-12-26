@@ -202,7 +202,7 @@ class _AddServerDialogState extends State<_AddServerDialog> {
               autocorrect: false,
               decoration: InputDecoration(
                 labelText: l10n.mediaServerAddress,
-                hintText: 'https://media.example.com:8096',
+                hintText: l10n.mediaServerAddressHint,
               ),
             ),
             TextField(

@@ -4171,5 +4171,6 @@
   "mediaServerNotSetUp": "No server added yet.",
   "mediaServerLeave": "Remove server",
   "mediaServerLeaveConfirm": "Remove this server? The app forgets its sign-in; the server itself is unchanged.",
-  "mediaServerWatched": "Watched"
+  "mediaServerWatched": "Watched",
+  "mediaServerAddressHint": "https://media.example.com:8096"
 }

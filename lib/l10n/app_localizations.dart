@@ -14366,6 +14366,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Watched'**
   String get mediaServerWatched;
+
+  /// No description provided for @mediaServerAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'https://media.example.com:8096'**
+  String get mediaServerAddressHint;
 }
 
 class _AppLocalizationsDelegate

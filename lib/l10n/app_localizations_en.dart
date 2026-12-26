@@ -8131,4 +8131,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mediaServerWatched => 'Watched';
+
+  @override
+  String get mediaServerAddressHint => 'https://media.example.com:8096';
 }

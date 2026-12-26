@@ -85,7 +85,8 @@
     "mediaServerNotSetUp",
     "mediaServerLeave",
     "mediaServerLeaveConfirm",
-    "mediaServerWatched"
+    "mediaServerWatched",
+    "mediaServerAddressHint"
   ],
 
   "de": [
@@ -174,7 +175,8 @@
     "mediaServerNotSetUp",
     "mediaServerLeave",
     "mediaServerLeaveConfirm",
-    "mediaServerWatched"
+    "mediaServerWatched",
+    "mediaServerAddressHint"
   ],
 
   "es": [
@@ -263,7 +265,8 @@
     "mediaServerNotSetUp",
     "mediaServerLeave",
     "mediaServerLeaveConfirm",
-    "mediaServerWatched"
+    "mediaServerWatched",
+    "mediaServerAddressHint"
   ],
 
   "fr": [
@@ -352,7 +355,8 @@
     "mediaServerNotSetUp",
     "mediaServerLeave",
     "mediaServerLeaveConfirm",
-    "mediaServerWatched"
+    "mediaServerWatched",
+    "mediaServerAddressHint"
   ],
 
   "id": [
@@ -441,7 +445,8 @@
     "mediaServerNotSetUp",
     "mediaServerLeave",
     "mediaServerLeaveConfirm",
-    "mediaServerWatched"
+    "mediaServerWatched",
+    "mediaServerAddressHint"
   ],
 
   "it": [
@@ -530,7 +535,8 @@
     "mediaServerNotSetUp",
     "mediaServerLeave",
     "mediaServerLeaveConfirm",
-    "mediaServerWatched"
+    "mediaServerWatched",
+    "mediaServerAddressHint"
   ],
 
   "ja": [
@@ -619,7 +625,8 @@
     "mediaServerNotSetUp",
     "mediaServerLeave",
     "mediaServerLeaveConfirm",
-    "mediaServerWatched"
+    "mediaServerWatched",
+    "mediaServerAddressHint"
   ],
 
   "pt": [
@@ -708,7 +715,8 @@
     "mediaServerNotSetUp",
     "mediaServerLeave",
     "mediaServerLeaveConfirm",
-    "mediaServerWatched"
+    "mediaServerWatched",
+    "mediaServerAddressHint"
   ],
 
   "tr": [
@@ -797,7 +805,8 @@
     "mediaServerNotSetUp",
     "mediaServerLeave",
     "mediaServerLeaveConfirm",
-    "mediaServerWatched"
+    "mediaServerWatched",
+    "mediaServerAddressHint"
   ],
 
   "zh": [
@@ -886,7 +895,8 @@
     "mediaServerNotSetUp",
     "mediaServerLeave",
     "mediaServerLeaveConfirm",
-    "mediaServerWatched"
+    "mediaServerWatched",
+    "mediaServerAddressHint"
   ],
 
   "zh_TW": [
@@ -975,6 +985,7 @@
     "mediaServerNotSetUp",
     "mediaServerLeave",
     "mediaServerLeaveConfirm",
-    "mediaServerWatched"
+    "mediaServerWatched",
+    "mediaServerAddressHint"
   ]
 }

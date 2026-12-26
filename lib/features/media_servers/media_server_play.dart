@@ -7,7 +7,6 @@ import '../../core/models/episode.dart';
 import '../../core/models/video_source.dart';
 import '../../core/playback/resume_store.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_text.dart';
 import '../player/player_screen.dart';
 
 /// Opens [item] on [server] in the app's own player.
@@ -58,6 +57,7 @@ Future<void> playMediaServerItem({
         initialSource: source,
         episodes: episodes,
         startIndex: queue.isEmpty ? 0 : queueIndex,
+        resumePosition: item.resumePosition ?? Duration.zero,
         showTitle: showTitle ?? item.seriesName ?? item.name,
         peek: true,
       ),

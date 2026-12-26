@@ -7863,6 +7863,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mediaServerWatched => 'Watched';
+
+  @override
+  String get mediaServerAddressHint => 'https://media.example.com:8096';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
