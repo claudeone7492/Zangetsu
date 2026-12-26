@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from collections import OrderedDict
 from pathlib import Path
 
@@ -450,9 +451,37 @@ def build_en() -> OrderedDict:
     return arb
 
 
-def write_arb(locale: str, messages: dict) -> None:
+def lost_keys(before: dict, after: dict) -> list[str]:
+    """Keys the file has now that the catalog would not write again.
+
+    The catalog is a hand-kept list plus an optional scrape; it does not cover
+    every key the ARBs carry. Rewriting an ARB from it silently dropped 2077 of
+    2410 English keys the one time it was run, and exited 0 while doing it.
+    """
+    old = {k for k in before if not k.startswith("@")}
+    new = {k for k in after if not k.startswith("@")}
+    return sorted(old - new)
+
+
+def write_arb(locale: str, messages: dict, allow_loss: bool = False) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / f"app_{locale}.arb"
+    if path.exists():
+        try:
+            before = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            before = {}
+        lost = lost_keys(before, messages)
+        if lost and not allow_loss:
+            print(
+                f"refusing to overwrite {path}: {len(lost)} of "
+                f"{len([k for k in before if not k.startswith('@')])} keys are not in the catalog",
+                file=sys.stderr,
+            )
+            for k in lost[:10]:
+                print(f"  - {k}", file=sys.stderr)
+            print("nothing was written. Pass --allow-loss to write anyway.", file=sys.stderr)
+            raise SystemExit(2)
     # Keep @@locale first
     ordered = OrderedDict()
     ordered["@@locale"] = locale.replace("_", "_")
@@ -470,7 +499,7 @@ def write_arb(locale: str, messages: dict) -> None:
 
 if __name__ == "__main__":
     en = build_en()
-    write_arb("en", en)
+    write_arb("en", en, allow_loss="--allow-loss" in sys.argv)
     (OUT / "_en_keys.json").write_text(
         json.dumps({k: v for k, v in en.items() if not k.startswith("@")}, ensure_ascii=False, indent=2),
         encoding="utf-8",
