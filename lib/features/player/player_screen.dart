@@ -1795,9 +1795,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
   /// own — a dead end, an error, the sleep timer — bypasses this deliberately.
   Future<void> _leaveWithPromo() async {
     if (!_exitPromoShown &&
-        await AdPlacementPolicy.allow(AdPlacement.exitInterstitial)) {
+        AdPlacementPolicy.allowed(AdPlacement.exitInterstitial)) {
       _exitPromoShown = true;
-      await AdPlacementPolicy.markShown(AdPlacement.exitInterstitial);
+      AdPlacementPolicy.markShown(AdPlacement.exitInterstitial);
       if (!mounted) return;
       await runBehindAd(
         context: context,

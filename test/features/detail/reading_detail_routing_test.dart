@@ -46,6 +46,7 @@ import 'package:watch_app/core/supabase/supabase_service.dart';
 import 'package:watch_app/core/tracker/tracker_hub.dart';
 import 'package:watch_app/core/trailer/trailer_service.dart';
 import 'package:watch_app/features/detail/detail_screen.dart';
+import 'package:watch_app/features/player/ads/ad_placements.dart';
 import 'package:watch_app/features/player/player_screen.dart';
 import 'package:watch_app/features/player/mpv_player_pool.dart';
 import 'package:watch_app/features/reader/novel_reader_screen.dart';
@@ -555,6 +556,9 @@ void main() {
     // novel reader reads a growing list of its getters (comfort, typography,
     // pagination…) on mount, and every one already has a sensible default.
     // Same disposable-Hive pattern as read_history_test.dart.
+    // The download button opens a promo gate first; its ad has no video
+    // surface here, so the sheet behind it would never be reached.
+    AdPlacementPolicy.debugSkipGates = true;
     readerPrefsDir = await Directory.systemTemp.createTemp('reader_prefs_test');
     Hive.init(readerPrefsDir.path);
     await ReaderPrefs.init();
@@ -585,6 +589,7 @@ void main() {
   });
 
   tearDown(() async {
+    AdPlacementPolicy.debugSkipGates = false;
     TestWidgetsFlutterBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
           const MethodChannel('plugins.flutter.io/path_provider'),

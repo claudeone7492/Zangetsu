@@ -50,17 +50,18 @@ class PromoCard extends StatelessWidget {
                 16,
                 dense ? 12 : 16,
               ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final copy = Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        children: [
+                          // Both halves can give way: at the cards' narrowest
+                          // the "PROMOTED" chip alone was wider than the row.
+                          Flexible(
+                            child: Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 7,
                                 vertical: 2,
@@ -71,6 +72,9 @@ class PromoCard extends StatelessWidget {
                               ),
                               child: const Text(
                                 'PROMOTED',
+                                maxLines: 1,
+                                softWrap: false,
+                                overflow: TextOverflow.clip,
                                 style: TextStyle(
                                   fontSize: 9,
                                   letterSpacing: .8,
@@ -79,50 +83,50 @@ class PromoCard extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 8),
-                            Flexible(
-                              child: Text(
-                                promo.kicker,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  letterSpacing: .3,
-                                  color: Color(0xFFB9B9C8),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          promo.headline,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: dense ? 14 : 16,
-                            height: 1.25,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
                           ),
-                        ),
-                        if (!dense) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            promo.body,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 12.5,
-                              height: 1.35,
-                              color: Color(0xFFA9A9BB),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              promo.kicker,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                letterSpacing: .3,
+                                color: Color(0xFFB9B9C8),
+                              ),
                             ),
                           ),
                         ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        promo.headline,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: dense ? 14 : 16,
+                          height: 1.25,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                      if (!dense) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          promo.body,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            height: 1.35,
+                            color: Color(0xFFA9A9BB),
+                          ),
+                        ),
                       ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Container(
+                    ],
+                  );
+                  final cta = Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 7,
@@ -133,14 +137,36 @@ class PromoCard extends StatelessWidget {
                     ),
                     child: Text(
                       promo.cta,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: Colors.white,
                       ),
                     ),
-                  ),
-                ],
+                  );
+                  // A card this narrow has no room for the button beside the
+                  // copy, so it drops below instead of squeezing both.
+                  if (box.maxWidth < 260) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [copy, const SizedBox(height: 12), cta],
+                    );
+                  }
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(child: copy),
+                      const SizedBox(width: 12),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 132),
+                        child: cta,
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
           ),

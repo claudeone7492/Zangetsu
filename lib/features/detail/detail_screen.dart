@@ -2151,7 +2151,7 @@ class _DetailViewState extends State<_DetailView>
     // The gate: start the source resolve, play the promo over it, then open a
     // sheet whose qualities are already there instead of a spinner.
     Future<List<VideoSource>>? prefetched;
-    if (await AdPlacementPolicy.allow(AdPlacement.downloadGate)) {
+    if (AdPlacementPolicy.allowed(AdPlacement.downloadGate)) {
       final seasonEps =
           episodesBySeason[initialSeason] ?? episodesBySeason.values.first;
       if (seasonEps.isNotEmpty && mounted) {
@@ -2164,7 +2164,7 @@ class _DetailViewState extends State<_DetailView>
           work: prefetched,
           label: 'download-gate',
         );
-        await AdPlacementPolicy.markShown(AdPlacement.downloadGate);
+        AdPlacementPolicy.markShown(AdPlacement.downloadGate);
         if (!mounted) return;
       }
     }
