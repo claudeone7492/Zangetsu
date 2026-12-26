@@ -8294,4 +8294,28 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get searchAudiobooks => 'Hörbücher suchen';
+
+  @override
+  String get settingsPlanHistoryBody =>
+      'Dein Tarif und die Zahlungshistorie dieses Geräts';
+
+  @override
+  String get settingsReferAndEarn => 'Empfehlen und verdienen';
+
+  @override
+  String get settingsReferAndEarnBody =>
+      'Teile deinen Code, erhalte 25 % Rabatt pro Abonnent oder hebe aus';
+
+  @override
+  String get settingsDevicesOnPlan => 'Geräte in diesem Tarif';
+
+  @override
+  String get settingsDevicesOnPlanBody =>
+      'Teile diesen Tarif oder sieh nach, worauf er läuft';
+
+  @override
+  String get parityPasteNuvioExport => 'Nuvio-JSON-Export einfügen';
+
+  @override
+  String get parityPasteBackupJson => 'Entpacktes Backup-JSON einfügen';
 }

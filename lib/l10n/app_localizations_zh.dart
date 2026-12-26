@@ -7923,6 +7923,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get searchAudiobooks => '搜索有声书';
+
+  @override
+  String get settingsPlanHistoryBody => '你的套餐和此设备的付款记录';
+
+  @override
+  String get settingsReferAndEarn => '推荐并赚取';
+
+  @override
+  String get settingsReferAndEarnBody => '分享你的推荐码，每位订阅者可得 25% 折扣，或提现';
+
+  @override
+  String get settingsDevicesOnPlan => '此套餐中的设备';
+
+  @override
+  String get settingsDevicesOnPlanBody => '分享此套餐，或查看它正在哪些设备上使用';
+
+  @override
+  String get parityPasteNuvioExport => '粘贴 Nuvio 的 JSON 导出';
+
+  @override
+  String get parityPasteBackupJson => '粘贴解压后的备份 JSON';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -15844,4 +15865,25 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get searchAudiobooks => '搜尋有聲書';
+
+  @override
+  String get settingsPlanHistoryBody => '你的方案和此裝置的付款記錄';
+
+  @override
+  String get settingsReferAndEarn => '推薦並賺取';
+
+  @override
+  String get settingsReferAndEarnBody => '分享你的推薦碼，每位訂閱者可獲 25% 折扣，或提領';
+
+  @override
+  String get settingsDevicesOnPlan => '此方案中的裝置';
+
+  @override
+  String get settingsDevicesOnPlanBody => '分享此方案，或查看它正在哪些裝置上使用';
+
+  @override
+  String get parityPasteNuvioExport => '貼上 Nuvio 的 JSON 匯出';
+
+  @override
+  String get parityPasteBackupJson => '貼上解壓後的備份 JSON';
 }

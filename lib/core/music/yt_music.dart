@@ -89,38 +89,6 @@ class YtMusic {
     return v;
   }
 
-  // ───────────────────────── search ─────────────────────────
-
-  /// Everything for [query]: the top result and a shelf per kind.
-  Future<YtSearch> search(String query) => _cached('s/$query', () async {
-    final j = await _post('search', {'query': query});
-    final sections = _dig(j, ['contents', 'tabbedSearchResultsRenderer', 'tabs', 0, 'tabRenderer', 'content', 'sectionListRenderer', 'contents']);
-    YtItem? top;
-    final shelves = <YtShelf>[];
-    for (final s in _list(sections)) {
-      final card = s['musicCardShelfRenderer'];
-      if (card is Map) {
-        top = _cardShelf(card);
-        final t = top;
-        final more = [
-          for (final c in _list(card['contents']))
-            if (_responsive(_dig(c, ['musicResponsiveListItemRenderer'])) case final i?)
-              // the top artist's own songs leave the artist out
-              t != null && t.kind == YtKind.artist && i.artistNames.isEmpty ? i.withArtists([YtRef(t.id, t.title)]) : i,
-        ];
-        if (more.isNotEmpty) shelves.add(YtShelf(title: 'Top result', items: more));
-        continue;
-      }
-      final shelf = s['musicShelfRenderer'];
-      if (shelf is Map) {
-        final title = _text(shelf['title']) ?? '';
-        final items = [for (final c in _list(shelf['contents'])) ?_responsive(_dig(c, ['musicResponsiveListItemRenderer']))];
-        if (items.isNotEmpty) shelves.add(YtShelf(title: title, items: items));
-      }
-    }
-    return YtSearch(top: top, shelves: shelves);
-  });
-
   static const _filters = {
     YtKind.song: 'EgWKAQIIAWoMEA4QChADEAQQCRAF',
     YtKind.video: 'EgWKAQIQAWoMEA4QChADEAQQCRAF',
@@ -500,16 +468,6 @@ class YtMusic {
     );
   }
 
-  YtItem? _cardShelf(Map card) {
-    final title = _text(card['title']);
-    if (title == null) return null;
-    final ep = _dig(card, ['title', 'runs', 0, 'navigationEndpoint']);
-    final sub = _runs(card['subtitle']);
-    final thumb = _thumb(_dig(card, ['thumbnail']));
-    final base = _fromEndpoint(ep, title, sub, thumb);
-    return base;
-  }
-
   /// A card in a carousel: an album, playlist, artist, song or video.
   YtItem? _twoRow(Object? r) {
     if (r is! Map) return null;
@@ -761,12 +719,6 @@ class YtShelf {
   final String? moreId;
   final String? moreParams;
   final bool grid;
-}
-
-class YtSearch {
-  const YtSearch({this.top, this.shelves = const []});
-  final YtItem? top;
-  final List<YtShelf> shelves;
 }
 
 class YtHome {

@@ -3870,5 +3870,12 @@
   "adminPaywallConfig": "Configurazione paywall",
   "adminOperatorSecurity": "Sicurezza operatore",
   "adminOperatorSecurityBody": "Cambia la password usata da questa console.",
-  "searchAudiobooks": "Cerca audiolibri"
+  "searchAudiobooks": "Cerca audiolibri",
+  "settingsPlanHistoryBody": "Il tuo piano e la cronologia pagamenti di questo dispositivo",
+  "settingsReferAndEarn": "Invita e guadagna",
+  "settingsReferAndEarnBody": "Condividi il tuo codice, ottieni il 25% per abbonato o preleva",
+  "settingsDevicesOnPlan": "Dispositivi su questo piano",
+  "settingsDevicesOnPlanBody": "Condividi questo piano o vedi su cosa è in uso",
+  "parityPasteNuvioExport": "Incolla l’export JSON di Nuvio",
+  "parityPasteBackupJson": "Incolla il JSON di backup estratto"
 }

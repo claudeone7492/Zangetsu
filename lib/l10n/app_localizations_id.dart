@@ -8239,4 +8239,29 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get searchAudiobooks => 'Cari buku audio';
+
+  @override
+  String get settingsPlanHistoryBody =>
+      'Paket Anda dan riwayat pembayaran perangkat ini';
+
+  @override
+  String get settingsReferAndEarn => 'Ajak dan dapatkan';
+
+  @override
+  String get settingsReferAndEarnBody =>
+      'Bagikan kode Anda, dapatkan diskon 25% per pelanggan, atau tarik';
+
+  @override
+  String get settingsDevicesOnPlan => 'Perangkat di paket ini';
+
+  @override
+  String get settingsDevicesOnPlanBody =>
+      'Bagikan paket ini, atau lihat perangkat yang memakainya';
+
+  @override
+  String get parityPasteNuvioExport => 'Tempel ekspor JSON Nuvio';
+
+  @override
+  String get parityPasteBackupJson =>
+      'Tempel JSON cadangan yang sudah diekstrak';
 }

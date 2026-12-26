@@ -14504,6 +14504,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search audiobooks'**
   String get searchAudiobooks;
+
+  /// No description provided for @settingsPlanHistoryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan and this device\'s payment history'**
+  String get settingsPlanHistoryBody;
+
+  /// No description provided for @settingsReferAndEarn.
+  ///
+  /// In en, this message translates to:
+  /// **'Refer & earn'**
+  String get settingsReferAndEarn;
+
+  /// No description provided for @settingsReferAndEarnBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your code, earn 25% off per subscriber, or withdraw'**
+  String get settingsReferAndEarnBody;
+
+  /// No description provided for @settingsDevicesOnPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices on this plan'**
+  String get settingsDevicesOnPlan;
+
+  /// No description provided for @settingsDevicesOnPlanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Share this plan, or see what it is running on'**
+  String get settingsDevicesOnPlanBody;
+
+  /// No description provided for @parityPasteNuvioExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the Nuvio JSON export'**
+  String get parityPasteNuvioExport;
+
+  /// No description provided for @parityPasteBackupJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the unpacked backup JSON'**
+  String get parityPasteBackupJson;
 }
 
 class _AppLocalizationsDelegate

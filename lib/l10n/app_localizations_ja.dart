@@ -7984,4 +7984,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get searchAudiobooks => 'オーディオブックを検索';
+
+  @override
+  String get settingsPlanHistoryBody => 'プランとこのデバイスの支払い履歴';
+
+  @override
+  String get settingsReferAndEarn => '紹介して特典を得る';
+
+  @override
+  String get settingsReferAndEarnBody => 'コードを共有して登録者ごとに25%割引を獲得、または出金';
+
+  @override
+  String get settingsDevicesOnPlan => 'このプランのデバイス';
+
+  @override
+  String get settingsDevicesOnPlanBody => 'このプランを共有、または利用中のデバイスを確認';
+
+  @override
+  String get parityPasteNuvioExport => 'Nuvio の JSON エクスポートを貼り付け';
+
+  @override
+  String get parityPasteBackupJson => '展開したバックアップ JSON を貼り付け';
 }

@@ -3870,5 +3870,12 @@
   "adminPaywallConfig": "Configuration du paywall",
   "adminOperatorSecurity": "Sécurité de l’opérateur",
   "adminOperatorSecurityBody": "Renouveler le mot de passe de cette console.",
-  "searchAudiobooks": "Rechercher des livres audio"
+  "searchAudiobooks": "Rechercher des livres audio",
+  "settingsPlanHistoryBody": "Votre offre et l’historique de paiement de cet appareil",
+  "settingsReferAndEarn": "Parrainez et gagnez",
+  "settingsReferAndEarnBody": "Partagez votre code, gagnez 25 % par abonné, ou retirez",
+  "settingsDevicesOnPlan": "Appareils sur cette offre",
+  "settingsDevicesOnPlanBody": "Partagez cette offre ou voyez ce sur quoi elle tourne",
+  "parityPasteNuvioExport": "Collez l’export JSON Nuvio",
+  "parityPasteBackupJson": "Collez le JSON de sauvegarde décompressé"
 }

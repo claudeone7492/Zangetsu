@@ -3910,5 +3910,12 @@
   "adminPaywallConfig": "Konfigurasi paywall",
   "adminOperatorSecurity": "Keamanan operator",
   "adminOperatorSecurityBody": "Ganti kata sandi yang dipakai konsol ini.",
-  "searchAudiobooks": "Cari buku audio"
+  "searchAudiobooks": "Cari buku audio",
+  "settingsPlanHistoryBody": "Paket Anda dan riwayat pembayaran perangkat ini",
+  "settingsReferAndEarn": "Ajak dan dapatkan",
+  "settingsReferAndEarnBody": "Bagikan kode Anda, dapatkan diskon 25% per pelanggan, atau tarik",
+  "settingsDevicesOnPlan": "Perangkat di paket ini",
+  "settingsDevicesOnPlanBody": "Bagikan paket ini, atau lihat perangkat yang memakainya",
+  "parityPasteNuvioExport": "Tempel ekspor JSON Nuvio",
+  "parityPasteBackupJson": "Tempel JSON cadangan yang sudah diekstrak"
 }

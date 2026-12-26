@@ -8294,4 +8294,29 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get searchAudiobooks => 'Pesquisar audiolivros';
+
+  @override
+  String get settingsPlanHistoryBody =>
+      'O seu plano e o histórico de pagamentos deste dispositivo';
+
+  @override
+  String get settingsReferAndEarn => 'Recomende e ganhe';
+
+  @override
+  String get settingsReferAndEarnBody =>
+      'Partilhe o seu código, ganhe 25% por subscritor ou levante';
+
+  @override
+  String get settingsDevicesOnPlan => 'Dispositivos neste plano';
+
+  @override
+  String get settingsDevicesOnPlanBody =>
+      'Partilhe este plano ou veja onde está a ser usado';
+
+  @override
+  String get parityPasteNuvioExport => 'Cole a exportação JSON do Nuvio';
+
+  @override
+  String get parityPasteBackupJson =>
+      'Cole o JSON de cópia de segurança descompactado';
 }

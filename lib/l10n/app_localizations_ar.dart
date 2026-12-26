@@ -8262,4 +8262,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get searchAudiobooks => 'ابحث في الكتب الصوتية';
+
+  @override
+  String get settingsPlanHistoryBody => 'خطتك وسجل مدفوعات هذا الجهاز';
+
+  @override
+  String get settingsReferAndEarn => 'أحِل واكسب';
+
+  @override
+  String get settingsReferAndEarnBody =>
+      'شارك رمزك، واكسب خصمًا 25% لكل مشترك، أو اسحب أرباحك';
+
+  @override
+  String get settingsDevicesOnPlan => 'الأجهزة على هذه الخطة';
+
+  @override
+  String get settingsDevicesOnPlanBody =>
+      'شارك هذه الخطة، أو اطّلع على ما يعمل عليها';
+
+  @override
+  String get parityPasteNuvioExport => 'ألصق تصدير JSON من Nuvio';
+
+  @override
+  String get parityPasteBackupJson => 'ألصق نسخة JSON الاحتياطية غير المضغوطة';
 }

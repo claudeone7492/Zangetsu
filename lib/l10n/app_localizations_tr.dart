@@ -8236,4 +8236,27 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get searchAudiobooks => 'Sesli kitap ara';
+
+  @override
+  String get settingsPlanHistoryBody => 'Planınız ve bu cihazın ödeme geçmişi';
+
+  @override
+  String get settingsReferAndEarn => 'Davet et ve kazan';
+
+  @override
+  String get settingsReferAndEarnBody =>
+      'Kodunu paylaş, her abone için %25 indirim kazan veya para çek';
+
+  @override
+  String get settingsDevicesOnPlan => 'Bu plandaki cihazlar';
+
+  @override
+  String get settingsDevicesOnPlanBody =>
+      'Bu planı paylaş veya hangi cihazlarda kullanıldığını gör';
+
+  @override
+  String get parityPasteNuvioExport => 'Nuvio JSON dışa aktarımını yapıştır';
+
+  @override
+  String get parityPasteBackupJson => 'Açılmış yedek JSON’u yapıştır';
 }

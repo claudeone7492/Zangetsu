@@ -365,6 +365,13 @@ EXPLICIT: list[tuple[str, str, dict]] = [
     ("adminOperatorSecurity", "Operator security", {}),
     ("adminOperatorSecurityBody", "Rotate the password used by this console.", {}),
     ("searchAudiobooks", "Search audiobooks", {}),
+    ("settingsPlanHistoryBody", "Your plan and this device's payment history", {}),
+    ("settingsReferAndEarn", "Refer & earn", {}),
+    ("settingsReferAndEarnBody", "Share your code, earn 25% off per subscriber, or withdraw", {}),
+    ("settingsDevicesOnPlan", "Devices on this plan", {}),
+    ("settingsDevicesOnPlanBody", "Share this plan, or see what it is running on", {}),
+    ("parityPasteNuvioExport", "Paste the Nuvio JSON export", {}),
+    ("parityPasteBackupJson", "Paste the unpacked backup JSON", {}),
 ]
 # (key, en, placeholders) — placeholders empty dict means none
 

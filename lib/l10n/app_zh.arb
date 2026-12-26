@@ -3870,5 +3870,12 @@
   "adminPaywallConfig": "付费墙配置",
   "adminOperatorSecurity": "运营方安全",
   "adminOperatorSecurityBody": "更换此控制台使用的密码。",
-  "searchAudiobooks": "搜索有声书"
+  "searchAudiobooks": "搜索有声书",
+  "settingsPlanHistoryBody": "你的套餐和此设备的付款记录",
+  "settingsReferAndEarn": "推荐并赚取",
+  "settingsReferAndEarnBody": "分享你的推荐码，每位订阅者可得 25% 折扣，或提现",
+  "settingsDevicesOnPlan": "此套餐中的设备",
+  "settingsDevicesOnPlanBody": "分享此套餐，或查看它正在哪些设备上使用",
+  "parityPasteNuvioExport": "粘贴 Nuvio 的 JSON 导出",
+  "parityPasteBackupJson": "粘贴解压后的备份 JSON"
 }

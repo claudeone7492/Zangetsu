@@ -3870,5 +3870,12 @@
   "adminPaywallConfig": "ペイウォール設定",
   "adminOperatorSecurity": "運営者のセキュリティ",
   "adminOperatorSecurityBody": "このコンソールのパスワードを変更します。",
-  "searchAudiobooks": "オーディオブックを検索"
+  "searchAudiobooks": "オーディオブックを検索",
+  "settingsPlanHistoryBody": "プランとこのデバイスの支払い履歴",
+  "settingsReferAndEarn": "紹介して特典を得る",
+  "settingsReferAndEarnBody": "コードを共有して登録者ごとに25%割引を獲得、または出金",
+  "settingsDevicesOnPlan": "このプランのデバイス",
+  "settingsDevicesOnPlanBody": "このプランを共有、または利用中のデバイスを確認",
+  "parityPasteNuvioExport": "Nuvio の JSON エクスポートを貼り付け",
+  "parityPasteBackupJson": "展開したバックアップ JSON を貼り付け"
 }

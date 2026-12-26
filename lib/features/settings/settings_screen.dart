@@ -942,7 +942,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       section: SettingsSection.account,
       icon: Icons.workspace_premium_outlined,
       title: l10n.settingsSubscription,
-      subtitle: 'Your plan and this device\'s payment history',
+      subtitle: l10n.settingsPlanHistoryBody,
       keywords:
           'subscription plan premium pay promo upgrade billing payments '
           'transactions receipts reference invoice history',
@@ -951,16 +951,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _SettingsEntry(
       section: SettingsSection.account,
       icon: Icons.card_giftcard_outlined,
-      title: 'Refer & earn',
-      subtitle: 'Share your code, earn 25% off per subscriber, or withdraw',
+      title: l10n.settingsReferAndEarn,
+      subtitle: l10n.settingsReferAndEarnBody,
       keywords: 'referral refer invite code earn withdraw bank 25 off',
       onTap: () => _push(const ReferralScreen()),
     ),
     _SettingsEntry(
       section: SettingsSection.account,
       icon: Icons.devices_other_outlined,
-      title: 'Devices on this plan',
-      subtitle: 'Share this plan, or see what it is running on',
+      title: l10n.settingsDevicesOnPlan,
+      subtitle: l10n.settingsDevicesOnPlanBody,
       keywords: 'devices seats share family plan link code add device remove',
       onTap: () => _push(const DeviceSeatsScreen()),
     ),

@@ -394,6 +394,14 @@ const _strings = <String, String>{
   'adminOperatorSecurity': 'Operator security',
   'adminOperatorSecurityBody': 'Rotate the password used by this console.',
   'searchAudiobooks': 'Search audiobooks',
+  // the settings account rows and the parity import hints
+  'settingsPlanHistoryBody': 'Your plan and this device\'s payment history',
+  'settingsReferAndEarn': 'Refer & earn',
+  'settingsReferAndEarnBody': 'Share your code, earn 25% off per subscriber, or withdraw',
+  'settingsDevicesOnPlan': 'Devices on this plan',
+  'settingsDevicesOnPlanBody': 'Share this plan, or see what it is running on',
+  'parityPasteNuvioExport': 'Paste the Nuvio JSON export',
+  'parityPasteBackupJson': 'Paste the unpacked backup JSON',
 };
 
 /// Words that are genuinely spelled the same in the target language, so the
@@ -846,6 +854,13 @@ String _value(AppLocalizations l, String key) => switch (key) {
   'adminOperatorSecurity' => l.adminOperatorSecurity,
   'adminOperatorSecurityBody' => l.adminOperatorSecurityBody,
   'searchAudiobooks' => l.searchAudiobooks,
+  'settingsPlanHistoryBody' => l.settingsPlanHistoryBody,
+  'settingsReferAndEarn' => l.settingsReferAndEarn,
+  'settingsReferAndEarnBody' => l.settingsReferAndEarnBody,
+  'settingsDevicesOnPlan' => l.settingsDevicesOnPlan,
+  'settingsDevicesOnPlanBody' => l.settingsDevicesOnPlanBody,
+  'parityPasteNuvioExport' => l.parityPasteNuvioExport,
+  'parityPasteBackupJson' => l.parityPasteBackupJson,
   _ => throw ArgumentError('key $key is registered but not mapped in _value'),
 };
 

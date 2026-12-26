@@ -3910,5 +3910,12 @@
   "adminPaywallConfig": "إعداد الدفع",
   "adminOperatorSecurity": "أمان المشغّل",
   "adminOperatorSecurityBody": "غيّر كلمة المرور المستخدمة في هذه الواجهة.",
-  "searchAudiobooks": "ابحث في الكتب الصوتية"
+  "searchAudiobooks": "ابحث في الكتب الصوتية",
+  "settingsPlanHistoryBody": "خطتك وسجل مدفوعات هذا الجهاز",
+  "settingsReferAndEarn": "أحِل واكسب",
+  "settingsReferAndEarnBody": "شارك رمزك، واكسب خصمًا 25% لكل مشترك، أو اسحب أرباحك",
+  "settingsDevicesOnPlan": "الأجهزة على هذه الخطة",
+  "settingsDevicesOnPlanBody": "شارك هذه الخطة، أو اطّلع على ما يعمل عليها",
+  "parityPasteNuvioExport": "ألصق تصدير JSON من Nuvio",
+  "parityPasteBackupJson": "ألصق نسخة JSON الاحتياطية غير المضغوطة"
 }

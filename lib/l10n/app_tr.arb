@@ -3909,5 +3909,12 @@
   "adminPaywallConfig": "Ödeme duvarı yapılandırması",
   "adminOperatorSecurity": "Operatör güvenliği",
   "adminOperatorSecurityBody": "Bu konsolun kullandığı parolayı yenileyin.",
-  "searchAudiobooks": "Sesli kitap ara"
+  "searchAudiobooks": "Sesli kitap ara",
+  "settingsPlanHistoryBody": "Planınız ve bu cihazın ödeme geçmişi",
+  "settingsReferAndEarn": "Davet et ve kazan",
+  "settingsReferAndEarnBody": "Kodunu paylaş, her abone için %25 indirim kazan veya para çek",
+  "settingsDevicesOnPlan": "Bu plandaki cihazlar",
+  "settingsDevicesOnPlanBody": "Bu planı paylaş veya hangi cihazlarda kullanıldığını gör",
+  "parityPasteNuvioExport": "Nuvio JSON dışa aktarımını yapıştır",
+  "parityPasteBackupJson": "Açılmış yedek JSON’u yapıştır"
 }

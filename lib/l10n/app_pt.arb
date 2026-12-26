@@ -3910,5 +3910,12 @@
   "adminPaywallConfig": "Configuração de paywall",
   "adminOperatorSecurity": "Segurança do operador",
   "adminOperatorSecurityBody": "Renove a palavra-passe usada por esta consola.",
-  "searchAudiobooks": "Pesquisar audiolivros"
+  "searchAudiobooks": "Pesquisar audiolivros",
+  "settingsPlanHistoryBody": "O seu plano e o histórico de pagamentos deste dispositivo",
+  "settingsReferAndEarn": "Recomende e ganhe",
+  "settingsReferAndEarnBody": "Partilhe o seu código, ganhe 25% por subscritor ou levante",
+  "settingsDevicesOnPlan": "Dispositivos neste plano",
+  "settingsDevicesOnPlanBody": "Partilhe este plano ou veja onde está a ser usado",
+  "parityPasteNuvioExport": "Cole a exportação JSON do Nuvio",
+  "parityPasteBackupJson": "Cole o JSON de cópia de segurança descompactado"
 }

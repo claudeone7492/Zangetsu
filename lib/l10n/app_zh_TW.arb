@@ -3871,5 +3871,12 @@
   "adminPaywallConfig": "付費牆設定",
   "adminOperatorSecurity": "營運方安全",
   "adminOperatorSecurityBody": "更換此主控台使用的密碼。",
-  "searchAudiobooks": "搜尋有聲書"
+  "searchAudiobooks": "搜尋有聲書",
+  "settingsPlanHistoryBody": "你的方案和此裝置的付款記錄",
+  "settingsReferAndEarn": "推薦並賺取",
+  "settingsReferAndEarnBody": "分享你的推薦碼，每位訂閱者可獲 25% 折扣，或提領",
+  "settingsDevicesOnPlan": "此方案中的裝置",
+  "settingsDevicesOnPlanBody": "分享此方案，或查看它正在哪些裝置上使用",
+  "parityPasteNuvioExport": "貼上 Nuvio 的 JSON 匯出",
+  "parityPasteBackupJson": "貼上解壓後的備份 JSON"
 }
