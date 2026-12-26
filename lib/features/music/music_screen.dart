@@ -90,7 +90,7 @@ class _MusicScreenState extends State<MusicScreen> {
           children: [
             const Icon(Icons.music_note_rounded, size: 20),
             const SizedBox(width: 8),
-            Text(context.l10n.search, style: AppText.title),
+            Text(context.l10n.music, style: AppText.title),
           ],
         ),
       ),
@@ -104,7 +104,7 @@ class _MusicScreenState extends State<MusicScreen> {
               onSubmitted: (_) => _run(),
               style: AppText.body,
               decoration: InputDecoration(
-                hintText: context.l10n.search,
+                hintText: context.l10n.searchSongs,
                 prefixIcon: const Icon(Icons.search_rounded, size: 20),
               ),
             ),
@@ -118,7 +118,7 @@ class _MusicScreenState extends State<MusicScreen> {
             Padding(
               padding: const EdgeInsets.all(24),
               child: Text(
-                context.l10n.noResults,
+                context.l10n.noSongsFound,
                 style: AppText.caption,
                 textAlign: TextAlign.center,
               ),
@@ -126,6 +126,7 @@ class _MusicScreenState extends State<MusicScreen> {
           else
             if (_data != null && _data!.albums.isNotEmpty)
               _Strip(
+                label: context.l10n.albums,
                 children: [
                   for (final album in _data!.albums)
                     _Card(
@@ -139,6 +140,7 @@ class _MusicScreenState extends State<MusicScreen> {
               ),
             if (_data != null && _data!.artists.isNotEmpty)
               _Strip(
+                label: context.l10n.artists,
                 children: [
                   for (final artist in _data!.artists)
                     _Card(
@@ -197,21 +199,29 @@ class _MusicScreenState extends State<MusicScreen> {
   }
 }
 
-/// A horizontal run of covers. Unlabelled on purpose: the search already asked
-/// what the viewer meant, and a row of album sleeves among track titles explains
-/// itself without a heading that would need eleven translations.
+/// A horizontal run of covers under its own heading.
 class _Strip extends StatelessWidget {
-  const _Strip({required this.children});
+  const _Strip({required this.label, required this.children});
+  final String label;
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 132,
-    child: ListView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      children: children,
-    ),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
+        child: Text(label, style: AppText.title.copyWith(fontSize: 14)),
+      ),
+      SizedBox(
+        height: 132,
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          children: children,
+        ),
+      ),
+    ],
   );
 }
 

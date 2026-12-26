@@ -60,7 +60,7 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
 
-    expect(find.text('No results'), findsOneWidget);
+    expect(find.text('No songs found'), findsOneWidget);
   });
 
   testWidgets('a blank field asks the service nothing', (tester) async {
@@ -75,7 +75,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(calls, 0);
-    expect(find.text('No results'), findsNothing);
+    expect(find.text('No songs found'), findsNothing);
   });
 
   testWidgets('a search that throws reads as nothing found', (tester) async {
@@ -85,7 +85,7 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
 
-    expect(find.text('No results'), findsOneWidget);
+    expect(find.text('No songs found'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
