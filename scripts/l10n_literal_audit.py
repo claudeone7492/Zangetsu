@@ -58,7 +58,22 @@ DATA = {
     'lib/features/settings/settings_about.dart',
     'lib/features/sources/hikari_sources_screen.dart',
     'lib/features/sources/js_pack_sources_screen.dart',
+    # The vendored translation engine's provider and style catalogue. Nothing
+    # under lib/features/ reads .label/.subtitle/.summary off these enums —
+    # only the ids, directives and model names are used, for API plumbing — so
+    # the display text is catalogue data rather than UI. A provider picker
+    # would change that: its 9 subtitles and 5 style labels would need keys.
+    'lib/core/vendored/translation/translation_models.dart',
+    # Sample values shown as format examples. Translating an invite-code shape
+    # or a DoH endpoint would describe something the user cannot type.
+    'lib/features/paywall/invite_code_card.dart',
+    'lib/features/paywall/join_plan_dialog.dart',
+    'lib/features/settings/dns_mode_screen.dart',
 }
+
+# Values that are identifiers, not prose: the ad-gate telemetry tags handed to
+# `runBehindAd(label:)`. They are logged, never rendered.
+IDENTIFIERS = {'download-gate', 'gate', 'exit'}
 
 PATTERN = re.compile(
     r"""(?:label|tooltip|hintText|helperText|title|subtitle)\s*[:=]\s*"""
@@ -81,10 +96,15 @@ def main():
                 path.read_text(encoding='utf-8').splitlines(), 1):
             if line.strip().startswith('//'):
                 continue
+            # Selectors and scraper patterns: `title="([^"]+)"` inside a raw
+            # string or a RegExp is matched text, not a widget label.
+            if 'RegExp(' in line or line.lstrip().startswith(("r'", 'r"')):
+                continue
             for match in PATTERN.finditer(line):
                 value = match.group(1)
-                if value not in known:
-                    need[name].add((number, value))
+                if value in known or value in IDENTIFIERS:
+                    continue
+                need[name].add((number, value))
 
     total = sum(len(v) for v in need.values())
     print(f'{total} non-data literal(s)')
