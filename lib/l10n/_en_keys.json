@@ -823,5 +823,15 @@
   "playTrailer": "Watch trailer",
   "downloadTrailer": "Download trailer",
   "shareTrailer": "Share trailer",
-  "trailerShareLinkOnly": "Couldn't save the trailer, so the link was shared instead"
+  "trailerShareLinkOnly": "Couldn't save the trailer, so the link was shared instead",
+  "searchStations": "Search stations",
+  "searchYourBank": "Search your bank",
+  "liveSportsInPlayNow": "In play right now",
+  "liveSportsRecentFinishes": "Recent finishes",
+  "liveSportsToday": "Today",
+  "liveSportsUpcoming": "Upcoming",
+  "liveSportsResults": "Results",
+  "novelBionicReading": "Bionic reading",
+  "paywallCopyCode": "Copy code",
+  "paywallCopyReference": "Copy reference"
 }

@@ -1526,7 +1526,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
                           ),
                           readerSheetRow(
                             icon: Icons.bolt_rounded,
-                            label: 'Bionic reading',
+                            label: context.l10n.novelBionicReading,
                             trailing: Switch(
                               key: const ValueKey('reader-bionic-toggle'),
                               value: prefs.bionicReading,

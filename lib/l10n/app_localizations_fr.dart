@@ -8229,4 +8229,34 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mediaServerAddressHint => 'https://media.example.com:8096';
+
+  @override
+  String get searchStations => 'Rechercher des stations';
+
+  @override
+  String get searchYourBank => 'Rechercher votre banque';
+
+  @override
+  String get liveSportsInPlayNow => 'En cours de match';
+
+  @override
+  String get liveSportsRecentFinishes => 'Terminés récemment';
+
+  @override
+  String get liveSportsToday => 'Aujourd\'hui';
+
+  @override
+  String get liveSportsUpcoming => 'À venir';
+
+  @override
+  String get liveSportsResults => 'Résultats';
+
+  @override
+  String get novelBionicReading => 'Lecture bionique';
+
+  @override
+  String get paywallCopyCode => 'Copier le code';
+
+  @override
+  String get paywallCopyReference => 'Copier la référence';
 }

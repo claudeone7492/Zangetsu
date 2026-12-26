@@ -359,7 +359,7 @@ class _SportsScreenState extends State<SportsScreen> {
           'LIVE NOW',
           count: live.length,
           live: true,
-          subtitle: 'In play right now',
+          subtitle: context.l10n.liveSportsInPlayNow,
         ),
       );
       out.addAll(_leagueBlocks(live));
@@ -404,7 +404,7 @@ class _SportsScreenState extends State<SportsScreen> {
             _sectionHeader(
               'RESULTS',
               count: finished.length,
-              subtitle: 'Recent finishes',
+              subtitle: context.l10n.liveSportsRecentFinishes,
             ),
           );
           out.addAll(_leagueBlocks(finished));
@@ -546,10 +546,10 @@ class _SportsScreenState extends State<SportsScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _MetricPill(value: '$live', label: 'Live', accent: true),
-              _MetricPill(value: '$today', label: 'Today'),
-              _MetricPill(value: '$upcoming', label: 'Upcoming'),
-              _MetricPill(value: '$finished', label: 'Results'),
+              _MetricPill(value: '$live', label: context.l10n.live, accent: true),
+              _MetricPill(value: '$today', label: context.l10n.liveSportsToday),
+              _MetricPill(value: '$upcoming', label: context.l10n.liveSportsUpcoming),
+              _MetricPill(value: '$finished', label: context.l10n.liveSportsResults),
             ],
           ),
         ],

@@ -4172,5 +4172,15 @@
   "mediaServerLeave": "Remove server",
   "mediaServerLeaveConfirm": "Remove this server? The app forgets its sign-in; the server itself is unchanged.",
   "mediaServerWatched": "Watched",
-  "mediaServerAddressHint": "https://media.example.com:8096"
+  "mediaServerAddressHint": "https://media.example.com:8096",
+  "searchStations": "Search stations",
+  "searchYourBank": "Search your bank",
+  "liveSportsInPlayNow": "In play right now",
+  "liveSportsRecentFinishes": "Recent finishes",
+  "liveSportsToday": "Today",
+  "liveSportsUpcoming": "Upcoming",
+  "liveSportsResults": "Results",
+  "novelBionicReading": "Bionic reading",
+  "paywallCopyCode": "Copy code",
+  "paywallCopyReference": "Copy reference"
 }

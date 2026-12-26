@@ -3887,5 +3887,15 @@
   "mediaServerLeave": "Sunucuyu kaldır",
   "mediaServerLeaveConfirm": "Bu sunucu kaldırılsın mı? Uygulama giriş bilgisini unutur; sunucunun kendisi değişmez.",
   "mediaServerWatched": "İzlendi",
-  "mediaServerAddressHint": "https://media.example.com:8096"
+  "mediaServerAddressHint": "https://media.example.com:8096",
+  "searchStations": "İstasyon ara",
+  "searchYourBank": "Bankanı ara",
+  "liveSportsInPlayNow": "Şu anda oynanıyor",
+  "liveSportsRecentFinishes": "Yeni bitenler",
+  "liveSportsToday": "Bugün",
+  "liveSportsUpcoming": "Yaklaşan",
+  "liveSportsResults": "Sonuçlar",
+  "novelBionicReading": "Biyonik okuma",
+  "paywallCopyCode": "Kodu kopyala",
+  "paywallCopyReference": "Referansı kopyala"
 }

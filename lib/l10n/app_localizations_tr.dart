@@ -8169,4 +8169,34 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get mediaServerAddressHint => 'https://media.example.com:8096';
+
+  @override
+  String get searchStations => 'İstasyon ara';
+
+  @override
+  String get searchYourBank => 'Bankanı ara';
+
+  @override
+  String get liveSportsInPlayNow => 'Şu anda oynanıyor';
+
+  @override
+  String get liveSportsRecentFinishes => 'Yeni bitenler';
+
+  @override
+  String get liveSportsToday => 'Bugün';
+
+  @override
+  String get liveSportsUpcoming => 'Yaklaşan';
+
+  @override
+  String get liveSportsResults => 'Sonuçlar';
+
+  @override
+  String get novelBionicReading => 'Biyonik okuma';
+
+  @override
+  String get paywallCopyCode => 'Kodu kopyala';
+
+  @override
+  String get paywallCopyReference => 'Referansı kopyala';
 }

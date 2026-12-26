@@ -3888,5 +3888,15 @@
   "mediaServerLeave": "Hapus server",
   "mediaServerLeaveConfirm": "Hapus server ini? Aplikasi akan lupa proses masuknya; servernya sendiri tidak berubah.",
   "mediaServerWatched": "Sudah ditonton",
-  "mediaServerAddressHint": "https://media.example.com:8096"
+  "mediaServerAddressHint": "https://media.example.com:8096",
+  "searchStations": "Cari stasiun",
+  "searchYourBank": "Cari bank Anda",
+  "liveSportsInPlayNow": "Sedang berlangsung",
+  "liveSportsRecentFinishes": "Baru selesai",
+  "liveSportsToday": "Hari ini",
+  "liveSportsUpcoming": "Akan datang",
+  "liveSportsResults": "Hasil",
+  "novelBionicReading": "Pembacaan bionik",
+  "paywallCopyCode": "Salin kode",
+  "paywallCopyReference": "Salin referensi"
 }

@@ -7918,4 +7918,34 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mediaServerAddressHint => 'https://media.example.com:8096';
+
+  @override
+  String get searchStations => '局を検索';
+
+  @override
+  String get searchYourBank => '銀行を検索';
+
+  @override
+  String get liveSportsInPlayNow => '試合中';
+
+  @override
+  String get liveSportsRecentFinishes => '最近終了';
+
+  @override
+  String get liveSportsToday => '今日';
+
+  @override
+  String get liveSportsUpcoming => '今後の予定';
+
+  @override
+  String get liveSportsResults => '結果';
+
+  @override
+  String get novelBionicReading => 'バイオニック読書';
+
+  @override
+  String get paywallCopyCode => 'コードをコピー';
+
+  @override
+  String get paywallCopyReference => '参照番号をコピー';
 }

@@ -8195,4 +8195,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mediaServerAddressHint => 'https://media.example.com:8096';
+
+  @override
+  String get searchStations => 'ابحث عن محطات';
+
+  @override
+  String get searchYourBank => 'ابحث عن مصرفك';
+
+  @override
+  String get liveSportsInPlayNow => 'قيد اللعب الآن';
+
+  @override
+  String get liveSportsRecentFinishes => 'انتهت مؤخرًا';
+
+  @override
+  String get liveSportsToday => 'اليوم';
+
+  @override
+  String get liveSportsUpcoming => 'القادمة';
+
+  @override
+  String get liveSportsResults => 'النتائج';
+
+  @override
+  String get novelBionicReading => 'القراءة الحيوية';
+
+  @override
+  String get paywallCopyCode => 'نسخ الرمز';
+
+  @override
+  String get paywallCopyReference => 'نسخ المرجع';
 }

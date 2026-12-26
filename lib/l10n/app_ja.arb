@@ -3848,5 +3848,15 @@
   "mediaServerLeave": "サーバーを削除",
   "mediaServerLeaveConfirm": "このサーバーを削除しますか？アプリはサインイン情報を忘れますが、サーバー自体は変更されません。",
   "mediaServerWatched": "視聴済み",
-  "mediaServerAddressHint": "https://media.example.com:8096"
+  "mediaServerAddressHint": "https://media.example.com:8096",
+  "searchStations": "局を検索",
+  "searchYourBank": "銀行を検索",
+  "liveSportsInPlayNow": "試合中",
+  "liveSportsRecentFinishes": "最近終了",
+  "liveSportsToday": "今日",
+  "liveSportsUpcoming": "今後の予定",
+  "liveSportsResults": "結果",
+  "novelBionicReading": "バイオニック読書",
+  "paywallCopyCode": "コードをコピー",
+  "paywallCopyReference": "参照番号をコピー"
 }

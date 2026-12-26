@@ -7857,6 +7857,36 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mediaServerAddressHint => 'https://media.example.com:8096';
+
+  @override
+  String get searchStations => '搜索电台';
+
+  @override
+  String get searchYourBank => '搜索你的银行';
+
+  @override
+  String get liveSportsInPlayNow => '正在比赛';
+
+  @override
+  String get liveSportsRecentFinishes => '最近结束';
+
+  @override
+  String get liveSportsToday => '今天';
+
+  @override
+  String get liveSportsUpcoming => '即将开始';
+
+  @override
+  String get liveSportsResults => '结果';
+
+  @override
+  String get novelBionicReading => '仿生阅读';
+
+  @override
+  String get paywallCopyCode => '复制代码';
+
+  @override
+  String get paywallCopyReference => '复制参考号';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -15712,4 +15742,34 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get mediaServerAddressHint => 'https://media.example.com:8096';
+
+  @override
+  String get searchStations => '搜尋電台';
+
+  @override
+  String get searchYourBank => '搜尋你的銀行';
+
+  @override
+  String get liveSportsInPlayNow => '正在比賽';
+
+  @override
+  String get liveSportsRecentFinishes => '最近結束';
+
+  @override
+  String get liveSportsToday => '今天';
+
+  @override
+  String get liveSportsUpcoming => '即將開始';
+
+  @override
+  String get liveSportsResults => '結果';
+
+  @override
+  String get novelBionicReading => '仿生閱讀';
+
+  @override
+  String get paywallCopyCode => '複製代碼';
+
+  @override
+  String get paywallCopyReference => '複製參考號';
 }

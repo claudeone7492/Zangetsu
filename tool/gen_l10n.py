@@ -342,6 +342,17 @@ EXPLICIT: list[tuple[str, str, dict]] = [
     ("ifItWontLoad", "If it won't load", {}),
     ("saveForOffline", "Save for offline", {}),
     ("commonQuestions", "Common questions", {}),
+    # ── keys lifted out of hardcoded literals ─────────────────────────────
+    ("searchStations", "Search stations", {}),
+    ("searchYourBank", "Search your bank", {}),
+    ("liveSportsInPlayNow", "In play right now", {}),
+    ("liveSportsRecentFinishes", "Recent finishes", {}),
+    ("liveSportsToday", "Today", {}),
+    ("liveSportsUpcoming", "Upcoming", {}),
+    ("liveSportsResults", "Results", {}),
+    ("novelBionicReading", "Bionic reading", {}),
+    ("paywallCopyCode", "Copy code", {}),
+    ("paywallCopyReference", "Copy reference", {}),
 ]
 # (key, en, placeholders) — placeholders empty dict means none
 

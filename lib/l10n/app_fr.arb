@@ -3848,5 +3848,15 @@
   "mediaServerLeave": "Retirer le serveur",
   "mediaServerLeaveConfirm": "Retirer ce serveur ? L'application oubliera la connexion ; le serveur lui-même reste inchangé.",
   "mediaServerWatched": "Vu",
-  "mediaServerAddressHint": "https://media.example.com:8096"
+  "mediaServerAddressHint": "https://media.example.com:8096",
+  "searchStations": "Rechercher des stations",
+  "searchYourBank": "Rechercher votre banque",
+  "liveSportsInPlayNow": "En cours de match",
+  "liveSportsRecentFinishes": "Terminés récemment",
+  "liveSportsToday": "Aujourd'hui",
+  "liveSportsUpcoming": "À venir",
+  "liveSportsResults": "Résultats",
+  "novelBionicReading": "Lecture bionique",
+  "paywallCopyCode": "Copier le code",
+  "paywallCopyReference": "Copier la référence"
 }

@@ -14372,6 +14372,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'https://media.example.com:8096'**
   String get mediaServerAddressHint;
+
+  /// No description provided for @searchStations.
+  ///
+  /// In en, this message translates to:
+  /// **'Search stations'**
+  String get searchStations;
+
+  /// No description provided for @searchYourBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Search your bank'**
+  String get searchYourBank;
+
+  /// No description provided for @liveSportsInPlayNow.
+  ///
+  /// In en, this message translates to:
+  /// **'In play right now'**
+  String get liveSportsInPlayNow;
+
+  /// No description provided for @liveSportsRecentFinishes.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent finishes'**
+  String get liveSportsRecentFinishes;
+
+  /// No description provided for @liveSportsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get liveSportsToday;
+
+  /// No description provided for @liveSportsUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get liveSportsUpcoming;
+
+  /// No description provided for @liveSportsResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Results'**
+  String get liveSportsResults;
+
+  /// No description provided for @novelBionicReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Bionic reading'**
+  String get novelBionicReading;
+
+  /// No description provided for @paywallCopyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get paywallCopyCode;
+
+  /// No description provided for @paywallCopyReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy reference'**
+  String get paywallCopyReference;
 }
 
 class _AppLocalizationsDelegate

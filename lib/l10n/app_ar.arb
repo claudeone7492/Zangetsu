@@ -3888,5 +3888,15 @@
   "mediaServerLeave": "إزالة الخادم",
   "mediaServerLeaveConfirm": "إزالة هذا الخادم؟ سينسى التطبيق بيانات تسجيل الدخول؛ والخادم نفسه لن يتغير.",
   "mediaServerWatched": "تمت المشاهدة",
-  "mediaServerAddressHint": "https://media.example.com:8096"
+  "mediaServerAddressHint": "https://media.example.com:8096",
+  "searchStations": "ابحث عن محطات",
+  "searchYourBank": "ابحث عن مصرفك",
+  "liveSportsInPlayNow": "قيد اللعب الآن",
+  "liveSportsRecentFinishes": "انتهت مؤخرًا",
+  "liveSportsToday": "اليوم",
+  "liveSportsUpcoming": "القادمة",
+  "liveSportsResults": "النتائج",
+  "novelBionicReading": "القراءة الحيوية",
+  "paywallCopyCode": "نسخ الرمز",
+  "paywallCopyReference": "نسخ المرجع"
 }

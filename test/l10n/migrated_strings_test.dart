@@ -370,6 +370,17 @@ const _strings = <String, String>{
   'mediaServerLeaveConfirm': 'Remove this server? The app forgets its sign-in; the server itself is unchanged.',
   'mediaServerWatched': 'Watched',
   'mediaServerAddressHint': 'https://media.example.com:8096',
+  // literals lifted out of the radio, sports, reader and paywall screens
+  'searchStations': 'Search stations',
+  'searchYourBank': 'Search your bank',
+  'liveSportsInPlayNow': 'In play right now',
+  'liveSportsRecentFinishes': 'Recent finishes',
+  'liveSportsToday': 'Today',
+  'liveSportsUpcoming': 'Upcoming',
+  'liveSportsResults': 'Results',
+  'novelBionicReading': 'Bionic reading',
+  'paywallCopyCode': 'Copy code',
+  'paywallCopyReference': 'Copy reference',
 };
 
 /// Words that are genuinely spelled the same in the target language, so the
@@ -797,6 +808,16 @@ String _value(AppLocalizations l, String key) => switch (key) {
   'mediaServerLeaveConfirm' => l.mediaServerLeaveConfirm,
   'mediaServerWatched' => l.mediaServerWatched,
   'mediaServerAddressHint' => l.mediaServerAddressHint,
+  'searchStations' => l.searchStations,
+  'searchYourBank' => l.searchYourBank,
+  'liveSportsInPlayNow' => l.liveSportsInPlayNow,
+  'liveSportsRecentFinishes' => l.liveSportsRecentFinishes,
+  'liveSportsToday' => l.liveSportsToday,
+  'liveSportsUpcoming' => l.liveSportsUpcoming,
+  'liveSportsResults' => l.liveSportsResults,
+  'novelBionicReading' => l.novelBionicReading,
+  'paywallCopyCode' => l.paywallCopyCode,
+  'paywallCopyReference' => l.paywallCopyReference,
   _ => throw ArgumentError('key $key is registered but not mapped in _value'),
 };
 
@@ -841,6 +862,12 @@ void main() {
     final ja = lookupAppLocalizations(const Locale('ja'));
     expect(ja.profileKidsProfile, 'キッズプロフィール');
     expect(ja.settingsGlassTint, 'ガラスの色合い');
+
+    // the strings lifted out of the radio, sports, reader and paywall screens
+    expect(de.searchStations, 'Sender suchen');
+    expect(de.liveSportsUpcoming, 'Kommend');
+    expect(de.paywallCopyCode, 'Code kopieren');
+    expect(ja.novelBionicReading, 'バイオニック読書');
   });
 
   // The count-bearing messages go through ICU, so a translator can drop a

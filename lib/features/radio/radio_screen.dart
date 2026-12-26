@@ -9,6 +9,7 @@ import '../../core/radio/radio_service.dart';
 import '../../core/radio/radio_station.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
+import '../../l10n/l10n.dart';
 import '../player/player_screen.dart';
 
 /// Live internet radio: SomaFM's curated channels plus the Radio Browser
@@ -190,7 +191,7 @@ class _RadioScreenState extends State<RadioScreen> {
               decoration: InputDecoration(
                 isDense: true,
                 prefixIcon: const Icon(Icons.search_rounded),
-                hintText: 'Search stations',
+                hintText: context.l10n.searchStations,
                 hintStyle: AppText.body.copyWith(color: AppColors.textTertiary),
                 suffixIcon: _query.isEmpty
                     ? null

@@ -8134,4 +8134,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mediaServerAddressHint => 'https://media.example.com:8096';
+
+  @override
+  String get searchStations => 'Search stations';
+
+  @override
+  String get searchYourBank => 'Search your bank';
+
+  @override
+  String get liveSportsInPlayNow => 'In play right now';
+
+  @override
+  String get liveSportsRecentFinishes => 'Recent finishes';
+
+  @override
+  String get liveSportsToday => 'Today';
+
+  @override
+  String get liveSportsUpcoming => 'Upcoming';
+
+  @override
+  String get liveSportsResults => 'Results';
+
+  @override
+  String get novelBionicReading => 'Bionic reading';
+
+  @override
+  String get paywallCopyCode => 'Copy code';
+
+  @override
+  String get paywallCopyReference => 'Copy reference';
 }

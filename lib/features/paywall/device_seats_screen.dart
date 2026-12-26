@@ -6,6 +6,7 @@ import '../../core/subscription/subscription_models.dart';
 import '../../core/subscription/subscription_repository.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
+import '../../l10n/l10n.dart';
 
 /// The devices sharing this plan — the owner's view (code to add one, list,
 /// revoke) and the guest's view (what it is on, leave).
@@ -253,7 +254,7 @@ class _DeviceSeatsScreenState extends State<DeviceSeatsScreen> {
                 ),
               ),
               IconButton(
-                tooltip: 'Copy code',
+                tooltip: context.l10n.paywallCopyCode,
                 onPressed: () async {
                   await Clipboard.setData(ClipboardData(text: code.code ?? ''));
                   if (mounted) _say('Code copied');

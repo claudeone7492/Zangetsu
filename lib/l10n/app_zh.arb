@@ -3848,5 +3848,15 @@
   "mediaServerLeave": "移除服务器",
   "mediaServerLeaveConfirm": "移除此服务器？应用会忘记登录信息，服务器本身不受影响。",
   "mediaServerWatched": "已观看",
-  "mediaServerAddressHint": "https://media.example.com:8096"
+  "mediaServerAddressHint": "https://media.example.com:8096",
+  "searchStations": "搜索电台",
+  "searchYourBank": "搜索你的银行",
+  "liveSportsInPlayNow": "正在比赛",
+  "liveSportsRecentFinishes": "最近结束",
+  "liveSportsToday": "今天",
+  "liveSportsUpcoming": "即将开始",
+  "liveSportsResults": "结果",
+  "novelBionicReading": "仿生阅读",
+  "paywallCopyCode": "复制代码",
+  "paywallCopyReference": "复制参考号"
 }

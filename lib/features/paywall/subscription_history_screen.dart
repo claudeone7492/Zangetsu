@@ -7,6 +7,7 @@ import '../../core/subscription/subscription_repository.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import 'paywall_screen.dart';
+import '../../l10n/l10n.dart';
 
 /// This device's plan and its own payment history.
 ///
@@ -255,7 +256,7 @@ class _SubscriptionHistoryScreenState extends State<SubscriptionHistoryScreen> {
               ),
               IconButton(
                 visualDensity: VisualDensity.compact,
-                tooltip: 'Copy reference',
+                tooltip: context.l10n.paywallCopyReference,
                 onPressed: () async {
                   await Clipboard.setData(ClipboardData(text: tx.reference));
                   if (mounted) _say('Reference copied');

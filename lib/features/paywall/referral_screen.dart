@@ -8,6 +8,7 @@ import '../../core/subscription/subscription_models.dart';
 import '../../core/subscription/subscription_repository.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
+import '../../l10n/l10n.dart';
 import 'invite_code_card.dart';
 
 /// Refer & earn: the device's share code, the people it referred, the credit
@@ -403,9 +404,9 @@ class _WithdrawalSheetState extends State<_WithdrawalSheet> {
           const SizedBox(height: 14),
           TextField(
             controller: _searchCtrl,
-            decoration: const InputDecoration(
-              hintText: 'Search your bank',
-              prefixIcon: Icon(Icons.search_rounded),
+            decoration: InputDecoration(
+              hintText: context.l10n.searchYourBank,
+              prefixIcon: const Icon(Icons.search_rounded),
               isDense: true,
             ),
             onChanged: (_) => setState(() {}),

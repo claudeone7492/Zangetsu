@@ -3849,5 +3849,15 @@
   "mediaServerLeave": "移除伺服器",
   "mediaServerLeaveConfirm": "要移除這台伺服器嗎？應用程式會忘記登入資訊，伺服器本身不受影響。",
   "mediaServerWatched": "已觀看",
-  "mediaServerAddressHint": "https://media.example.com:8096"
+  "mediaServerAddressHint": "https://media.example.com:8096",
+  "searchStations": "搜尋電台",
+  "searchYourBank": "搜尋你的銀行",
+  "liveSportsInPlayNow": "正在比賽",
+  "liveSportsRecentFinishes": "最近結束",
+  "liveSportsToday": "今天",
+  "liveSportsUpcoming": "即將開始",
+  "liveSportsResults": "結果",
+  "novelBionicReading": "仿生閱讀",
+  "paywallCopyCode": "複製代碼",
+  "paywallCopyReference": "複製參考號"
 }

@@ -3848,5 +3848,15 @@
   "mediaServerLeave": "Rimuovi server",
   "mediaServerLeaveConfirm": "Rimuovere questo server? L'app dimentica l'accesso; il server stesso resta invariato.",
   "mediaServerWatched": "Visto",
-  "mediaServerAddressHint": "https://media.example.com:8096"
+  "mediaServerAddressHint": "https://media.example.com:8096",
+  "searchStations": "Cerca stazioni",
+  "searchYourBank": "Cerca la tua banca",
+  "liveSportsInPlayNow": "In corso ora",
+  "liveSportsRecentFinishes": "Conclusi di recente",
+  "liveSportsToday": "Oggi",
+  "liveSportsUpcoming": "In arrivo",
+  "liveSportsResults": "Risultati",
+  "novelBionicReading": "Lettura bionica",
+  "paywallCopyCode": "Copia codice",
+  "paywallCopyReference": "Copia riferimento"
 }

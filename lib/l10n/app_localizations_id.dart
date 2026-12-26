@@ -8172,4 +8172,34 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get mediaServerAddressHint => 'https://media.example.com:8096';
+
+  @override
+  String get searchStations => 'Cari stasiun';
+
+  @override
+  String get searchYourBank => 'Cari bank Anda';
+
+  @override
+  String get liveSportsInPlayNow => 'Sedang berlangsung';
+
+  @override
+  String get liveSportsRecentFinishes => 'Baru selesai';
+
+  @override
+  String get liveSportsToday => 'Hari ini';
+
+  @override
+  String get liveSportsUpcoming => 'Akan datang';
+
+  @override
+  String get liveSportsResults => 'Hasil';
+
+  @override
+  String get novelBionicReading => 'Pembacaan bionik';
+
+  @override
+  String get paywallCopyCode => 'Salin kode';
+
+  @override
+  String get paywallCopyReference => 'Salin referensi';
 }
