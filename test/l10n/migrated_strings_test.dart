@@ -296,6 +296,80 @@ const _strings = <String, String>{
   'websitesRemoveBody': 'Remove {name} from your saved sites?',
   'websitesOpenExternal': 'Open in browser',
   'websitesLoadFailed': 'This page could not be loaded',
+  // usenet stack
+  'usenet': 'Usenet',
+  'usenetBlurb': 'Newznab indexers are searched from this device and what they find plays from your own NNTP providers.',
+  'usenetSearchReleases': 'Search releases',
+  'usenetSearchHint': 'Film or series name',
+  'usenetMovie': 'Movie',
+  'usenetSeries': 'Series',
+  'usenetSeason': 'Season',
+  'usenetEpisode': 'Episode',
+  'usenetYear': 'Year',
+  'usenetProviders': 'Providers',
+  'usenetIndexers': 'Indexers',
+  'usenetRanking': 'Ranking and filters',
+  'usenetEngine': 'Engine',
+  'usenetAddProvider': 'Add provider',
+  'usenetAddIndexer': 'Add indexer',
+  'usenetHost': 'Host',
+  'usenetPort': 'Port',
+  'usenetTls': 'TLS',
+  'usenetUsername': 'Username',
+  'usenetPriority': 'Priority',
+  'usenetApiUrl': 'API URL',
+  'usenetApiPath': 'API path',
+  'usenetApiKey': 'API key',
+  'usenetSort': 'Sort',
+  'usenetPreset': 'Sorting profile',
+  'usenetMinResolution': 'Minimum resolution',
+  'usenetMaxSize': 'Maximum size (GB)',
+  'usenetMaxAge': 'Maximum age (days)',
+  'usenetMaxResults': 'Results per search',
+  'usenetFetch': 'Reads per indexer search',
+  'usenetTestProvider': 'Test provider',
+  'usenetTestIndexer': 'Test indexer',
+  'usenetNoSources': 'Add a provider and an indexer to search.',
+  'usenetNothingFound': 'Nothing found.',
+  'usenetProvidersCount': '7 providers',
+  'usenetIndexersCount': '7 indexers',
+  'usenetPrewarm': 'Keep the engine warm',
+  'usenetCacheNzb': 'Cache NZB files',
+  'usenetPrefetch': 'Open the first result ahead',
+  'usenetReadAhead': 'Read ahead (MB)',
+  'usenetMaxConnections': 'Connection limit',
+  'usenetAllowPrivate': 'Allow private network addresses',
+  'usenetFallback': 'Retry with the next provider',
+  'usenetHoleFilling': 'Fill missing articles from lower priorities',
+  'usenetProgressive': 'Show results as each indexer answers',
+  'usenetHideDuplicates': 'Hide repeated releases',
+  'usenetShowReleaseNames': 'Show release names',
+  'usenetExcludeLowQuality': 'Exclude low quality',
+  'usenetExcludeFullDisc': 'Exclude full disc images',
+  'usenetIndexerFallback': 'Search lower priorities only as fallback',
+  'usenetAvailableFirst': 'Available releases first',
+  'usenetMemoryProfile': 'Engine memory profile',
+  'mediaServers': 'Media servers',
+  'mediaServersBlurb': 'Your own Jellyfin or Emby server. Films and episodes stream from it, and what you watch is marked there.',
+  'mediaServerAdd': 'Add server',
+  'mediaServerAddress': 'Server address',
+  'mediaServerSignIn': 'Sign in',
+  'mediaServerConnecting': 'Connecting…',
+  'mediaServerConnectingHint': 'Signing in and reading the libraries.',
+  'mediaServerLibraries': 'Libraries',
+  'mediaServerContinue': 'Continue watching',
+  'mediaServerNextUp': 'Next up',
+  'mediaServerEmpty': 'Nothing here yet.',
+  'mediaServerPlay': 'Play',
+  'mediaServerResume': 'Resume',
+  'mediaServerEpisodes': 'Episodes',
+  'mediaServerSeason': 'Season 2',
+  'mediaServerPending': 'Reading your servers…',
+  'mediaServerNotSetUp': 'No server added yet.',
+  'mediaServerLeave': 'Remove server',
+  'mediaServerLeaveConfirm': 'Remove this server? The app forgets its sign-in; the server itself is unchanged.',
+  'mediaServerWatched': 'Watched',
+  'mediaServerAddressHint': 'https://media.example.com:8096',
 };
 
 /// Words that are genuinely spelled the same in the target language, so the
@@ -306,10 +380,16 @@ const _legitCognates = <String, Set<String>>{
     'websites', // German uses "Websites"
     'settingsGroupLayout', // "Layout" is the standard German UI word
     'profileBio', // "Bio" is the standard German abbreviation
+    'usenet', // The product name, kept in German
+    'usenetEngine', // German UIs say "Engine"
+    'usenetHost', // "Host" is the German field name
+    'usenetPort', // "Port" is the German field name
   },
   'es': {
     'paywallPlan', // Spanish uses "Plan"
     'paywallTotal', // Spanish uses "Total"
+    'usenet', // The product name, kept in Spanish
+    'usenetHost', // "Host" is the Spanish field name
   },
   'fr': {
     'posterLayoutPortrait', // French "Portrait" is correct French
@@ -318,25 +398,43 @@ const _legitCognates = <String, Set<String>>{
     'collections', // "Collections" is a French word
     'paywallTotal', // French uses "Total"
     'profileBio', // French uses "Bio"
+    'usenet', // The product name, kept in French
+    'usenetPort', // "Port" is the French field name
   },
   'id': {
     'adminTitle', // Indonesian uses "Admin" natively
     'paywallTotal', // Indonesian uses "Total"
     'profileBio', // Indonesian uses "Bio"
+    'usenet', // The product name, kept in Indonesian
+    'usenetHost', // "Host" is the Indonesian field name
+    'usenetPort', // "Port" is the Indonesian field name
+    'usenetEpisode', // Indonesian uses "Episode"
   },
   'it': {
     'profileAccount', // Italian "Account" is correct Italian
     'settingsGroupLayout', // Italian borrows "Layout" for this
     'profileBio', // Italian uses "Bio"
     'playerProvider', // Italian uses "Provider"
+    'usenet', // The product name, kept in Italian
+    'usenetHost', // "Host" is the Italian field name
   },
   'pt': {
     'settingsGroupLayout', // Portuguese borrows "Layout" too
     'paywallTotal', // Portuguese uses "Total"
     'profileBio', // Portuguese uses "Bio"
+    'usenet', // The product name, kept in Portuguese
+    'usenetHost', // "Host" is the Portuguese field name
   },
   'tr': {
     'paywallPlan', // Turkish uses "Plan"
+    'usenet', // The product name, kept in Turkish
+  },
+  'ja': {
+    'usenet', // The product name, kept in Japanese
+    'usenetApiUrl', // Japanese UIs write "API URL" in Latin
+  },
+  'zh': {
+    'usenet', // The product name, kept in Chinese
   },
 };
 
@@ -349,6 +447,8 @@ const _universalTokens = <String>{
   'adminMrr', // MRR is a finance acronym, kept as-is everywhere
   'pairCodeExample', // A sample numeric code, not prose
   'websitesUrlHint', // A URL example, identical in every language
+  'usenetTls', // TLS is the word in every one of these languages
+  'mediaServerAddressHint', // A URL example, identical in every language
 };
 
 /// Pulls one key's value out of a catalogue.
@@ -624,6 +724,79 @@ String _value(AppLocalizations l, String key) => switch (key) {
   'websitesRemoveBody' => l.websitesRemoveBody('X'),
   'websitesOpenExternal' => l.websitesOpenExternal,
   'websitesLoadFailed' => l.websitesLoadFailed,
+  'usenet' => l.usenet,
+  'usenetBlurb' => l.usenetBlurb,
+  'usenetSearchReleases' => l.usenetSearchReleases,
+  'usenetSearchHint' => l.usenetSearchHint,
+  'usenetMovie' => l.usenetMovie,
+  'usenetSeries' => l.usenetSeries,
+  'usenetSeason' => l.usenetSeason,
+  'usenetEpisode' => l.usenetEpisode,
+  'usenetYear' => l.usenetYear,
+  'usenetProviders' => l.usenetProviders,
+  'usenetIndexers' => l.usenetIndexers,
+  'usenetRanking' => l.usenetRanking,
+  'usenetEngine' => l.usenetEngine,
+  'usenetAddProvider' => l.usenetAddProvider,
+  'usenetAddIndexer' => l.usenetAddIndexer,
+  'usenetHost' => l.usenetHost,
+  'usenetPort' => l.usenetPort,
+  'usenetTls' => l.usenetTls,
+  'usenetUsername' => l.usenetUsername,
+  'usenetPriority' => l.usenetPriority,
+  'usenetApiUrl' => l.usenetApiUrl,
+  'usenetApiPath' => l.usenetApiPath,
+  'usenetApiKey' => l.usenetApiKey,
+  'usenetSort' => l.usenetSort,
+  'usenetPreset' => l.usenetPreset,
+  'usenetMinResolution' => l.usenetMinResolution,
+  'usenetMaxSize' => l.usenetMaxSize,
+  'usenetMaxAge' => l.usenetMaxAge,
+  'usenetMaxResults' => l.usenetMaxResults,
+  'usenetFetch' => l.usenetFetch,
+  'usenetTestProvider' => l.usenetTestProvider,
+  'usenetTestIndexer' => l.usenetTestIndexer,
+  'usenetNoSources' => l.usenetNoSources,
+  'usenetNothingFound' => l.usenetNothingFound,
+  'usenetProvidersCount' => l.usenetProvidersCount(7),
+  'usenetIndexersCount' => l.usenetIndexersCount(7),
+  'usenetPrewarm' => l.usenetPrewarm,
+  'usenetCacheNzb' => l.usenetCacheNzb,
+  'usenetPrefetch' => l.usenetPrefetch,
+  'usenetReadAhead' => l.usenetReadAhead,
+  'usenetMaxConnections' => l.usenetMaxConnections,
+  'usenetAllowPrivate' => l.usenetAllowPrivate,
+  'usenetFallback' => l.usenetFallback,
+  'usenetHoleFilling' => l.usenetHoleFilling,
+  'usenetProgressive' => l.usenetProgressive,
+  'usenetHideDuplicates' => l.usenetHideDuplicates,
+  'usenetShowReleaseNames' => l.usenetShowReleaseNames,
+  'usenetExcludeLowQuality' => l.usenetExcludeLowQuality,
+  'usenetExcludeFullDisc' => l.usenetExcludeFullDisc,
+  'usenetIndexerFallback' => l.usenetIndexerFallback,
+  'usenetAvailableFirst' => l.usenetAvailableFirst,
+  'usenetMemoryProfile' => l.usenetMemoryProfile,
+  'mediaServers' => l.mediaServers,
+  'mediaServersBlurb' => l.mediaServersBlurb,
+  'mediaServerAdd' => l.mediaServerAdd,
+  'mediaServerAddress' => l.mediaServerAddress,
+  'mediaServerSignIn' => l.mediaServerSignIn,
+  'mediaServerConnecting' => l.mediaServerConnecting,
+  'mediaServerConnectingHint' => l.mediaServerConnectingHint,
+  'mediaServerLibraries' => l.mediaServerLibraries,
+  'mediaServerContinue' => l.mediaServerContinue,
+  'mediaServerNextUp' => l.mediaServerNextUp,
+  'mediaServerEmpty' => l.mediaServerEmpty,
+  'mediaServerPlay' => l.mediaServerPlay,
+  'mediaServerResume' => l.mediaServerResume,
+  'mediaServerEpisodes' => l.mediaServerEpisodes,
+  'mediaServerSeason' => l.mediaServerSeason(2),
+  'mediaServerPending' => l.mediaServerPending,
+  'mediaServerNotSetUp' => l.mediaServerNotSetUp,
+  'mediaServerLeave' => l.mediaServerLeave,
+  'mediaServerLeaveConfirm' => l.mediaServerLeaveConfirm,
+  'mediaServerWatched' => l.mediaServerWatched,
+  'mediaServerAddressHint' => l.mediaServerAddressHint,
   _ => throw ArgumentError('key $key is registered but not mapped in _value'),
 };
 
@@ -668,5 +841,30 @@ void main() {
     final ja = lookupAppLocalizations(const Locale('ja'));
     expect(ja.profileKidsProfile, 'キッズプロフィール');
     expect(ja.settingsGlassTint, 'ガラスの色合い');
+  });
+
+  // The count-bearing messages go through ICU, so a translator can drop a
+  // branch and still leave a plausible string behind. Check the branches the
+  // languages actually distinguish, not just the count the guard samples.
+  test('the plural messages keep their branches', () {
+    final en = lookupAppLocalizations(const Locale('en'));
+    expect(en.usenetProvidersCount(0), 'No providers');
+    expect(en.usenetProvidersCount(7), '7 providers');
+    expect(en.mediaServerSeason(2), 'Season 2');
+
+    final de = lookupAppLocalizations(const Locale('de'));
+    expect(de.usenetProvidersCount(0), 'Keine Anbieter');
+    expect(de.usenetProvidersCount(1), '1 Anbieter');
+    expect(de.usenetProvidersCount(7), '7 Anbieter');
+    expect(de.mediaServerSeason(3), 'Staffel 3');
+
+    // Arabic keeps a zero form, which the other locales in this set do not.
+    final ar = lookupAppLocalizations(const Locale('ar'));
+    expect(ar.usenetProvidersCount(0), 'لا موفّرين');
+    expect(ar.usenetProvidersCount(1), 'موفّر واحد');
+
+    final ja = lookupAppLocalizations(const Locale('ja'));
+    expect(ja.usenetIndexersCount(0), 'インデクサーなし');
+    expect(ja.usenetIndexersCount(7), '7 件のインデクサー');
   });
 }
