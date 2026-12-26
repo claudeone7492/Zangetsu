@@ -7,6 +7,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../l10n/l10n.dart';
 import 'music_focus.dart';
+import 'music_library_screen.dart';
 import 'music_now_playing_screen.dart';
 import 'music_collection_screen.dart';
 
@@ -97,6 +98,14 @@ class _MusicScreenState extends State<MusicScreen> {
             Text(context.l10n.music, style: AppText.title),
           ],
         ),
+        actions: [
+          IconButton(
+            tooltip: context.l10n.favourites,
+            icon: const Icon(Icons.favorite_border_rounded),
+            onPressed: () =>
+                Navigator.of(context).push(MusicLibraryScreen.route()),
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -127,48 +136,49 @@ class _MusicScreenState extends State<MusicScreen> {
                 textAlign: TextAlign.center,
               ),
             )
-          else
-            if (_data != null && _data!.albums.isNotEmpty)
-              _Strip(
-                label: context.l10n.albums,
-                children: [
-                  for (final album in _data!.albums)
-                    _Card(
-                      imageUrl: album.coverUrl,
-                      title: album.title,
-                      subtitle: album.artistName,
-                      onTap: () =>
-                          Navigator.push(context, MusicCollectionScreen.album(album)),
+          else if (_data != null && _data!.albums.isNotEmpty)
+            _Strip(
+              label: context.l10n.albums,
+              children: [
+                for (final album in _data!.albums)
+                  _Card(
+                    imageUrl: album.coverUrl,
+                    title: album.title,
+                    subtitle: album.artistName,
+                    onTap: () => Navigator.push(
+                      context,
+                      MusicCollectionScreen.album(album),
                     ),
-                ],
-              ),
-            if (_data != null && _data!.artists.isNotEmpty)
-              _Strip(
-                label: context.l10n.artists,
-                children: [
-                  for (final artist in _data!.artists)
-                    _Card(
-                      imageUrl: artist.pictureUrl,
-                      title: artist.name,
-                      subtitle: '',
-                      round: true,
-                      onTap: () => Navigator.push(
-                        context,
-                        MusicCollectionScreen.artist(artist),
-                      ),
+                  ),
+              ],
+            ),
+          if (_data != null && _data!.artists.isNotEmpty)
+            _Strip(
+              label: context.l10n.artists,
+              children: [
+                for (final artist in _data!.artists)
+                  _Card(
+                    imageUrl: artist.pictureUrl,
+                    title: artist.name,
+                    subtitle: '',
+                    round: true,
+                    onTap: () => Navigator.push(
+                      context,
+                      MusicCollectionScreen.artist(artist),
                     ),
-                ],
-              ),
-            Expanded(
-              child: ListView.builder(
-                itemCount: (_data?.tracks.length ?? 0) + 0,
-                itemBuilder: (context, i) {
-                  final track = _data!.tracks[i];
-                  return MusicTap(
-                    onTap: () => _play(i),
-                    label: '${track.title} — ${track.artist}',
-                    radius: 12,
-                    child: ListTile(
+                  ),
+              ],
+            ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: (_data?.tracks.length ?? 0) + 0,
+              itemBuilder: (context, i) {
+                final track = _data!.tracks[i];
+                return MusicTap(
+                  onTap: () => _play(i),
+                  label: '${track.title} — ${track.artist}',
+                  radius: 12,
+                  child: ListTile(
                     leading: track.coverUrl.isEmpty
                         ? const Icon(Icons.music_note_rounded)
                         : Image.network(
@@ -186,11 +196,11 @@ class _MusicScreenState extends State<MusicScreen> {
                       style: AppText.caption,
                     ),
                     onTap: () => _play(i),
-                    ),
-                  );
-                },
-              ),
+                  ),
+                );
+              },
             ),
+          ),
         ],
       ),
     );

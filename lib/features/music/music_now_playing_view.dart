@@ -27,7 +27,8 @@ abstract class MusicNowPlayingView implements Listenable {
 
 /// The real one: every call lands on the app's single music player.
 class PlayerMusicView extends ChangeNotifier implements MusicNowPlayingView {
-  PlayerMusicView([MusicPlayer? player]) : _player = player ?? MusicPlayer.instance {
+  PlayerMusicView([MusicPlayer? player])
+    : _player = player ?? MusicPlayer.instance {
     _player.addListener(notifyListeners);
   }
 

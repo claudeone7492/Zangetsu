@@ -100,9 +100,7 @@ class _MusicCollectionScreenState extends State<MusicCollectionScreen> {
       body: tracks == null
           ? const Center(child: CircularProgressIndicator())
           : tracks.isEmpty
-          ? Center(
-              child: Text(context.l10n.noResults, style: AppText.caption),
-            )
+          ? Center(child: Text(context.l10n.noResults, style: AppText.caption))
           : ListView.builder(
               itemCount: tracks.length + 1,
               itemBuilder: (context, i) {
@@ -124,20 +122,22 @@ class _MusicCollectionScreenState extends State<MusicCollectionScreen> {
                 final track = tracks[i - 1];
                 return MusicTap(
                   onTap: () async {
-                      await MusicPlayer.instance.playQueue(tracks, start: i - 1);
-                      if (!mounted) return;
-                      await Navigator.of(context).push(MusicNowPlayingScreen.route());
-                    },
+                    await MusicPlayer.instance.playQueue(tracks, start: i - 1);
+                    if (!mounted) return;
+                    await Navigator.of(
+                      context,
+                    ).push(MusicNowPlayingScreen.route());
+                  },
                   label: track.title,
                   radius: 12,
                   child: ListTile(
-                  title: Text(track.title, style: AppText.body),
-                  trailing: Text(
-                    _duration(track.durationSeconds),
-                    style: AppText.caption,
-                  ),
-                  onTap: () =>
-                      MusicPlayer.instance.playQueue(tracks, start: i - 1),
+                    title: Text(track.title, style: AppText.body),
+                    trailing: Text(
+                      _duration(track.durationSeconds),
+                      style: AppText.caption,
+                    ),
+                    onTap: () =>
+                        MusicPlayer.instance.playQueue(tracks, start: i - 1),
                   ),
                 );
               },
