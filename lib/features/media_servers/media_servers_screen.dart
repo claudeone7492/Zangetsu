@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../core/media_server/media_server_models.dart';
@@ -25,6 +27,19 @@ class MediaServersScreen extends StatefulWidget {
 
 class _MediaServersScreenState extends State<MediaServersScreen> {
   bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Normally read at boot; this covers the screen being opened first, so it
+    // can say it is still reading rather than "no server added yet".
+    if (!MediaServerStore.loaded) unawaited(_readStoredServers());
+  }
+
+  Future<void> _readStoredServers() async {
+    await MediaServerStore.load();
+    if (mounted) setState(() {});
+  }
 
   Future<void> _add() async {
     final entry = await showDialog<_NewServer>(
@@ -96,7 +111,12 @@ class _MediaServersScreenState extends State<MediaServersScreen> {
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
               child: Text(l10n.mediaServersBlurb, style: AppText.caption),
             ),
-            if (servers.isEmpty)
+            if (!MediaServerStore.loaded)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                child: Text(l10n.mediaServerPending, style: AppText.caption),
+              )
+            else if (servers.isEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
                 child: Text(l10n.mediaServerNotSetUp, style: AppText.caption),
@@ -125,22 +145,54 @@ class _MediaServersScreenState extends State<MediaServersScreen> {
                     ),
                 ],
               ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: FilledButton.icon(
-                onPressed: _busy ? null : _add,
-                icon: _busy
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.add_rounded),
-                label: Text(l10n.mediaServerAdd),
+            if (_busy)
+              const _Connecting()
+            else
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                child: FilledButton.icon(
+                  onPressed: _add,
+                  icon: const Icon(Icons.add_rounded),
+                  label: Text(l10n.mediaServerAdd),
+                ),
               ),
-            ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Signing in is a probe, an authentication and a keychain write: the screen
+/// says what it is doing instead of leaving the button spinning.
+class _Connecting extends StatelessWidget {
+  const _Connecting();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(
+            width: 16,
+            height: 16,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.mediaServerConnecting, style: AppText.body),
+                const SizedBox(height: 2),
+                Text(l10n.mediaServerConnectingHint, style: AppText.caption),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

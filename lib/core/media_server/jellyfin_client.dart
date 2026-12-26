@@ -190,6 +190,44 @@ class JellyfinClient {
     return _itemOf(json);
   }
 
+  /// The server's own search: what it holds whose name matches [term].
+  ///
+  /// Searching on the server rather than filtering a list here is what keeps
+  /// the answer to what this account may see, and it reaches titles far past the
+  /// first page a library grid loads. An empty [term] asks nothing of the
+  /// server and answers nothing.
+  Future<List<MediaItem>> search(
+    MediaServer server,
+    String term, {
+    Set<String> types = const {'Movie', 'Series'},
+    int limit = 60,
+  }) async {
+    final trimmed = term.trim();
+    if (trimmed.isEmpty) return const [];
+    final json = await _get('/Items', {
+      'userId': server.userId,
+      'searchTerm': trimmed,
+      'IncludeItemTypes': types.join(','),
+      'Recursive': 'true',
+      'Limit': '$limit',
+      'Fields': 'Overview,RunTimeTicks,SeriesId,IndexNumber,ParentIndexNumber,'
+          'ProductionYear,PrimaryImageAspectRatio,UserData',
+    });
+    return _itemsOf(json);
+  }
+
+  /// The seasons of [seriesId], lowest first, so a series can be browsed one
+  /// season at a time instead of as every episode it ever had.
+  Future<List<MediaItem>> seasons(MediaServer server, String seriesId) async {
+    final json = await _get('/Shows/$seriesId/Seasons', {
+      'userId': server.userId,
+      'Fields': 'Overview,PrimaryImageAspectRatio',
+    });
+    final items = _itemsOf(json);
+    items.sort((a, b) => (a.seasonNumber ?? 0).compareTo(b.seasonNumber ?? 0));
+    return items;
+  }
+
   /// Every episode of [seriesId], or of one season when [seasonId] is given.
   Future<List<MediaItem>> episodes(
     MediaServer server,
@@ -441,15 +479,20 @@ class JellyfinClient {
     final userData = raw['UserData'] as Map<String, Object?>?;
     final ticks = raw['RunTimeTicks'];
     final position = userData?['PlaybackPositionTicks'];
+    final type = raw['Type'] as String? ?? '';
+    final index = raw['IndexNumber'] as num?;
+    final parentIndex = raw['ParentIndexNumber'] as num?;
     return MediaItem(
       id: raw['Id'] as String? ?? '',
       name: raw['Name'] as String? ?? '',
-      type: raw['Type'] as String? ?? '',
+      type: type,
       seriesId: raw['SeriesId'] as String?,
       seriesName: raw['SeriesName'] as String?,
       seasonId: raw['SeasonId'] as String?,
-      seasonNumber: (raw['ParentIndexNumber'] as num?)?.toInt(),
-      episodeNumber: (raw['IndexNumber'] as num?)?.toInt(),
+      // A Season reports its own number as IndexNumber; an episode's season is
+      // in ParentIndexNumber.
+      seasonNumber: (parentIndex ?? (type == 'Season' ? index : null))?.toInt(),
+      episodeNumber: index?.toInt(),
       year: (raw['ProductionYear'] as num?)?.toInt(),
       overview: raw['Overview'] as String?,
       runTime: ticks is num ? Duration(microseconds: ticks ~/ 10) : null,

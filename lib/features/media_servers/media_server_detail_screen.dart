@@ -42,7 +42,6 @@ class MediaServerDetailScreen extends StatefulWidget {
 class _MediaServerDetailScreenState extends State<MediaServerDetailScreen> {
   late final _client =
       widget.client ?? MediaServerStore.clientFor(widget.server);
-  Future<List<MediaItem>>? _episodes;
   bool _opening = false;
 
   /// The item as the server now says it is: marking it watched also drops the
@@ -50,14 +49,61 @@ class _MediaServerDetailScreenState extends State<MediaServerDetailScreen> {
   late MediaItem _item = widget.item;
   bool _marking = false;
 
+  /// The series' own seasons, and which one is being listed. A series used to be
+  /// one flat list of every episode it ever had, which is unusable past the
+  /// first couple of years of a show.
+  List<MediaItem> _seasons = const [];
+  MediaItem? _season;
+  bool _loadingSeasons = false;
+  String? _seasonsProblem;
+  Future<List<MediaItem>>? _episodes;
+
   @override
   void initState() {
     super.initState();
-    if (widget.item.type == 'Series') _episodes = _loadEpisodes();
+    if (widget.item.type == 'Series') _loadSeasons();
   }
 
-  Future<List<MediaItem>> _loadEpisodes() =>
-      _client.episodes(widget.server, widget.item.id);
+  Future<void> _loadSeasons() async {
+    setState(() {
+      _loadingSeasons = true;
+      _seasonsProblem = null;
+    });
+    try {
+      final seasons = await _client.seasons(widget.server, widget.item.id);
+      if (!mounted) return;
+      setState(() {
+        _seasons = seasons;
+        _loadingSeasons = false;
+      });
+      if (seasons.isEmpty) {
+        // No season rows (an older Emby, or a server that models a series as
+        // one run): fall back to the flat list rather than show nothing.
+        setState(() {
+          _episodes = _loadEpisodes();
+        });
+        return;
+      }
+      _choose(seasons.first, replaceSeasons: false);
+    } on MediaServerException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _seasonsProblem = e.message;
+        _loadingSeasons = false;
+      });
+    }
+  }
+
+  void _choose(MediaItem season, {bool replaceSeasons = true}) {
+    setState(() {
+      if (replaceSeasons) _seasonsProblem = null;
+      _season = season;
+      _episodes = _loadEpisodes(season.id);
+    });
+  }
+
+  Future<List<MediaItem>> _loadEpisodes([String? seasonId]) =>
+      _client.episodes(widget.server, widget.item.id, seasonId: seasonId);
 
   /// Marks the item watched on the server, or unwatched again. The server is
   /// the record: the flag survives this screen, and every other Jellyfin app in
@@ -200,10 +246,32 @@ class _MediaServerDetailScreenState extends State<MediaServerDetailScreen> {
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
               child: Text(l10n.mediaServerEpisodes, style: AppText.headline),
             ),
+            if (_seasonsProblem case final problem?)
+              _SeasonsProblem(
+                message: problem,
+                onRetry: _loadSeasons,
+              )
+            else if (_loadingSeasons)
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20),
+                child: LinearProgressIndicator(minHeight: 2),
+              ),
+            if (_seasons.length > 1)
+              _SeasonPicker(
+                seasons: _seasons,
+                chosen: _season,
+                onChosen: _choose,
+              ),
             _EpisodeList(
-              future: _episodes ??= _loadEpisodes(),
+              future: _episodes,
               onPlay: _play,
-              onRetry: () => setState(() => _episodes = _loadEpisodes()),
+              onRetry: () {
+                if (_season case final season?) {
+                  _choose(season);
+                } else {
+                  _loadSeasons();
+                }
+              },
             ),
           ],
         ],
@@ -228,14 +296,22 @@ class _EpisodeList extends StatelessWidget {
     required this.onRetry,
   });
 
-  final Future<List<MediaItem>> future;
+  /// Null while the season's episodes have not been asked for yet.
+  final Future<List<MediaItem>>? future;
   final Future<void> Function(MediaItem item) onPlay;
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
+    final pending = future;
+    if (pending == null) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 20),
+        child: LinearProgressIndicator(minHeight: 2),
+      );
+    }
     return FutureBuilder<List<MediaItem>>(
-      future: future,
+      future: pending,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return Padding(
@@ -304,3 +380,73 @@ class _EpisodeList extends StatelessWidget {
     );
   }
 }
+
+/// The seasons of a series, as chips: one season is listed at a time, which is
+/// how every other Jellyfin client shows a show with more than one.
+class _SeasonPicker extends StatelessWidget {
+  const _SeasonPicker({
+    required this.seasons,
+    required this.chosen,
+    required this.onChosen,
+  });
+
+  final List<MediaItem> seasons;
+  final MediaItem? chosen;
+  final void Function(MediaItem season) onChosen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return SizedBox(
+      height: 48,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        itemCount: seasons.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, i) {
+          final season = seasons[i];
+          // A Season reports its number as IndexNumber, which the client reads
+          // into seasonNumber; the ordinal is the fallback if it did not.
+          final number = season.seasonNumber ?? i + 1;
+          return ChoiceChip(
+            label: Text(l10n.mediaServerSeason(number)),
+            selected: season.id == chosen?.id,
+            onSelected: (_) => onChosen(season),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// The seasons could not be read: say what the server said, and offer the retry
+/// the rest of these screens offer.
+class _SeasonsProblem extends StatelessWidget {
+  const _SeasonsProblem({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              message,
+              style: AppText.caption.copyWith(color: AppColors.danger),
+            ),
+          ),
+          TextButton(
+            onPressed: onRetry,
+            child: Text(context.l10n.retry),
+          ),
+        ],
+      ),
+    );
+  }
+}
+

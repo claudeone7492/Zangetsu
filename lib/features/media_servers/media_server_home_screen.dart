@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../core/media_server/jellyfin_client.dart';
@@ -14,6 +16,9 @@ import 'media_server_play.dart';
 ///
 /// The rows are the server's own: `Resume` and `NextUp` are what Jellyfin's
 /// home screen shows, so the app agrees with every other client in the house.
+/// The field at the top searches the server itself, which is the only way to
+/// find a title that is not on the first page of a library, or that this account
+/// may see but another may not.
 class MediaServerHomeScreen extends StatefulWidget {
   const MediaServerHomeScreen({super.key, required this.server, this.client});
 
@@ -37,10 +42,26 @@ class _MediaServerHomeScreenState extends State<MediaServerHomeScreen> {
   Future<List<MediaItem>>? _resume;
   Future<List<MediaItem>>? _nextUp;
 
+  final _search = TextEditingController();
+  Timer? _debounce;
+
+  /// What the field holds once it stops changing; empty means the rows.
+  String _term = '';
+  Future<List<MediaItem>>? _results;
+
+  static const _debounceFor = Duration(milliseconds: 300);
+
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _search.dispose();
+    super.dispose();
   }
 
   void _load() {
@@ -51,7 +72,47 @@ class _MediaServerHomeScreenState extends State<MediaServerHomeScreen> {
 
   Future<void> _refresh() async {
     setState(_load);
-    await Future.wait([_libraries!, _resume!, _nextUp!]);
+    if (_term.isNotEmpty) {
+      setState(() {
+        _results = _client.search(widget.server, _term);
+      });
+    }
+    await Future.wait([
+      _libraries!,
+      _resume!,
+      _nextUp!,
+      ?_results,
+    ]);
+  }
+
+  /// Typing asks the server, but only once the typing stops: every keystroke
+  /// would otherwise be a request against a home server that has to index it.
+  void _onSearchChanged(String value) {
+    _debounce?.cancel();
+    final term = value.trim();
+    if (term.isEmpty) {
+      setState(() {
+        _term = '';
+        _results = null;
+      });
+      return;
+    }
+    setState(() => _term = term);
+    _debounce = Timer(_debounceFor, () {
+      if (!mounted) return;
+      setState(() {
+        _results = _client.search(widget.server, term);
+      });
+    });
+  }
+
+  void _clearSearch() {
+    _debounce?.cancel();
+    _search.clear();
+    setState(() {
+      _term = '';
+      _results = null;
+    });
   }
 
   @override
@@ -64,69 +125,97 @@ class _MediaServerHomeScreenState extends State<MediaServerHomeScreen> {
         child: ListView(
           padding: const EdgeInsets.only(bottom: 32),
           children: [
-            _Row(
-              title: l10n.mediaServerContinue,
-              future: _resume!,
-              server: widget.server,
-              onRetry: _refresh,
-            ),
-            _Row(
-              title: l10n.mediaServerNextUp,
-              future: _nextUp!,
-              server: widget.server,
-              onRetry: _refresh,
-            ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-              child: Text(l10n.mediaServerLibraries, style: AppText.headline),
+              padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+              child: TextField(
+                controller: _search,
+                onChanged: _onSearchChanged,
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  hintText: l10n.search,
+                  suffixIcon: _term.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: l10n.clear,
+                          icon: const Icon(Icons.close_rounded),
+                          onPressed: _clearSearch,
+                        ),
+                ),
+              ),
             ),
-            FutureBuilder<List<MediaLibrary>>(
-              future: _libraries,
-              builder: (context, snapshot) {
-                if (snapshot.hasError) {
-                  return _ErrorLine(
-                    message: '${snapshot.error}',
-                    onRetry: _refresh,
-                  );
-                }
-                final libraries = snapshot.data;
-                if (libraries == null) {
-                  return const _LoadingLine();
-                }
-                if (libraries.isEmpty) {
+            if (_term.isNotEmpty)
+              _Results(
+                term: _term,
+                future: _results,
+                server: widget.server,
+                onRetry: _refresh,
+              )
+            else ...[
+              _Row(
+                title: l10n.mediaServerContinue,
+                future: _resume!,
+                server: widget.server,
+                onRetry: _refresh,
+              ),
+              _Row(
+                title: l10n.mediaServerNextUp,
+                future: _nextUp!,
+                server: widget.server,
+                onRetry: _refresh,
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+                child: Text(l10n.mediaServerLibraries, style: AppText.headline),
+              ),
+              FutureBuilder<List<MediaLibrary>>(
+                future: _libraries,
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    return _ErrorLine(
+                      message: '${snapshot.error}',
+                      onRetry: _refresh,
+                    );
+                  }
+                  final libraries = snapshot.data;
+                  if (libraries == null) {
+                    return const _LoadingLine();
+                  }
+                  if (libraries.isEmpty) {
+                    return Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+                      child: Text(l10n.mediaServerEmpty, style: AppText.caption),
+                    );
+                  }
                   return Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
-                    child: Text(l10n.mediaServerEmpty, style: AppText.caption),
-                  );
-                }
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final library in libraries)
-                        ActionChip(
-                          avatar: Icon(
-                            library.wantsPosters
-                                ? Icons.movie_outlined
-                                : Icons.queue_music_rounded,
-                            size: 18,
-                          ),
-                          label: Text(library.name),
-                          onPressed: () => Navigator.push(
-                            context,
-                            MediaServerLibraryScreen.route(
-                              server: widget.server,
-                              library: library,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final library in libraries)
+                          ActionChip(
+                            avatar: Icon(
+                              library.wantsPosters
+                                  ? Icons.movie_outlined
+                                  : Icons.queue_music_rounded,
+                              size: 18,
+                            ),
+                            label: Text(library.name),
+                            onPressed: () => Navigator.push(
+                              context,
+                              MediaServerLibraryScreen.route(
+                                server: widget.server,
+                                library: library,
+                              ),
                             ),
                           ),
-                        ),
-                    ],
-                  ),
-                );
-              },
-            ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ],
           ],
         ),
       ),
@@ -186,6 +275,83 @@ class _Row extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+class _Results extends StatelessWidget {
+  const _Results({
+    required this.term,
+    required this.future,
+    required this.server,
+    required this.onRetry,
+  });
+
+  final String term;
+  final Future<List<MediaItem>>? future;
+  final MediaServer server;
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final pending = future;
+    if (pending == null) return const _LoadingLine();
+    return FutureBuilder<List<MediaItem>>(
+      future: pending,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return _ErrorLine(
+            message: l10n.searchFailedTryAgain,
+            onRetry: onRetry,
+          );
+        }
+        final items = snapshot.data;
+        if (items == null) return const _LoadingLine();
+        if (items.isEmpty) {
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+            child: Text(l10n.noResultsFor(term), style: AppText.caption),
+          );
+        }
+        return Column(
+          children: [
+            for (final item in items)
+              _ResultTile(server: server, item: item),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// One search hit: a poster small enough to keep the title first, and the year
+/// and episode code that tell two same-named titles apart.
+class _ResultTile extends StatelessWidget {
+  const _ResultTile({required this.server, required this.item});
+
+  final MediaServer server;
+  final MediaItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final subtitle = [
+      ?item.year?.toString(),
+      ?item.episodeCode,
+    ].join(' · ');
+    return ListTile(
+      onTap: () => Navigator.push(
+        context,
+        MediaServerDetailScreen.route(server: server, item: item),
+      ),
+      leading: MediaServerPoster(server: server, item: item, width: 44),
+      title: Text(
+        item.name,
+        style: AppText.body,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      subtitle: subtitle.isEmpty ? null : Text(subtitle, style: AppText.caption),
     );
   }
 }

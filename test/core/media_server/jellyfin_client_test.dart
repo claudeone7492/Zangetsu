@@ -341,4 +341,64 @@ void main() {
     expect(seen.last.method, 'POST');
     expect(seen.last.uri.path, '/Users/u1/PlayedItems/m1');
   });
+
+  test('search asks the server, with the term encoded', () async {
+    routes['/Items'] = (
+      {
+        'Items': [
+          {
+            'Id': 'm1',
+            'Name': 'Amélie',
+            'Type': 'Movie',
+            'ProductionYear': 2001,
+            'UserData': {'Played': true},
+          },
+        ],
+      },
+      200,
+    );
+
+    final items = await client().search(signedIn(), 'Amélie & co');
+
+    expect(seen.single.uri.path, '/Items');
+    expect(seen.single.uri.queryParameters['searchTerm'], 'Amélie & co');
+    expect(seen.single.uri.queryParameters['IncludeItemTypes'], 'Movie,Series');
+    expect(seen.single.uri.queryParameters['userId'], 'u1');
+    // Percent-encoded on the wire: neither the accent nor the ampersand is sent
+    // raw, or the ampersand would split the query into a phantom parameter.
+    expect(seen.single.uri.query, contains('searchTerm=Am%C3%A9lie'));
+    expect(seen.single.uri.query, contains('%26'));
+    expect(seen.single.uri.queryParameters.keys, isNot(contains(' co')));
+
+    expect(items.single.name, 'Amélie');
+    expect(items.single.year, 2001);
+    expect(items.single.played, isTrue);
+  });
+
+  test('a blank search asks the server nothing', () async {
+    final items = await client().search(signedIn(), '   ');
+
+    expect(items, isEmpty);
+    expect(seen, isEmpty);
+  });
+
+  test('seasons come back lowest first, numbered from IndexNumber', () async {
+    routes['/Shows/s1/Seasons'] = (
+      {
+        'Items': [
+          {'Id': 'se2', 'Name': 'Season 2', 'Type': 'Season', 'IndexNumber': 2},
+          {'Id': 'se1', 'Name': 'Season 1', 'Type': 'Season', 'IndexNumber': 1},
+        ],
+      },
+      200,
+    );
+
+    final seasons = await client().seasons(signedIn(), 's1');
+
+    expect(seen.last.uri.path, '/Shows/s1/Seasons');
+    expect(seen.last.uri.queryParameters['userId'], 'u1');
+    expect([for (final season in seasons) season.id], ['se1', 'se2']);
+    expect([for (final season in seasons) season.seasonNumber], [1, 2]);
+    expect(seasons.first.name, 'Season 1');
+  });
 }
