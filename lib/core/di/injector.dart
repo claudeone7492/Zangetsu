@@ -37,6 +37,9 @@ import '../playback/my_list.dart';
 import '../performance/perf_mode.dart';
 import '../playback/net_tuning.dart';
 import '../dub/dub_engine.dart';
+import '../music/music_downloads.dart';
+import '../music/music_library.dart';
+import '../music/music_prefs.dart';
 import '../dub/dub_prefs.dart';
 import '../dub/switching_dub_engine.dart';
 import '../telegram/telegram_prefs.dart';
@@ -326,6 +329,16 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
   // Opened at boot so SettingsBackup can read it: [SettingsBackup.build] skips
   // closed boxes, so a lazily-opened one would look backed up and save nothing.
   await openBoxSafely(RadioLibrary.boxName);
+  // Ported music module: likes/playlists/history and the offline queue both
+  // read disk at boot so the first screen never sees an empty library.
+  try {
+    await AppSettings.load();
+    await MusicLibrary.initialize();
+    MusicDownloads.ensureWired();
+  } catch (_) {
+    // No preferences plugin (tests, headless) → the music module keeps its
+    // in-memory defaults.
+  }
   await openBoxSafely(PortedSourceSettings.boxName);
   await ProviderDownloader.init();
 
