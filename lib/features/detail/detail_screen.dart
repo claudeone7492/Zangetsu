@@ -148,6 +148,7 @@ import '../trailer/trailer_screen.dart';
 import 'cubit/detail_cubit.dart';
 import 'wrong_title_sheet.dart';
 import '../../l10n/l10n.dart';
+import '../../core/ui/detail_look.dart';
 import '../../core/ui/header_prefs.dart';
 import '../../core/ui/ui_scale.dart';
 
@@ -496,8 +497,14 @@ class _DetailView extends StatefulWidget {
 class _DetailViewState extends State<_DetailView>
     with SingleTickerProviderStateMixin {
   /// The banner's height: 320 at 100 %, scaled by the user's detail-header
-  /// preference (50..150 %) and by the interface scale, as Hikari does.
-  double get _expandedHeight => 320 * HeaderPrefs.factorFor(UiScale.factor);
+  /// preference (50..150 %) and by the interface scale, as Hikari does. The
+  /// classic page starts from most of the first screen instead of 320.
+  double get _expandedHeight => DetailLook.heroHeight(
+    screen: MediaQuery.sizeOf(context).height,
+    headerFactor: HeaderPrefs.factorFor(UiScale.factor),
+  );
+
+  bool get _classic => DetailLook.classic;
   bool _showAppBarTitle = false;
   bool _hasEntered = false;
   bool _autoplayFired = false;
@@ -605,6 +612,7 @@ class _DetailViewState extends State<_DetailView>
     super.initState();
     _tint.addListener(_onTintChanged);
     ThemeController.revision.addListener(_onThemeRevision);
+    DetailLook.revision.addListener(_onLookChanged);
     _loadLogo();
     _loadTmdbBanner();
     _schedulePlayerWarmup();
@@ -615,6 +623,10 @@ class _DetailViewState extends State<_DetailView>
         posterUrl: widget.item.cover,
       );
     }
+  }
+
+  void _onLookChanged() {
+    if (mounted) setState(() {});
   }
 
   Timer? _playerWarmupTimer;
@@ -683,7 +695,14 @@ class _DetailViewState extends State<_DetailView>
   /// one has actually resolved — and back to text if it fails to load).
   Widget _headerTitleText(String title) => Text(
     title,
-    style: AppText.largeTitle.copyWith(fontSize: 28),
+    // Over artwork on the classic page, the name needs a shadow to stay
+    // readable on a pale poster; on the new page it sits on the background.
+    style: AppText.largeTitle.copyWith(
+      fontSize: _classic ? 32 : 28,
+      shadows: _classic
+          ? const [Shadow(color: Colors.black54, blurRadius: 18)]
+          : null,
+    ),
     maxLines: 2,
     overflow: TextOverflow.ellipsis,
   );
@@ -750,6 +769,7 @@ class _DetailViewState extends State<_DetailView>
     _scrollController.dispose();
     _tint.removeListener(_onTintChanged);
     ThemeController.revision.removeListener(_onThemeRevision);
+    DetailLook.revision.removeListener(_onLookChanged);
     _tint.dispose();
     _tabController.dispose();
     super.dispose();
@@ -2788,91 +2808,96 @@ class _DetailViewState extends State<_DetailView>
           child: RepaintBoundary(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Tapping the title opens the search popup:
-                  // pre-filled query, "Search" or "Search all sources".
-                  GestureDetector(
-                    onTap: () => _onTitleTap(detail.title),
-                    // Official title logo when the toggle resolved one —
-                    // grows in smoothly instead of shoving Play down.
-                    child: AnimatedSize(
+              // The classic page pulls the words up over the foot of the
+              // artwork; the new one starts them under it.
+              child: Transform.translate(
+                offset: Offset(0, _classic ? -46 : 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Tapping the title opens the search popup:
+                    // pre-filled query, "Search" or "Search all sources".
+                    GestureDetector(
+                      onTap: () => _onTitleTap(detail.title),
+                      // Official title logo when the toggle resolved one —
+                      // grows in smoothly instead of shoving Play down.
+                      child: AnimatedSize(
+                        duration: const Duration(milliseconds: 250),
+                        curve: Curves.easeOut,
+                        alignment: Alignment.topCenter,
+                        child: _logoUrl != null
+                            // Compact natural-size box (never full-width): the
+                            // logo fades in exactly where it lands — no
+                            // centre-then-left snap while loading.
+                            ? ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxHeight: 56,
+                                  maxWidth: 220,
+                                ),
+                                child: CachedNetworkImage(
+                                  imageUrl: logoUrl!,
+                                  fit: BoxFit.contain,
+                                  alignment: Alignment.centerLeft,
+                                  fadeInDuration: const Duration(
+                                    milliseconds: 250,
+                                  ),
+                                  errorWidget: (_, _, _) =>
+                                      _headerTitleText(detail.title),
+                                  errorListener:
+                                      widget.item.sourceId == stremioSourceId
+                                      ? (_) => _loadLogo(failedUrl: logoUrl)
+                                      : null,
+                                ),
+                              )
+                            : _headerTitleText(detail.title),
+                      ),
+                    ),
+                    // Late metadata grows this block instead of shoving Play
+                    // down a frame — that shove read as open-transition jitter.
+                    AnimatedSize(
                       duration: const Duration(milliseconds: 250),
                       curve: Curves.easeOut,
                       alignment: Alignment.topCenter,
-                      child: _logoUrl != null
-                          // Compact natural-size box (never full-width): the
-                          // logo fades in exactly where it lands — no
-                          // centre-then-left snap while loading.
-                          ? ConstrainedBox(
-                              constraints: const BoxConstraints(
-                                maxHeight: 56,
-                                maxWidth: 220,
-                              ),
-                              child: CachedNetworkImage(
-                                imageUrl: logoUrl!,
-                                fit: BoxFit.contain,
-                                alignment: Alignment.centerLeft,
-                                fadeInDuration: const Duration(
-                                  milliseconds: 250,
-                                ),
-                                errorWidget: (_, _, _) =>
-                                    _headerTitleText(detail.title),
-                                errorListener:
-                                    widget.item.sourceId == stremioSourceId
-                                    ? (_) => _loadLogo(failedUrl: logoUrl)
-                                    : null,
-                              ),
-                            )
-                          : _headerTitleText(detail.title),
-                    ),
-                  ),
-                  // Late metadata grows this block instead of shoving Play
-                  // down a frame — that shove read as open-transition jitter.
-                  AnimatedSize(
-                    duration: const Duration(milliseconds: 250),
-                    curve: Curves.easeOut,
-                    alignment: Alignment.topCenter,
-                    child: metaLine.isNotEmpty
-                        ? Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const SizedBox(height: 8),
-                              Row(
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      metaLine,
-                                      style: AppText.body.copyWith(
-                                        color: AppColors.textSecondary,
+                      child: metaLine.isNotEmpty
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const SizedBox(height: 8),
+                                Row(
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        metaLine,
+                                        style: AppText.body.copyWith(
+                                          color: AppColors.textSecondary,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                       ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
                                     ),
-                                  ),
-                                  // What the source claims it serves — "4K", "HD",
-                                  // "CAM". Only CloudStream reports one, so it is
-                                  // usually absent.
-                                  if ((item.quality ?? '')
-                                      .trim()
-                                      .isNotEmpty) ...[
-                                    const SizedBox(width: 8),
-                                    _MetaBadge(
-                                      item.quality!.trim().toUpperCase(),
-                                    ),
+                                    // What the source claims it serves — "4K", "HD",
+                                    // "CAM". Only CloudStream reports one, so it is
+                                    // usually absent.
+                                    if ((item.quality ?? '')
+                                        .trim()
+                                        .isNotEmpty) ...[
+                                      const SizedBox(width: 8),
+                                      _MetaBadge(
+                                        item.quality!.trim().toUpperCase(),
+                                      ),
+                                    ],
+                                    if (detail.isAdult) ...[
+                                      const SizedBox(width: 8),
+                                      const _MetaBadge('18+'),
+                                    ],
                                   ],
-                                  if (detail.isAdult) ...[
-                                    const SizedBox(width: 8),
-                                    const _MetaBadge('18+'),
-                                  ],
-                                ],
-                              ),
-                            ],
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                ],
+                                ),
+                              ],
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

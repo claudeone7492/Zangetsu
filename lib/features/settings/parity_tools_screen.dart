@@ -10,6 +10,7 @@ import '../../core/tracker/shikimori_service.dart';
 import '../../core/ui/help_sheet.dart';
 import '../../core/ui/ui_scale.dart';
 import '../../core/net/dns_providers.dart';
+import '../../core/ui/detail_look.dart';
 import '../../core/ui/header_prefs.dart';
 import 'dns_mode_screen.dart';
 import '../../l10n/l10n.dart';
@@ -141,6 +142,27 @@ class _ParityToolsScreenState extends State<ParityToolsScreen> {
               HeaderPrefs.setPercent(value.round());
               setState(() => _header = value.round());
             },
+          ),
+          ListTile(
+            leading: const Icon(Icons.photo_size_select_actual_outlined),
+            title: const Text('Title page'),
+            subtitle: Text(
+              DetailLook.classic
+                  ? 'Old: the artwork runs behind the whole first screen'
+                  : 'New: the artwork sits in a banner above the words',
+            ),
+            trailing: SegmentedButton<DetailPage>(
+              segments: [
+                for (final page in DetailPage.values)
+                  ButtonSegment(value: page, label: Text(page.label)),
+              ],
+              selected: {DetailLook.page},
+              showSelectedIcon: false,
+              onSelectionChanged: (picked) async {
+                await DetailLook.set(picked.first);
+                setState(() {});
+              },
+            ),
           ),
           ListTile(
             leading: const Icon(Icons.movie_filter_outlined),

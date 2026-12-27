@@ -197,6 +197,7 @@ import '../lan/lan_sync.dart';
 import '../supabase/supabase_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show OtpType;
 import '../ui/ui_scale.dart';
+import '../ui/detail_look.dart';
 import '../ui/header_prefs.dart';
 import '../net/doh_dns.dart';
 import '../net/dns_providers.dart';
@@ -726,6 +727,7 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
   // first frame so the shell never flashes the defaults.
   await UiScale.load();
   await HeaderPrefs.load();
+  await DetailLook.load();
   await DnsProviders.load();
 
   final dio = Dio(
