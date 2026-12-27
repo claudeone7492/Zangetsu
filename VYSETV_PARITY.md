@@ -69,31 +69,32 @@ host-level "missing" often means "not hardcoded here", not "unsupported".
 | Chapters | ✅ | `features/detail/detail_sheets.dart` |
 | Next-episode autoplay | ✅ | `phone_playback_launch.dart` |
 | Subtitle download | ✅ | `subtitle_download_service.dart` |
+| Subtitle auto-sync | ✅ | `features/player/subtitle_sync_engine.dart` (rate + delay fit) with the film's own track as reference from `core/subtitles/mkv_subtitle_index.dart`; 4 tests in `test/core/subtitles/mkv_subtitle_index_test.dart` |
 | AI dub / TTS | ✅ | `features/player/dub_sheet.dart` + `zangetsu/dub_tts` |
 | Hardware decode toggle | ✅ | `setProperty('hwdec', …)`, `PlaybackPrefs.hwdecValue` |
 | PiP | ✅ | 19 hits |
 | Media session / now playing | ✅ | 9 hits |
 | Subtitle font loading | ✅ | 29 hits |
-| **ArtCNN / NVScaler shaders** | ❌ | 0 hits (only Flutter `ShaderMask`) |
-| **Audio channel layout** | ❌ | only `jellyfin_client` |
-| **Frame interpolation / panscan** | ❌ | 0 hits |
-| **Seek burst effect** | ❌ | 0 hits (we do seek-preview thumbnails instead) |
-| **Content-warning overlay** | ❌ | 0 hits |
+| ArtCNN / NVScaler shaders | ✅ | `features/player/shader_presets.dart` (`ShaderUpscaler.all`: Off / NVScaler / ArtCNN / ArtCNN HQ, assets under `assets/shaders/neural`) |
+| Audio channel layout | ✅ | `core/playback/audio_channel_limit.dart` (source / 5.1 / stereo, centre mix level, normalize-downmix) applied by `PlayerController._applyAudioChannelLimit` |
+| Panscan / picture shape | ✅ | `core/playback/picture_shape.dart` (Fit / Fill `panscan=1` / Stretch / 16:9 / 4:3 / 21:9 via `video-aspect-override`), More > Picture sheet. Frame interpolation itself is still not exposed |
+| Seek burst effect | ✅ | `features/player/seek_burst.dart` + `PlayerController.seekPreview`; 5 ported tests in `test/features/player/seek_burst_test.dart` |
+| Content-warning overlay | ✅ | `features/player/content_warning_overlay.dart` |
 | Jellyfin / Emby | ✅ | `core/media_server/jellyfin_client.dart` |
-| **Plex** | ❌ | 0 hits; `MediaServerKind { jellyfin, emby }` |
-| Server Live TV | ❌ | no LiveTv/Channels calls |
+| Plex | ✅ | `features/media_servers/plex_sign_in.dart` + `plex_client` wiring in `core/media_server` |
+| Server Live TV | ❌ | Jellyfin/Emby LiveTV endpoints still uncalled |
 | Party rooms + playback sync | ✅ | `watch_together/watch_room_service.dart` |
-| **Party friends / DMs / lounges / music rooms / voice** | ❌ | 0 hits; no `livekit_client` |
-| Music playlist import | ❌ | 0 hits |
-| Music artist / album pages | ❌ | engine only (comment: "engine features waiting for…") |
-| Music downloads screen | ❌ | `MusicDownloads` has no UI consumer |
-| Music charts / moods rows | ❌ | engine only |
+| Party friends / DMs / lounges / music rooms / voice | ✅ (voice landed) | `features/watch_together/party_friends_screen.dart`, `ui/watch_party_lobby_screen.dart`; voice over `livekit_client` 2.13.2 — `test/features/watch_together/party_voice_test.dart`. Music rooms still engine-only |
+| Music playlist import | ✅ | `features/music/music_playlist_screen.dart` (import path) |
+| Music artist / album pages | ✅ | `core/music/yt_music.dart` shelves + `features/music` pages |
+| Music downloads screen | ✅ | `features/music/music_downloads_screen.dart` |
+| Music charts / moods rows | ✅ | `YtMusic.charts()` / `shelvesPage` surfaced in `features/music` |
 | Manga chapter downloads | ✅ | `features/downloads/chapter_downloads_screen.dart` |
 | Novel EPUB import | ✅ | 21 hits |
 | LNReader sources | ✅ | `core/lnreader` (43 references) |
 | Manga page translation | ✅ | `features/reader/manga_page_translation_*` |
-| Cross-device settings sync | ❌ | only `music_sync` |
-| Portal browser (Xtream VOD browse) | ❌ | 0 hits |
+| Cross-device settings sync | ❌ | still only `music_sync`; the account/PocketBase path is not ported |
+| Portal browser (Xtream VOD browse) | ❌ | 0 hits; `live` holds our own Live TV, not the upstream portal browser |
 | In-app update | ✅ | `features/update/update_dialog.dart` |
 | Stats screen | ✅ | `features/stats/stats_screen.dart` |
 
@@ -101,9 +102,9 @@ host-level "missing" often means "not hardcoded here", not "unsupported".
 
 | Upstream only | Consequence |
 |---|---|
-| `livekit_client`, `flutter_webrtc` | party voice/video rooms |
+| `flutter_webrtc` (we run `livekit_client` 2.13.2 + `flutter_webrtc` 1.6.3) | party video rooms; voice is ported |
 | `pocketbase` | account backbone (we use `supabase_flutter`) |
-| `torrserver_flutter` | TorrServer bridge absent |
+| `torrserver_flutter` | TorrServer bridge absent; its engine tuning is ported onto our own libtorrent4j channel (`TorrentService.applyTuning`) |
 | `mobile_scanner` | QR pairing uses manual entry instead |
 | `vyse_whisper` | local Whisper; we call a hosted endpoint |
 | `audioplayers`, `flutter_foreground_task` | our player is media_kit |
