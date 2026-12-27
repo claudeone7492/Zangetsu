@@ -8,6 +8,7 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 import org.libtorrent4j.Priority
+import org.libtorrent4j.SettingsPack
 import org.libtorrent4j.SessionManager
 import org.libtorrent4j.TorrentFlags
 import org.libtorrent4j.TorrentHandle
@@ -68,6 +69,25 @@ class TorrentEngine(
                     stopStream(call.argument<String>("id"))
                     result.success(null)
                 }
+                // Engine tuning from Settings > Torrents: ported from the knobs
+                // VyseTV's TorrServer runs with (upload, connection count, rate
+                // limits). Kept in SharedPreferences so the next session starts
+                // with them, and applied live when one is already open.
+                "applyTuning" -> {
+                    val prefs = context.getSharedPreferences(TUNING, Context.MODE_PRIVATE)
+                    val upload = call.argument<Boolean>("upload")
+                    val connections = (call.argument<Number>("connections"))?.toInt()
+                    val downKb = (call.argument<Number>("downloadLimitKb"))?.toInt()
+                    val upKb = (call.argument<Number>("uploadLimitKb"))?.toInt()
+                    prefs.edit().apply {
+                        upload?.let { putBoolean("upload", it) }
+                        connections?.let { putInt("connections", it) }
+                        downKb?.let { putInt("downloadLimitKb", it) }
+                        upKb?.let { putInt("uploadLimitKb", it) }
+                    }.apply()
+                    runCatching { session?.let { tune(it) } }
+                    result.success(null)
+                }
                 else -> result.notImplemented()
             }
         }
@@ -79,6 +99,33 @@ class TorrentEngine(
                 eventSink = null
             }
         })
+    }
+
+    /// Applies the saved tuning to a session. TorrServer's equivalent options:
+    /// `DisableUpload`, `ConnectionsLimit`, `DownloadRateLimit`/`UploadRateLimit`.
+    /// Unknown keys are skipped rather than thrown, so a libtorrent rename
+    /// can't take streaming down with it.
+    private fun tune(s: SessionManager) {
+        val prefs = context.getSharedPreferences(TUNING, Context.MODE_PRIVATE)
+        val pack: SettingsPack = runCatching { s.getSettings() }.getOrNull() ?: return
+        runCatching { pack.setBoolean("enable_dht", true) }
+        runCatching { pack.setBoolean("enable_lsd", true) }
+        runCatching { pack.setBoolean("enable_upnp", true) }
+        runCatching { pack.setBoolean("enable_natpmp", true) }
+        // Uploading on: peers give more to those who give (TorrServer's default
+        // too); off stops seeding the moment the last piece arrives.
+        runCatching {
+            pack.setInteger("upload_rate_limit", if (prefs.getBoolean("upload", true)) 0 else 1)
+        }
+        runCatching { pack.setInteger("connections_limit", prefs.getInt("connections", 150)) }
+        runCatching { pack.setInteger("download_rate_limit", prefs.getInt("downloadLimitKb", 0) * 1024) }
+        val upKb = prefs.getInt("uploadLimitKb", 0)
+        if (upKb > 0) runCatching { pack.setInteger("upload_rate_limit", upKb * 1024) }
+        runCatching { s.applySettings(pack) }
+    }
+
+    private companion object {
+        const val TUNING = "torrent_tuning"
     }
 
     private fun emit(map: Map<String, Any?>) {
@@ -127,6 +174,7 @@ class TorrentEngine(
                 stopped = false
 
                 val s = SessionManager()
+                tune(s)
                 s.start()
                 session = s
 

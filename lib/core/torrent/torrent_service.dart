@@ -75,4 +75,23 @@ class TorrentService {
 
   Future<void> stop(String id) =>
       _method.invokeMethod('stopStream', {'id': id});
+
+  /// Pushes the engine tuning (upload, connection count, rate limits) to the
+  /// native session. Safe to call with no session open: it is saved and applied
+  /// to the next one. Never throws — a tuning change must not stop playback.
+  Future<void> applyTuning({
+    required bool upload,
+    required int connections,
+    required int downloadLimitKb,
+    required int uploadLimitKb,
+  }) async {
+    try {
+      await _method.invokeMethod<void>('applyTuning', {
+        'upload': upload,
+        'connections': connections,
+        'downloadLimitKb': downloadLimitKb,
+        'uploadLimitKb': uploadLimitKb,
+      });
+    } catch (_) {}
+  }
 }

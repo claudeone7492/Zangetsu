@@ -656,6 +656,15 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
   await TorrentPrefs.init();
   sl.registerSingleton<TorrentPrefs>(TorrentPrefs());
   sl.registerSingleton<TorrentService>(TorrentService());
+  // Saved engine tuning reaches the native session before the first stream.
+  unawaited(
+    sl<TorrentService>().applyTuning(
+      upload: sl<TorrentPrefs>().upload,
+      connections: sl<TorrentPrefs>().connections,
+      downloadLimitKb: sl<TorrentPrefs>().downloadLimitKb,
+      uploadLimitKb: sl<TorrentPrefs>().uploadLimitKb,
+    ),
+  );
   sl.registerSingleton<TorrentDownloadService>(TorrentDownloadService());
   await DebridPrefs.init();
   sl.registerSingleton<DebridPrefs>(DebridPrefs());

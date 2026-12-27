@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../core/di/injector.dart';
 import '../../core/torrent/torrent_prefs.dart';
+import '../../core/torrent/torrent_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../l10n/l10n.dart';
 import '../../core/ui/settings_widgets.dart';
 
-/// Per-torrent behavior settings — currently just the mobile-data gate that
-/// defaults off (Wi-Fi only) to protect users from unintended data usage.
+/// Per-torrent behavior: the mobile-data gate that defaults off (Wi-Fi only),
+/// and the engine tuning ported from VyseTV's TorrServer settings.
 class TorrentSettingsScreen extends StatefulWidget {
   const TorrentSettingsScreen({super.key});
 
@@ -17,6 +18,59 @@ class TorrentSettingsScreen extends StatefulWidget {
 }
 
 class _TorrentSettingsScreenState extends State<TorrentSettingsScreen> {
+  TorrentPrefs get _prefs => sl<TorrentPrefs>();
+
+  /// Every tuning change goes to the running engine too (saved either way).
+  Future<void> _push() => sl<TorrentService>().applyTuning(
+    upload: _prefs.upload,
+    connections: _prefs.connections,
+    downloadLimitKb: _prefs.downloadLimitKb,
+    uploadLimitKb: _prefs.uploadLimitKb,
+  );
+
+  Future<void> _pick(
+    String title,
+    List<(int, String)> options,
+    int current,
+    Future<void> Function(int) save,
+  ) async {
+    final picked = await showDialog<int>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        backgroundColor: AppColors.surface,
+        title: Text(title, style: AppText.title),
+        children: [
+          for (final (value, label) in options)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, value),
+              child: Row(
+                children: [
+                  Icon(
+                    value == current
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                    size: 18,
+                    color: value == current
+                        ? AppColors.accent
+                        : AppColors.textTertiary,
+                  ),
+                  const SizedBox(width: 10),
+                  Text(label, style: AppText.body),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+    if (picked == null) return;
+    await save(picked);
+    await _push();
+    if (mounted) setState(() {});
+  }
+
+  static String _rate(int kb) =>
+      kb == 0 ? 'No limit' : kb >= 1024 ? '${kb ~/ 1024} MB/s' : '$kb KB/s';
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -29,9 +83,9 @@ class _TorrentSettingsScreenState extends State<TorrentSettingsScreen> {
           SettingsCard(
             children: [
               SwitchListTile.adaptive(
-                value: sl<TorrentPrefs>().allowMobileData,
+                value: _prefs.allowMobileData,
                 onChanged: (v) async {
-                  await sl<TorrentPrefs>().setAllowMobileData(v);
+                  await _prefs.setAllowMobileData(v);
                   if (mounted) setState(() {});
                 },
                 activeThumbColor: AppColors.accent,
@@ -56,6 +110,87 @@ class _TorrentSettingsScreenState extends State<TorrentSettingsScreen> {
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
             child: Text(
               context.l10n.torrentsOffWifiBlurb,
+              style: AppText.caption,
+            ),
+          ),
+
+          // ── Engine tuning ────────────────────────────────────────────────
+          const SettingsSectionLabel('Engine'),
+          SettingsCard(
+            children: [
+              SettingsTile(
+                icon: Icons.upload_rounded,
+                title: 'Upload while streaming',
+                subtitle: _prefs.upload
+                    ? 'Peers give more to those who give'
+                    : 'Nothing is sent after the last piece',
+                trailing: Switch.adaptive(
+                  value: _prefs.upload,
+                  onChanged: (v) async {
+                    await _prefs.setUpload(v);
+                    await _push();
+                    if (mounted) setState(() {});
+                  },
+                ),
+              ),
+              SettingsTile(
+                icon: Icons.hub_outlined,
+                title: 'Peer connections',
+                subtitle: '${_prefs.connections} per torrent',
+                onTap: () => _pick(
+                  'Peer connections',
+                  const [
+                    (35, '35 · saving data'),
+                    (75, '75 · slow networks'),
+                    (150, '150 · phones (default)'),
+                    (300, '300 · fast links'),
+                  ],
+                  _prefs.connections,
+                  (v) => _prefs.setConnections(v),
+                ),
+              ),
+              SettingsTile(
+                icon: Icons.download_rounded,
+                title: 'Download limit',
+                subtitle: _rate(_prefs.downloadLimitKb),
+                onTap: () => _pick(
+                  'Download limit',
+                  const [
+                    (0, 'No limit'),
+                    (512, '512 KB/s'),
+                    (1024, '1 MB/s'),
+                    (2048, '2 MB/s'),
+                    (4096, '4 MB/s'),
+                  ],
+                  _prefs.downloadLimitKb,
+                  (v) => _prefs.setDownloadLimitKb(v),
+                ),
+              ),
+              SettingsTile(
+                icon: Icons.upload_file_rounded,
+                title: 'Upload limit',
+                subtitle: _rate(_prefs.uploadLimitKb),
+                onTap: () => _pick(
+                  'Upload limit',
+                  const [
+                    (0, 'No limit'),
+                    (128, '128 KB/s'),
+                    (512, '512 KB/s'),
+                    (1024, '1 MB/s'),
+                    (2048, '2 MB/s'),
+                  ],
+                  _prefs.uploadLimitKb,
+                  (v) => _prefs.setUploadLimitKb(v),
+                ),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+            child: Text(
+              'DHT, local peer discovery and port mapping stay on, and no '
+              'encryption is required — the same engine settings VyseTV '
+              'streams with.',
               style: AppText.caption,
             ),
           ),
