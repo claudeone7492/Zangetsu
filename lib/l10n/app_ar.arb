@@ -3951,5 +3951,11 @@
   "partyDmOffline": "غير متصل. أعد فتح Party عند عودة الاتصال.",
   "partyLounges": "الصالات",
   "partyLoungeAdd": "احفظ صالة",
-  "partyLoungeEmpty": "لا توجد صالات محفوظة بعد."
+  "partyLoungeEmpty": "لا توجد صالات محفوظة بعد.",
+  "syncAcrossDevices": "المزامنة بين الأجهزة",
+  "syncAcrossDevicesSubtitle": "دمج مواضع التشغيل مع أجهزتك الأخرى",
+  "syncFailed": "تعذر الوصول إلى حسابك. لم يتغير شيء.",
+  "syncNothingNew": "متزامن بالفعل.",
+  "syncMerged": "تم دمج {count} من مواضع التشغيل.",
+  "@syncMerged": {"placeholders": {"count": {"type": "int"}}}
 }

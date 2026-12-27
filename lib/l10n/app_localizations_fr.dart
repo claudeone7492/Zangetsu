@@ -8426,4 +8426,22 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get partyLoungeEmpty => 'Aucun salon enregistré.';
+
+  @override
+  String get syncAcrossDevices => 'Synchroniser entre appareils';
+
+  @override
+  String get syncAcrossDevicesSubtitle =>
+      'Fusionner les positions de lecture avec vos autres appareils';
+
+  @override
+  String get syncFailed => 'Compte injoignable. Rien n\'a été modifié.';
+
+  @override
+  String get syncNothingNew => 'Déjà à jour.';
+
+  @override
+  String syncMerged(int count) {
+    return '$count positions de lecture fusionnées.';
+  }
 }

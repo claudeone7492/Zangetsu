@@ -3911,5 +3911,11 @@
   "partyDmOffline": "Non connesso. Riapri Party quando sei di nuovo online.",
   "partyLounges": "Lounge",
   "partyLoungeAdd": "Salva una lounge",
-  "partyLoungeEmpty": "Nessuna lounge salvata."
+  "partyLoungeEmpty": "Nessuna lounge salvata.",
+  "syncAcrossDevices": "Sincronizza tra dispositivi",
+  "syncAcrossDevicesSubtitle": "Unisci le posizioni di riproduzione con gli altri dispositivi",
+  "syncFailed": "Impossibile raggiungere l'account. Non è stato modificato nulla.",
+  "syncNothingNew": "Già allineati.",
+  "syncMerged": "Unite {count} posizioni di riproduzione.",
+  "@syncMerged": {"placeholders": {"count": {"type": "int"}}}
 }

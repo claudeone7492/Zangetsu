@@ -8389,4 +8389,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get partyLoungeEmpty => 'لا توجد صالات محفوظة بعد.';
+
+  @override
+  String get syncAcrossDevices => 'المزامنة بين الأجهزة';
+
+  @override
+  String get syncAcrossDevicesSubtitle => 'دمج مواضع التشغيل مع أجهزتك الأخرى';
+
+  @override
+  String get syncFailed => 'تعذر الوصول إلى حسابك. لم يتغير شيء.';
+
+  @override
+  String get syncNothingNew => 'متزامن بالفعل.';
+
+  @override
+  String syncMerged(int count) {
+    return 'تم دمج $count من مواضع التشغيل.';
+  }
 }

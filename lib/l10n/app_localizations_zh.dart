@@ -8046,6 +8046,23 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get partyLoungeEmpty => '还没有保存的休息室。';
+
+  @override
+  String get syncAcrossDevices => '跨设备同步';
+
+  @override
+  String get syncAcrossDevicesSubtitle => '将播放进度与其他设备合并';
+
+  @override
+  String get syncFailed => '无法访问你的账号。未做任何更改。';
+
+  @override
+  String get syncNothingNew => '已经一致。';
+
+  @override
+  String syncMerged(int count) {
+    return '已合并 $count 个播放进度。';
+  }
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -16090,4 +16107,21 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get partyLoungeEmpty => '還沒有儲存的休息室。';
+
+  @override
+  String get syncAcrossDevices => '跨裝置同步';
+
+  @override
+  String get syncAcrossDevicesSubtitle => '將播放進度與其他裝置合併';
+
+  @override
+  String get syncFailed => '無法存取你的帳號。未做任何變更。';
+
+  @override
+  String get syncNothingNew => '已經一致。';
+
+  @override
+  String syncMerged(int count) {
+    return '已合併 $count 個播放進度。';
+  }
 }

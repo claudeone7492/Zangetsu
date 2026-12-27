@@ -3951,5 +3951,11 @@
   "partyDmOffline": "Tidak terhubung. Buka lagi Party saat kembali online.",
   "partyLounges": "Lounge",
   "partyLoungeAdd": "Simpan lounge",
-  "partyLoungeEmpty": "Belum ada lounge tersimpan."
+  "partyLoungeEmpty": "Belum ada lounge tersimpan.",
+  "syncAcrossDevices": "Sinkronkan antar perangkat",
+  "syncAcrossDevicesSubtitle": "Gabungkan posisi pemutaran dengan perangkat lain Anda",
+  "syncFailed": "Tidak dapat menghubungi akun Anda. Tidak ada yang berubah.",
+  "syncNothingNew": "Sudah sama.",
+  "syncMerged": "{count} posisi pemutaran digabungkan.",
+  "@syncMerged": {"placeholders": {"count": {"type": "int"}}}
 }

@@ -8366,4 +8366,22 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get partyLoungeEmpty => 'Henüz kayıtlı lounge yok.';
+
+  @override
+  String get syncAcrossDevices => 'Cihazlar arasında eşitle';
+
+  @override
+  String get syncAcrossDevicesSubtitle =>
+      'Oynatma konumlarını diğer cihazlarınla birleştir';
+
+  @override
+  String get syncFailed => 'Hesabına ulaşılamadı. Hiçbir şey değişmedi.';
+
+  @override
+  String get syncNothingNew => 'Zaten aynı durumda.';
+
+  @override
+  String syncMerged(int count) {
+    return '$count oynatma konumu birleştirildi.';
+  }
 }

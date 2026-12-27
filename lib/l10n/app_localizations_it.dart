@@ -8415,4 +8415,23 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get partyLoungeEmpty => 'Nessuna lounge salvata.';
+
+  @override
+  String get syncAcrossDevices => 'Sincronizza tra dispositivi';
+
+  @override
+  String get syncAcrossDevicesSubtitle =>
+      'Unisci le posizioni di riproduzione con gli altri dispositivi';
+
+  @override
+  String get syncFailed =>
+      'Impossibile raggiungere l\'account. Non è stato modificato nulla.';
+
+  @override
+  String get syncNothingNew => 'Già allineati.';
+
+  @override
+  String syncMerged(int count) {
+    return 'Unite $count posizioni di riproduzione.';
+  }
 }

@@ -8370,4 +8370,23 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get partyLoungeEmpty => 'Belum ada lounge tersimpan.';
+
+  @override
+  String get syncAcrossDevices => 'Sinkronkan antar perangkat';
+
+  @override
+  String get syncAcrossDevicesSubtitle =>
+      'Gabungkan posisi pemutaran dengan perangkat lain Anda';
+
+  @override
+  String get syncFailed =>
+      'Tidak dapat menghubungi akun Anda. Tidak ada yang berubah.';
+
+  @override
+  String get syncNothingNew => 'Sudah sama.';
+
+  @override
+  String syncMerged(int count) {
+    return '$count posisi pemutaran digabungkan.';
+  }
 }

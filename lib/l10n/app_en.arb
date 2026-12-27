@@ -4235,5 +4235,11 @@
   "partyDmOffline": "Not connected. Reopen Party when you are back online.",
   "partyLounges": "Lounges",
   "partyLoungeAdd": "Save a lounge",
-  "partyLoungeEmpty": "No lounges saved yet."
+  "partyLoungeEmpty": "No lounges saved yet.",
+  "syncAcrossDevices": "Sync across devices",
+  "syncAcrossDevicesSubtitle": "Merge playback positions with your other devices",
+  "syncFailed": "Could not reach your account. Nothing was changed.",
+  "syncNothingNew": "Already in step.",
+  "syncMerged": "Merged {count} playback positions.",
+  "@syncMerged": {"placeholders": {"count": {"type": "int"}}}
 }

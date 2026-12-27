@@ -3951,5 +3951,11 @@
   "partyDmOffline": "Sem ligação. Volte a abrir o Party quando estiver online.",
   "partyLounges": "Salões",
   "partyLoungeAdd": "Guardar um salão",
-  "partyLoungeEmpty": "Ainda não há salões guardados."
+  "partyLoungeEmpty": "Ainda não há salões guardados.",
+  "syncAcrossDevices": "Sincronizar entre dispositivos",
+  "syncAcrossDevicesSubtitle": "Junte as posições de reprodução com os seus outros dispositivos",
+  "syncFailed": "Não foi possível aceder à sua conta. Nada foi alterado.",
+  "syncNothingNew": "Já está tudo igual.",
+  "syncMerged": "{count} posições de reprodução juntas.",
+  "@syncMerged": {"placeholders": {"count": {"type": "int"}}}
 }

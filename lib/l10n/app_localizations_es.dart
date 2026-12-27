@@ -8419,4 +8419,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get partyLoungeEmpty => 'Aún no hay salones guardados.';
+
+  @override
+  String get syncAcrossDevices => 'Sincronizar entre dispositivos';
+
+  @override
+  String get syncAcrossDevicesSubtitle =>
+      'Combina las posiciones de reproducción con tus otros dispositivos';
+
+  @override
+  String get syncFailed => 'No se pudo acceder a tu cuenta. No se cambió nada.';
+
+  @override
+  String get syncNothingNew => 'Ya está todo igual.';
+
+  @override
+  String syncMerged(int count) {
+    return 'Se combinaron $count posiciones de reproducción.';
+  }
 }

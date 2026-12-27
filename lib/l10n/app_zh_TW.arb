@@ -3912,5 +3912,11 @@
   "partyDmOffline": "未連線。恢復網路後請重新開啟 Party。",
   "partyLounges": "休息室",
   "partyLoungeAdd": "儲存休息室",
-  "partyLoungeEmpty": "還沒有儲存的休息室。"
+  "partyLoungeEmpty": "還沒有儲存的休息室。",
+  "syncAcrossDevices": "跨裝置同步",
+  "syncAcrossDevicesSubtitle": "將播放進度與其他裝置合併",
+  "syncFailed": "無法存取你的帳號。未做任何變更。",
+  "syncNothingNew": "已經一致。",
+  "syncMerged": "已合併 {count} 個播放進度。",
+  "@syncMerged": {"placeholders": {"count": {"type": "int"}}}
 }

@@ -3911,5 +3911,11 @@
   "partyDmOffline": "未连接。恢复网络后请重新打开 Party。",
   "partyLounges": "休息室",
   "partyLoungeAdd": "保存休息室",
-  "partyLoungeEmpty": "还没有保存的休息室。"
+  "partyLoungeEmpty": "还没有保存的休息室。",
+  "syncAcrossDevices": "跨设备同步",
+  "syncAcrossDevicesSubtitle": "将播放进度与其他设备合并",
+  "syncFailed": "无法访问你的账号。未做任何更改。",
+  "syncNothingNew": "已经一致。",
+  "syncMerged": "已合并 {count} 个播放进度。",
+  "@syncMerged": {"placeholders": {"count": {"type": "int"}}}
 }

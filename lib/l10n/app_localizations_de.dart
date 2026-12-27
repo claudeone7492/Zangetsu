@@ -8424,4 +8424,22 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get partyLoungeEmpty => 'Noch keine Lounges gespeichert.';
+
+  @override
+  String get syncAcrossDevices => 'Geräteübergreifend synchronisieren';
+
+  @override
+  String get syncAcrossDevicesSubtitle =>
+      'Wiedergabepositionen mit deinen anderen Geräten zusammenführen';
+
+  @override
+  String get syncFailed => 'Konto nicht erreichbar. Es wurde nichts geändert.';
+
+  @override
+  String get syncNothingNew => 'Schon auf demselben Stand.';
+
+  @override
+  String syncMerged(int count) {
+    return '$count Wiedergabepositionen zusammengeführt.';
+  }
 }

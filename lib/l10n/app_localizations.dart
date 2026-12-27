@@ -14750,6 +14750,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No lounges saved yet.'**
   String get partyLoungeEmpty;
+
+  /// No description provided for @syncAcrossDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync across devices'**
+  String get syncAcrossDevices;
+
+  /// No description provided for @syncAcrossDevicesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge playback positions with your other devices'**
+  String get syncAcrossDevicesSubtitle;
+
+  /// No description provided for @syncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach your account. Nothing was changed.'**
+  String get syncFailed;
+
+  /// No description provided for @syncNothingNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in step.'**
+  String get syncNothingNew;
+
+  /// No description provided for @syncMerged.
+  ///
+  /// In en, this message translates to:
+  /// **'Merged {count} playback positions.'**
+  String syncMerged(int count);
 }
 
 class _AppLocalizationsDelegate

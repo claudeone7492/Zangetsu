@@ -79,6 +79,27 @@ class ResumeStore {
     );
   }
 
+  /// Every mark this profile holds, keyed as stored, for syncing to another
+  /// device. The key already carries the profile, so a merge must only be done
+  /// between devices signed in to the same profile.
+  Map<String, Map<String, Object?>> snapshot() => {
+    for (final key in _box.keys)
+      if (_box.get(key) case final raw?)
+        '$key': {
+          for (final entry in Map<String, dynamic>.from(raw).entries)
+            if (entry.value != null) entry.key: entry.value,
+        },
+  };
+
+  /// Writes back what [snapshot] returned on another device. Keys not in
+  /// [entries] are left alone: a sync merges, it does not replace.
+  Future<void> applySnapshot(Map<String, Map<String, Object?>> entries) async {
+    if (entries.isEmpty) return;
+    await _box.putAll({
+      for (final e in entries.entries) e.key: Map<String, dynamic>.from(e.value),
+    });
+  }
+
   ResumeMark? get(String sourceId, String showId, String episodeId) {
     final raw = _box.get(_key(sourceId, showId, episodeId));
     if (raw == null) return null;

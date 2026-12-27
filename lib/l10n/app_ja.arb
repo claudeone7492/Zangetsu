@@ -3911,5 +3911,11 @@
   "partyDmOffline": "未接続です。オンラインに戻ったら Party を開き直してください。",
   "partyLounges": "ラウンジ",
   "partyLoungeAdd": "ラウンジを保存",
-  "partyLoungeEmpty": "保存したラウンジはありません。"
+  "partyLoungeEmpty": "保存したラウンジはありません。",
+  "syncAcrossDevices": "デバイス間で同期",
+  "syncAcrossDevicesSubtitle": "再生位置をほかのデバイスと統合",
+  "syncFailed": "アカウントに接続できませんでした。変更はありません。",
+  "syncNothingNew": "すでに同じ状態です。",
+  "syncMerged": "再生位置を {count} 件統合しました。",
+  "@syncMerged": {"placeholders": {"count": {"type": "int"}}}
 }

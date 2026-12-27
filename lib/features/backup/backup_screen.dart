@@ -9,6 +9,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/app_mode.dart';
 import '../../core/backup/backup_cloud.dart';
+import '../../core/sync/cross_device_sync.dart';
+import '../../core/playback/resume_store.dart';
 import '../../core/backup/backup_file.dart';
 import '../../core/backup/backup_payload.dart';
 import '../../core/backup/backup_service.dart';
@@ -182,6 +184,40 @@ class _BackupScreenState extends State<BackupScreen> {
       if (mounted) setState(() => _busy = false);
     }
     if (mounted) _showResultAfterBusy(report);
+  }
+
+  Future<void> _syncDevices() async {
+    final uid = context.read<AuthCubit>().state.user?.id;
+    if (uid == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.somethingWentWrong)));
+      return;
+    }
+    setState(() => _busy = true);
+    SyncReport report;
+    try {
+      report = await CrossDeviceSync(
+        resume: sl<ResumeStore>(),
+        transport: CloudSyncTransport(_cloud),
+        userId: () => uid,
+      ).sync();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+    if (!mounted) return;
+    final l10n = context.l10n;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          report.failed
+              ? l10n.syncFailed
+              : report.touched == 0
+              ? l10n.syncNothingNew
+              : l10n.syncMerged(report.touched),
+        ),
+      ),
+    );
   }
 
   Future<void> _restoreFromFile() async {
@@ -468,6 +504,12 @@ class _BackupScreenState extends State<BackupScreen> {
                     title: context.l10n.restoreFromCloud,
                     subtitle: context.l10n.bringBackYourLatestCloudBackup,
                     onTap: _busy ? null : _restoreFromCloud,
+                  ),
+                  SettingsTile(
+                    icon: Icons.sync_rounded,
+                    title: context.l10n.syncAcrossDevices,
+                    subtitle: context.l10n.syncAcrossDevicesSubtitle,
+                    onTap: _busy ? null : _syncDevices,
                   ),
                   SettingsTile(
                     icon: Icons.devices_other_rounded,

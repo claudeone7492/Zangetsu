@@ -3911,5 +3911,11 @@
   "partyDmOffline": "Nicht verbunden. Öffne Party erneut, wenn du wieder online bist.",
   "partyLounges": "Lounges",
   "partyLoungeAdd": "Lounge speichern",
-  "partyLoungeEmpty": "Noch keine Lounges gespeichert."
+  "partyLoungeEmpty": "Noch keine Lounges gespeichert.",
+  "syncAcrossDevices": "Geräteübergreifend synchronisieren",
+  "syncAcrossDevicesSubtitle": "Wiedergabepositionen mit deinen anderen Geräten zusammenführen",
+  "syncFailed": "Konto nicht erreichbar. Es wurde nichts geändert.",
+  "syncNothingNew": "Schon auf demselben Stand.",
+  "syncMerged": "{count} Wiedergabepositionen zusammengeführt.",
+  "@syncMerged": {"placeholders": {"count": {"type": "int"}}}
 }

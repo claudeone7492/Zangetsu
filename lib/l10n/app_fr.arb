@@ -3911,5 +3911,11 @@
   "partyDmOffline": "Non connecté. Rouvrez Party une fois en ligne.",
   "partyLounges": "Salons",
   "partyLoungeAdd": "Enregistrer un salon",
-  "partyLoungeEmpty": "Aucun salon enregistré."
+  "partyLoungeEmpty": "Aucun salon enregistré.",
+  "syncAcrossDevices": "Synchroniser entre appareils",
+  "syncAcrossDevicesSubtitle": "Fusionner les positions de lecture avec vos autres appareils",
+  "syncFailed": "Compte injoignable. Rien n'a été modifié.",
+  "syncNothingNew": "Déjà à jour.",
+  "syncMerged": "{count} positions de lecture fusionnées.",
+  "@syncMerged": {"placeholders": {"count": {"type": "int"}}}
 }

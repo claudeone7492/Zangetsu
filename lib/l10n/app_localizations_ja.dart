@@ -8108,4 +8108,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get partyLoungeEmpty => '保存したラウンジはありません。';
+
+  @override
+  String get syncAcrossDevices => 'デバイス間で同期';
+
+  @override
+  String get syncAcrossDevicesSubtitle => '再生位置をほかのデバイスと統合';
+
+  @override
+  String get syncFailed => 'アカウントに接続できませんでした。変更はありません。';
+
+  @override
+  String get syncNothingNew => 'すでに同じ状態です。';
+
+  @override
+  String syncMerged(int count) {
+    return '再生位置を $count 件統合しました。';
+  }
 }

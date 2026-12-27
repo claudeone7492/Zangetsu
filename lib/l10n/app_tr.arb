@@ -3950,5 +3950,11 @@
   "partyDmOffline": "Bağlı değil. Çevrimiçi olunca Party'yi yeniden aç.",
   "partyLounges": "Lounge'lar",
   "partyLoungeAdd": "Lounge kaydet",
-  "partyLoungeEmpty": "Henüz kayıtlı lounge yok."
+  "partyLoungeEmpty": "Henüz kayıtlı lounge yok.",
+  "syncAcrossDevices": "Cihazlar arasında eşitle",
+  "syncAcrossDevicesSubtitle": "Oynatma konumlarını diğer cihazlarınla birleştir",
+  "syncFailed": "Hesabına ulaşılamadı. Hiçbir şey değişmedi.",
+  "syncNothingNew": "Zaten aynı durumda.",
+  "syncMerged": "{count} oynatma konumu birleştirildi.",
+  "@syncMerged": {"placeholders": {"count": {"type": "int"}}}
 }
