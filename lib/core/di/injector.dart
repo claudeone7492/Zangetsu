@@ -17,6 +17,7 @@ import 'package:zangetsu_source_bridge/zangetsu_source_bridge.dart';
 import '../announce/announcement.dart';
 import '../device/device_fingerprint.dart';
 import '../backup/backup_cloud.dart';
+import '../sync/sync_kind.dart';
 import '../bandwidth/bandwidth_share.dart';
 import '../logging/log_report_service.dart';
 import '../mangayomi/mangayomi_defaults.dart';
@@ -327,6 +328,9 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
   // Cache of the signed-in user so the logged-in UI appears INSTANTLY on boot
   // (AuthCubit reads it before the network session check). See AuthCubit.restore.
   await openBoxSafely(AuthCubit.cacheBoxName);
+  // What each sync kind looked like at the last successful sync: three-way
+  // merge needs the device's own baseline, so it cannot live in the account.
+  await openBoxSafely<String>(SyncBaseStore.boxName);
   // Show times for the in-house promos, read once so the tap handlers that
   // consult them never touch disk.
   await AdPlacementPolicy.load();

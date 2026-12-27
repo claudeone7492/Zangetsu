@@ -79,6 +79,40 @@ class SettingsBackup {
     return out;
   }
 
+  static const flatSeparator = '::';
+
+  /// Every setting as one flat `{box::key: value}` map, for the sync that has
+  /// to compare keys one by one. Closed boxes are skipped, as in [build].
+  Map<String, Object?> flatten() {
+    final out = <String, Object?>{};
+    for (final name in boxNames) {
+      final box = _boxFor(name);
+      if (box == null) continue;
+      for (final key in box.keys) {
+        out['$name$flatSeparator$key'] = box.get(key);
+      }
+    }
+    return out;
+  }
+
+  /// Puts one flattened setting back; null removes it. Returns false when the
+  /// box is closed or the name is not a preference box.
+  Future<bool> putFlat(String flat, Object? value) async {
+    final at = flat.indexOf(flatSeparator);
+    if (at <= 0) return false;
+    final name = flat.substring(0, at);
+    if (!boxNames.contains(name)) return false;
+    final box = _boxFor(name);
+    if (box == null) return false;
+    final key = flat.substring(at + flatSeparator.length);
+    if (value == null) {
+      await box.delete(key);
+    } else {
+      await box.put(key, value);
+    }
+    return true;
+  }
+
   /// Overwrites each box with the entries from [data].
   /// Closed boxes and unknown box names are silently skipped.
   /// Never calls `clear()` — only `putAll`.

@@ -1,5 +1,6 @@
 import '../../core/backup/backup_cloud.dart';
 import '../../core/playback/resume_store.dart';
+import 'sync_kind.dart';
 
 /// What a device keeps in the cloud for the account, and how a merge reaches
 /// it. The app's implementation is [CloudSyncTransport]; tests supply their own.
@@ -36,6 +37,7 @@ class SyncReport {
     required this.pushed,
     required this.merged,
     this.failed = false,
+    this.byKind = const {},
   });
 
   /// Marks this device did not have.
@@ -50,9 +52,18 @@ class SyncReport {
   /// The cloud could not be reached, or refused; nothing changed.
   final bool failed;
 
+  /// Per kind, how many keys the sync moved — "settings" pulled 3, and so on.
+  /// [pulled], [pushed] and [merged] are the totals across these.
+  final Map<String, int> byKind;
+
   int get touched => pulled + pushed + merged;
 
-  static const offline = SyncReport(pulled: 0, pushed: 0, merged: 0, failed: true);
+  static const offline = SyncReport(
+    pulled: 0,
+    pushed: 0,
+    merged: 0,
+    failed: true,
+  );
 }
 
 /// Keeps playback positions the same on every device the account signs in on.
@@ -66,9 +77,13 @@ class CrossDeviceSync {
     required ResumeStore resume,
     required SyncTransport transport,
     String? Function()? userId,
+    List<SyncKind> kinds = const [],
+    SyncBaseStore? baseStore,
   }) : _resume = resume,
        _transport = transport,
-       _userId = userId;
+       _userId = userId,
+       _kinds = kinds,
+       _base = baseStore ?? SyncBaseStore();
 
   static const bundleKey = 'resume';
   static const payloadVersion = 1;
@@ -76,6 +91,8 @@ class CrossDeviceSync {
   final ResumeStore _resume;
   final SyncTransport _transport;
   final String? Function()? _userId;
+  final List<SyncKind> _kinds;
+  final SyncBaseStore _base;
 
   Future<SyncReport> sync() async {
     final user = _userId?.call();
@@ -102,19 +119,111 @@ class CrossDeviceSync {
         mergedCount++;
       }
     }
-    final pushed = local.keys.where((k) => !theirs.containsKey(k)).length;
+    var pushed = local.keys.where((k) => !theirs.containsKey(k)).length;
 
+    final byKind = <String, int>{};
+    final bases = <String, Map<String, Object?>>{};
     try {
       await _resume.applySnapshot({
         for (final e in merged.entries)
           if (!sameEntry(local[e.key], e.value)) e.key: e.value,
       });
-      await _transport.upload(user, _payload(remote, merged));
+      var payload = _payload(remote, merged);
+      for (final kind in _kinds) {
+        final outcome = await _runKind(kind, payload);
+        byKind[kind.id] = outcome.touched;
+        bases[kind.id] = outcome.values;
+        payload = _writeKind(payload, kind.id, outcome.values);
+        pulled += outcome.pulled;
+        pushed += outcome.pushed;
+        mergedCount += outcome.merged;
+      }
+      await _transport.upload(user, payload);
     } catch (_) {
       return SyncReport.offline;
     }
+    for (final e in bases.entries) {
+      await _base.write(e.key, e.value);
+    }
 
-    return SyncReport(pulled: pulled, pushed: pushed, merged: mergedCount);
+    return SyncReport(
+      pulled: pulled,
+      pushed: pushed,
+      merged: mergedCount,
+      byKind: byKind,
+    );
+  }
+
+  /// Brings one kind into step. [payload] is the account's copy as it stands,
+  /// already carrying the resume merge, so a kind that resolves against it sees
+  /// what the other device actually has.
+  Future<MergeOutcome> _runKind(
+    SyncKind kind,
+    Map<String, dynamic> payload,
+  ) async {
+    final base = await _base.read(kind.id);
+    final local = await kind.snapshot();
+    final remote = _entriesOfKind(payload, kind.id);
+    final resolve = kind.resolve;
+    final MergeOutcome outcome;
+    if (resolve == null) {
+      outcome = threeWayMerge(base, local, remote);
+    } else {
+      final values = await resolve(base, local, remote);
+      var moved = 0;
+      for (final key in <String>{...local.keys, ...values.keys}) {
+        if (!local.containsKey(key) ||
+            !values.containsKey(key) ||
+            !SyncValues.same(local[key], values[key])) {
+          moved++;
+        }
+      }
+      outcome = MergeOutcome(values, merged: moved);
+    }
+    for (final entry in outcome.values.entries) {
+      final mine = local[entry.key];
+      final had = local.containsKey(entry.key);
+      if (had == outcome.values.containsKey(entry.key) &&
+          SyncValues.same(mine, entry.value)) {
+        continue;
+      }
+      await kind.apply(entry.key, entry.value);
+    }
+    // A key the merge dropped has to go from the device as well.
+    for (final key in local.keys) {
+      if (outcome.values.containsKey(key)) continue;
+      await kind.apply(key, null);
+    }
+    return outcome;
+  }
+
+  static Map<String, Object?> _entriesOfKind(
+    Map<String, dynamic> payload,
+    String kind,
+  ) {
+    final bundles = payload['bundles'];
+    if (bundles is! Map) return const {};
+    final bundle = bundles[kind];
+    if (bundle is! Map) return const {};
+    final entries = bundle['entries'];
+    if (entries is! Map) return const {};
+    return {for (final e in entries.entries) '${e.key}': e.value};
+  }
+
+  static Map<String, dynamic> _writeKind(
+    Map<String, dynamic> payload,
+    String kind,
+    Map<String, Object?> values,
+  ) {
+    final next = <String, dynamic>{...payload};
+    final bundles = <String, dynamic>{
+      if (next['bundles'] case final Map<dynamic, dynamic> existing)
+        for (final e in existing.entries) '${e.key}': e.value,
+    };
+    bundles[kind] = {'entries': values};
+    next['bundles'] = bundles;
+    next['updatedAt'] = DateTime.now().toUtc().toIso8601String();
+    return next;
   }
 
   /// The merge rule, exposed for the tests that pin it down.
@@ -151,10 +260,7 @@ class CrossDeviceSync {
     return base;
   }
 
-  static bool sameEntry(
-    Map<String, Object?>? a,
-    Map<String, Object?>? b,
-  ) {
+  static bool sameEntry(Map<String, Object?>? a, Map<String, Object?>? b) {
     if (a == null || b == null) return a == b;
     return _int(a['positionMs']) == _int(b['positionMs']) &&
         _int(a['durationMs']) == _int(b['durationMs']) &&

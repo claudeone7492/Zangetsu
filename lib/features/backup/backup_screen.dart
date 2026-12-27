@@ -10,6 +10,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/app_mode.dart';
 import '../../core/backup/backup_cloud.dart';
 import '../../core/sync/cross_device_sync.dart';
+import '../../core/sync/sync_sources.dart';
 import '../../core/playback/resume_store.dart';
 import '../../core/backup/backup_file.dart';
 import '../../core/backup/backup_payload.dart';
@@ -201,6 +202,9 @@ class _BackupScreenState extends State<BackupScreen> {
         resume: sl<ResumeStore>(),
         transport: CloudSyncTransport(_cloud),
         userId: () => uid,
+        // Settings and the library ride along with the positions, so signing
+        // in on a new phone is not "install, then set everything up again".
+        kinds: standardSyncKinds(),
       ).sync();
     } finally {
       if (mounted) setState(() => _busy = false);
