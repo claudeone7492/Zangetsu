@@ -111,6 +111,11 @@ final settingsLeaves = <SettingsLeaf>[
     (l) => l.resumePlayback,
     keywords: 'continue where left off',
   ),
+  SettingsLeaf(
+    LeafParent.playback,
+    (l) => l.contentWarning,
+    keywords: 'age rating spoiler gore nudity skip',
+  ),
   // TV native player's on-screen seek buttons (and how far each press jumps).
   SettingsLeaf(
     LeafParent.playback,
