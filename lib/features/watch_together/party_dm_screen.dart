@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/di/injector.dart';
 import '../../core/party/chat_quote.dart';
+import '../../core/party/party_alerts.dart';
 import '../../core/party/party_dm.dart';
 import '../../core/party/party_social.dart';
 import '../../core/supabase/supabase_service.dart';
@@ -38,7 +39,8 @@ class PartyDmScreen extends StatefulWidget {
   State<PartyDmScreen> createState() => _PartyDmScreenState();
 }
 
-class _PartyDmScreenState extends State<PartyDmScreen> {
+class _PartyDmScreenState extends State<PartyDmScreen>
+    with WidgetsBindingObserver {
   late final DmThread _thread =
       widget.thread ?? DmThread.forPair(_meId ?? '', widget.peer.id);
   PartyDm? _dm;
@@ -48,6 +50,10 @@ class _PartyDmScreenState extends State<PartyDmScreen> {
   /// dismissed. Held in state, not in the controller, so clearing the text
   /// does not lose the quote.
   ChatQuote? _reply;
+
+  /// Whether the app is in front. A message that arrives while it is not gets
+  /// a tone; one that lands in a chat you are looking at does not.
+  bool _foreground = true;
   StreamSubscription<DmMessage>? _sub;
   bool get _live => _dm != null;
 
@@ -56,7 +62,14 @@ class _PartyDmScreenState extends State<PartyDmScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    PartyAlerts.openChats++;
     unawaited(_open());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _foreground = state == AppLifecycleState.resumed;
   }
 
   Future<void> _open() async {
@@ -74,6 +87,11 @@ class _PartyDmScreenState extends State<PartyDmScreen> {
       await _dm!.open(widget.peer.id);
     }
     _sub = _dm?.incoming.listen((message) {
+      if (!_foreground) {
+        unawaited(
+          PartyAlerts.announce(PartySound.message, fromId: message.from),
+        );
+      }
       if (_thread.add(message)) {
         unawaited(_thread.save());
         if (mounted) setState(() {});
@@ -84,6 +102,8 @@ class _PartyDmScreenState extends State<PartyDmScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    if (PartyAlerts.openChats > 0) PartyAlerts.openChats--;
     _sub?.cancel();
     _input.dispose();
     unawaited(_dm?.close());
@@ -119,6 +139,39 @@ class _PartyDmScreenState extends State<PartyDmScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.defaultBg,
         title: Text(widget.peer.name, style: AppText.title),
+        actions: [
+          PopupMenuButton<String>(
+            key: const ValueKey('dm-menu'),
+            color: AppColors.surface,
+            onSelected: (value) async {
+              switch (value) {
+                case 'mute':
+                  await PartyMutes.toggle(widget.peer.id);
+                case 'dnd':
+                  await PartyAlerts.setDnd(!PartyAlerts.dnd.value);
+              }
+              if (mounted) setState(() {});
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: 'mute',
+                child: Text(
+                  PartyMutes.has(widget.peer.id)
+                      ? 'Unmute notifications'
+                      : 'Mute notifications',
+                ),
+              ),
+              PopupMenuItem(
+                value: 'dnd',
+                child: Text(
+                  PartyAlerts.dnd.value
+                      ? 'Turn off Do not disturb'
+                      : 'Do not disturb',
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
       body: Column(
         children: [
