@@ -1,0 +1,137 @@
+# VyseTV 1.1.8 → Zangetsu parity
+
+Measured against `gitlab.com/ayman707-ux/vysetv` at `80f1dc6` ("VyseTV 1.1.8:
+trailers in the app's own player, old or new title page, audiobook downloads,
+your own background, more Liquid Glass"), `pubspec` version `1.1.8+21`, and this
+repo on `port/lanes`.
+
+The hash the previous batch recorded (`1f9509d`) is not in the public history of
+that repo, so it was a private-fork commit; this audit therefore diffs the
+released 1.1.8 commit, which is what the port targets.
+
+## Method
+
+Four independent measurements, no claims taken from either repo's docs:
+
+1. **Inventory** — per-directory Dart file and line counts on both trees.
+2. **Carry-over** — for each upstream directory, the share of its distinctive
+   string literals (API paths, keys, identifiers ≥14 chars) that appear
+   verbatim anywhere in this repo. High values mean vendored; low values mean
+   rewritten or absent.
+3. **Host coverage** — every distinct hostname in upstream `lib/`, then the
+   share also present in this repo (Dart, Kotlin, JS, JSON, YAML).
+4. **Capability probes** — ~60 targeted greps for behaviour (subtitle delay,
+   Plex client, LiveKit, FFmpeg, chapter downloads, …), plus `pubspec` and
+   `MethodChannel` diffs.
+
+Scale: upstream **638 files / 254,074 LOC**; ours **946 files / 435,573 LOC**.
+Upstream hardcodes sites in Dart; we ship engines that consume packs, so
+host-level "missing" often means "not hardcoded here", not "unsupported".
+
+## Module parity
+
+| Upstream area | Files | LOC | Our counterpart | Verdict | Evidence |
+|---|---:|---:|---|---|---|
+| `data/usenet` (+ settings UI) | 14 | 8,909 | `packages/vyse_usenet`, `lib/features/usenet` | **Vendored** | 100% filenames, 95% strings carried; 81 upstream tests |
+| `data/music`, `services/music`, `models/music` | 14 | 5,509 | `lib/core/music` (20 files) | **Vendored** | 93–96% strings carried; 1 missing symbol of 28 |
+| `data/translation`, `models/translation` | 5 | 2,344 | `lib/core/translation` | **Vendored** | 98–100% carried |
+| `data/novel` | 4 | 1,338 | `lib/core/vendored/novel` | **Vendored** | 75% filenames, 57% strings (EPUB picker seam rewritten) |
+| `screens/novel` | 4 | 3,635 | `features/reader/novel_reader_screen`, detail | **Partial** | reader + sources yes; no novels browse page (`NovelsPage` has no counterpart) |
+| `data/sources` | 30 | 14,785 | `core/{provider,mihon,aniyomi,mangayomi,lnreader,stremio,universal,scrapers_port}` | **Replaced** | engines + packs instead of 14 hardcoded source classes; 379/564 upstream hosts present |
+| `data/manga`, `services/manga`, `screens/manga` | 26 | 7,692 | `core/{mihon,aniyomi,mangayomi}`, `features/reader`, `features/downloads` | **Replaced** | 0% name carry-over by design; chapter download screen present |
+| `data/trackers` | 16 | 4,594 | `core/tracker` (12 files) | **Rewritten, near parity** | Trakt, MAL, Kitsu, Shikimori, Simkl, MangaBaka; upstream's `rate_gate` and secret-in-Dart model absent |
+| `data/subtitles` | 14 | 4,192 | `core/playback/{online_subtitle_search,subtitlecat_source,subtitle_download_service}` | **Partial** | OpenSubtitles + SubtitleCat only; upstream's `silero_vad`, `sound_sync`, `voice_activity` (local audio→subtitle) absent |
+| `data/playback` | 11 | 4,114 | `core/playback`, `features/player` | **Partial** | 40% strings; stream proxy, resume, reports present; upstream's outside-playback routing untested |
+| `data/party` + `screens/party` | 32 | 14,328 | `features/watch_together` (10 files, 2,477 LOC) | **Partial — rooms only** | sync rooms yes; friends, DMs, lounges, music rooms, voice: 0 hits |
+| `data/lan_sync` | 2 | 2,869 | `core/pair/pair_protocol.dart` | **Minimal** | QR pair only; upstream transfers profiles/state between devices |
+| `data/account` | 3 | 1,808 | `features/auth`, `core/supabase` | **Replaced** | Supabase instead of PocketBase; upstream's cross-device settings sync has no counterpart (`core/music/music_sync` only) |
+| `data/discord` | 4 | 1,324 | `core/discord` (6 files) | **Parity** | OAuth PKCE, gateway, presence |
+| `data/phone_edit` | 3 | 1,583 | — | **Absent** | no FFmpeg dependency, 0 hits |
+| `data/downloads` | 3 | 1,504 | `features/downloads` (7 files, 4,536 LOC) | **Parity** | episode + chapter download screens |
+| `data/live_tv`, `services/iptv`, `screens/live_tv` | 27 | 13,696 | `core/live` (8 files), `features/live` (8 files) | **Rewritten, partial** | Xtream, M3U, EPG, DVR, catch-up, parental, sports present; portal browser (0 hits) absent; 5,484-LOC `services/iptv` portal catalogue not carried |
+| `media_servers/*` | 203 | 49,278 | `core/media_server` (4 files), `features/media_servers` (5 files) | **Partial** | Jellyfin/Emby client, libraries, resume, next-up, playback report; **Plex absent** (0 hits, `MediaServerKind` has 2 values); server Live TV absent |
+| `mpv/*` + `screens/player` | 53 | 31,529 | `features/player` (50 files, 33,050 LOC, media_kit) | **Replaced, partial** | see capability table |
+| `dpad` | 22 | 5,609 | Flutter focus + `features/shell/root_shell_tv` | **Replaced** | no shared D-pad traversal helpers; TV build works through framework focus |
+| `core/platform` | 16 | 2,686 | `core/platform` | **Replaced** | Tizen/WebOS/Fire TV dropped on purpose (Android phone + TV) |
+| `widgets` | 29 | 12,590 | `core/ui` + per-feature | **Replaced** | design system differs; `flutter_svg` (Trakt/MAL brand marks) not carried |
+| `core/theme`, `core/layout`, `core/look` | ~10 | 2,100 | `core/theme`, `core/ui` | **Replaced** | Liquid Glass modelled via `liquid_glass_widgets` |
+
+## Capability probes (player, servers, party, music)
+
+| Capability | Ours | Evidence |
+|---|---|---|
+| Subtitle delay / offset | ✅ | `features/player/player_controller.dart` |
+| Subtitle style editor | ✅ | `features/player/subtitle_style.dart` |
+| Audio track switch | ✅ | `features/player/tv_exo_controller.dart` |
+| Playback speed | ✅ | player sheets + `dub_sheet.dart` |
+| Aspect / picture shape | ✅ | `aspectRatio` across player |
+| Volume boost | ✅ | `tv_exo_controller.dart` + mpv `af` |
+| Chapters | ✅ | `features/detail/detail_sheets.dart` |
+| Next-episode autoplay | ✅ | `phone_playback_launch.dart` |
+| Subtitle download | ✅ | `subtitle_download_service.dart` |
+| AI dub / TTS | ✅ | `features/player/dub_sheet.dart` + `zangetsu/dub_tts` |
+| Hardware decode toggle | ✅ | `setProperty('hwdec', …)`, `PlaybackPrefs.hwdecValue` |
+| PiP | ✅ | 19 hits |
+| Media session / now playing | ✅ | 9 hits |
+| Subtitle font loading | ✅ | 29 hits |
+| **ArtCNN / NVScaler shaders** | ❌ | 0 hits (only Flutter `ShaderMask`) |
+| **Audio channel layout** | ❌ | only `jellyfin_client` |
+| **Frame interpolation / panscan** | ❌ | 0 hits |
+| **Seek burst effect** | ❌ | 0 hits (we do seek-preview thumbnails instead) |
+| **Content-warning overlay** | ❌ | 0 hits |
+| Jellyfin / Emby | ✅ | `core/media_server/jellyfin_client.dart` |
+| **Plex** | ❌ | 0 hits; `MediaServerKind { jellyfin, emby }` |
+| Server Live TV | ❌ | no LiveTv/Channels calls |
+| Party rooms + playback sync | ✅ | `watch_together/watch_room_service.dart` |
+| **Party friends / DMs / lounges / music rooms / voice** | ❌ | 0 hits; no `livekit_client` |
+| Music playlist import | ❌ | 0 hits |
+| Music artist / album pages | ❌ | engine only (comment: "engine features waiting for…") |
+| Music downloads screen | ❌ | `MusicDownloads` has no UI consumer |
+| Music charts / moods rows | ❌ | engine only |
+| Manga chapter downloads | ✅ | `features/downloads/chapter_downloads_screen.dart` |
+| Novel EPUB import | ✅ | 21 hits |
+| LNReader sources | ✅ | `core/lnreader` (43 references) |
+| Manga page translation | ✅ | `features/reader/manga_page_translation_*` |
+| Cross-device settings sync | ❌ | only `music_sync` |
+| Portal browser (Xtream VOD browse) | ❌ | 0 hits |
+| In-app update | ✅ | `features/update/update_dialog.dart` |
+| Stats screen | ✅ | `features/stats/stats_screen.dart` |
+
+## Dependency gaps
+
+| Upstream only | Consequence |
+|---|---|
+| `livekit_client`, `flutter_webrtc` | party voice/video rooms |
+| `pocketbase` | account backbone (we use `supabase_flutter`) |
+| `torrserver_flutter` | TorrServer bridge absent |
+| `mobile_scanner` | QR pairing uses manual entry instead |
+| `vyse_whisper` | local Whisper; we call a hosted endpoint |
+| `audioplayers`, `flutter_foreground_task` | our player is media_kit |
+| `flutter_svg`, `google_fonts` | brand marks and typefaces |
+| `video_player_avplay`, `window_manager`, `web` | Tizen/desktop targets, out of scope |
+
+We additionally carry 54 packages upstream does not: `media_kit*`, `supabase_flutter`,
+`firebase_*`, `hive`, `webview_flutter`, `bloc`, `get_it`, `youtube_explode_dart`,
+`zangetsu_source_bridge`.
+
+## Native channels
+
+| Upstream | Ours |
+|---|---|
+| `vyse/mpv_player`, `vyse/mpv_player/events` | media_kit's libmpv over the same bundled FFmpeg |
+| `vyse/exo_player`, `vyse/exo_player/events` | `zangetsu/exoplayer_*` |
+| `vyse/files`, `vyse/folders`, `vyse/fonts` | `file_picker`, `path_provider` |
+| `vyse/pip`, `vyse/now_playing`, `vyse/display` | Flutter equivalents, 19/9/30 hits |
+| `vyse/gamepad`, `vyse/taskbar`, `vyse/apple_tv` | absent (Android phone + TV scope) |
+| `torrserver_flutter`, `vyse/process` | absent (no TorrServer, no FFmpeg process) |
+| — | `zangetsu/{mihon,aniyomi,cloudstream,hikari,usenet,dub_tts,cast,media_export,ime,app_icon}` |
+
+## What "finished" would take
+
+1. Music screens — playlist import, artist/album pages, downloads, charts/moods
+   (engine exists; 4,600 LOC of upstream UI to rewrite).
+2. Plex — PIN sign-in, client dialect, server Live TV.
+3. Party social — friends, DMs, lounges, music rooms, voice (needs LiveKit).
+4. Subtitle local speech — `silero_vad` + whisper on device.
+5. Small: portal browser, phone edit (FFmpeg), cross-device settings sync,
+   ArtCNN upscalers, content-warning overlay.
