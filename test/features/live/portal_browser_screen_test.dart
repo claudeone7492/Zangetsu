@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:watch_app/core/di/injector.dart';
 import 'package:watch_app/core/live/xtream_api.dart';
-import 'package:watch_app/core/live/xtream_account_store.dart';
 import 'package:watch_app/features/live/portal_browser_screen.dart';
 
 /// A panel that answers from memory, in the shape the real one does.

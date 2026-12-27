@@ -90,6 +90,7 @@ import 'contributors_screen.dart';
 import 'donate_screen.dart';
 import '../auth/auth_cubit.dart';
 import '../backup/backup_screen.dart';
+import 'phone_link_screen.dart';
 import '../watch_together/ui/watch_party_lobby_screen.dart';
 import '../watch_together/watch_together_controller.dart';
 import '../profiles/viewer_profiles_screen.dart';
@@ -979,6 +980,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       subtitle: l10n.backupAndRestoreSubtitle,
       keywords: 'backup restore export import save cloud',
       onTap: () => _push(const BackupScreen()),
+    ),
+    _SettingsEntry(
+      section: SettingsSection.account,
+      icon: Icons.qr_code_2_rounded,
+      title: 'Edit on your phone',
+      subtitle: 'Change settings from your phone over Wi-Fi',
+      keywords: 'phone remote lan wifi qr code type keyboard',
+      onTap: () => _push(const PhoneLinkScreen()),
     ),
     // Sources
     _SettingsEntry(
