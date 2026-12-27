@@ -184,4 +184,7 @@ closed line names the commit's subject so the work can be read back.
    `assets/shaders/neural` and offered beside Anime4K), ~~phone edit~~ (feat
    (settings): edit this device's settings from a phone on the Wi-Fi),
    ~~LAN profile transfer~~ (feat(lan): keep the account's devices in step while
-   on one Wi-Fi — the beacon, the ledger and the web pairing included).
+   on one Wi-Fi — the beacon, the ledger and the web pairing included),
+   ~~a novel site's own filters~~ (feat(novels): a source's own filters, and
+   remembering them — the sheet is built from whatever schema the plugin
+   declares, and the picks survive a restart).
