@@ -42,11 +42,11 @@ host-level "missing" often means "not hardcoded here", not "unsupported".
 | `data/trackers` | 16 | 4,594 | `core/tracker` (13 files) | **Rewritten, near parity** | Trakt, MAL, Kitsu, Shikimori, Simkl, MangaBaka + upstream's `rate_gate.dart` copied verbatim and wired as a host-keyed Dio interceptor (`TrackerRateGate`): 25/min AniList, 1 s serial Trakt and Simkl, `x-ratelimit-*` and `Retry-After` honoured. Secrets stay out of Dart on purpose |
 | `data/subtitles` | 14 | 4,192 | `core/playback/{online_subtitle_search,subtitlecat_source,subtitle_download_service}` | **Partial** | OpenSubtitles + SubtitleCat only; upstream's `silero_vad`, `sound_sync`, `voice_activity` (local audio→subtitle) absent |
 | `data/playback` | 11 | 4,114 | `core/playback`, `features/player` | **Partial** | 40% strings; stream proxy, resume, reports present; upstream's outside-playback routing untested |
-| `data/party` + `screens/party` | 32 | 14,328 | `features/watch_together` (10 files, 2,477 LOC) | **Partial — rooms only** | sync rooms yes; friends, DMs, lounges, music rooms, voice: 0 hits |
+| `data/party` + `screens/party` | 32 | 14,328 | `features/watch_together` (16 files) | **Partial — rooms, friends, voice, music** | sync rooms, friends, DMs, lounges, voice (LiveKit), music rooms; lounges' own social feed not carried |
 | `data/lan_sync` | 2 | 2,869 | `core/pair/pair_protocol.dart` | **Minimal** | QR pair only; upstream transfers profiles/state between devices |
 | `data/account` | 3 | 1,808 | `features/auth`, `core/supabase` | **Replaced** | Supabase instead of PocketBase; upstream's cross-device settings sync has no counterpart (`core/music/music_sync` only) |
 | `data/discord` | 4 | 1,324 | `core/discord` (6 files) | **Parity** | OAuth PKCE, gateway, presence |
-| `data/phone_edit` | 3 | 1,583 | — | **Absent** | no FFmpeg dependency, 0 hits |
+| `data/phone_edit` | 3 | 1,583 | `core/phone_link` (5 files) + `features/settings/phone_link_screen.dart` | **Ported on its own transport** | upstream pairs a 16-character code over its account server, sealed with AES-GCM in the browser via WebCrypto, so the server relays but cannot read. Ours serves the page from the device's own `HttpServer` on the LAN and needs no server at all: six-digit code, five wrong tries then a one-minute lock, page and stores both in the app. Same effect (nine settings edited from a phone, plus pulling another device's setup); both show a QR — ours points at the device's own address, upstream's at its server |
 | `data/downloads` | 3 | 1,504 | `features/downloads` (7 files, 4,536 LOC) | **Parity** | episode + chapter download screens |
 | `data/live_tv`, `services/iptv`, `screens/live_tv` | 27 | 13,696 | `core/live` (8 files), `features/live` (8 files) | **Rewritten, partial** | Xtream, M3U, EPG, DVR, catch-up, parental, sports present; portal browser (0 hits) absent; 5,484-LOC `services/iptv` portal catalogue not carried |
 | `media_servers/*` | 203 | 49,278 | `core/media_server` (4 files), `features/media_servers` (5 files) | **Partial** | Jellyfin/Emby client, libraries, resume, next-up, playback report; **Plex absent** (0 hits, `MediaServerKind` has 2 values); server Live TV absent |
@@ -84,7 +84,7 @@ host-level "missing" often means "not hardcoded here", not "unsupported".
 | Plex | ✅ | `features/media_servers/plex_sign_in.dart` + `plex_client` wiring in `core/media_server` |
 | Server Live TV | ✅ | `jellyfin_client.liveChannels` (/LiveTv/Channels + /LiveTv/Programs). Plex's DVR stays out — it is a different API and `PlexClient.liveChannels` answers empty |
 | Party rooms + playback sync | ✅ | `watch_together/watch_room_service.dart` |
-| Party friends / DMs / lounges / music rooms / voice | ✅ (voice landed) | `features/watch_together/party_friends_screen.dart`, `ui/watch_party_lobby_screen.dart`; voice over `livekit_client` 2.13.2 — `test/features/watch_together/party_voice_test.dart`. Music rooms still engine-only |
+| Party friends / DMs / lounges / music rooms / voice | ✅ | `features/watch_together/party_friends_screen.dart`, `ui/watch_party_lobby_screen.dart`; voice over `livekit_client` 2.13.2 — `test/features/watch_together/party_voice_test.dart`; music rooms — `features/watch_together/party_music_session.dart` + `features/music/music_party.dart`, reached from the now-playing screen, 19 tests across `test/features/watch_together/party_music_session_test.dart` and `test/features/music/music_party_sheet_test.dart` |
 | Music playlist import | ✅ | `features/music/music_playlist_screen.dart` (import path) |
 | Music artist / album pages | ✅ | `core/music/yt_music.dart` shelves + `features/music` pages |
 | Music downloads screen | ✅ | `features/music/music_downloads_screen.dart` |
@@ -141,18 +141,30 @@ closed line names the commit's subject so the work can be read back.
    Live TV from the server's own tuner). Plex Live TV stays out: its DVR and
    guide are a different API, and `PlexClient.liveChannels` answers empty.
 3. Party social — ~~friends, DMs, lounges~~ (feat(party): friends, direct
-   messages and saved lounges), ~~voice~~ (feat(party): voice rooms). Remaining:
-   music rooms — the LiveKit room plumbing exists; the music player side does
-   not.
-4. Subtitle local speech — `silero_vad` + whisper on device. Untouched: it
-   needs a native VAD/whisper build, not Dart.
+   messages and saved lounges), ~~voice~~ (feat(party): voice rooms),
+   ~~music rooms~~ (feat(music): listen together in a room, one song at one
+   second). Video party itself ships switched off (`WatchTogetherController
+   .isEnabled` is false); the listening room does not depend on that flag, so it
+   works in this build.
+4. Subtitle local speech — `silero_vad` + `sound_sync` + `voice_activity`.
+   Blocked, and not on the detector: upstream's Silero is pure Dart already
+   (`silero_vad.dart`, 254 lines, weights read from whisper.cpp's ggml file).
+   What is missing underneath is the sound. `sound_listener.dart` decodes a
+   stretch of a film to 16 kHz mono PCM through upstream's own mpv binding
+   (`lib/mpv/mpv.dart`), an audio-only core that writes a file far faster than
+   real time. Our player is media_kit, which plays through libmpv but exposes no
+   decode-to-file tap; without one there is no PCM to detect speech in. A port
+   needs either a native PCM tap beside media_kit or an FFmpeg-backed decode
+   step, and this build ships neither, so the feature stays out rather than
+   shipping a detector that never hears anything.
 5. Small — ~~cross-device playback sync~~ (feat(sync): merge playback positions
    across devices), ~~novels browse page~~ (feat(novels): a Novels tab),
    ~~content-warning overlay~~ (feat(player): the age rating and content
    warning), ~~tracker rating gate~~ (feat(trackers): pace every call through
    the service's own rate gate), ~~portal browser~~ (feat(live): browse the
    portal itself), ~~ArtCNN/NVScaler upscalers~~ (bundled under
-   `assets/shaders/neural` and offered beside Anime4K). Still open: phone edit
-   (needs FFmpeg), LAN profile transfer (`data/lan_sync` upstream is 2.9k lines
-   of paired-peer sync with its own beacon, ledger and web pairing — a
-   subsystem, not a lane).
+   `assets/shaders/neural` and offered beside Anime4K), ~~phone edit~~ (feat
+   (settings): edit this device's settings from a phone on the Wi-Fi). Still
+   open: LAN profile transfer (`data/lan_sync` upstream is 2.9k lines of
+   paired-peer sync with its own beacon, ledger and web pairing — a subsystem,
+   not a lane).
