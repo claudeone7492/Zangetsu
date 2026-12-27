@@ -31,6 +31,9 @@ import '../player/player_screen.dart' show openSubtitleStyleSheet;
 import '../player/shader_presets.dart';
 import '../player/tv_exo_spike_screen.dart';
 import '../../core/di/injector.dart';
+import '../../core/lan/lan_prefs.dart';
+import '../../core/lan/lan_sync.dart';
+import '../../core/supabase/supabase_service.dart';
 import '../../core/platform/apple_tv.dart';
 import '../../core/playback/external_player.dart';
 import '../../core/playback/my_list.dart';
@@ -989,6 +992,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       keywords: 'phone remote lan wifi qr code type keyboard',
       onTap: () => _push(const PhoneLinkScreen()),
     ),
+    _SettingsEntry(
+      section: SettingsSection.account,
+      icon: Icons.devices_other_rounded,
+      title: 'Keep devices in step',
+      subtitle: 'Share your place with this account on the same Wi-Fi',
+      keywords: 'lan wifi local peers devices sync position continuous',
+      trailing: const _LanSyncSwitch(),
+    ),
     // Sources
     _SettingsEntry(
       section: SettingsSection.sources,
@@ -1930,6 +1941,35 @@ class _TvSettingsLeaf {
 
 /// One searchable settings row — the single source of truth for both the
 /// grouped list and the "Search settings" filter.
+/// The LAN bubble's on/off, with what it is doing right now underneath.
+///
+/// Stateful so the switch answers the tap immediately: the bubble starts on a
+/// socket and could take a moment, and a control that looks ignored gets tapped
+/// twice.
+class _LanSyncSwitch extends StatefulWidget {
+  const _LanSyncSwitch();
+
+  @override
+  State<_LanSyncSwitch> createState() => _LanSyncSwitchState();
+}
+
+class _LanSyncSwitchState extends State<_LanSyncSwitch> {
+  late bool _on = LanPrefs.enabled;
+
+  Future<void> _toggle(bool value) async {
+    setState(() => _on = value);
+    await LanPrefs.setEnabled(value);
+    await LanSync.instance?.apply(
+      accountId: sl<SupabaseService>().currentUserId(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Switch(value: _on, onChanged: _toggle);
+  }
+}
+
 class _SettingsEntry {
   const _SettingsEntry({
     required this.section,

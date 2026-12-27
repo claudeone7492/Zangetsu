@@ -193,6 +193,7 @@ import '../live/xtream_account_store.dart';
 import '../live/xtream_api.dart';
 import '../cast/cast_proxy.dart';
 import '../comments/episode_comments_service.dart';
+import '../lan/lan_sync.dart';
 import '../supabase/supabase_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show OtpType;
 import '../ui/ui_scale.dart';
@@ -358,9 +359,7 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
   // engine in step with the app's lifecycle. Android only: the engine is an
   // Android plugin, and every other platform has no library to start.
   if (!kIsWeb && Platform.isAndroid) {
-    unawaited(
-      Usenet.initialize().catchError((Object _) {}, test: (e) => true),
-    );
+    unawaited(Usenet.initialize().catchError((Object _) {}, test: (e) => true));
   }
   // Ported media servers: the signed-in servers are read before the first
   // screen so Settings and the browse pages can tell "none added" from
@@ -1676,6 +1675,17 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
   // instant and a heavy/misbehaving plugin can't stall it. Scheduled here,
   // after ActiveSourceCubit + HomeCubit exist, so the restore below is safe.
   // Any failure is caught and logged; it must never propagate to the caller.
+  // The LAN bubble: while signed in, the account's other devices on this
+  // Wi-Fi trade positions every few seconds. Off the splash path and silent on
+  // failure — no port, no network, no feature.
+  Future.microtask(() async {
+    try {
+      await startLanSync(sl<SupabaseService>());
+    } catch (e) {
+      debugPrint('[lan] bubble not started: $e');
+    }
+  });
+
   Future.microtask(() async {
     try {
       await csManager.loadInstalled();
