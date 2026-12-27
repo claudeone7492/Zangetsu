@@ -191,6 +191,7 @@ import '../live/dvr_capture_service.dart';
 import '../live/dvr_store.dart';
 import '../live/epg_store.dart';
 import '../live/live_playlist_store.dart';
+import '../live/live_smart_channels.dart';
 import '../live/live_parental.dart';
 import '../live/xtream_account_store.dart';
 import '../live/xtream_api.dart';
@@ -1178,6 +1179,9 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
   final livePlaylists = LivePlaylistStore();
   await livePlaylists.init();
   sl.registerSingleton<LivePlaylistStore>(livePlaylists);
+  // Keyword rails over every playlist ("Football", "News AR"). Read by the
+  // Live TV pill bar, so they are loaded before the first build.
+  await LiveSmartChannels.init();
   unawaited(() async {
     try {
       await epgStore.installDefaults();

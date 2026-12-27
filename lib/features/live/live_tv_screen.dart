@@ -12,6 +12,7 @@ import '../../core/live/sports_feed.dart';
 import '../../core/live/epg_store.dart';
 import '../../core/live/xtream_account_store.dart';
 import '../../core/live/live_match_enrichment.dart';
+import '../../core/live/live_smart_channels.dart';
 import '../../core/live/live_match_format.dart';
 import '../../core/models/episode.dart';
 import '../../core/models/home_section.dart';
@@ -34,6 +35,7 @@ import '../../l10n/l10n.dart';
 import '../detail/detail_screen.dart';
 import '../../core/live/iptv_mark_store.dart';
 import 'live_manage_screens.dart';
+import 'smart_channels_screen.dart';
 import 'live_tv_guide_screen.dart';
 import 'live_playlists_screen.dart';
 import 'live_parental_screen.dart';
@@ -281,6 +283,7 @@ class _LiveTvScreenState extends State<LiveTvScreen> {
     super.initState();
     _parental = sl.isRegistered<LiveParental>() ? sl<LiveParental>() : null;
     _parental?.addListener(_onParentalChanged);
+    LiveSmartChannels.rules.addListener(_onSmartChannelsChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) => _load());
     _countdownTimer = Timer.periodic(
       const Duration(seconds: 30),
@@ -292,9 +295,14 @@ class _LiveTvScreenState extends State<LiveTvScreen> {
     if (mounted) setState(() {});
   }
 
+  void _onSmartChannelsChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
     _parental?.removeListener(_onParentalChanged);
+    LiveSmartChannels.rules.removeListener(_onSmartChannelsChanged);
     _debounce?.cancel();
     _countdownTimer?.cancel();
     _autoRefreshTimer?.cancel();
@@ -578,6 +586,20 @@ class _LiveTvScreenState extends State<LiveTvScreen> {
       return out;
     }
 
+    final rule = _selectedRule;
+    if (rule != null) {
+      // A smart rail sweeps every section: the rule's whole point is that the
+      // channel it names may sit in any of them.
+      final all = <MediaItem>[
+        for (final s in _sections) ..._parentalFilter(s.items),
+      ];
+      final matched = LiveSmartChannels.filter(all, rule);
+      if (matched.isNotEmpty) {
+        out.add(HomeSection(title: rule.label, items: _sorted(matched)));
+      }
+      return out;
+    }
+
     // A selected pill is a focused category. Collect every channel that
     // belongs to it, not only the section whose title happens to match
     // byte-for-byte: imported playlists and IPTV both spell categories
@@ -842,6 +864,11 @@ class _LiveTvScreenState extends State<LiveTvScreen> {
                   builder: (_) => const LiveParentalScreen(),
                 ),
               ),
+              onOpenSmartChannels: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const SmartChannelsScreen(),
+                ),
+              ),
             ),
           ),
         );
@@ -1061,7 +1088,7 @@ class _LiveTvScreenState extends State<LiveTvScreen> {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.fromLTRB(0, 0, 8, 0),
-              itemCount: categories.length + 1,
+              itemCount: categories.length + 1 + _smartRules.length,
               separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (context, i) => _phoneCategoryChip(i),
             ),
@@ -1144,9 +1171,25 @@ class _LiveTvScreenState extends State<LiveTvScreen> {
     );
   }
 
+  /// The user's smart-channel rules, as pills after the IPTV categories.
+  List<SmartChannelRule> get _smartRules => LiveSmartChannels.rules.value;
+
+  /// The smart rule the selector is on, or null for a category (or All).
+  /// Guarded like [_selectedCategory]: rules can be removed while the pill is
+  /// selected, and the next build must not index past the end.
+  SmartChannelRule? get _selectedRule {
+    final i = _category - _categories.length - 1;
+    final rules = _smartRules;
+    return i >= 0 && i < rules.length ? rules[i] : null;
+  }
+
   Widget _phoneCategoryChip(int index) {
     final selected = _category == index;
-    final label = index == 0 ? context.l10n.all : _categories[index - 1];
+    final label = index == 0
+        ? context.l10n.all
+        : index <= _categories.length
+        ? _categories[index - 1]
+        : _smartRules[index - _categories.length - 1].label;
     return Center(
       child: GestureDetector(
         key: ValueKey('live-category-$index'),

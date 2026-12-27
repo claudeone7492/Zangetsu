@@ -10,6 +10,7 @@ class LiveManageScreen extends StatelessWidget {
     required this.onOpenAccounts,
     required this.onOpenGuide,
     required this.onOpenParental,
+    required this.onOpenSmartChannels,
   });
 
   final int playlistCount;
@@ -18,6 +19,7 @@ class LiveManageScreen extends StatelessWidget {
   final VoidCallback onOpenAccounts;
   final VoidCallback onOpenGuide;
   final VoidCallback onOpenParental;
+  final VoidCallback onOpenSmartChannels;
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +49,12 @@ class LiveManageScreen extends StatelessWidget {
             title: const Text('Parental controls'),
             onTap: onOpenParental,
           ),
+          ListTile(
+            leading: const Icon(Icons.bolt_outlined),
+            title: const Text('Smart channels'),
+            subtitle: const Text('Keyword rails across every playlist'),
+            onTap: onOpenSmartChannels,
+          ),
         ],
       ),
     );
@@ -54,7 +62,12 @@ class LiveManageScreen extends StatelessWidget {
 }
 
 class LiveVodItem {
-  const LiveVodItem({required this.title, this.poster, this.year, required this.onPlay});
+  const LiveVodItem({
+    required this.title,
+    this.poster,
+    this.year,
+    required this.onPlay,
+  });
   final String title;
   final String? poster;
   final int? year;
@@ -94,11 +107,19 @@ class LiveOnDemandScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(8),
                       child: item.poster == null
                           ? const ColoredBox(color: Colors.black26)
-                          : Image.network(item.poster!, fit: BoxFit.cover, width: double.infinity),
+                          : Image.network(
+                              item.poster!,
+                              fit: BoxFit.cover,
+                              width: double.infinity,
+                            ),
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  Text(
+                    item.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ],
               ),
             );
