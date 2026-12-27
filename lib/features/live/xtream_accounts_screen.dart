@@ -9,6 +9,7 @@ import '../../core/theme/app_text.dart';
 import '../../core/ui/settings_widgets.dart';
 import '../../core/ui/states.dart';
 import '../../l10n/l10n.dart';
+import 'portal_browser_screen.dart';
 
 /// Xtream Codes accounts — the panel protocol most IPTV subscriptions use.
 ///
@@ -208,6 +209,13 @@ class _XtreamAccountsScreenState extends State<XtreamAccountsScreen> {
                 ),
               ],
             ),
+          ),
+          IconButton(
+            tooltip: 'Browse the portal',
+            onPressed: () => Navigator.of(
+              context,
+            ).push(PortalBrowserScreen.route(account)),
+            icon: const Icon(Icons.play_circle_outline_rounded, size: 20),
           ),
           IconButton(
             tooltip: 'Remove',

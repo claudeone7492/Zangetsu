@@ -94,7 +94,7 @@ host-level "missing" often means "not hardcoded here", not "unsupported".
 | LNReader sources | ✅ | `core/lnreader` (43 references) |
 | Manga page translation | ✅ | `features/reader/manga_page_translation_*` |
 | Cross-device settings sync | ❌ | still only `music_sync`; the account/PocketBase path is not ported |
-| Portal browser (Xtream VOD browse) | ❌ | 0 hits; `live` holds our own Live TV, not the upstream portal browser |
+| Portal browser (Xtream VOD browse) | ✅ | `features/live/portal_browser_screen.dart` (Live / Movies / Series tabs, the panel's categories, poster grid, season/episode detail, plays the panel's own URL) + `XtreamApi.seriesInfo`; 4 widget tests + 4 parse tests |
 | In-app update | ✅ | `features/update/update_dialog.dart` |
 | Stats screen | ✅ | `features/stats/stats_screen.dart` |
 

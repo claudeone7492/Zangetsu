@@ -149,6 +149,128 @@ class XtreamException implements Exception {
   String toString() => 'XtreamException: $message';
 }
 
+/// One episode of a series, as the panel lists it.
+class XtreamEpisode {
+  const XtreamEpisode({
+    required this.id,
+    required this.title,
+    required this.season,
+    required this.number,
+    this.container = '',
+    this.plot = '',
+    this.duration = '',
+  });
+
+  final String id;
+  final String title;
+  final int season;
+  final int number;
+
+  /// The file's extension; the URL needs it (`/series/…/123.mp4`).
+  final String container;
+  final String plot;
+
+  /// The panel's own duration text (`"00:42:10"`), when it sends one.
+  final String duration;
+
+  String get label =>
+      title.isEmpty ? 'Episode $number' : 'E$number · $title';
+}
+
+/// A season and its episodes, in the panel's order.
+class XtreamSeason {
+  const XtreamSeason({required this.number, required this.episodes});
+
+  final int number;
+  final List<XtreamEpisode> episodes;
+}
+
+/// What `get_series_info` answers: the seasons, and the series' own cover and
+/// description (the list endpoint only has the poster and the name).
+class XtreamSeriesInfo {
+  const XtreamSeriesInfo({
+    required this.seasons,
+    this.cover = '',
+    this.plot = '',
+  });
+
+  final List<XtreamSeason> seasons;
+  final String cover;
+  final String plot;
+
+  /// Reads the panel's answer. Tolerant by design: `episodes` is an object
+  /// keyed by season number on most panels and a bare list on a few, ids come
+  /// as strings or numbers, and any of it may be missing.
+  static XtreamSeriesInfo fromBody(Map<String, dynamic> body) {
+    final info = body['info'];
+    final seasons = <XtreamSeason>[];
+
+    void addSeason(int number, List<dynamic> rawEpisodes) {
+      final episodes = <XtreamEpisode>[];
+      for (final raw in rawEpisodes) {
+        if (raw is! Map) continue;
+        String pick(List<String> keys) {
+          for (final k in keys) {
+            final v = raw[k];
+            if (v != null && '$v'.isNotEmpty) return '$v';
+          }
+          return '';
+        }
+
+        final id = pick(const ['id', 'episode_id']);
+        if (id.isEmpty) continue;
+        episodes.add(
+          XtreamEpisode(
+            id: id,
+            title: pick(const ['title', 'name']),
+            season: int.tryParse(pick(const ['season'])) ?? number,
+            number: int.tryParse(pick(const ['episode_num', 'episode'])) ?? 0,
+            container: pick(const ['container_extension']),
+            plot: pick(const ['plot', 'overview']),
+            duration: pick(const ['duration']),
+          ),
+        );
+      }
+      if (episodes.isEmpty) return;
+      episodes.sort((a, b) => a.number.compareTo(b.number));
+      seasons.add(XtreamSeason(number: number, episodes: episodes));
+    }
+
+    final episodes = body['episodes'];
+    if (episodes is Map) {
+      for (final entry in episodes.entries) {
+        final number = int.tryParse('${entry.key}') ?? 0;
+        final list = entry.value;
+        if (list is List) addSeason(number, list);
+      }
+    } else if (episodes is List) {
+      addSeason(1, episodes);
+    }
+    // The panel's season list is the authority on order and on seasons it
+    // published with no episodes; episodes themselves came from `episodes`.
+    final rawSeasons = body['seasons'];
+    if (rawSeasons is List) {
+      for (final raw in rawSeasons) {
+        if (raw is! Map) continue;
+        final number = int.tryParse('${raw['season_number'] ?? raw['season'] ?? ''}');
+        if (number == null) continue;
+        final has = seasons.any((s) => s.number == number);
+        final eps = raw['episodes'];
+        if (!has && eps is List) addSeason(number, eps);
+      }
+    }
+    seasons.sort((a, b) => a.number.compareTo(b.number));
+
+    // Newer panels put every episode of every season in one flat list.
+    if (seasons.isEmpty) addSeason(1, const []);
+    return XtreamSeriesInfo(
+      seasons: seasons,
+      cover: '${info is Map ? (info['cover'] ?? '') : ''}',
+      plot: '${info is Map ? (info['plot'] ?? '') : ''}',
+    );
+  }
+}
+
 /// The Xtream Codes player API — the panel protocol most IPTV subscriptions
 /// speak. One account gives live channels, VOD and series, plus its own XMLTV
 /// guide, all over plain HTTP with the credentials as query parameters.
@@ -250,6 +372,24 @@ class XtreamApi {
       onObject: (fields) => out.add(_streamFromFields(fields, kind)),
     );
     return out;
+  }
+
+  /// The seasons and episodes of one series.
+  ///
+  /// Empty seasons rather than an exception when the panel has nothing to say:
+  /// a series that opens with no episodes is a normal panel quirk, and the
+  /// screen can say so better than a thrown error can.
+  Future<XtreamSeriesInfo> seriesInfo(
+    XtreamAccount account,
+    String seriesId,
+  ) async {
+    final body = await _get(
+      account,
+      'get_series_info',
+      params: {'series_id': seriesId},
+      tolerateErrors: true,
+    );
+    return XtreamSeriesInfo.fromBody(body);
   }
 
   /// Streams [action]'s answer through [FlatJsonScanner], one item at a time.
