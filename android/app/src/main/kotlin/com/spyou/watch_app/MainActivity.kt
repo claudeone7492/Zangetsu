@@ -551,6 +551,34 @@ class MainActivity : AppCompatActivity(), FlutterEngineConfigurator {
                 }
             }
 
+        // Subtitle sync by ear: a stretch of the film's sound as 16 kHz mono
+        // PCM, because the player never sees the samples it decodes.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "zangetsu/pcm")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "decode") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                val source = call.argument<String>("source")
+                val startMs = (call.argument<Number>("startMs") ?: 0).toLong()
+                val seconds = (call.argument<Number>("seconds") ?: 45).toDouble()
+                val headers = call.argument<Map<String, String>>("headers")
+                if (source.isNullOrBlank()) {
+                    result.error("bad_args", "source is required", null)
+                    return@setMethodCallHandler
+                }
+                executor.execute {
+                    val pcm = AudioPcm.decode(
+                        applicationContext,
+                        source,
+                        headers,
+                        startMs,
+                        seconds,
+                    )
+                    runOnUiThread { result.success(pcm) }
+                }
+            }
+
         // Parity seams: a frame grab that includes the Flutter subtitle
         // overlay (PixelCopy on the window — mpv's screenshot has no
         // subtitles), and the foreground keeper for long in-process jobs.

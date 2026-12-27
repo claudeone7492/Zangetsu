@@ -12,7 +12,6 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
-
 class MkvSubtitleTrack {
   const MkvSubtitleTrack({
     required this.number,
@@ -46,7 +45,8 @@ class MkvSubtitleTrack {
   bool get text => codec.startsWith('S_TEXT');
 
   @override
-  String toString() => 'track $number $codec $lang${name.isEmpty ? '' : ' "$name"'}${forced ? ' forced' : ''}: ${lines.length} lines';
+  String toString() =>
+      'track $number $codec $lang${name.isEmpty ? '' : ' "$name"'}${forced ? ' forced' : ''}: ${lines.length} lines';
 }
 
 /// Range requests for remote files. One client for all reads: the index is a
@@ -57,7 +57,11 @@ final http.Client _client = http.Client();
 abstract final class MkvSubtitleIndex {
   /// The subtitle tracks of the file at [url] (http, https, file, or a path), with their
   /// lines; null when it isn't a Matroska file, can't be read, or keeps no index of them.
-  static Future<List<MkvSubtitleTrack>?> read(String url, {Map<String, String> headers = const {}, http.Client? client}) async {
+  static Future<List<MkvSubtitleTrack>?> read(
+    String url, {
+    Map<String, String> headers = const {},
+    http.Client? client,
+  }) async {
     final uri = Uri.tryParse(url);
     final _Reader reader;
     if (uri != null && (uri.isScheme('http') || uri.isScheme('https'))) {
@@ -79,12 +83,20 @@ abstract final class MkvSubtitleIndex {
   /// The audio tracks of the Matroska file at [url]: each one's language and name, from the
   /// track list near its start (a request or two, nothing of the film); null when it isn't a
   /// Matroska file or can't be read.
-  static Future<List<({String lang, String name})>?> audioTracks(String url, {Map<String, String> headers = const {}, http.Client? client}) async {
+  static Future<List<({String lang, String name})>?> audioTracks(
+    String url, {
+    Map<String, String> headers = const {},
+    http.Client? client,
+  }) async {
     final uri = Uri.tryParse(url);
-    if (uri == null || !(uri.isScheme('http') || uri.isScheme('https'))) return null;
+    if (uri == null || !(uri.isScheme('http') || uri.isScheme('https')))
+      return null;
     final reader = _HttpReader(uri, headers, client ?? _client);
     try {
-      final found = await _sections(reader, cues: false).timeout(const Duration(seconds: 15));
+      final found = await _sections(
+        reader,
+        cues: false,
+      ).timeout(const Duration(seconds: 15));
       if (found == null) return null;
       final tracks = found.tracks;
       return [
@@ -105,7 +117,9 @@ abstract final class MkvSubtitleIndex {
                     name = f.text(tracks);
                 }
               }
-              return type == 2 ? (lang: bcp.isNotEmpty ? bcp : lang, name: name) : null;
+              return type == 2
+                  ? (lang: bcp.isNotEmpty ? bcp : lang, name: name)
+                  : null;
             }(),
       ].nonNulls.toList();
     } catch (_) {
@@ -116,7 +130,10 @@ abstract final class MkvSubtitleIndex {
   }
 
   /// The file's track list and (with [cues]) its index, and how long its timestamps count.
-  static Future<({Uint8List tracks, Uint8List? cues, int scale})?> _sections(_Reader r, {required bool cues}) async {
+  static Future<({Uint8List tracks, Uint8List? cues, int scale})?> _sections(
+    _Reader r, {
+    required bool cues,
+  }) async {
     // (the seek table, the tracks and their settings sit in the first few KB; past that, the
     // seek table says where)
     final head = await r.read(0, 64 * 1024);
@@ -130,7 +147,8 @@ abstract final class MkvSubtitleIndex {
     if (docType != 'matroska' && docType != 'webm') return null;
     final segment = _Element.at(head, ebml.end);
     if (segment == null || segment.id != 0x18538067) return null;
-    final base = segment.data; // positions in the file's seek tables count from here
+    final base =
+        segment.data; // positions in the file's seek tables count from here
 
     var scale = 1000000; // nanoseconds a timestamp counts (Matroska's default)
     Uint8List? tracks;
@@ -154,7 +172,8 @@ abstract final class MkvSubtitleIndex {
       final e = _Element.at(head, at);
       if (e == null || e.id == 0x1F43B675) break; // a Cluster: the film starts
       if (e.end > head.length) {
-        if (e.id == 0x1654AE6B || e.id == 0x1C53BB6B) seeks.putIfAbsent(e.id, () => at - base);
+        if (e.id == 0x1654AE6B || e.id == 0x1C53BB6B)
+          seeks.putIfAbsent(e.id, () => at - base);
         if (e.size == null) break;
         at = e.end;
         continue;
@@ -165,8 +184,10 @@ abstract final class MkvSubtitleIndex {
           if (f.id == 0x2AD7B1) scale = f.uint(head);
         }
       }
-      if (e.id == 0x1654AE6B) tracks = Uint8List.sublistView(head, e.data, e.end);
-      if (e.id == 0x1C53BB6B) index = Uint8List.sublistView(head, e.data, e.end);
+      if (e.id == 0x1654AE6B)
+        tracks = Uint8List.sublistView(head, e.data, e.end);
+      if (e.id == 0x1C53BB6B)
+        index = Uint8List.sublistView(head, e.data, e.end);
       if (e.size == null) break;
       at = e.end;
     }
@@ -226,7 +247,13 @@ abstract final class MkvSubtitleIndex {
         }
       }
       if (number == null || type != 0x11) continue;
-      subs[number] = {'codec': codec, 'lang': bcp.isNotEmpty ? bcp : lang, 'name': name, 'forced': forced, 'hi': hi};
+      subs[number] = {
+        'codec': codec,
+        'lang': bcp.isNotEmpty ? bcp : lang,
+        'name': name,
+        'forced': forced,
+        'hi': hi,
+      };
     }
     if (subs.isEmpty) return const [];
 
@@ -251,7 +278,8 @@ abstract final class MkvSubtitleIndex {
       if (time == null) continue;
       if (first < 0 || time < first) first = time;
       for (final (track, duration) in where) {
-        if (subs.containsKey(track)) (times[track] ??= {})[time] = duration ?? times[track]?[time];
+        if (subs.containsKey(track))
+          (times[track] ??= {})[time] = duration ?? times[track]?[time];
       }
     }
     // (mpv counts the film from its first moment, like the downloaded file does)
@@ -260,8 +288,12 @@ abstract final class MkvSubtitleIndex {
     return [
       for (final MapEntry(key: number, value: m) in subs.entries)
         () {
-          final entries = (times[number] ?? const <int, int?>{}).entries.toList()..sort((a, b) => a.key.compareTo(b.key));
-          final timed = entries.isNotEmpty && entries.every((e) => e.value != null && e.value! > 0);
+          final entries =
+              (times[number] ?? const <int, int?>{}).entries.toList()
+                ..sort((a, b) => a.key.compareTo(b.key));
+          final timed =
+              entries.isNotEmpty &&
+              entries.every((e) => e.value != null && e.value! > 0);
           return MkvSubtitleTrack(
             number: number,
             codec: m['codec']! as String,
@@ -276,7 +308,12 @@ abstract final class MkvSubtitleIndex {
                   secs(entries[i].key - start),
                   timed
                       ? secs(entries[i].key - start + entries[i].value!)
-                      : math.min(secs(entries[i].key - start) + 4, i + 1 < entries.length ? secs(entries[i + 1].key - start) - .05 : secs(entries[i].key - start) + 4),
+                      : math.min(
+                          secs(entries[i].key - start) + 4,
+                          i + 1 < entries.length
+                              ? secs(entries[i + 1].key - start) - .05
+                              : secs(entries[i].key - start) + 4,
+                        ),
                 ),
             ],
           );
@@ -286,7 +323,11 @@ abstract final class MkvSubtitleIndex {
 
   /// The element at [pos] of the file, whole (up to [max] bytes): the bytes read, and where it
   /// is in them.
-  static Future<(Uint8List, _Element)?> _element(_Reader r, int pos, int max) async {
+  static Future<(Uint8List, _Element)?> _element(
+    _Reader r,
+    int pos,
+    int max,
+  ) async {
     final top = await r.read(pos, 16);
     final e = _Element.at(top, 0);
     if (e == null || e.size == null || e.end > max) return null;
@@ -305,7 +346,8 @@ abstract final class MkvSubtitleIndex {
     }
   }
 
-  static Iterable<_Element> _all(Uint8List b) => _children(b, _Element(0, 0, b.length));
+  static Iterable<_Element> _all(Uint8List b) =>
+      _children(b, _Element(0, 0, b.length));
 }
 
 /// An EBML element: its id, where its data starts, and how long it is (null: not said).
@@ -353,7 +395,9 @@ class _Element {
     return v;
   }
 
-  String text(Uint8List b) => String.fromCharCodes(b.sublist(data, math.min(end, b.length)).where((c) => c != 0));
+  String text(Uint8List b) => String.fromCharCodes(
+    b.sublist(data, math.min(end, b.length)).where((c) => c != 0),
+  );
 }
 
 abstract class _Reader {
@@ -375,8 +419,10 @@ class _HttpReader implements _Reader {
       ..headers['Range'] = 'bytes=$start-${start + length - 1}';
     final r = await client.send(q).timeout(const Duration(seconds: 15));
     // a host that ignores the range sends the whole file: only its start is any use
-    if (r.statusCode == 200 && start > 0) throw const HttpException('no ranges');
-    if (r.statusCode != 206 && r.statusCode != 200) throw HttpException('HTTP ${r.statusCode}');
+    if (r.statusCode == 200 && start > 0)
+      throw const HttpException('no ranges');
+    if (r.statusCode != 206 && r.statusCode != 200)
+      throw HttpException('HTTP ${r.statusCode}');
     final out = BytesBuilder(copy: false);
     final done = Completer<void>();
     late final StreamSubscription<List<int>> sub;
@@ -398,7 +444,9 @@ class _HttpReader implements _Reader {
     );
     await done.future.timeout(const Duration(seconds: 20));
     final bytes = out.takeBytes();
-    return bytes.length > length ? Uint8List.sublistView(bytes, 0, length) : bytes;
+    return bytes.length > length
+        ? Uint8List.sublistView(bytes, 0, length)
+        : bytes;
   }
 
   @override

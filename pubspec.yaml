@@ -309,6 +309,9 @@ flutter:
     # Neural upscalers for the player's GLSL chain (MIT: ArtCNN by Joao
     # Chrisostomo and Kacper Michajlow; NVIDIA Image Scaling by NVIDIA).
     - assets/shaders/neural/
+    # Silero VAD (MIT: Silero Team) in whisper.cpp's ggml form, for subtitle
+    # sync by ear — the detector is plain Dart, this file is its voice.
+    - assets/models/silero/
     # Shared with Android's native network security configuration.
     - android/app/src/main/res/raw/trusted_roots.pem
     - LICENSE-MPL-2.0.txt

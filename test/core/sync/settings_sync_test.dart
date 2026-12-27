@@ -59,30 +59,35 @@ void main() {
     kinds: [settingsKind()],
   ).sync();
 
-  test('a phone that has never touched a setting adopts the account copy', () async {
-    final cloud = _Cloud()
-      ..payload = {
-        'bundles': {
-          'settings': {
-            'entries': {'ui_prefs::sort': 'title', 'ui_prefs::grid': '4'},
+  test(
+    'a phone that has never touched a setting adopts the account copy',
+    () async {
+      final cloud = _Cloud()
+        ..payload = {
+          'bundles': {
+            'settings': {
+              'entries': {'ui_prefs::sort': 'title', 'ui_prefs::grid': '4'},
+            },
           },
-        },
-      };
+        };
 
-    final report = await sync(cloud);
+      final report = await sync(cloud);
 
-    expect(report.failed, isFalse);
-    expect(prefs.get('sort'), 'title');
-    expect(prefs.get('grid'), '4');
-    expect(report.byKind['settings'], 2);
-  });
+      expect(report.failed, isFalse);
+      expect(prefs.get('sort'), 'title');
+      expect(prefs.get('grid'), '4');
+      expect(report.byKind['settings'], 2);
+    },
+  );
 
   test('a setting changed here is pushed, and the account keeps it', () async {
     prefs.put('sort', 'recent');
     final cloud = _Cloud()
       ..payload = {
         'bundles': {
-          'settings': {'entries': {'ui_prefs::grid': '3'}},
+          'settings': {
+            'entries': {'ui_prefs::grid': '3'},
+          },
         },
       };
 
@@ -102,7 +107,9 @@ void main() {
     final cloud = _Cloud()
       ..payload = {
         'bundles': {
-          'settings': {'entries': {'ui_prefs::sort': 'title'}},
+          'settings': {
+            'entries': {'ui_prefs::sort': 'title'},
+          },
         },
       };
 
@@ -117,7 +124,9 @@ void main() {
     final cloud = _Cloud()
       ..payload = {
         'bundles': {
-          'settings': {'entries': {'ui_prefs::sort': 'title'}},
+          'settings': {
+            'entries': {'ui_prefs::sort': 'title'},
+          },
         },
       };
     // Learn the account's value (and record the baseline), then drop it here.
@@ -157,7 +166,11 @@ void main() {
             'entries': {
               'all': {
                 'myList': [
-                  {'sourceId': 'theirs', 'id': '2', 'title': 'From the account'},
+                  {
+                    'sourceId': 'theirs',
+                    'id': '2',
+                    'title': 'From the account',
+                  },
                 ],
               },
             },
@@ -175,8 +188,9 @@ void main() {
 
     expect(mine.get("mine::1"), isNotNull);
     expect(mine.get("theirs::2"), isNotNull);
-    final sent = ((cloud.payload!['bundles'] as Map)['library'] as Map)['entries']
-        as Map;
+    final sent =
+        ((cloud.payload!['bundles'] as Map)['library'] as Map)['entries']
+            as Map;
     final rows = ((sent['all'] as Map)['myList'] as List);
     expect(rows, hasLength(2));
   });

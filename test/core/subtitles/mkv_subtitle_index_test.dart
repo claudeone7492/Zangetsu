@@ -58,35 +58,47 @@ Uint8List _track({
   required int type,
   required String codec,
   String lang = 'eng',
-}) => _element(0xAE, _cat([
-  _element(0xD7, _uint(number)),
-  _element(0x83, _uint(type)),
-  _text(0x86, codec),
-  _text(0x22B59C, lang),
-]));
+}) => _element(
+  0xAE,
+  _cat([
+    _element(0xD7, _uint(number)),
+    _element(0x83, _uint(type)),
+    _text(0x86, codec),
+    _text(0x22B59C, lang),
+  ]),
+);
 
-Uint8List _cue(int timeMs, int track, {int? durationMs}) => _element(0xBB, _cat([
-  _element(0xB3, _uint(timeMs)),
-  _element(0xB7, _cat([
-    _element(0xF7, _uint(track)),
-    if (durationMs != null) _element(0xB2, _uint(durationMs)),
-  ])),
-]));
+Uint8List _cue(int timeMs, int track, {int? durationMs}) => _element(
+  0xBB,
+  _cat([
+    _element(0xB3, _uint(timeMs)),
+    _element(
+      0xB7,
+      _cat([
+        _element(0xF7, _uint(track)),
+        if (durationMs != null) _element(0xB2, _uint(durationMs)),
+      ]),
+    ),
+  ]),
+);
 
 Uint8List _matroska({
   required List<Uint8List> tracks,
   required List<Uint8List> cues,
   int timestampScale = 1000000,
 }) {
-  final ebml = _element(0x1A45DFA3, _cat([
-    _text(0x4282, 'matroska'),
-    _element(0x4287, _uint(4)),
-  ]));
-  final segment = _element(0x18538067, _cat([
-    _element(0x1549A966, _element(0x2AD7B1, _uint(timestampScale))),
-    _element(0x1654AE6B, _cat(tracks)),
-    _element(0x1C53BB6B, _cat(cues)),
-  ]));
+  final ebml = _element(
+    0x1A45DFA3,
+    _cat([_text(0x4282, 'matroska'), _element(0x4287, _uint(4))]),
+  );
+  final segment = _element(
+    0x18538067,
+    _cat([
+      _element(0x1549A966, _element(0x2AD7B1, _uint(timestampScale))),
+      _element(0x1654AE6B, _cat(tracks)),
+      _element(0x1C53BB6B, _cat(cues)),
+    ]),
+  );
   return _cat([ebml, segment]);
 }
 
@@ -109,18 +121,20 @@ Matcher _pair(double start, double end) => predicate<(double, double)>(
 
 void main() {
   test('reads a subtitle track and its line times from the index', () async {
-    final tracks = await _readBytes(_matroska(
-      tracks: [
-        _track(number: 1, type: 0x01, codec: 'V_MPEG4/ISO/AVC'),
-        _track(number: 2, type: 0x11, codec: 'S_TEXT/UTF8', lang: 'spa'),
-      ],
-      cues: [
-        _cue(1000, 1),
-        _cue(2000, 2, durationMs: 1500),
-        _cue(6000, 2, durationMs: 2000),
-        _cue(12000, 2, durationMs: 900),
-      ],
-    ));
+    final tracks = await _readBytes(
+      _matroska(
+        tracks: [
+          _track(number: 1, type: 0x01, codec: 'V_MPEG4/ISO/AVC'),
+          _track(number: 2, type: 0x11, codec: 'S_TEXT/UTF8', lang: 'spa'),
+        ],
+        cues: [
+          _cue(1000, 1),
+          _cue(2000, 2, durationMs: 1500),
+          _cue(6000, 2, durationMs: 2000),
+          _cue(12000, 2, durationMs: 900),
+        ],
+      ),
+    );
 
     expect(tracks, isNotNull);
     expect(tracks, hasLength(1));
@@ -139,10 +153,12 @@ void main() {
   });
 
   test('a track with no durations gets a guessed end per line', () async {
-    final tracks = await _readBytes(_matroska(
-      tracks: [_track(number: 3, type: 0x11, codec: 'S_TEXT/ASS')],
-      cues: [_cue(0, 3), _cue(2000, 3)],
-    ));
+    final tracks = await _readBytes(
+      _matroska(
+        tracks: [_track(number: 3, type: 0x11, codec: 'S_TEXT/ASS')],
+        cues: [_cue(0, 3), _cue(2000, 3)],
+      ),
+    );
 
     final track = tracks!.single;
     expect(track.timed, isFalse);
@@ -152,10 +168,12 @@ void main() {
   });
 
   test('a file with no subtitle track has none', () async {
-    final tracks = await _readBytes(_matroska(
-      tracks: [_track(number: 1, type: 0x01, codec: 'V_MPEG4/ISO/AVC')],
-      cues: [_cue(0, 1)],
-    ));
+    final tracks = await _readBytes(
+      _matroska(
+        tracks: [_track(number: 1, type: 0x01, codec: 'V_MPEG4/ISO/AVC')],
+        cues: [_cue(0, 1)],
+      ),
+    );
     expect(tracks, isEmpty);
   });
 

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' show PlatformDispatcher, Size;
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:background_downloader/background_downloader.dart';
 import 'package:dio/dio.dart';
@@ -54,6 +55,8 @@ import '../../core/playback/watch_history.dart';
 import '../../core/playback/subtitle_download_service.dart';
 import '../../core/subtitles/mkv_subtitle_index.dart';
 import '../../core/playback/subtitle_exporter.dart';
+import '../../core/subtitles/sound_listener.dart';
+import '../../core/subtitles/sound_sync.dart';
 import '../../core/playback/subtitle_text_codec.dart';
 import '../../core/playback/subtitle_translate_service.dart';
 import '../../core/dub/dub_prefs.dart';
@@ -4513,8 +4516,9 @@ class PlayerCubit extends Cubit<PlayerState> {
       reference = await _embeddedSubtitleCues();
     }
     if (reference.isEmpty) {
-      await sl<PlaybackPrefs>().setSubtitleSyncFit('');
-      _toast('No second track to sync against');
+      // No second caption to measure against, but the film itself can be
+      // listened to: where people speak is a reference every video has.
+      await syncSubtitlesByEar();
       return;
     }
     final fit = SubtitleSyncEngine.fit(reference: reference, target: target);
@@ -4534,6 +4538,75 @@ class PlayerCubit extends Cubit<PlayerState> {
     await _applySubtitleRate();
     await applySubtitleStyle();
     _toast('Subtitles synced');
+  }
+
+  /// Line the caption up with when people speak in the film.
+  ///
+  /// This is the case the other auto-sync cannot serve: a single caption for a
+  /// stream with no second track. A few stretches of the sound are decoded
+  /// ([SoundListener]), each is judged speech-or-not by Silero
+  /// (`silero_vad.dart`), and [fitToSpeech] slides the lines until they fall
+  /// where the speech is — refusing when the answer is not clear, because
+  /// moving a caption that was already right is worse than leaving it.
+  Future<void> syncSubtitlesByEar() async {
+    final target = await _currentSubCues();
+    if (target.isEmpty) {
+      _toast('Load a subtitle before syncing');
+      return;
+    }
+    final active = state.active;
+    if (active == null) {
+      _toast('Nothing to listen to');
+      return;
+    }
+    final listener = SoundListener();
+    if (!listener.supported) {
+      _toast('Listening works on Android only');
+      return;
+    }
+    final cues = [
+      for (final c in target)
+        (
+          c.startMillis / 1000,
+          c.endMillis / 1000,
+          c.text,
+        ),
+    ];
+    final lines = spokenLines(cues);
+    final places = listener.where(
+      cues,
+      player.state.duration,
+      player.state.position,
+    );
+    if (places.isEmpty) {
+      _toast('This film is too short to listen to');
+      return;
+    }
+    _toast('Listening to the film…');
+    final heard = await listener.listenAll(
+      active.url,
+      headers: active.headers,
+      where: places,
+    );
+    if (heard.isEmpty) {
+      _toast('Couldn\'t hear the film');
+      return;
+    }
+    final fit = await Isolate.run(() => fitToSpeech(heard, lines));
+    if (!fit.confident) {
+      await sl<PlaybackPrefs>().setSubtitleSyncFit('');
+      _toast('Couldn\'t hear where the lines go — ${fit.why}');
+      return;
+    }
+    final prefs = sl<PlaybackPrefs>();
+    await prefs.setSubtitleRate(fit.rate);
+    await setSubtitleDelay(Duration(milliseconds: fit.delayMs));
+    await prefs.setSubtitleSyncFit(
+      '${fit.rate.toStringAsFixed(4)}x · ${fit.delayMs} ms · by ear',
+    );
+    await _applySubtitleRate();
+    await applySubtitleStyle();
+    _toast('Subtitles synced by ear');
   }
 
   /// Undo an auto-sync: back to a 1:1 rate and no delay.

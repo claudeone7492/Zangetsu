@@ -28,9 +28,7 @@ class _FakeTransport implements SyncTransport {
   Map<String, Object?> entries() {
     final bundles = payload?['bundles'] as Map?;
     final resume = bundles?['resume'] as Map?;
-    return Map<String, Object?>.from(
-      (resume?['entries'] as Map?) ?? const {},
-    );
+    return Map<String, Object?>.from((resume?['entries'] as Map?) ?? const {});
   }
 }
 
@@ -90,7 +88,9 @@ void main() {
             key: {'positionMs': 900000, 'durationMs': 2400000},
           },
         },
-        'library': {'items': ['kept']},
+        'library': {
+          'items': ['kept'],
+        },
       },
     });
 
