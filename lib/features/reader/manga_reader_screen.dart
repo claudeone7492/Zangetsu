@@ -4346,12 +4346,30 @@ class _MangaReaderScreenState extends State<MangaReaderScreen>
                               label: context.l10n.readerBlendMode,
                               child: ReaderSegmentedControl(
                                 options: [
-                                  (value: 'default', label: context.l10n.defaultLabel),
-                                  (value: 'multiply', label: context.l10n.readerBlendMultiply),
-                                  (value: 'screen', label: context.l10n.readerBlendScreen),
-                                  (value: 'overlay', label: context.l10n.readerBlendOverlay),
-                                  (value: 'dodge', label: context.l10n.readerBlendDodge),
-                                  (value: 'lighten', label: context.l10n.readerBlendLighten),
+                                  (
+                                    value: 'default',
+                                    label: context.l10n.defaultLabel,
+                                  ),
+                                  (
+                                    value: 'multiply',
+                                    label: context.l10n.readerBlendMultiply,
+                                  ),
+                                  (
+                                    value: 'screen',
+                                    label: context.l10n.readerBlendScreen,
+                                  ),
+                                  (
+                                    value: 'overlay',
+                                    label: context.l10n.readerBlendOverlay,
+                                  ),
+                                  (
+                                    value: 'dodge',
+                                    label: context.l10n.readerBlendDodge,
+                                  ),
+                                  (
+                                    value: 'lighten',
+                                    label: context.l10n.readerBlendLighten,
+                                  ),
                                 ],
                                 selected: prefs.customFilterBlend,
                                 onSelect: (v) =>

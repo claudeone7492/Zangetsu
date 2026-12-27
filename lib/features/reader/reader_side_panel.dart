@@ -28,9 +28,7 @@ class ReaderPanelTab extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: const BorderRadius.horizontal(
-          left: Radius.circular(14),
-        ),
+        borderRadius: const BorderRadius.horizontal(left: Radius.circular(14)),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
           decoration: BoxDecoration(
@@ -144,9 +142,7 @@ class _ReaderSidePanelState extends State<ReaderSidePanel> {
             children: [
               _header(),
               _tabBar(),
-              Expanded(
-                child: _tab == 0 ? _chapterList() : _stats(),
-              ),
+              Expanded(child: _tab == 0 ? _chapterList() : _stats()),
               _autoReadRow(),
               _quickActions(),
               const SizedBox(height: 6),
@@ -199,15 +195,15 @@ class _ReaderSidePanelState extends State<ReaderSidePanel> {
       child: Row(
         children: [
           Expanded(
-            child: _tabButton(
-              0,
-              Icons.list_alt_rounded,
-              context.l10n.chapters,
-            ),
+            child: _tabButton(0, Icons.list_alt_rounded, context.l10n.chapters),
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: _tabButton(1, Icons.insights_rounded, context.l10n.readingStats),
+            child: _tabButton(
+              1,
+              Icons.insights_rounded,
+              context.l10n.readingStats,
+            ),
           ),
         ],
       ),
@@ -227,7 +223,11 @@ class _ReaderSidePanelState extends State<ReaderSidePanel> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 16, color: selected ? Colors.white : AppColors.textSecondary),
+              Icon(
+                icon,
+                size: 16,
+                color: selected ? Colors.white : AppColors.textSecondary,
+              ),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
@@ -322,7 +322,11 @@ class _ReaderSidePanelState extends State<ReaderSidePanel> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 6, 18, 12),
       children: [
-        _statTile(Icons.menu_book_rounded, context.l10n.readingProgress, '$pct%'),
+        _statTile(
+          Icons.menu_book_rounded,
+          context.l10n.readingProgress,
+          '$pct%',
+        ),
         _statTile(
           Icons.list_alt_rounded,
           context.l10n.chapters,

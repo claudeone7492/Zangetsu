@@ -12,6 +12,9 @@ import '../../core/reading/read_history.dart';
 import '../../core/reading/read_store.dart';
 import '../../core/reading/reader_highlights.dart';
 import '../../core/reading/reader_prefs.dart';
+import '../../core/reading/chapter_translation.dart';
+import '../../core/vendored/translation/translation_service.dart';
+import '../../core/vendored/translation/translation_settings.dart';
 import '../../core/reading/tap_zones.dart';
 import '../../core/repository/source_repository.dart';
 import '../../core/theme/app_colors.dart';
@@ -1723,14 +1726,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
     final target = Localizations.localeOf(context).languageCode;
     setState(() => _translating = true);
     try {
-      final translated = await NovelTranslate.translate(
-        text,
-        (chunk) => PlainTextTranslationService().translate(
-          chunk,
-          sourceLanguage: 'auto',
-          targetLanguage: target,
-        ),
-      );
+      final translated = await _translateWithChosenEngine(text, target);
       if (!mounted) return;
       _showTranslation(translated);
     } catch (_) {
@@ -1741,6 +1737,36 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
     } finally {
       if (mounted) setState(() => _translating = false);
     }
+  }
+
+  /// Translates [text] with the engine chosen in Settings › Reader › AI
+  /// translation, and with the keyless endpoint when that engine has no key.
+  Future<String> _translateWithChosenEngine(String text, String target) async {
+    await AiTranslationSettings.reloadIfNeeded();
+    final choice = ChapterTranslationChoice.of(
+      AiTranslationSettings.provider.value,
+      keyPresent: AiTranslationSettings.apiKeyFor(
+        AiTranslationSettings.provider.value,
+      ).isNotEmpty,
+    );
+    if (choice.usesAi) {
+      final chunks = NovelTranslate.chunks(text);
+      final done = await AiTranslationService.instance.translateBatch(
+        chunks,
+        provider: choice.provider,
+        targetLang: target,
+        sourceLang: 'auto',
+      );
+      return done.join('\n\n');
+    }
+    return NovelTranslate.translate(
+      text,
+      (chunk) => PlainTextTranslationService().translate(
+        chunk,
+        sourceLanguage: 'auto',
+        targetLanguage: target,
+      ),
+    );
   }
 
   void _showTranslation(String translated) {

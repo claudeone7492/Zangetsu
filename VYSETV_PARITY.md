@@ -149,7 +149,15 @@ closed line names the commit's subject so the work can be read back.
    second). Video party itself ships switched off (`WatchTogetherController
    .isEnabled` is false); the listening room does not depend on that flag, so it
    works in this build.
-4. ~~Subtitle local speech~~ (feat(subtitles): sync a caption by listening to
+4. ~~Choosing the engine that translates a chapter~~ (feat(reader): the chapter
+   translation engine is the reader's to choose). The engine had seven
+   providers and a sheet to pick one; nothing in the app reached either, so every
+   chapter went to the keyless endpoint. Settings › Reader › AI translation now
+   chooses one, keeps its key, model and server, tests the connection, and the
+   reader's own Translate button uses it — falling back to the keyless endpoint
+   when the chosen provider has no key. The on-device GGUF provider stays hidden:
+   it needs a native `libvysetv_llama.so` this build does not carry.
+5. ~~Subtitle local speech~~ (feat(subtitles): sync a caption by listening to
    the film). The blocker was never the detector — Silero is pure Dart — but the
    sound: mpv decodes to the speaker and hands nothing over. `AudioPcm.kt` now
    asks Android's own MediaExtractor/MediaCodec for one stretch at a time
@@ -158,7 +166,7 @@ closed line names the commit's subject so the work can be read back.
    speech, refusing when the fit is not clear. `voice_activity.dart`'s WebRTC
    detector stays out: Silero replaced it upstream for this job.
 
-5. Small — ~~one title page drawn two ways~~ (feat(detail): a title page drawn
+6. Small — ~~one title page drawn two ways~~ (feat(detail): a title page drawn
    the old way when asked for; the choice sits in `ui_prefs` beside the header
    height), ~~choosing which novel sites a search asks, and one card per title~~
    (feat(novels): choose which sites a search asks, and one card per title),

@@ -8,7 +8,12 @@ class ScraperPage {
 
 /// Image-list reader for pages a scraper returns as bare image URLs.
 class ScraperReaderScreen extends StatefulWidget {
-  const ScraperReaderScreen({super.key, required this.title, required this.pages, this.onLoadMore});
+  const ScraperReaderScreen({
+    super.key,
+    required this.title,
+    required this.pages,
+    this.onLoadMore,
+  });
 
   final String title;
   final List<ScraperPage> pages;
@@ -39,7 +44,9 @@ class _ScraperReaderScreenState extends State<ScraperReaderScreen> {
   Future<void> _maybeLoadMore() async {
     final load = widget.onLoadMore;
     if (load == null || _loading) return;
-    if (_controller.position.pixels < _controller.position.maxScrollExtent - 600) return;
+    if (_controller.position.pixels <
+        _controller.position.maxScrollExtent - 600)
+      return;
     _loading = true;
     final more = await load();
     if (mounted) setState(() => _pages = [..._pages, ...more]);
@@ -61,8 +68,9 @@ class _ScraperReaderScreenState extends State<ScraperReaderScreen> {
               page.url,
               headers: page.headers.isEmpty ? null : page.headers,
               fit: BoxFit.fitWidth,
-              loadingBuilder: (context, child, progress) =>
-                  progress == null ? child : const Center(child: CircularProgressIndicator()),
+              loadingBuilder: (context, child, progress) => progress == null
+                  ? child
+                  : const Center(child: CircularProgressIndicator()),
               errorBuilder: (_, _, _) => Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text('Page ${index + 1} failed to load'),

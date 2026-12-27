@@ -142,17 +142,17 @@ class _SelectionMenuSurfaceState extends State<_SelectionMenuSurface> {
           children: [
             _action(Icons.copy_rounded, context.l10n.copy, _copy),
             if (saved == null)
-              _action(
-                Icons.brush_rounded,
-                context.l10n.highlight,
-                _toggle,
-              )
+              _action(Icons.brush_rounded, context.l10n.highlight, _toggle)
             else ...[
               const _MenuDivider(),
               for (final c in HighlightColors.all)
                 _swatch(c, saved.colorValue == c),
               const _MenuDivider(),
-              _action(Icons.delete_outline_rounded, context.l10n.remove, _remove),
+              _action(
+                Icons.delete_outline_rounded,
+                context.l10n.remove,
+                _remove,
+              ),
             ],
           ],
         ),
@@ -174,7 +174,10 @@ class _SelectionMenuSurfaceState extends State<_SelectionMenuSurface> {
         children: [
           Icon(icon, size: 17),
           const SizedBox(width: 6),
-          Text(label, style: AppText.caption.copyWith(fontWeight: FontWeight.w600)),
+          Text(
+            label,
+            style: AppText.caption.copyWith(fontWeight: FontWeight.w600),
+          ),
         ],
       ),
     );

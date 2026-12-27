@@ -12,6 +12,7 @@ import '../../core/theme/app_text.dart';
 import '../../core/ui/app_toast.dart';
 import '../../l10n/l10n.dart';
 import '../../core/ui/settings_widgets.dart';
+import '../reader/ai_translation_settings_sheet.dart';
 import '../reader/manga_page_translation_settings_sheet.dart';
 import '../reader/manga_translation_appearance_sheet.dart';
 import 'tap_zones_screen.dart';
@@ -481,6 +482,13 @@ class _ReaderSettingsScreenState extends State<ReaderSettingsScreen> {
           SettingsSectionLabel(context.l10n.modeNovel),
           SettingsCard(
             children: [
+              SettingsTile(
+                icon: Icons.translate_rounded,
+                title: 'AI translation',
+                subtitle: 'Which engine translates a chapter, and into what',
+                subtitleMaxLines: null,
+                onTap: () => AiTranslationSettingsSheet.show(context),
+              ),
               _pickerRow(
                 icon: Icons.font_download_outlined,
                 title: context.l10n.font,
