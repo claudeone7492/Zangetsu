@@ -8328,4 +8328,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get plexNoServers => 'Akun itu tidak punya server Plex.';
+
+  @override
+  String get mediaServerLiveTv => 'TV Langsung';
+
+  @override
+  String get mediaServerLiveTvNone =>
+      'Server ini tidak punya saluran. Tambahkan tuner di pengaturan server.';
 }

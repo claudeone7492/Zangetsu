@@ -10,6 +10,7 @@ import '../../core/theme/app_text.dart';
 import '../../l10n/l10n.dart';
 import 'media_server_detail_screen.dart';
 import 'media_server_library_screen.dart';
+import 'media_server_live_screen.dart';
 import 'media_server_play.dart';
 
 /// One server, opened: what was being watched, what is next, and its libraries.
@@ -119,7 +120,18 @@ class _MediaServerHomeScreenState extends State<MediaServerHomeScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.server.name)),
+      appBar: AppBar(
+        title: Text(widget.server.name),
+        actions: [
+          IconButton(
+            tooltip: context.l10n.mediaServerLiveTv,
+            icon: const Icon(Icons.live_tv_rounded),
+            onPressed: () => Navigator.of(context).push(
+              MediaServerLiveScreen.route(widget.server, client: _client),
+            ),
+          ),
+        ],
+      ),
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: ListView(

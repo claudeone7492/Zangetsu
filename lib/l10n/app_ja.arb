@@ -3898,5 +3898,7 @@
   "plexWaiting": "承認を待っています…",
   "plexPickServer": "サーバーを選択",
   "plexExpired": "コードの有効期限が切れました。もう一度お試しください。",
-  "plexNoServers": "このアカウントには Plex サーバーがありません。"
+  "plexNoServers": "このアカウントには Plex サーバーがありません。",
+  "mediaServerLiveTv": "ライブ TV",
+  "mediaServerLiveTvNone": "このサーバーにはチャンネルがありません。サーバーの設定でチューナーを追加してください。"
 }

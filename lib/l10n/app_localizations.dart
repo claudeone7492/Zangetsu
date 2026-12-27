@@ -14672,6 +14672,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That account has no Plex server.'**
   String get plexNoServers;
+
+  /// No description provided for @mediaServerLiveTv.
+  ///
+  /// In en, this message translates to:
+  /// **'Live TV'**
+  String get mediaServerLiveTv;
+
+  /// No description provided for @mediaServerLiveTvNone.
+  ///
+  /// In en, this message translates to:
+  /// **'This server has no channels. Add a tuner in the server\'s own settings.'**
+  String get mediaServerLiveTvNone;
 }
 
 class _AppLocalizationsDelegate

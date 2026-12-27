@@ -3938,5 +3938,7 @@
   "plexWaiting": "بانتظار موافقتك…",
   "plexPickServer": "اختر خادمًا",
   "plexExpired": "انتهت صلاحية الرمز. حاول مرة أخرى.",
-  "plexNoServers": "لا يوجد خادم Plex في هذا الحساب."
+  "plexNoServers": "لا يوجد خادم Plex في هذا الحساب.",
+  "mediaServerLiveTv": "البث المباشر",
+  "mediaServerLiveTvNone": "لا توجد قنوات على هذا الخادم. أضف موالفًا من إعدادات الخادم."
 }

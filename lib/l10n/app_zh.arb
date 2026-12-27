@@ -3898,5 +3898,7 @@
   "plexWaiting": "正在等待你批准…",
   "plexPickServer": "选择一个服务器",
   "plexExpired": "代码已过期，请重试。",
-  "plexNoServers": "该账号没有 Plex 服务器。"
+  "plexNoServers": "该账号没有 Plex 服务器。",
+  "mediaServerLiveTv": "直播电视",
+  "mediaServerLiveTvNone": "此服务器没有频道。请在服务器设置中添加调谐器。"
 }

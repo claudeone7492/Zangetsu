@@ -3899,5 +3899,7 @@
   "plexWaiting": "正在等待你核准…",
   "plexPickServer": "選擇伺服器",
   "plexExpired": "代碼已過期，請重試。",
-  "plexNoServers": "該帳號沒有 Plex 伺服器。"
+  "plexNoServers": "該帳號沒有 Plex 伺服器。",
+  "mediaServerLiveTv": "直播電視",
+  "mediaServerLiveTvNone": "此伺服器沒有頻道。請在伺服器設定中新增調諧器。"
 }

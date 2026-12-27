@@ -8324,4 +8324,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get plexNoServers => 'Bu hesabın Plex sunucusu yok.';
+
+  @override
+  String get mediaServerLiveTv => 'Canlı TV';
+
+  @override
+  String get mediaServerLiveTvNone =>
+      'Bu sunucuda kanal yok. Sunucu ayarlarından bir alıcı ekleyin.';
 }

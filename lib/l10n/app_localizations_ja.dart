@@ -8068,4 +8068,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get plexNoServers => 'このアカウントには Plex サーバーがありません。';
+
+  @override
+  String get mediaServerLiveTv => 'ライブ TV';
+
+  @override
+  String get mediaServerLiveTvNone =>
+      'このサーバーにはチャンネルがありません。サーバーの設定でチューナーを追加してください。';
 }

@@ -3938,5 +3938,7 @@
   "plexWaiting": "Menunggu persetujuan Anda…",
   "plexPickServer": "Pilih server",
   "plexExpired": "Kode kedaluwarsa. Coba lagi.",
-  "plexNoServers": "Akun itu tidak punya server Plex."
+  "plexNoServers": "Akun itu tidak punya server Plex.",
+  "mediaServerLiveTv": "TV Langsung",
+  "mediaServerLiveTvNone": "Server ini tidak punya saluran. Tambahkan tuner di pengaturan server."
 }

@@ -8007,6 +8007,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get plexNoServers => '该账号没有 Plex 服务器。';
+
+  @override
+  String get mediaServerLiveTv => '直播电视';
+
+  @override
+  String get mediaServerLiveTvNone => '此服务器没有频道。请在服务器设置中添加调谐器。';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -16012,4 +16018,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get plexNoServers => '該帳號沒有 Plex 伺服器。';
+
+  @override
+  String get mediaServerLiveTv => '直播電視';
+
+  @override
+  String get mediaServerLiveTvNone => '此伺服器沒有頻道。請在伺服器設定中新增調諧器。';
 }

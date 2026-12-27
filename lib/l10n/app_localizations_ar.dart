@@ -8349,4 +8349,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get plexNoServers => 'لا يوجد خادم Plex في هذا الحساب.';
+
+  @override
+  String get mediaServerLiveTv => 'البث المباشر';
+
+  @override
+  String get mediaServerLiveTvNone =>
+      'لا توجد قنوات على هذا الخادم. أضف موالفًا من إعدادات الخادم.';
 }

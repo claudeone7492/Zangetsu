@@ -38,6 +38,13 @@ abstract interface class MediaServerApi {
     String? seasonId,
   });
 
+  /// The server's live channels, when it has a tuner attached. Servers with no
+  /// Live TV answer an empty list rather than an error.
+  Future<List<MediaItem>> liveChannels(MediaServer server, {int limit});
+
+  /// What is on now, or next, across every channel.
+  Future<List<MediaItem>> livePrograms(MediaServer server, {int limit});
+
   Future<PlaybackTarget> playbackTarget(
     MediaServer server,
     String itemId, {

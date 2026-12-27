@@ -8377,4 +8377,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get plexNoServers => 'Esa cuenta no tiene ningún servidor Plex.';
+
+  @override
+  String get mediaServerLiveTv => 'TV en directo';
+
+  @override
+  String get mediaServerLiveTvNone =>
+      'Este servidor no tiene canales. Añade un sintonizador en los ajustes del servidor.';
 }

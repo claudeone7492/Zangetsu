@@ -3898,5 +3898,7 @@
   "plexWaiting": "In attesa della tua conferma…",
   "plexPickServer": "Scegli un server",
   "plexExpired": "Il codice è scaduto. Riprova.",
-  "plexNoServers": "Quell'account non ha nessun server Plex."
+  "plexNoServers": "Quell'account non ha nessun server Plex.",
+  "mediaServerLiveTv": "TV in diretta",
+  "mediaServerLiveTvNone": "Questo server non ha canali. Aggiungi un sintonizzatore nelle impostazioni del server."
 }

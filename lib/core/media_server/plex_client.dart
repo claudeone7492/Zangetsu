@@ -245,6 +245,16 @@ class PlexClient implements MediaServerApi {
         : (a.episodeNumber ?? 0).compareTo(b.episodeNumber ?? 0);
   }
 
+  /// Plex's Live TV needs a DVR and a guide that this client does not talk to;
+  /// the settings screen says so rather than showing an empty grid.
+  @override
+  Future<List<MediaItem>> liveChannels(MediaServer server, {int limit = 200}) async =>
+      const [];
+
+  @override
+  Future<List<MediaItem>> livePrograms(MediaServer server, {int limit = 200}) async =>
+      const [];
+
   @override
   Future<PlaybackTarget> playbackTarget(
     MediaServer server,

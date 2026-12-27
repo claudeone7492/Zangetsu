@@ -8382,4 +8382,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get plexNoServers => 'Dieses Konto hat keinen Plex-Server.';
+
+  @override
+  String get mediaServerLiveTv => 'Live-TV';
+
+  @override
+  String get mediaServerLiveTvNone =>
+      'Dieser Server hat keine Sender. Füge in den Servereinstellungen einen Tuner hinzu.';
 }

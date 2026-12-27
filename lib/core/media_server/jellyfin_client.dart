@@ -265,6 +265,44 @@ class JellyfinClient implements MediaServerApi {
   /// stream is preferred — it is the original quality and costs the server
   /// nothing — but only for containers ExoPlayer reads natively; anything else
   /// is asked for as HLS, which it always can.
+  /// The channels a tuner hands the server. Jellyfin answers `TvChannel`
+  /// items; the program on air comes with them when `Fields` asks for it, and
+  /// is folded into the item's overview so a row can show it under the name.
+  @override
+  Future<List<MediaItem>> liveChannels(MediaServer server, {int limit = 200}) async {
+    final json = await _get('/LiveTv/Channels', {
+      'userId': server.userId,
+      'Limit': '$limit',
+      'EnableImages': 'true',
+      'Fields': 'CurrentProgram',
+    });
+    return [
+      for (final item in _itemsOf(json))
+        MediaItem(
+          id: item.id,
+          name: item.name,
+          type: 'Video',
+          overview: item.overview,
+          imageTag: item.imageTag,
+          runTime: item.runTime,
+        ),
+    ];
+  }
+
+  /// What is on now, across every channel.
+  @override
+  Future<List<MediaItem>> livePrograms(MediaServer server, {int limit = 200}) async {
+    final json = await _get('/LiveTv/Programs', {
+      'userId': server.userId,
+      'Limit': '$limit',
+      'IsAired': 'false',
+      'HasAired': 'false',
+      'EnableImages': 'false',
+      'SortBy': 'StartDate',
+    });
+    return _itemsOf(json);
+  }
+
   @override
   Future<PlaybackTarget> playbackTarget(
     MediaServer server,

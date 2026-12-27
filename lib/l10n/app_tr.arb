@@ -3937,5 +3937,7 @@
   "plexWaiting": "Onayın bekleniyor…",
   "plexPickServer": "Sunucu seç",
   "plexExpired": "Kodun süresi doldu. Tekrar dene.",
-  "plexNoServers": "Bu hesabın Plex sunucusu yok."
+  "plexNoServers": "Bu hesabın Plex sunucusu yok.",
+  "mediaServerLiveTv": "Canlı TV",
+  "mediaServerLiveTvNone": "Bu sunucuda kanal yok. Sunucu ayarlarından bir alıcı ekleyin."
 }
