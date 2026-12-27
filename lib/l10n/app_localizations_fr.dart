@@ -8339,4 +8339,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get artists => 'Artistes';
+
+  @override
+  String get musicDownloadsEmpty =>
+      'Rien de téléchargé pour l\'instant. La musique enregistrée se lit hors ligne.';
+
+  @override
+  String get musicDownloadQueued => 'En attente';
 }

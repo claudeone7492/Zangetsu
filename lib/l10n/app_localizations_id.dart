@@ -8282,4 +8282,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get artists => 'Artis';
+
+  @override
+  String get musicDownloadsEmpty =>
+      'Belum ada unduhan. Musik yang disimpan diputar offline.';
+
+  @override
+  String get musicDownloadQueued => 'Dalam antrean';
 }

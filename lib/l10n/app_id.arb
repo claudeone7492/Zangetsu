@@ -3923,5 +3923,7 @@
   "searchSongs": "Cari lagu",
   "noSongsFound": "Lagu tidak ditemukan",
   "albums": "Album",
-  "artists": "Artis"
+  "artists": "Artis",
+  "musicDownloadsEmpty": "Belum ada unduhan. Musik yang disimpan diputar offline.",
+  "musicDownloadQueued": "Dalam antrean"
 }

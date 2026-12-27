@@ -3923,5 +3923,7 @@
   "searchSongs": "Pesquisar músicas",
   "noSongsFound": "Nenhuma música encontrada",
   "albums": "Álbuns",
-  "artists": "Artistas"
+  "artists": "Artistas",
+  "musicDownloadsEmpty": "Nada baixado ainda. A música salva toca offline.",
+  "musicDownloadQueued": "Na fila"
 }

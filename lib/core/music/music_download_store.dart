@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -15,6 +16,10 @@ import 'music_track.dart';
 /// so the port keeps the same call surface — `DownloadRequest` in,
 /// `DownloadItem` out — over a small JSON index beside the audio files.
 enum DownloadKind { video, music }
+
+/// Where an item sits in the queue. `path != null` still means finished, so
+/// callers written before this existed keep working.
+enum DownloadStatus { queued, running, done, failed }
 
 class DownloadRequest {
   const DownloadRequest({
@@ -48,7 +53,7 @@ class DownloadItem {
     this.meta = const <String, dynamic>{},
     this.path,
     this.durationMs = 0,
-  });
+  }) : status = path != null ? DownloadStatus.done : DownloadStatus.queued;
 
   final String id;
   final String title;
@@ -63,7 +68,15 @@ class DownloadItem {
   String? path;
   final int durationMs;
 
+  DownloadStatus status;
+  int received = 0;
+  int total = 0;
+
   bool get done => path != null;
+
+  /// 0..1, or null while the server has not said how large the file is.
+  double? get progress =>
+      total <= 0 ? null : (received / total).clamp(0.0, 1.0).toDouble();
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -107,7 +120,7 @@ typedef MusicResolver =
       DownloadItem item,
     );
 
-class Downloads {
+class Downloads extends ChangeNotifier {
   Downloads._();
 
   static final Downloads instance = Downloads._();
@@ -117,6 +130,13 @@ class Downloads {
 
   final List<DownloadItem> _items = [];
   List<DownloadItem> get items => List.unmodifiable(_items);
+
+  /// Music entries only, newest first — what the downloads screen lists.
+  List<DownloadItem> get musicItems => _items
+      .where((i) => i.kind == DownloadKind.music)
+      .toList()
+      .reversed
+      .toList();
 
   Directory? _dir;
   bool _ready = false;
@@ -156,6 +176,15 @@ class Downloads {
       .where((i) => i.kind == DownloadKind.music && i.url == url && i.done)
       .firstOrNull;
 
+  /// Bytes actually on disk across every finished item.
+  int get bytesOnDisk =>
+      _items.where((i) => i.done).fold<int>(0, (sum, i) => sum + i.received);
+
+  bool get hasActive => _items.any(
+    (i) =>
+        i.status == DownloadStatus.queued || i.status == DownloadStatus.running,
+  );
+
   Future<DownloadItem> add(DownloadRequest r) async {
     await initialize();
     final item = DownloadItem(
@@ -170,6 +199,7 @@ class Downloads {
     );
     _items.add(item);
     await _save();
+    notifyListeners();
     unawaited(_download(item));
     return item;
   }
@@ -195,18 +225,50 @@ class Downloads {
       } catch (_) {}
     }
     await _save();
+    notifyListeners();
+  }
+
+  /// Re-queues a failed item. A finished item is left alone.
+  Future<void> retry(DownloadItem item) async {
+    if (item.done || item.status == DownloadStatus.running) return;
+    item.status = DownloadStatus.queued;
+    item.received = 0;
+    item.total = 0;
+    notifyListeners();
+    await _download(item);
+  }
+
+  /// Deletes every finished file and forgets the entries.
+  Future<void> clearFinished() async {
+    for (final item in _items.where((i) => i.done).toList()) {
+      _items.remove(item);
+      final path = item.path;
+      if (path != null) {
+        try {
+          await File(path).delete();
+        } catch (_) {}
+      }
+    }
+    await _save();
+    notifyListeners();
   }
 
   Future<void> _download(DownloadItem item) async {
     final dir = _dir;
     if (dir == null) return;
+    item.status = DownloadStatus.running;
+    notifyListeners();
     try {
       String url = item.url;
       var headers = const <String, String>{};
       final resolver = item.kind == DownloadKind.music ? resolveMusic : null;
       if (resolver != null) {
         final resolved = await resolver(item);
-        if (resolved == null) return;
+        if (resolved == null) {
+          item.status = DownloadStatus.failed;
+          notifyListeners();
+          return;
+        }
         url = resolved.url;
         headers = resolved.headers;
       }
@@ -214,13 +276,34 @@ class Downloads {
         dir.path,
         '${item.id.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_')}.${item.extension}',
       );
-      final response = await http.get(Uri.parse(url), headers: headers);
-      if (response.statusCode != 200) return;
-      await File(target).writeAsBytes(response.bodyBytes);
-      item.path = target;
-      await _save();
+      final client = http.Client();
+      try {
+        final response = await client.send(
+          http.Request('GET', Uri.parse(url))..headers.addAll(headers),
+        );
+        if (response.statusCode != 200) {
+          item.status = DownloadStatus.failed;
+          notifyListeners();
+          return;
+        }
+        item.total = response.contentLength ?? 0;
+        final sink = File(target).openWrite();
+        await for (final chunk in response.stream) {
+          sink.add(chunk);
+          item.received += chunk.length;
+          notifyListeners();
+        }
+        await sink.close();
+        item.path = target;
+        item.status = DownloadStatus.done;
+        await _save();
+        notifyListeners();
+      } finally {
+        client.close();
+      }
     } catch (_) {
-      // A failed download stays queued-without-path; the UI shows it as such.
+      item.status = DownloadStatus.failed;
+      notifyListeners();
     }
   }
 }

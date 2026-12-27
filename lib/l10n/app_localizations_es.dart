@@ -8331,4 +8331,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get artists => 'Artistas';
+
+  @override
+  String get musicDownloadsEmpty =>
+      'Aún no has descargado nada. La música guardada se reproduce sin conexión.';
+
+  @override
+  String get musicDownloadQueued => 'En cola';
 }

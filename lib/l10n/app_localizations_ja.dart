@@ -8023,4 +8023,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get artists => 'アーティスト';
+
+  @override
+  String get musicDownloadsEmpty => 'まだダウンロードはありません。保存した曲はオフラインで再生できます。';
+
+  @override
+  String get musicDownloadQueued => '待機中';
 }

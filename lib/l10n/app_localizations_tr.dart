@@ -8277,4 +8277,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get artists => 'Sanatçılar';
+
+  @override
+  String get musicDownloadsEmpty =>
+      'Henüz indirme yok. Kaydettiğin müzik çevrimdışı çalar.';
+
+  @override
+  String get musicDownloadQueued => 'Sırada';
 }

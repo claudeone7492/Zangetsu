@@ -3884,5 +3884,7 @@
   "searchSongs": "搜尋歌曲",
   "noSongsFound": "找不到歌曲",
   "albums": "專輯",
-  "artists": "藝人"
+  "artists": "藝人",
+  "musicDownloadsEmpty": "還沒有下載內容。儲存的音樂可離線播放。",
+  "musicDownloadQueued": "排隊中"
 }

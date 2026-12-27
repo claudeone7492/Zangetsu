@@ -7962,6 +7962,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get artists => '艺人';
+
+  @override
+  String get musicDownloadsEmpty => '还没有下载内容。保存的音乐可离线播放。';
+
+  @override
+  String get musicDownloadQueued => '排队中';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -15922,4 +15928,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get artists => '藝人';
+
+  @override
+  String get musicDownloadsEmpty => '還沒有下載內容。儲存的音樂可離線播放。';
+
+  @override
+  String get musicDownloadQueued => '排隊中';
 }

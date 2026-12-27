@@ -3883,5 +3883,7 @@
   "searchSongs": "Buscar canciones",
   "noSongsFound": "No se encontraron canciones",
   "albums": "Álbumes",
-  "artists": "Artistas"
+  "artists": "Artistas",
+  "musicDownloadsEmpty": "Aún no has descargado nada. La música guardada se reproduce sin conexión.",
+  "musicDownloadQueued": "En cola"
 }

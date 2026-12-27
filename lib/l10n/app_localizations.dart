@@ -87,7 +87,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -95,7 +96,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -14579,6 +14582,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Artists'**
   String get artists;
+
+  /// No description provided for @musicDownloadsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing downloaded yet. Music you save plays offline.'**
+  String get musicDownloadsEmpty;
+
+  /// No description provided for @musicDownloadQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get musicDownloadQueued;
 }
 
 class _AppLocalizationsDelegate

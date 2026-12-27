@@ -3883,5 +3883,7 @@
   "searchSongs": "曲を検索",
   "noSongsFound": "曲が見つかりません",
   "albums": "アルバム",
-  "artists": "アーティスト"
+  "artists": "アーティスト",
+  "musicDownloadsEmpty": "まだダウンロードはありません。保存した曲はオフラインで再生できます。",
+  "musicDownloadQueued": "待機中"
 }

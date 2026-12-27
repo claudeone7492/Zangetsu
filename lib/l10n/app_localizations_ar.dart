@@ -8303,4 +8303,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get artists => 'الفنانون';
+
+  @override
+  String get musicDownloadsEmpty =>
+      'لا شيء تم تنزيله بعد. الموسيقى التي تحفظها تُشغَّل دون اتصال.';
+
+  @override
+  String get musicDownloadQueued => 'في الانتظار';
 }

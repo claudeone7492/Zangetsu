@@ -4207,5 +4207,7 @@
   "searchSongs": "Search songs",
   "noSongsFound": "No songs found",
   "albums": "Albums",
-  "artists": "Artists"
+  "artists": "Artists",
+  "musicDownloadsEmpty": "Nothing downloaded yet. Music you save plays offline.",
+  "musicDownloadQueued": "Queued"
 }

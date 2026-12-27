@@ -3922,5 +3922,7 @@
   "searchSongs": "Şarkı ara",
   "noSongsFound": "Şarkı bulunamadı",
   "albums": "Albümler",
-  "artists": "Sanatçılar"
+  "artists": "Sanatçılar",
+  "musicDownloadsEmpty": "Henüz indirme yok. Kaydettiğin müzik çevrimdışı çalar.",
+  "musicDownloadQueued": "Sırada"
 }

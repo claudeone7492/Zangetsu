@@ -3923,5 +3923,7 @@
   "searchSongs": "ابحث عن الأغاني",
   "noSongsFound": "لم يتم العثور على أغانٍ",
   "albums": "الألبومات",
-  "artists": "الفنانون"
+  "artists": "الفنانون",
+  "musicDownloadsEmpty": "لا شيء تم تنزيله بعد. الموسيقى التي تحفظها تُشغَّل دون اتصال.",
+  "musicDownloadQueued": "في الانتظار"
 }

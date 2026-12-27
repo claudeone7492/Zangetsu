@@ -3883,5 +3883,7 @@
   "searchSongs": "Songs suchen",
   "noSongsFound": "Keine Songs gefunden",
   "albums": "Alben",
-  "artists": "Künstler"
+  "artists": "Künstler",
+  "musicDownloadsEmpty": "Noch nichts heruntergeladen. Gespeicherte Musik läuft offline.",
+  "musicDownloadQueued": "In Warteschlange"
 }

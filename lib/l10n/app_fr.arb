@@ -3883,5 +3883,7 @@
   "searchSongs": "Rechercher des titres",
   "noSongsFound": "Aucun titre trouvé",
   "albums": "Albums",
-  "artists": "Artistes"
+  "artists": "Artistes",
+  "musicDownloadsEmpty": "Rien de téléchargé pour l'instant. La musique enregistrée se lit hors ligne.",
+  "musicDownloadQueued": "En attente"
 }

@@ -3883,5 +3883,7 @@
   "searchSongs": "Cerca brani",
   "noSongsFound": "Nessun brano trovato",
   "albums": "Album",
-  "artists": "Artisti"
+  "artists": "Artisti",
+  "musicDownloadsEmpty": "Niente scaricato. La musica salvata si riproduce offline.",
+  "musicDownloadQueued": "In coda"
 }

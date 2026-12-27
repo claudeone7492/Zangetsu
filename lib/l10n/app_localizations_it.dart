@@ -8326,4 +8326,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get artists => 'Artisti';
+
+  @override
+  String get musicDownloadsEmpty =>
+      'Niente scaricato. La musica salvata si riproduce offline.';
+
+  @override
+  String get musicDownloadQueued => 'In coda';
 }
