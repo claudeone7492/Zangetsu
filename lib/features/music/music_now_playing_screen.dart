@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../l10n/l10n.dart';
 import 'music_focus.dart';
+import 'music_artist_screen.dart';
 import 'music_now_playing_view.dart';
 import 'music_party.dart';
 import 'music_party_sheet.dart';
@@ -102,7 +103,30 @@ class _MusicNowPlayingScreenState extends State<MusicNowPlayingScreen> {
                 const SizedBox(height: 18),
                 Text(track.title, style: AppText.title),
                 const SizedBox(height: 4),
-                Text(track.artist, style: AppText.caption),
+                // Tapping the name is how a listener gets from a song to the
+                // rest of that artist's work, so it only becomes a link when
+                // the track knows which artist it is.
+                if (track.artistId.isEmpty)
+                  Text(track.artist, style: AppText.caption)
+                else
+                  GestureDetector(
+                    onTap: () => Navigator.of(context).push(
+                      MusicArtistScreen.route(
+                        MusicArtist(
+                          id: track.artistId,
+                          name: track.artist,
+                          pictureUrl: '',
+                        ),
+                      ),
+                    ),
+                    child: Text(
+                      track.artist,
+                      style: AppText.caption.copyWith(
+                        color: AppColors.accent,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                  ),
                 const SizedBox(height: 12),
                 _Seek(player: _player),
                 Row(

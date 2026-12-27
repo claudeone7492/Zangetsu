@@ -11,6 +11,7 @@ import 'music_explore_screen.dart';
 import 'music_focus.dart';
 import 'music_library_screen.dart';
 import 'music_now_playing_screen.dart';
+import 'music_artist_screen.dart';
 import 'music_collection_screen.dart';
 
 /// Browse the music the engine already knows how to play.
@@ -178,7 +179,7 @@ class _MusicScreenState extends State<MusicScreen> {
                     round: true,
                     onTap: () => Navigator.push(
                       context,
-                      MusicCollectionScreen.artist(artist),
+                      MusicArtistScreen.route(artist),
                     ),
                   ),
               ],

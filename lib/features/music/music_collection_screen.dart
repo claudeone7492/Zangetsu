@@ -11,11 +11,12 @@ import '../../l10n/l10n.dart';
 import 'music_focus.dart';
 import 'music_now_playing_screen.dart';
 
-/// One album's or one artist's tracks, with a header worth looking at.
+/// One album's, one playlist's or one YouTube Music collection's tracks.
 ///
-/// Both arrive from the same search payload as a name and an id, so both need a
-/// second request before there is anything to play. They share this screen
-/// because the difference is a subtitle and which loader runs, not a layout.
+/// They arrive from a search payload as a name and an id, so they need a second
+/// request before there is anything to play. Artists are not here: they have a
+/// page of their own (`MusicArtistScreen`) because a name and some songs are
+/// not all there is to say about one.
 class MusicCollectionScreen extends StatefulWidget {
   const MusicCollectionScreen({
     super.key,
@@ -46,22 +47,6 @@ class MusicCollectionScreen extends StatefulWidget {
           album.id,
         );
         return details?.tracks ?? const [];
-      },
-    ),
-  );
-
-  static Route<void> artist(
-    MusicArtist artist, {
-    Future<MusicArtistDetails?> Function(String id)? load,
-  }) => MaterialPageRoute(
-    builder: (_) => MusicCollectionScreen(
-      title: artist.name,
-      subtitle: '',
-      coverUrl: artist.pictureUrl,
-      load: () async {
-        final details =
-            await (load ?? MusicService.instance.fetchArtistDetails)(artist.id);
-        return details?.topTracks ?? const [];
       },
     ),
   );
