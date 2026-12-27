@@ -12,6 +12,7 @@ import '../../core/live/sports_feed.dart';
 import '../../core/live/epg_store.dart';
 import '../../core/live/xtream_account_store.dart';
 import '../../core/live/live_match_enrichment.dart';
+import '../../core/live/channel_art.dart';
 import '../../core/live/live_smart_channels.dart';
 import '../../core/live/live_match_format.dart';
 import '../../core/models/episode.dart';
@@ -907,6 +908,13 @@ class _LiveTvScreenState extends State<LiveTvScreen> {
 
   /// A channel card with its star. The mark lives in [IptvMarkStore], so a
   /// playlist refresh never loses it.
+  /// The picture a channel card shows: the playlist's own art first, then the
+  /// hand-checked catalogue, so an imported playlist stops showing grey boxes.
+  String? _channelImage(MediaItem item) =>
+      (item.cover?.trim().isNotEmpty ?? false)
+      ? item.cover
+      : channelArtFor(item.title)?.best;
+
   Widget _markable(MediaItem item, Widget card) {
     final marked = IptvMarkStore.isMarked(item.id);
     return Stack(
@@ -928,10 +936,7 @@ class _LiveTvScreenState extends State<LiveTvScreen> {
                 logo: item.cover,
               ),
             ),
-            icon: const Icon(
-              Icons.groups_2_outlined,
-              color: Colors.white70,
-            ),
+            icon: const Icon(Icons.groups_2_outlined, color: Colors.white70),
           ),
         ),
         Positioned(
@@ -1275,7 +1280,7 @@ class _LiveTvScreenState extends State<LiveTvScreen> {
     PosterCard(
       title: item.title,
       logoItem: item,
-      imageUrl: item.cover,
+      imageUrl: _channelImage(item),
       headers: item.coverHeaders,
       genres: item.genres,
       liveBadge: item.liveBadge,
@@ -1412,7 +1417,7 @@ class _LiveTvScreenState extends State<LiveTvScreen> {
                 PosterCard(
                   title: item.title,
                   logoItem: item,
-                  imageUrl: item.cover,
+                  imageUrl: _channelImage(item),
                   headers: item.coverHeaders,
                   genres: item.genres,
                   // A live-sports match carries its status chip ("LIVE", a
@@ -1754,7 +1759,7 @@ class _LiveTvScreenState extends State<LiveTvScreen> {
                 autofocus: i == 0,
                 title: item.title,
                 logoItem: item,
-                imageUrl: item.cover,
+                imageUrl: _channelImage(item),
                 wideImageUrl: item.banner,
                 headers: item.coverHeaders,
                 genres: item.genres,
@@ -1829,7 +1834,7 @@ class _LiveTvScreenState extends State<LiveTvScreen> {
           autofocus: i == 0,
           title: item.title,
           logoItem: item,
-          imageUrl: item.cover,
+          imageUrl: _channelImage(item),
           wideImageUrl: item.banner,
           headers: item.coverHeaders,
           genres: item.genres,
