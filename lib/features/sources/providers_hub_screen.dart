@@ -22,6 +22,7 @@ import '../../core/stremio/stremio_ref.dart';
 import '../../core/provider/provider_repo_registry.dart';
 import '../../core/state/active_source_cubit.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/repository/source_repository.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/tv/tv_back_button.dart';
 import '../../core/tv/tv_list_focusable.dart';
@@ -37,6 +38,7 @@ import 'mangayomi_sources_screen.dart';
 import 'mihon_sources_screen.dart';
 import '../../core/audiobooks/audiobook_scraper.dart';
 import '../audiobooks/audiobooks_screen.dart';
+import '../novels/novels_screen.dart';
 import '../radio/radio_screen.dart';
 import 'ported_sources_screen.dart';
 import 'zangetsu_sources_screen.dart';
@@ -273,6 +275,16 @@ class _HubPhoneView extends StatelessWidget {
             active: false,
             updateCount: 0,
             onTap: () => open(const RadioScreen()),
+          ),
+          const SizedBox(height: 12),
+          _EcoRow(
+            icon: Icons.auto_stories_rounded,
+            title: 'Novels',
+            desc: 'Continue reading, favourites and every source',
+            info: _novelSourceCount,
+            active: false,
+            updateCount: 0,
+            onTap: () => open(const NovelsScreen()),
           ),
           const SizedBox(height: 12),
           _EcoRow(
@@ -517,6 +529,14 @@ class _HubHeader extends StatelessWidget {
 /// One ecosystem row — monochrome icon tile, title with an optional "Active"
 /// tag, a description and a source/repo count line that gains an accent
 /// "· N updates" note when that ecosystem has pending updates.
+/// "N sources" for the Novels row, or nothing when no catalogue is wired up
+/// (widget tests build this screen without the dependency graph).
+String get _novelSourceCount {
+  if (!sl.isRegistered<SourceRepository>()) return 'LNReader plugins';
+  final n = sl<SourceRepository>().novelSources.length;
+  return n == 0 ? 'No sources yet' : '$n sources';
+}
+
 class _EcoRow extends StatelessWidget {
   const _EcoRow({
     required this.icon,
@@ -815,6 +835,13 @@ class _HubTvViewState extends State<_HubTvView> {
                       subtitle: 'SomaFM and Radio Browser',
                       tint: const Color(0xFF38BDF8),
                       onTap: () => _open(const RadioScreen()),
+                    ),
+                    row(
+                      icon: Icons.auto_stories_rounded,
+                      title: 'Novels',
+                      subtitle: _novelSourceCount,
+                      tint: const Color(0xFF34D399),
+                      onTap: () => _open(const NovelsScreen()),
                     ),
                     row(
                       icon: Icons.menu_book_rounded,

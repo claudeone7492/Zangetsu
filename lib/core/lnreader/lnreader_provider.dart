@@ -99,6 +99,16 @@ class LnReaderProvider implements BaseProvider, ReadingProvider {
     ]);
   }
 
+  /// The same feed with `showLatestNovels` true — the plugin's newest entries.
+  Future<List<MediaItem>> latest({int page = 1}) async {
+    await manager.ensureLoaded(meta.id);
+    final filters = manager.filtersFor(meta.id);
+    return _fetchNovelList('popularNovels', [
+      page,
+      {'showLatestNovels': true, 'filters': filters},
+    ]);
+  }
+
   /// [category] is unused. `searchNovels(term, page)` takes no filters
   /// argument (unlike `popularNovels`) — verified against the design spec's
   /// plugin-interface mapping.

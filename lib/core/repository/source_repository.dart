@@ -9,6 +9,7 @@ import '../app_config.dart';
 import '../live/live_handles.dart';
 import '../live/live_match_format.dart';
 import '../lnreader/lnreader_manager.dart';
+import '../lnreader/lnreader_provider.dart';
 import '../mangayomi/mangayomi_manager.dart';
 import '../mangayomi/mangayomi_provider.dart';
 import '../di/injector.dart';
@@ -848,6 +849,13 @@ class SourceRepository implements CatalogueRepository {
     return fallback.where((s) => s.items.isNotEmpty).toList();
   }
 
+  /// Every installed LNReader plugin, as the novel tab lists them.
+  List<({String id, String name})> get novelSources =>
+      _lnrManager?.installedSources ?? const [];
+
+  /// A provider by source id, loading a JS pack if that is what it takes.
+  Future<BaseProvider> providerFor(String? sourceId) => _providerReady(sourceId);
+
   /// Fetches the next [page] of a paginable Home row (the "See all" grid's
   /// infinite scroll), routing on [BrowseMore.kind]:
   ///   * `ani_popular` → the Aniyomi/JS provider's `popular(page:)`
@@ -886,6 +894,8 @@ class SourceRepository implements CatalogueRepository {
           return p is MihonProvider ? p.latest(page: page) : const [];
         case 'lnr_popular':
           return p.popular(page: page);
+        case 'lnr_latest':
+          return p is LnReaderProvider ? p.latest(page: page) : const [];
         case 'mg_popular':
           return p.popular(page: page);
         case 'mg_latest':
