@@ -48,8 +48,8 @@ host-level "missing" often means "not hardcoded here", not "unsupported".
 | `data/discord` | 4 | 1,324 | `core/discord` (6 files) | **Parity** | OAuth PKCE, gateway, presence |
 | `data/phone_edit` | 3 | 1,583 | `core/phone_link` (5 files) + `features/settings/phone_link_screen.dart` | **Ported on its own transport** | upstream pairs a 16-character code over its account server, sealed with AES-GCM in the browser via WebCrypto, so the server relays but cannot read. Ours serves the page from the device's own `HttpServer` on the LAN and needs no server at all: six-digit code, five wrong tries then a one-minute lock, page and stores both in the app. Same effect (nine settings edited from a phone, plus pulling another device's setup); both show a QR — ours points at the device's own address, upstream's at its server |
 | `data/downloads` | 3 | 1,504 | `features/downloads` (7 files, 4,536 LOC) | **Parity** | episode + chapter download screens |
-| `data/live_tv`, `services/iptv`, `screens/live_tv` | 27 | 13,696 | `core/live` (8 files), `features/live` (8 files) | **Rewritten, partial** | Xtream, M3U, EPG, DVR, catch-up, parental, sports present; portal browser (0 hits) absent; 5,484-LOC `services/iptv` portal catalogue not carried |
-| `media_servers/*` | 203 | 49,278 | `core/media_server` (4 files), `features/media_servers` (5 files) | **Partial** | Jellyfin/Emby client, libraries, resume, next-up, playback report; **Plex absent** (0 hits, `MediaServerKind` has 2 values); server Live TV absent |
+| `data/live_tv`, `services/iptv`, `screens/live_tv` | 27 | 13,696 | `core/live` (8 files), `features/live` (9 files) | **Rewritten, partial** | Xtream, M3U, EPG, DVR, catch-up, parental, sports, and the portal itself (`features/live/portal_browser_screen.dart`: Live/Films/Series tabs, panel categories, season and episode detail). Upstream's 5,484-LOC `services/iptv` catalogue is not carried file-for-file |
+| `media_servers/*` | 203 | 49,278 | `core/media_server` (4 files, `PlexClient` included), `features/media_servers` (7 files) | **Partial — Jellyfin, Emby, Plex** | libraries, resume, next-up, playback report, server Live TV (`jellyfin_client.liveChannels`); Plex's DVR/guide stays out (`PlexClient.liveChannels` answers empty). The other 196 upstream files are per-server skins, not behaviour |
 | `mpv/*` + `screens/player` | 53 | 31,529 | `features/player` (50 files, 33,050 LOC, media_kit) | **Replaced, partial** | see capability table |
 | `dpad` | 22 | 5,609 | Flutter focus + `features/shell/root_shell_tv` | **Replaced** | no shared D-pad traversal helpers; TV build works through framework focus |
 | `core/platform` | 16 | 2,686 | `core/platform` | **Replaced** | Tizen/WebOS/Fire TV dropped on purpose (Android phone + TV) |
@@ -93,7 +93,7 @@ host-level "missing" often means "not hardcoded here", not "unsupported".
 | Novel EPUB import | ✅ | 21 hits |
 | LNReader sources | ✅ | `core/lnreader` (43 references) |
 | Manga page translation | ✅ | `features/reader/manga_page_translation_*` |
-| Cross-device settings sync | ❌ | still only `music_sync`; the account/PocketBase path is not ported |
+| Cross-device settings sync | **Partly** | `core/sync/cross_device_sync.dart` merges playback positions across the account's devices (further-along mark wins, hand-set watched flags survive). Upstream's `account_sync.dart` replicates arbitrary per-kind/per-key settings with change listeners; that half is not carried |
 | Portal browser (Xtream VOD browse) | ✅ | `features/live/portal_browser_screen.dart` (Live / Movies / Series tabs, the panel's categories, poster grid, season/episode detail, plays the panel's own URL) + `XtreamApi.seriesInfo`; 4 widget tests + 4 parse tests |
 | In-app update | ✅ | `features/update/update_dialog.dart` |
 | Stats screen | ✅ | `features/stats/stats_screen.dart` |
@@ -135,7 +135,9 @@ closed line names the commit's subject so the work can be read back.
 1. Music screens — ~~download queue~~ (feat(music): show the download queue),
    ~~playlist editing + YouTube playlist import~~ (feat(music): edit playlists),
    ~~chart / mood / new-release browse~~ (feat(music): browse charts, new
-   releases and moods). Remaining: artist page as its own screen, lyrics.
+   releases and moods), ~~lyrics~~ (`core/music/lyrics_service.dart`, shown
+   under the controls in the now-playing screen). Remaining: an artist page of
+   its own — artists are rows in the explore shelves today, with nowhere to go.
 2. ~~Plex — PIN sign-in, client dialect~~ (feat(media servers): Plex, behind
    one interface with Jellyfin) and ~~server Live TV~~ (feat(media servers):
    Live TV from the server's own tuner). Plex Live TV stays out: its DVR and
