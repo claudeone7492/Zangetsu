@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show PlatformDispatcher, Size;
 import 'dart:convert';
 import 'dart:io';
 
@@ -78,6 +79,8 @@ import 'player_lifecycle.dart';
 import 'playback_failover.dart';
 import 'player_engine_fallback.dart';
 import 'seek_burst.dart';
+import '../../core/playback/audio_channel_limit.dart';
+import '../../core/playback/picture_shape.dart';
 
 /// The mpv video output (renderer) to create the player with, from the user's
 /// Video renderer setting.
@@ -1044,12 +1047,91 @@ class PlayerCubit extends Cubit<PlayerState> {
         await _applyShader(p);
         // Named colour profile (brightness/contrast/…). 'natural' → neutral.
         await _applyColorProfile(p);
+        // The screen's shape and the output's channel limit, both per device.
+        await _applyPictureShape(p, _windowSize());
+        await _applyAudioChannelLimit(p);
       } catch (_) {}
       // Make the bundled subtitle fonts available to mpv/libass (which can't
       // read Flutter's asset bundle). Fire-and-forget so it never delays the
       // first open; the font picker just works once it's done.
       unawaited(_setupSubtitleFonts(p));
     }
+  }
+
+  /// The window's shape, which is what Stretch pulls a picture to.
+  Size _windowSize() {
+    final view = PlatformDispatcher.instance.views.firstOrNull;
+    if (view == null || view.devicePixelRatio <= 0) return const Size(16, 9);
+    final physical = view.physicalSize;
+    return Size(
+      physical.width / view.devicePixelRatio,
+      physical.height / view.devicePixelRatio,
+    );
+  }
+
+  PictureShape get pictureShape => PictureShape.fromId(
+    sl<PlaybackPrefs>().pictureShape,
+  );
+
+  /// Fit / Fill / Stretch (kept on this device) or a forced ratio (kept until
+  /// the player closes, being about one video).
+  Future<void> setPictureShape(PictureShape shape, {Size? box}) async {
+    if (shape.kept) await sl<PlaybackPrefs>().setPictureShape(shape.id);
+    final p = player.platform;
+    if (p is NativePlayer) await _applyPictureShape(p, box ?? _windowSize(), shape: shape);
+  }
+
+  AudioChannelLimit get audioChannelLimit => AudioChannelLimit.fromId(
+    sl<PlaybackPrefs>().audioChannelLimit,
+  );
+
+  /// The most channels audio may reach the output with. Applied at once: a
+  /// downmix change is audible, and needs no re-open.
+  Future<void> setAudioChannelLimit(AudioChannelLimit limit) async {
+    await sl<PlaybackPrefs>().setAudioChannelLimit(limit.id);
+    final p = player.platform;
+    if (p is NativePlayer) await _applyAudioChannelLimit(p);
+  }
+
+  /// mpv crops for Fill and reshapes for the forced ratios and Stretch.
+  Future<void> _applyPictureShape(
+    NativePlayer p,
+    Size? box, {
+    PictureShape? shape,
+  }) async {
+    final s = shape ?? pictureShape;
+    try {
+      await p.setProperty('panscan', s.panscan);
+      await p.setProperty('video-aspect-override', s.aspectOverride(box));
+    } catch (_) {}
+  }
+
+  /// Swresample's own downmix settings, as Kodi sets them. Its AVOptions are
+  /// read once when the audio filter is built, so they must land before
+  /// `audio-channels` triggers the chain (re)build; and because setting an
+  /// option to the value it already has is a no-op in mpv, the property bounces
+  /// through `auto-safe` so a change of limit takes effect while playing.
+  Future<void> _applyAudioChannelLimit(NativePlayer p) async {
+    try {
+      final prefs = sl<PlaybackPrefs>();
+      final limit = AudioChannelLimit.fromId(prefs.audioChannelLimit);
+      if (limit == AudioChannelLimit.original) {
+        await p.setProperty('audio-channels', 'auto-safe');
+        await p.setProperty('audio-swresample-o', '');
+        await p.setProperty('audio-normalize-downmix', 'no');
+        return;
+      }
+      await p.setProperty(
+        'audio-swresample-o',
+        limit.centerMixLevel(prefs.audioCenterBoostDb) ?? '',
+      );
+      await p.setProperty(
+        'audio-normalize-downmix',
+        prefs.audioNormalizeDownmix ? 'yes' : 'no',
+      );
+      await p.setProperty('audio-channels', 'auto-safe');
+      await p.setProperty('audio-channels', limit.mpvChannels);
+    } catch (_) {}
   }
 
   /// Apply the saved Anime4K enhancement (upscaling shaders + render tuning) to

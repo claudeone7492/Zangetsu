@@ -582,6 +582,32 @@ class PlaybackPrefs {
   Future<void> setVideoShaderTier(String value) =>
       _box.put('videoShaderTier', value);
 
+  /// The picture's shape (Fit / Fill / Stretch and the forced ratios). Kept
+  /// here because it is about this device's screen, not the video.
+  String get pictureShape =>
+      _box.get('pictureShape', defaultValue: 'fit') as String;
+  Future<void> setPictureShape(String value) =>
+      _box.put('pictureShape', value);
+
+  /// The most channels audio may reach the output with, and how a stereo fold
+  /// treats the center channel.
+  String get audioChannelLimit =>
+      _box.get('audioChannelLimit', defaultValue: 'original') as String;
+  Future<void> setAudioChannelLimit(String value) =>
+      _box.put('audioChannelLimit', value);
+
+  int get audioCenterBoostDb =>
+      (_box.get('audioCenterBoostDb', defaultValue: 0) as num).toInt();
+  Future<void> setAudioCenterBoostDb(int value) =>
+      _box.put('audioCenterBoostDb', value.clamp(0, 12));
+
+  /// Swresample's `rematrix_maxval` on the downmix side: guards a 7.1 -> 5.1
+  /// or 5.1 -> stereo fold against clipping.
+  bool get audioNormalizeDownmix =>
+      _box.get('audioNormalizeDownmix', defaultValue: true) as bool;
+  Future<void> setAudioNormalizeDownmix(bool value) =>
+      _box.put('audioNormalizeDownmix', value);
+
   // ── Colour adjustment (mpv video-equalizer, each -100..100, 0 = neutral) ────
   // Individual sliders; all 0 (default) = no change = stock playback. A preset
   // (see [ColorProfiles]) just sets these five at once.

@@ -37,6 +37,8 @@ class _ControlsOverlay extends StatelessWidget {
     this.showQuality = false,
     required this.onScreenshot,
     required this.onEnhance,
+    required this.onPictureShape,
+    required this.onAudioOutput,
     required this.enhanceActive,
     required this.onColorProfile,
     this.visible = true,
@@ -82,6 +84,8 @@ class _ControlsOverlay extends StatelessWidget {
   showQuality; // plain quality text on the top-bar right (with controls)
   final VoidCallback onScreenshot; // grab the current frame → gallery
   final VoidCallback onEnhance; // opens the video-enhancement (upscaler) picker
+  final VoidCallback onPictureShape; // opens Fit / Fill / Stretch / ratios
+  final VoidCallback onAudioOutput; // opens the channel limit and downmix
   final bool enhanceActive; // an upscaling preset is currently on
   final VoidCallback onColorProfile; // opens the colour-profile picker
   final bool visible; // drives the bars' slide-in (top drops, bottom rises)
@@ -96,6 +100,8 @@ class _ControlsOverlay extends StatelessWidget {
       enhanceActive: enhanceActive,
       onDecoder: onDecoder,
       onEnhance: onEnhance,
+      onPictureShape: onPictureShape,
+      onAudioOutput: onAudioOutput,
       onColorProfile: onColorProfile,
       onScreenshot: onScreenshot,
       sleepActive: sleepActive,
@@ -114,6 +120,8 @@ class _ControlsOverlay extends StatelessWidget {
     required bool enhanceActive,
     required VoidCallback onDecoder,
     required VoidCallback onEnhance,
+    required VoidCallback onPictureShape,
+    required VoidCallback onAudioOutput,
     required VoidCallback onColorProfile,
     required VoidCallback onScreenshot,
     required bool sleepActive,
@@ -205,6 +213,22 @@ class _ControlsOverlay extends StatelessWidget {
                         onTap: () {
                           Navigator.pop(ctx);
                           onColorProfile();
+                        },
+                      ),
+                      _MoreRow(
+                        icon: Icons.aspect_ratio_rounded,
+                        label: 'Picture',
+                        onTap: () {
+                          Navigator.pop(ctx);
+                          onPictureShape();
+                        },
+                      ),
+                      _MoreRow(
+                        icon: Icons.surround_sound_outlined,
+                        label: 'Audio output',
+                        onTap: () {
+                          Navigator.pop(ctx);
+                          onAudioOutput();
                         },
                       ),
                       _MoreRow(
@@ -382,6 +406,10 @@ class _ControlsOverlay extends StatelessWidget {
         );
       case 'colour':
         return (Icons.palette_outlined, 'Colour', onColorProfile);
+      case 'picture':
+        return (Icons.aspect_ratio_rounded, 'Picture', onPictureShape);
+      case 'sound':
+        return (Icons.surround_sound_outlined, 'Audio output', onAudioOutput);
       case 'snapshot':
         return (Icons.photo_camera_rounded, 'Snapshot', onScreenshot);
       case 'sleep':

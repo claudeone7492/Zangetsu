@@ -22,6 +22,8 @@ import 'ads/ad_route.dart';
 import 'ads/in_house_ads.dart';
 import '../../core/cache/app_image_cache.dart';
 import '../../core/di/injector.dart';
+import '../../core/playback/audio_channel_limit.dart';
+import '../../core/playback/picture_shape.dart';
 import '../../core/playback/audio_fx.dart';
 import '../../core/metadata/title_logo_service.dart';
 import '../../core/playback/tv_playback_helpers.dart' show mediaItemForPlayback;
@@ -2552,6 +2554,90 @@ class _PlayerScreenState extends State<PlayerScreen> {
     setState(() => _upNext = false);
   }
 
+  // ── The picture's shape, and the sound the output can carry ──────────────
+  void _openPictureSheet() {
+    final current = _c.pictureShape;
+    _sheet<void>(
+      _SheetColumn(
+        header: 'Picture',
+        children: [
+          for (final shape in PictureShape.values)
+            _SheetRow(
+              label: shape.label,
+              subtitle: switch (shape) {
+                PictureShape.fit => 'Whole picture, bars where the screen is another shape',
+                PictureShape.fill => 'Cropped to cover the screen',
+                PictureShape.stretch => 'Pulled to the screen\'s shape',
+                _ => 'Forced for this video only',
+              },
+              active: shape == current,
+              onTap: () {
+                Navigator.pop(context);
+                unawaited(_c.setPictureShape(shape));
+                _bumpControls();
+              },
+            ),
+        ],
+      ),
+    );
+  }
+
+  void _openAudioOutputSheet() {
+    final prefs = sl<PlaybackPrefs>();
+    final current = _c.audioChannelLimit;
+    _sheet<void>(
+      _SheetColumn(
+        header: 'Audio output',
+        children: [
+          for (final limit in AudioChannelLimit.values)
+            _SheetRow(
+              label: limit.label,
+              // Passthrough is a bitstream, so 5.1 only shapes decoded PCM;
+              // stereo decodes everything, so passthrough is off with it.
+              subtitle: switch (limit) {
+                AudioChannelLimit.original => 'Whatever the source carries',
+                AudioChannelLimit.surround51 => 'For HDMI chains that stop at 5.1 PCM',
+                AudioChannelLimit.stereo => 'For stereo speakers and headphones',
+              },
+              active: limit == current,
+              onTap: () {
+                Navigator.pop(context);
+                unawaited(_c.setAudioChannelLimit(limit));
+                _bumpControls();
+              },
+            ),
+          if (current == AudioChannelLimit.stereo)
+            _SheetRow(
+              label: 'Centre boost · ${prefs.audioCenterBoostDb} dB',
+              subtitle: 'A stereo fold mixes the centre channel away',
+              active: prefs.audioCenterBoostDb > 0,
+              onTap: () {
+                final next = (prefs.audioCenterBoostDb + 3) % 15;
+                unawaited(prefs.setAudioCenterBoostDb(next));
+                unawaited(_c.setAudioChannelLimit(current));
+                Navigator.pop(context);
+                _openAudioOutputSheet();
+              },
+            ),
+          if (current != AudioChannelLimit.original)
+            _SheetRow(
+              label: 'Normalize downmix',
+              subtitle: 'Guards the fold against clipping',
+              active: prefs.audioNormalizeDownmix,
+              onTap: () {
+                unawaited(
+                  prefs.setAudioNormalizeDownmix(!prefs.audioNormalizeDownmix),
+                );
+                unawaited(_c.setAudioChannelLimit(current));
+                Navigator.pop(context);
+                _openAudioOutputSheet();
+              },
+            ),
+        ],
+      ),
+    );
+  }
+
   // ── Anime4K enhancement (real-time GLSL upscaler) ─────────────────────────
   void _openEnhanceSheet() {
     // Shaders are downloaded on demand from Settings; if they aren't on disk
@@ -3187,6 +3273,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
       enhanceActive: sl<PlaybackPrefs>().videoShaderStyle != 'off',
       onDecoder: _openDecoderSheet,
       onEnhance: _openEnhanceSheet,
+      onPictureShape: _openPictureSheet,
+      onAudioOutput: _openAudioOutputSheet,
       onColorProfile: _openColorProfileSheet,
       onScreenshot: _captureScreenshot,
       sleepActive: _sleepActive,
@@ -4823,6 +4911,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           showQuality: _alwaysShowQuality,
                           onScreenshot: _captureScreenshot,
                           onEnhance: _openEnhanceSheet,
+                          onPictureShape: _openPictureSheet,
+                          onAudioOutput: _openAudioOutputSheet,
                           enhanceActive:
                               sl<PlaybackPrefs>().videoShaderStyle != 'off',
                           onColorProfile: _openColorProfileSheet,

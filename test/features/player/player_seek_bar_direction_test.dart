@@ -34,6 +34,8 @@ class _Controller implements PlayerCubit {
   final player = _Player();
   @override
   String? get previewUri => null;
+  @override
+  Duration? get seekPreview => null; // no skip burst in flight here
   Duration? sought;
   @override
   void seekTo(Duration value) => sought = value;
