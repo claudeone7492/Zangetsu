@@ -37,6 +37,7 @@ import '../../core/playback/hls.dart';
 import '../../core/playback/hls_segment_proxy.dart';
 import '../../core/playback/mpv_net_options.dart';
 import '../../core/playback/mpv_tuning.dart';
+import '../../core/playback/playback_failure.dart';
 import '../../core/playback/playback_prefs.dart';
 import '../../core/playback/stream_relay/stream_relay_service.dart';
 import '../../core/playback/source_health_store.dart';
@@ -621,6 +622,11 @@ class PlayerCubit extends Cubit<PlayerState> {
   bool _softwareDecodeRetryInProgress = false;
   int? _softwareDecodeRetryGeneration;
   String? _softwareDecodeRetryError;
+
+  /// The last thing the engine said before a source gave up, kept only so the
+  /// dead-end message can say why in plain words instead of leaving a black
+  /// screen unexplained.
+  String? _lastEngineError;
   bool _softwareDecoderFallbackActive = false;
 
   /// True once ANY source has actually produced picture in this player
@@ -3552,6 +3558,7 @@ class PlayerCubit extends Cubit<PlayerState> {
   /// preserving the live position and the audio kind.
   Future<void> _onPlaybackError(String e) async {
     debugPrint('[player] error: $e');
+    _lastEngineError = e;
     if (_softwareDecodeRetryInProgress) {
       if (isCurrentSoftwareDecoderRetry(
         retryGeneration: _softwareDecodeRetryGeneration ?? -1,
@@ -4023,9 +4030,21 @@ class PlayerCubit extends Cubit<PlayerState> {
               1
         : 1;
     final links = _tried.length;
+    // The engine's own last words, said plainly. Without them a black screen
+    // and "all 3 links failed to open" leaves the viewer guessing at what
+    // broke; with them "this device has no decoder for this picture (Dolby
+    // Vision)" at least tells them to try another file.
+    final reason = _lastEngineError == null
+        ? ''
+        : PlaybackFailure.words(
+            _lastEngineError!,
+            started: _startedThisSource,
+            otherSources: sources > 1,
+          ).why;
     return 'Nothing left to cut.\n'
         '${sources == 1 ? "1 source" : "$sources sources"} answered, but '
         '${links == 1 ? "its link" : "all $links links"} failed to open. '
+        '${reason.isEmpty ? '' : 'The player said: $reason.\n'}'
         'Tap Try again, or pick a different source.';
   }
 
