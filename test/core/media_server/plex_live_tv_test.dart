@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:watch_app/core/media_server/media_server_api.dart';
 import 'package:watch_app/core/media_server/media_server_models.dart';
 import 'package:watch_app/core/media_server/plex_client.dart';
 
