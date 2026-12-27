@@ -128,10 +128,22 @@ We additionally carry 54 packages upstream does not: `media_kit*`, `supabase_flu
 
 ## What "finished" would take
 
-1. Music screens — playlist import, artist/album pages, downloads, charts/moods
-   (engine exists; 4,600 LOC of upstream UI to rewrite).
-2. Plex — PIN sign-in, client dialect, server Live TV.
-3. Party social — friends, DMs, lounges, music rooms, voice (needs LiveKit).
-4. Subtitle local speech — `silero_vad` + whisper on device.
-5. Small: portal browser, phone edit (FFmpeg), cross-device settings sync,
-   ArtCNN upscalers, content-warning overlay.
+Status as of `port/lanes`. Every line that is struck through is closed; each
+closed line names the commit's subject so the work can be read back.
+
+1. Music screens — ~~download queue~~ (feat(music): show the download queue),
+   ~~playlist editing + YouTube playlist import~~ (feat(music): edit playlists),
+   ~~chart / mood / new-release browse~~ (feat(music): browse charts, new
+   releases and moods). Remaining: artist page as its own screen, lyrics.
+2. ~~Plex — PIN sign-in, client dialect~~ (feat(media servers): Plex, behind
+   one interface with Jellyfin) and ~~server Live TV~~ (feat(media servers):
+   Live TV from the server's own tuner). Plex Live TV stays out: its DVR and
+   guide are a different API, and `PlexClient.liveChannels` answers empty.
+3. Party social — ~~friends, DMs, lounges~~ (feat(party): friends, direct
+   messages and saved lounges). Remaining: music rooms and voice, which need a
+   realtime media server (upstream uses LiveKit) that this app does not carry.
+4. Subtitle local speech — `silero_vad` + whisper on device. Untouched.
+5. Small — ~~cross-device playback sync~~ (feat(sync): merge playback positions
+   across devices); still open: portal browser, phone edit (needs FFmpeg),
+   novels browse page, ArtCNN upscalers, content-warning overlay, LAN profile
+   transfer, tracker rating gate.
