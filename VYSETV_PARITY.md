@@ -36,10 +36,10 @@ host-level "missing" often means "not hardcoded here", not "unsupported".
 | `data/music`, `services/music`, `models/music` | 14 | 5,509 | `lib/core/music` (20 files) | **Vendored** | 93–96% strings carried; 1 missing symbol of 28 |
 | `data/translation`, `models/translation` | 5 | 2,344 | `lib/core/translation` | **Vendored** | 98–100% carried |
 | `data/novel` | 4 | 1,338 | `lib/core/vendored/novel` | **Vendored** | 75% filenames, 57% strings (EPUB picker seam rewritten) |
-| `screens/novel` | 4 | 3,635 | `features/reader/novel_reader_screen`, detail | **Partial** | reader + sources yes; no novels browse page (`NovelsPage` has no counterpart) |
+| `screens/novel` | 4 | 3,635 | `features/reader/novel_reader_screen`, `features/novels/novels_screen`, detail | **Parity (browse tab added)** | Novels tab: search, Continue reading (`NovelHistory`), Favourites (`NovelFavorites`), one rail per LNReader source, source page with Popular/Latest paged (`lnr_latest`) — commit feat(novels). Upstream's per-source filter sheet and cross-source merge are not carried |
 | `data/sources` | 30 | 14,785 | `core/{provider,mihon,aniyomi,mangayomi,lnreader,stremio,universal,scrapers_port}` | **Replaced** | engines + packs instead of 14 hardcoded source classes; 379/564 upstream hosts present |
 | `data/manga`, `services/manga`, `screens/manga` | 26 | 7,692 | `core/{mihon,aniyomi,mangayomi}`, `features/reader`, `features/downloads` | **Replaced** | 0% name carry-over by design; chapter download screen present |
-| `data/trackers` | 16 | 4,594 | `core/tracker` (12 files) | **Rewritten, near parity** | Trakt, MAL, Kitsu, Shikimori, Simkl, MangaBaka; upstream's `rate_gate` and secret-in-Dart model absent |
+| `data/trackers` | 16 | 4,594 | `core/tracker` (13 files) | **Rewritten, near parity** | Trakt, MAL, Kitsu, Shikimori, Simkl, MangaBaka + upstream's `rate_gate.dart` copied verbatim and wired as a host-keyed Dio interceptor (`TrackerRateGate`): 25/min AniList, 1 s serial Trakt and Simkl, `x-ratelimit-*` and `Retry-After` honoured. Secrets stay out of Dart on purpose |
 | `data/subtitles` | 14 | 4,192 | `core/playback/{online_subtitle_search,subtitlecat_source,subtitle_download_service}` | **Partial** | OpenSubtitles + SubtitleCat only; upstream's `silero_vad`, `sound_sync`, `voice_activity` (local audio→subtitle) absent |
 | `data/playback` | 11 | 4,114 | `core/playback`, `features/player` | **Partial** | 40% strings; stream proxy, resume, reports present; upstream's outside-playback routing untested |
 | `data/party` + `screens/party` | 32 | 14,328 | `features/watch_together` (10 files, 2,477 LOC) | **Partial — rooms only** | sync rooms yes; friends, DMs, lounges, music rooms, voice: 0 hits |
@@ -142,8 +142,12 @@ closed line names the commit's subject so the work can be read back.
 3. Party social — ~~friends, DMs, lounges~~ (feat(party): friends, direct
    messages and saved lounges). Remaining: music rooms and voice, which need a
    realtime media server (upstream uses LiveKit) that this app does not carry.
-4. Subtitle local speech — `silero_vad` + whisper on device. Untouched.
+4. Subtitle local speech — `silero_vad` + whisper on device. Untouched: it
+   needs a native VAD/whisper build, not Dart.
 5. Small — ~~cross-device playback sync~~ (feat(sync): merge playback positions
-   across devices); still open: portal browser, phone edit (needs FFmpeg),
-   novels browse page, ArtCNN upscalers, content-warning overlay, LAN profile
-   transfer, tracker rating gate.
+   across devices), ~~novels browse page~~ (feat(novels): a Novels tab),
+   ~~content-warning overlay~~ (feat(player): the age rating and content
+   warning), ~~tracker rating gate~~ (feat(trackers): pace every call through
+   the service's own rate gate). Still open: portal browser, phone edit (needs
+   FFmpeg), ArtCNN/NVScaler upscalers (shader files are bundled upstream, ours
+   downloads Anime4K only), LAN profile transfer.
