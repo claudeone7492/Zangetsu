@@ -4214,5 +4214,6 @@
   "musicPlaylistHint": "Paste a YouTube Music playlist link",
   "musicPlaylistKeep": "Keep as my playlist",
   "musicPlaylistEmpty": "No songs in this playlist yet.",
-  "musicPlaylistLoad": "Load"
+  "musicPlaylistLoad": "Load",
+  "musicExplore": "Explore music"
 }

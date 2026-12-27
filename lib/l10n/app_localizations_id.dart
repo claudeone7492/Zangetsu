@@ -8304,4 +8304,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get musicPlaylistLoad => 'Muat';
+
+  @override
+  String get musicExplore => 'Jelajahi musik';
 }

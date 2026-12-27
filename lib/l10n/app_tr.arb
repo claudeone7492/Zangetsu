@@ -3929,5 +3929,6 @@
   "musicPlaylistHint": "YouTube Music çalma listesi bağlantısını yapıştır",
   "musicPlaylistKeep": "Kendi listem olarak sakla",
   "musicPlaylistEmpty": "Bu listede henüz şarkı yok.",
-  "musicPlaylistLoad": "Yükle"
+  "musicPlaylistLoad": "Yükle",
+  "musicExplore": "Müzik keşfet"
 }

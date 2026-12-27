@@ -3890,5 +3890,6 @@
   "musicPlaylistHint": "YouTube-Music-Playlist-Link einfügen",
   "musicPlaylistKeep": "Als meine Playlist speichern",
   "musicPlaylistEmpty": "Noch keine Titel in dieser Playlist.",
-  "musicPlaylistLoad": "Laden"
+  "musicPlaylistLoad": "Laden",
+  "musicExplore": "Musik entdecken"
 }

@@ -7,6 +7,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../l10n/l10n.dart';
 import 'music_downloads_screen.dart';
+import 'music_explore_screen.dart';
 import 'music_focus.dart';
 import 'music_library_screen.dart';
 import 'music_now_playing_screen.dart';
@@ -105,6 +106,12 @@ class _MusicScreenState extends State<MusicScreen> {
             icon: const Icon(Icons.favorite_border_rounded),
             onPressed: () =>
                 Navigator.of(context).push(MusicLibraryScreen.route()),
+          ),
+          IconButton(
+            tooltip: context.l10n.musicExplore,
+            icon: const Icon(Icons.explore_rounded),
+            onPressed: () =>
+                Navigator.of(context).push(MusicExploreScreen.route()),
           ),
           IconButton(
             tooltip: context.l10n.downloads,

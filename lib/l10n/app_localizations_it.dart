@@ -8349,4 +8349,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get musicPlaylistLoad => 'Carica';
+
+  @override
+  String get musicExplore => 'Esplora musica';
 }

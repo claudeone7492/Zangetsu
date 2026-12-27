@@ -3890,5 +3890,6 @@
   "musicPlaylistHint": "Pega un enlace de lista de YouTube Music",
   "musicPlaylistKeep": "Guardar como mi lista",
   "musicPlaylistEmpty": "Aún no hay canciones en esta lista.",
-  "musicPlaylistLoad": "Cargar"
+  "musicPlaylistLoad": "Cargar",
+  "musicExplore": "Explorar música"
 }

@@ -14624,6 +14624,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Load'**
   String get musicPlaylistLoad;
+
+  /// No description provided for @musicExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore music'**
+  String get musicExplore;
 }
 
 class _AppLocalizationsDelegate

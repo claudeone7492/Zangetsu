@@ -8265,4 +8265,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get musicPlaylistLoad => 'Load';
+
+  @override
+  String get musicExplore => 'Explore music';
 }

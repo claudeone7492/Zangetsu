@@ -3890,5 +3890,6 @@
   "musicPlaylistHint": "YouTube Music のプレイリストリンクを貼り付け",
   "musicPlaylistKeep": "自分のプレイリストとして保存",
   "musicPlaylistEmpty": "このプレイリストにはまだ曲がありません。",
-  "musicPlaylistLoad": "読み込む"
+  "musicPlaylistLoad": "読み込む",
+  "musicExplore": "音楽を探す"
 }

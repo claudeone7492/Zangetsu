@@ -8361,4 +8361,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get musicPlaylistLoad => 'Charger';
+
+  @override
+  String get musicExplore => 'Explorer la musique';
 }

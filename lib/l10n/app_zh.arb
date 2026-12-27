@@ -3890,5 +3890,6 @@
   "musicPlaylistHint": "粘贴 YouTube Music 播放列表链接",
   "musicPlaylistKeep": "保存为我的播放列表",
   "musicPlaylistEmpty": "此播放列表还没有歌曲。",
-  "musicPlaylistLoad": "加载"
+  "musicPlaylistLoad": "加载",
+  "musicExplore": "探索音乐"
 }

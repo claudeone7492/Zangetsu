@@ -3930,5 +3930,6 @@
   "musicPlaylistHint": "Tempel tautan playlist YouTube Music",
   "musicPlaylistKeep": "Simpan sebagai playlist saya",
   "musicPlaylistEmpty": "Belum ada lagu di playlist ini.",
-  "musicPlaylistLoad": "Muat"
+  "musicPlaylistLoad": "Muat",
+  "musicExplore": "Jelajahi musik"
 }

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../core/music/music_player.dart';
+import '../../core/music/music_library.dart';
 import '../../core/music/music_service.dart';
+import '../../core/music/yt_music.dart';
 import '../../core/music/music_track.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
@@ -63,6 +65,55 @@ class MusicCollectionScreen extends StatefulWidget {
       },
     ),
   );
+
+  /// A YouTube Music album, artist or playlist — the same screen, with the
+  /// loader the engine already has for that kind.
+  static Route<void> fromYt(YtItem item, {YtMusic? yt}) {
+    final music = yt ?? YtMusic.instance;
+    switch (item.kind) {
+      case YtKind.album:
+        return MaterialPageRoute(
+          builder: (_) => MusicCollectionScreen(
+            title: item.title,
+            subtitle: item.subtitle,
+            coverUrl: item.thumb ?? '',
+            load: () async =>
+                ytTracks((await music.album(item.id)).tracks),
+          ),
+        );
+      case YtKind.artist:
+        return MaterialPageRoute(
+          builder: (_) => MusicCollectionScreen(
+            title: item.title,
+            subtitle: item.subtitle,
+            coverUrl: item.thumb ?? '',
+            load: () async =>
+                ytTracks((await music.artist(item.id)).songs),
+          ),
+        );
+      case YtKind.playlist:
+        return MaterialPageRoute(
+          builder: (_) => MusicCollectionScreen(
+            title: item.title,
+            subtitle: item.subtitle,
+            coverUrl: item.thumb ?? '',
+            load: () async =>
+                ytTracks((await music.wholePlaylist(item.id)).tracks),
+          ),
+        );
+      case YtKind.song:
+      case YtKind.video:
+      case YtKind.unknown:
+        return MaterialPageRoute(
+          builder: (_) => MusicCollectionScreen(
+            title: item.title,
+            subtitle: item.subtitle,
+            coverUrl: item.thumb ?? '',
+            load: () async => ytTracks([item]),
+          ),
+        );
+    }
+  }
 
   @override
   State<MusicCollectionScreen> createState() => _MusicCollectionScreenState();

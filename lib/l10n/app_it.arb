@@ -3890,5 +3890,6 @@
   "musicPlaylistHint": "Incolla un link di una playlist di YouTube Music",
   "musicPlaylistKeep": "Salva come mia playlist",
   "musicPlaylistEmpty": "Nessun brano in questa playlist.",
-  "musicPlaylistLoad": "Carica"
+  "musicPlaylistLoad": "Carica",
+  "musicExplore": "Esplora musica"
 }

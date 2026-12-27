@@ -8300,4 +8300,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get musicPlaylistLoad => 'Yükle';
+
+  @override
+  String get musicExplore => 'Müzik keşfet';
 }

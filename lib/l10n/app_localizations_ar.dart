@@ -8325,4 +8325,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get musicPlaylistLoad => 'تحميل';
+
+  @override
+  String get musicExplore => 'استكشاف الموسيقى';
 }

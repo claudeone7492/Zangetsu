@@ -3930,5 +3930,6 @@
   "musicPlaylistHint": "الصق رابط قائمة تشغيل YouTube Music",
   "musicPlaylistKeep": "احفظها كقائمة تشغيلي",
   "musicPlaylistEmpty": "لا توجد أغانٍ في هذه القائمة بعد.",
-  "musicPlaylistLoad": "تحميل"
+  "musicPlaylistLoad": "تحميل",
+  "musicExplore": "استكشاف الموسيقى"
 }

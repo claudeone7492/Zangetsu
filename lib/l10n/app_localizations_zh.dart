@@ -7983,6 +7983,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get musicPlaylistLoad => '加载';
+
+  @override
+  String get musicExplore => '探索音乐';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -15964,4 +15967,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get musicPlaylistLoad => '載入';
+
+  @override
+  String get musicExplore => '探索音樂';
 }

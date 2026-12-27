@@ -8044,4 +8044,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get musicPlaylistLoad => '読み込む';
+
+  @override
+  String get musicExplore => '音楽を探す';
 }
