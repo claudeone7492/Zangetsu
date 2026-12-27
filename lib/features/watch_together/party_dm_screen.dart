@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/di/injector.dart';
+import '../../core/party/chat_quote.dart';
 import '../../core/party/party_dm.dart';
 import '../../core/party/party_social.dart';
 import '../../core/supabase/supabase_service.dart';
@@ -42,6 +43,11 @@ class _PartyDmScreenState extends State<PartyDmScreen> {
       widget.thread ?? DmThread.forPair(_meId ?? '', widget.peer.id);
   PartyDm? _dm;
   final _input = TextEditingController();
+
+  /// The message being answered, shown above the composer until sent or
+  /// dismissed. Held in state, not in the controller, so clearing the text
+  /// does not lose the quote.
+  ChatQuote? _reply;
   StreamSubscription<DmMessage>? _sub;
   bool get _live => _dm != null;
 
@@ -89,7 +95,9 @@ class _PartyDmScreenState extends State<PartyDmScreen> {
     final text = _input.text;
     if (dm == null || text.trim().isEmpty) return;
     _input.clear();
-    final ok = await dm.send(widget.peer.id, text);
+    final quote = _reply;
+    _reply = null;
+    final ok = await dm.send(widget.peer.id, text, quote: quote);
     if (!mounted) return;
     if (ok) {
       setState(() {});
@@ -117,10 +125,7 @@ class _PartyDmScreenState extends State<PartyDmScreen> {
           if (!_live)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: Text(
-                l10n.partyDmOffline,
-                style: AppText.caption,
-              ),
+              child: Text(l10n.partyDmOffline, style: AppText.caption),
             ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -137,29 +142,65 @@ class _PartyDmScreenState extends State<PartyDmScreen> {
                     itemCount: _thread.messages.length,
                     itemBuilder: (context, i) {
                       final m = _thread.messages[i];
+                      final quote = m.replyTo;
                       return Align(
                         alignment: m.mine
                             ? Alignment.centerRight
                             : Alignment.centerLeft,
-                        child: Container(
-                          margin: const EdgeInsets.only(bottom: 8),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 10,
+                        child: GestureDetector(
+                          key: ValueKey('dm-bubble-${m.id}'),
+                          onLongPress: () => setState(() {
+                            _reply = ChatQuote.fromMessage(
+                              id: m.id,
+                              user: m.from,
+                              body: m.body,
+                            );
+                          }),
+                          child: Container(
+                            margin: const EdgeInsets.only(bottom: 8),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 10,
+                            ),
+                            constraints: const BoxConstraints(maxWidth: 320),
+                            decoration: BoxDecoration(
+                              color: m.mine
+                                  ? AppColors.accent
+                                  : AppColors.surface2,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (quote != null)
+                                  _QuotedMessage(
+                                    quote: quote,
+                                    mine: quote.isMine(_meId),
+                                    onAccent: m.mine,
+                                  ),
+                                Text(m.body, style: AppText.body),
+                              ],
+                            ),
                           ),
-                          constraints: const BoxConstraints(maxWidth: 320),
-                          decoration: BoxDecoration(
-                            color: m.mine
-                                ? AppColors.accent
-                                : AppColors.surface2,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Text(m.body, style: AppText.body),
                         ),
                       );
                     },
                   ),
           ),
+          if (_reply case final reply?)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+              child: Row(
+                children: [
+                  Expanded(child: _QuotedMessage(quote: reply, mine: false)),
+                  IconButton(
+                    icon: const Icon(Icons.close, size: 18),
+                    tooltip: 'Cancel reply',
+                    onPressed: () => setState(() => _reply = null),
+                  ),
+                ],
+              ),
+            ),
           SafeArea(
             top: false,
             child: Padding(
@@ -186,6 +227,50 @@ class _PartyDmScreenState extends State<PartyDmScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The block a reply shows of what it answers: a bar, the quoted text in
+/// one line, and a tint when the quote is the reader's own message.
+class _QuotedMessage extends StatelessWidget {
+  const _QuotedMessage({
+    required this.quote,
+    required this.mine,
+    this.onAccent = false,
+  });
+
+  final ChatQuote quote;
+  final bool mine;
+
+  /// Set inside the reader's own bubbles, where the surface colour would be
+  /// unreadable against the accent fill.
+  final bool onAccent;
+
+  @override
+  Widget build(BuildContext context) {
+    final bar = mine
+        ? AppColors.accent
+        : onAccent
+        ? Colors.white70
+        : AppColors.textTertiary;
+    final text = onAccent ? Colors.white70 : AppColors.textSecondary;
+    return Container(
+      key: const ValueKey('dm-quote'),
+      margin: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(left: 8),
+      decoration: BoxDecoration(
+        border: Border(left: BorderSide(color: bar, width: 3)),
+      ),
+      child: Text(
+        quote.body,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: AppText.caption.copyWith(
+          color: text,
+          fontWeight: mine ? FontWeight.w700 : FontWeight.w400,
+        ),
       ),
     );
   }

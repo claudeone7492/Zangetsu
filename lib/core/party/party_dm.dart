@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/supabase/supabase_service.dart';
+import 'chat_quote.dart';
 import 'party_social.dart';
 
 /// A message lasts a day, as it does upstream: Party is for arranging a watch
@@ -19,6 +20,7 @@ class DmMessage {
     required this.to,
     required this.body,
     required this.at,
+    this.replyTo,
   });
 
   final String id;
@@ -26,6 +28,10 @@ class DmMessage {
   final String to;
   final String body;
   final DateTime at;
+
+  /// The message this one answers, copied at send time so the reply still
+  /// makes sense once the original has expired.
+  final ChatQuote? replyTo;
 
   bool get mine => from == PartySocial.me.value?.id;
 
@@ -37,6 +43,7 @@ class DmMessage {
     'to': to,
     'body': body,
     'at': at.millisecondsSinceEpoch,
+    if (replyTo != null) 'replyTo': replyTo!.toJson(),
   };
 
   static DmMessage? fromJson(Object? raw) {
@@ -46,7 +53,11 @@ class DmMessage {
     final to = raw['to'] as String?;
     final body = raw['body'] as String?;
     final at = (raw['at'] as num?)?.toInt();
-    if (id == null || from == null || to == null || body == null || at == null) {
+    if (id == null ||
+        from == null ||
+        to == null ||
+        body == null ||
+        at == null) {
       return null;
     }
     return DmMessage(
@@ -55,6 +66,7 @@ class DmMessage {
       to: to,
       body: body,
       at: DateTime.fromMillisecondsSinceEpoch(at),
+      replyTo: ChatQuote.fromJson(raw['replyTo']),
     );
   }
 }
@@ -99,9 +111,7 @@ class DmThread {
       final list = jsonDecode(raw) as List;
       messages
         ..clear()
-        ..addAll([
-          for (final entry in list) ?DmMessage.fromJson(entry),
-        ]);
+        ..addAll([for (final entry in list) ?DmMessage.fromJson(entry)]);
       prune();
     } on FormatException {
       messages.clear();
@@ -159,7 +169,7 @@ class PartyDm {
     channel.subscribe();
   }
 
-  Future<bool> send(String peerId, String body) async {
+  Future<bool> send(String peerId, String body, {ChatQuote? quote}) async {
     final me = PartySocial.me.value;
     final trimmed = body.trim();
     final channel = _channel;
@@ -170,9 +180,13 @@ class PartyDm {
       to: peerId,
       body: trimmed,
       at: DateTime.now(),
+      replyTo: quote,
     );
     try {
-      await channel.sendBroadcastMessage(event: 'dm', payload: message.toJson());
+      await channel.sendBroadcastMessage(
+        event: 'dm',
+        payload: message.toJson(),
+      );
     } catch (_) {
       return false;
     }
