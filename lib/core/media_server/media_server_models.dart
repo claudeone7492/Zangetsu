@@ -3,10 +3,11 @@
 ///
 /// This is the Jellyfin/Emby shape, which both servers share (Emby is the
 /// upstream Jellyfin forked from, and the endpoints below are identical for the
-/// calls used here). Plex answers a different dialect and is not modelled yet.
+/// calls used here). Plex answers a different dialect — see `PlexClient`, which
+/// maps its answers onto the same models.
 library;
 
-enum MediaServerKind { jellyfin, emby }
+enum MediaServerKind { jellyfin, emby, plex }
 
 /// How a server's library is laid out, from its `CollectionType`.
 enum LibraryKind { movies, shows, music, books, mixed, unknown }

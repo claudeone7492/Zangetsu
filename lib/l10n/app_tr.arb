@@ -3930,5 +3930,12 @@
   "musicPlaylistKeep": "Kendi listem olarak sakla",
   "musicPlaylistEmpty": "Bu listede henüz şarkı yok.",
   "musicPlaylistLoad": "Yükle",
-  "musicExplore": "Müzik keşfet"
+  "musicExplore": "Müzik keşfet",
+  "mediaServerPlexSignIn": "Plex ile giriş yap",
+  "plexCode": "Bu kodu plex.tv adresine girin",
+  "plexOpen": "plex.tv aç",
+  "plexWaiting": "Onayın bekleniyor…",
+  "plexPickServer": "Sunucu seç",
+  "plexExpired": "Kodun süresi doldu. Tekrar dene.",
+  "plexNoServers": "Bu hesabın Plex sunucusu yok."
 }

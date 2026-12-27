@@ -3891,5 +3891,12 @@
   "musicPlaylistKeep": "自分のプレイリストとして保存",
   "musicPlaylistEmpty": "このプレイリストにはまだ曲がありません。",
   "musicPlaylistLoad": "読み込む",
-  "musicExplore": "音楽を探す"
+  "musicExplore": "音楽を探す",
+  "mediaServerPlexSignIn": "Plex でサインイン",
+  "plexCode": "plex.tv でこのコードを入力",
+  "plexOpen": "plex.tv を開く",
+  "plexWaiting": "承認を待っています…",
+  "plexPickServer": "サーバーを選択",
+  "plexExpired": "コードの有効期限が切れました。もう一度お試しください。",
+  "plexNoServers": "このアカウントには Plex サーバーがありません。"
 }

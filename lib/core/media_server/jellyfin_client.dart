@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import 'media_server_api.dart';
 import 'media_server_models.dart';
 
 /// Talks to one Jellyfin (or Emby) server.
@@ -13,7 +14,7 @@ import 'media_server_models.dart';
 /// layer carries a great deal more (trickplay, Live TV, play queues, watch
 /// reports); none of it is needed to find something and watch it, and every
 /// extra call is another thing to keep working against old servers.
-class JellyfinClient {
+class JellyfinClient implements MediaServerApi {
   JellyfinClient({
     required this.baseUrl,
     required this.deviceId,
@@ -125,6 +126,7 @@ class JellyfinClient {
   }
 
   /// The view the user is allowed to see, as libraries.
+  @override
   Future<List<MediaLibrary>> libraries(MediaServer server) async {
     final json = await _get('/Users/${server.userId}/Views');
     final items = (json['Items'] as List<Object?>? ?? const []);
@@ -142,6 +144,7 @@ class JellyfinClient {
 
   /// Children of [parentId] — the films of a library, the seasons of a series,
   /// the episodes of a season — as cards.
+  @override
   Future<List<MediaItem>> children(
     MediaServer server,
     String parentId, {
@@ -166,6 +169,7 @@ class JellyfinClient {
   }
 
   /// What the user was in the middle of, newest first.
+  @override
   Future<List<MediaItem>> resume(MediaServer server, {int limit = 24}) async {
     final json = await _get('/UserItems/Resume', {
       'userId': server.userId,
@@ -176,6 +180,7 @@ class JellyfinClient {
   }
 
   /// The next episode of every series the user is part-way through.
+  @override
   Future<List<MediaItem>> nextUp(MediaServer server, {int limit = 24}) async {
     final json = await _get('/Shows/NextUp', {
       'userId': server.userId,
@@ -185,6 +190,7 @@ class JellyfinClient {
   }
 
   /// One item, by id, with the fields the detail screen shows.
+  @override
   Future<MediaItem> item(MediaServer server, String id) async {
     final json = await _get('/Users/${server.userId}/Items/$id');
     return _itemOf(json);
@@ -196,6 +202,7 @@ class JellyfinClient {
   /// the answer to what this account may see, and it reaches titles far past the
   /// first page a library grid loads. An empty [term] asks nothing of the
   /// server and answers nothing.
+  @override
   Future<List<MediaItem>> search(
     MediaServer server,
     String term, {
@@ -218,6 +225,7 @@ class JellyfinClient {
 
   /// The seasons of [seriesId], lowest first, so a series can be browsed one
   /// season at a time instead of as every episode it ever had.
+  @override
   Future<List<MediaItem>> seasons(MediaServer server, String seriesId) async {
     final json = await _get('/Shows/$seriesId/Seasons', {
       'userId': server.userId,
@@ -229,6 +237,7 @@ class JellyfinClient {
   }
 
   /// Every episode of [seriesId], or of one season when [seasonId] is given.
+  @override
   Future<List<MediaItem>> episodes(
     MediaServer server,
     String seriesId, {
@@ -256,6 +265,7 @@ class JellyfinClient {
   /// stream is preferred — it is the original quality and costs the server
   /// nothing — but only for containers ExoPlayer reads natively; anything else
   /// is asked for as HLS, which it always can.
+  @override
   Future<PlaybackTarget> playbackTarget(
     MediaServer server,
     String itemId, {
@@ -318,18 +328,21 @@ class JellyfinClient {
   /// A poster or backdrop's address. The token goes in the header (see
   /// [authorizationFor]) rather than the query string, so it stays out of image
   /// cache keys and proxy logs.
+  @override
   Uri imageUrl(String itemId, {int width = 400}) => _uri(
     '/Items/$itemId/Images/Primary',
     {'maxWidth': '$width', 'quality': '90'},
   );
 
   /// The headers an image request needs for [server].
+  @override
   Map<String, String> imageHeaders(MediaServer server) => {
     'Authorization': authorization(deviceId: deviceId, token: server.token),
   };
 
   /// Marks [itemId] watched or unwatched, so the browse screens and the
   /// server's own apps agree.
+  @override
   Future<void> setPlayed(MediaServer server, String itemId, bool played) async {
     final path = '/Users/${server.userId}/PlayedItems/$itemId';
     if (played) {
@@ -345,6 +358,7 @@ class JellyfinClient {
   /// [position] is how far in playback has reached. Every path here answers an
   /// empty body; the server's side of the bargain — advancing the resume point,
   /// clearing it at the end — is its own.
+  @override
   Future<void> reportPlayback(
     MediaServer server,
     String itemId, {
@@ -375,6 +389,7 @@ class JellyfinClient {
     }
   }
 
+  @override
   void close() => _http.close();
 
   // ── transport ─────────────────────────────────────────────────────────────

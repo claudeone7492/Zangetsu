@@ -8047,4 +8047,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get musicExplore => '音楽を探す';
+
+  @override
+  String get mediaServerPlexSignIn => 'Plex でサインイン';
+
+  @override
+  String get plexCode => 'plex.tv でこのコードを入力';
+
+  @override
+  String get plexOpen => 'plex.tv を開く';
+
+  @override
+  String get plexWaiting => '承認を待っています…';
+
+  @override
+  String get plexPickServer => 'サーバーを選択';
+
+  @override
+  String get plexExpired => 'コードの有効期限が切れました。もう一度お試しください。';
+
+  @override
+  String get plexNoServers => 'このアカウントには Plex サーバーがありません。';
 }

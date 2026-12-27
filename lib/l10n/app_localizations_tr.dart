@@ -8303,4 +8303,25 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get musicExplore => 'Müzik keşfet';
+
+  @override
+  String get mediaServerPlexSignIn => 'Plex ile giriş yap';
+
+  @override
+  String get plexCode => 'Bu kodu plex.tv adresine girin';
+
+  @override
+  String get plexOpen => 'plex.tv aç';
+
+  @override
+  String get plexWaiting => 'Onayın bekleniyor…';
+
+  @override
+  String get plexPickServer => 'Sunucu seç';
+
+  @override
+  String get plexExpired => 'Kodun süresi doldu. Tekrar dene.';
+
+  @override
+  String get plexNoServers => 'Bu hesabın Plex sunucusu yok.';
 }

@@ -8328,4 +8328,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get musicExplore => 'استكشاف الموسيقى';
+
+  @override
+  String get mediaServerPlexSignIn => 'تسجيل الدخول عبر Plex';
+
+  @override
+  String get plexCode => 'أدخل هذا الرمز على plex.tv';
+
+  @override
+  String get plexOpen => 'افتح plex.tv';
+
+  @override
+  String get plexWaiting => 'بانتظار موافقتك…';
+
+  @override
+  String get plexPickServer => 'اختر خادمًا';
+
+  @override
+  String get plexExpired => 'انتهت صلاحية الرمز. حاول مرة أخرى.';
+
+  @override
+  String get plexNoServers => 'لا يوجد خادم Plex في هذا الحساب.';
 }

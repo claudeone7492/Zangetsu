@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/media_server/jellyfin_client.dart';
+import '../../core/media_server/media_server_api.dart';
 import '../../core/media_server/media_server_models.dart';
 import '../../core/media_server/media_server_store.dart';
 import '../../core/theme/app_colors.dart';
@@ -26,7 +26,7 @@ class MediaServerDetailScreen extends StatefulWidget {
   final MediaItem item;
 
   /// Injected by tests; the app builds one from the stored token.
-  final JellyfinClient? client;
+  final MediaServerApi? client;
 
   static Route<void> route({
     required MediaServer server,

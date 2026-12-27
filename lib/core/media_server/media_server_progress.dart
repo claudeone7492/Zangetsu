@@ -1,4 +1,4 @@
-import 'jellyfin_client.dart';
+import 'media_server_api.dart';
 import 'media_server_models.dart';
 
 /// Keeps a media server told where playback is.
@@ -47,7 +47,7 @@ class MediaServerProgress {
   MediaServerProgress({
     required this.server,
     required this.item,
-    required JellyfinClient client,
+    required MediaServerApi client,
     this.mediaSourceId,
     Duration? runTime,
     this.reportEvery = const Duration(seconds: 10),
@@ -59,7 +59,7 @@ class MediaServerProgress {
 
   final MediaServer server;
   final MediaItem item;
-  final JellyfinClient _client;
+  final MediaServerApi _client;
 
   /// The source the server handed out for this play, when it named one.
   final String? mediaSourceId;

@@ -3931,5 +3931,12 @@
   "musicPlaylistKeep": "Simpan sebagai playlist saya",
   "musicPlaylistEmpty": "Belum ada lagu di playlist ini.",
   "musicPlaylistLoad": "Muat",
-  "musicExplore": "Jelajahi musik"
+  "musicExplore": "Jelajahi musik",
+  "mediaServerPlexSignIn": "Masuk dengan Plex",
+  "plexCode": "Masukkan kode ini di plex.tv",
+  "plexOpen": "Buka plex.tv",
+  "plexWaiting": "Menunggu persetujuan Anda…",
+  "plexPickServer": "Pilih server",
+  "plexExpired": "Kode kedaluwarsa. Coba lagi.",
+  "plexNoServers": "Akun itu tidak punya server Plex."
 }

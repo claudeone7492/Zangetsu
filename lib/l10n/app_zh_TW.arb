@@ -3892,5 +3892,12 @@
   "musicPlaylistKeep": "儲存為我的播放清單",
   "musicPlaylistEmpty": "此播放清單尚無歌曲。",
   "musicPlaylistLoad": "載入",
-  "musicExplore": "探索音樂"
+  "musicExplore": "探索音樂",
+  "mediaServerPlexSignIn": "使用 Plex 登入",
+  "plexCode": "在 plex.tv 輸入此代碼",
+  "plexOpen": "開啟 plex.tv",
+  "plexWaiting": "正在等待你核准…",
+  "plexPickServer": "選擇伺服器",
+  "plexExpired": "代碼已過期，請重試。",
+  "plexNoServers": "該帳號沒有 Plex 伺服器。"
 }

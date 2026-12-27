@@ -7986,6 +7986,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get musicExplore => '探索音乐';
+
+  @override
+  String get mediaServerPlexSignIn => '使用 Plex 登录';
+
+  @override
+  String get plexCode => '在 plex.tv 输入此代码';
+
+  @override
+  String get plexOpen => '打开 plex.tv';
+
+  @override
+  String get plexWaiting => '正在等待你批准…';
+
+  @override
+  String get plexPickServer => '选择一个服务器';
+
+  @override
+  String get plexExpired => '代码已过期，请重试。';
+
+  @override
+  String get plexNoServers => '该账号没有 Plex 服务器。';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -15970,4 +15991,25 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get musicExplore => '探索音樂';
+
+  @override
+  String get mediaServerPlexSignIn => '使用 Plex 登入';
+
+  @override
+  String get plexCode => '在 plex.tv 輸入此代碼';
+
+  @override
+  String get plexOpen => '開啟 plex.tv';
+
+  @override
+  String get plexWaiting => '正在等待你核准…';
+
+  @override
+  String get plexPickServer => '選擇伺服器';
+
+  @override
+  String get plexExpired => '代碼已過期，請重試。';
+
+  @override
+  String get plexNoServers => '該帳號沒有 Plex 伺服器。';
 }

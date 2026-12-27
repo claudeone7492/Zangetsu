@@ -8307,4 +8307,25 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get musicExplore => 'Jelajahi musik';
+
+  @override
+  String get mediaServerPlexSignIn => 'Masuk dengan Plex';
+
+  @override
+  String get plexCode => 'Masukkan kode ini di plex.tv';
+
+  @override
+  String get plexOpen => 'Buka plex.tv';
+
+  @override
+  String get plexWaiting => 'Menunggu persetujuan Anda…';
+
+  @override
+  String get plexPickServer => 'Pilih server';
+
+  @override
+  String get plexExpired => 'Kode kedaluwarsa. Coba lagi.';
+
+  @override
+  String get plexNoServers => 'Akun itu tidak punya server Plex.';
 }

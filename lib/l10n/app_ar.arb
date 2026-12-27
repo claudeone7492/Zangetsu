@@ -3931,5 +3931,12 @@
   "musicPlaylistKeep": "احفظها كقائمة تشغيلي",
   "musicPlaylistEmpty": "لا توجد أغانٍ في هذه القائمة بعد.",
   "musicPlaylistLoad": "تحميل",
-  "musicExplore": "استكشاف الموسيقى"
+  "musicExplore": "استكشاف الموسيقى",
+  "mediaServerPlexSignIn": "تسجيل الدخول عبر Plex",
+  "plexCode": "أدخل هذا الرمز على plex.tv",
+  "plexOpen": "افتح plex.tv",
+  "plexWaiting": "بانتظار موافقتك…",
+  "plexPickServer": "اختر خادمًا",
+  "plexExpired": "انتهت صلاحية الرمز. حاول مرة أخرى.",
+  "plexNoServers": "لا يوجد خادم Plex في هذا الحساب."
 }

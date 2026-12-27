@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/di/injector.dart';
-import '../../core/media_server/jellyfin_client.dart';
+import '../../core/media_server/media_server_api.dart';
 import '../../core/media_server/media_server_models.dart';
 import '../../core/media_server/media_server_progress.dart';
 import '../../core/media_server/media_server_store.dart';
@@ -37,7 +37,7 @@ class MediaServerPlay {
 Future<MediaServerPlay> prepareMediaServerPlay({
   required MediaServer server,
   required MediaItem item,
-  JellyfinClient? client,
+  MediaServerApi? client,
   String? showTitle,
   List<MediaItem> queue = const [],
 }) async {

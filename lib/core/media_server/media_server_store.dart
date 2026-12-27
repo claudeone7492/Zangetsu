@@ -6,6 +6,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'jellyfin_client.dart';
+import 'media_server_api.dart';
+import 'plex_client.dart';
 import 'media_server_models.dart';
 
 /// The servers this install has signed in to, and the device identity they were
@@ -124,8 +126,35 @@ class MediaServerStore {
     return server;
   }
 
+  /// Stores a Plex server once its PIN has been approved. Plex's token is an
+  /// account token rather than a per-server one, so it is kept as-is.
+  static Future<MediaServer> addPlex({
+    required String name,
+    required String url,
+    required String token,
+  }) async {
+    final server = MediaServer(
+      id: url,
+      kind: MediaServerKind.plex,
+      name: name,
+      url: url,
+      userId: '',
+      userName: '',
+      token: token,
+    );
+    await add(server);
+    return server;
+  }
+
   /// A client for [server], signed in with its token.
-  static JellyfinClient clientFor(MediaServer server) => JellyfinClient(
+  static MediaServerApi clientFor(MediaServer server) =>
+      server.kind == MediaServerKind.plex
+      ? PlexClient(
+          deviceId: _deviceId ?? '',
+          serverUrl: server.url,
+          token: server.token,
+        )
+      : JellyfinClient(
     baseUrl: server.url,
     deviceId: _deviceId ?? '',
     token: server.token,

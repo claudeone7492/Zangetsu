@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../core/media_server/jellyfin_client.dart';
+import '../../core/media_server/media_server_api.dart';
 import '../../core/media_server/media_server_models.dart';
 import '../../core/media_server/media_server_store.dart';
 import '../../core/theme/app_colors.dart';
@@ -25,7 +25,7 @@ class MediaServerHomeScreen extends StatefulWidget {
   final MediaServer server;
 
   /// Injected by tests; the app builds one from the stored token.
-  final JellyfinClient? client;
+  final MediaServerApi? client;
 
   static Route<void> route(MediaServer server) =>
       MaterialPageRoute(builder: (_) => MediaServerHomeScreen(server: server));

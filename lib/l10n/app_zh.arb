@@ -3891,5 +3891,12 @@
   "musicPlaylistKeep": "保存为我的播放列表",
   "musicPlaylistEmpty": "此播放列表还没有歌曲。",
   "musicPlaylistLoad": "加载",
-  "musicExplore": "探索音乐"
+  "musicExplore": "探索音乐",
+  "mediaServerPlexSignIn": "使用 Plex 登录",
+  "plexCode": "在 plex.tv 输入此代码",
+  "plexOpen": "打开 plex.tv",
+  "plexWaiting": "正在等待你批准…",
+  "plexPickServer": "选择一个服务器",
+  "plexExpired": "代码已过期，请重试。",
+  "plexNoServers": "该账号没有 Plex 服务器。"
 }

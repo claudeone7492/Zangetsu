@@ -4215,5 +4215,12 @@
   "musicPlaylistKeep": "Keep as my playlist",
   "musicPlaylistEmpty": "No songs in this playlist yet.",
   "musicPlaylistLoad": "Load",
-  "musicExplore": "Explore music"
+  "musicExplore": "Explore music",
+  "mediaServerPlexSignIn": "Sign in with Plex",
+  "plexCode": "Enter this code at plex.tv",
+  "plexOpen": "Open plex.tv",
+  "plexWaiting": "Waiting for you to approve…",
+  "plexPickServer": "Choose a server",
+  "plexExpired": "That code expired. Try again.",
+  "plexNoServers": "That account has no Plex server."
 }

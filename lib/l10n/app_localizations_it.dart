@@ -8352,4 +8352,25 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get musicExplore => 'Esplora musica';
+
+  @override
+  String get mediaServerPlexSignIn => 'Accedi con Plex';
+
+  @override
+  String get plexCode => 'Inserisci questo codice su plex.tv';
+
+  @override
+  String get plexOpen => 'Apri plex.tv';
+
+  @override
+  String get plexWaiting => 'In attesa della tua conferma…';
+
+  @override
+  String get plexPickServer => 'Scegli un server';
+
+  @override
+  String get plexExpired => 'Il codice è scaduto. Riprova.';
+
+  @override
+  String get plexNoServers => 'Quell\'account non ha nessun server Plex.';
 }

@@ -3891,5 +3891,12 @@
   "musicPlaylistKeep": "Garder comme ma playlist",
   "musicPlaylistEmpty": "Aucun titre dans cette playlist.",
   "musicPlaylistLoad": "Charger",
-  "musicExplore": "Explorer la musique"
+  "musicExplore": "Explorer la musique",
+  "mediaServerPlexSignIn": "Se connecter avec Plex",
+  "plexCode": "Saisissez ce code sur plex.tv",
+  "plexOpen": "Ouvrir plex.tv",
+  "plexWaiting": "En attente de votre approbation…",
+  "plexPickServer": "Choisissez un serveur",
+  "plexExpired": "Ce code a expiré. Réessayez.",
+  "plexNoServers": "Ce compte n'a aucun serveur Plex."
 }

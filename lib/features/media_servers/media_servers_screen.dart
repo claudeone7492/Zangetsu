@@ -9,6 +9,7 @@ import '../../core/theme/app_text.dart';
 import '../../core/ui/settings_widgets.dart';
 import '../../l10n/l10n.dart';
 import 'media_server_home_screen.dart';
+import 'plex_sign_in.dart';
 
 /// Settings → Sources → Media servers: the Jellyfin/Emby servers this install
 /// can stream from, and the form that adds one.
@@ -62,6 +63,25 @@ class _MediaServersScreenState extends State<MediaServersScreen> {
           SnackBar(content: Text(e.message), backgroundColor: AppColors.danger),
         );
       }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _addPlex() async {
+    final device = await MediaServerStore.deviceId();
+    if (!mounted) return;
+    final picked = await PlexSignInDialog.show(context, deviceId: device);
+    if (picked == null || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      final server = await MediaServerStore.addPlex(
+        name: picked.server.name,
+        url: picked.server.url,
+        token: picked.token,
+      );
+      if (!mounted) return;
+      await Navigator.push(context, MediaServerHomeScreen.route(server));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -150,10 +170,21 @@ class _MediaServersScreenState extends State<MediaServersScreen> {
             else
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                child: FilledButton.icon(
-                  onPressed: _add,
-                  icon: const Icon(Icons.add_rounded),
-                  label: Text(l10n.mediaServerAdd),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    FilledButton.icon(
+                      onPressed: _add,
+                      icon: const Icon(Icons.add_rounded),
+                      label: Text(l10n.mediaServerAdd),
+                    ),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: _addPlex,
+                      icon: const Icon(Icons.play_arrow_rounded),
+                      label: Text(l10n.mediaServerPlexSignIn),
+                    ),
+                  ],
                 ),
               ),
           ],

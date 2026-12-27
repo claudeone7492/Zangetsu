@@ -14630,6 +14630,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Explore music'**
   String get musicExplore;
+
+  /// No description provided for @mediaServerPlexSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Plex'**
+  String get mediaServerPlexSignIn;
+
+  /// No description provided for @plexCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter this code at plex.tv'**
+  String get plexCode;
+
+  /// No description provided for @plexOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open plex.tv'**
+  String get plexOpen;
+
+  /// No description provided for @plexWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you to approve…'**
+  String get plexWaiting;
+
+  /// No description provided for @plexPickServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a server'**
+  String get plexPickServer;
+
+  /// No description provided for @plexExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'That code expired. Try again.'**
+  String get plexExpired;
+
+  /// No description provided for @plexNoServers.
+  ///
+  /// In en, this message translates to:
+  /// **'That account has no Plex server.'**
+  String get plexNoServers;
 }
 
 class _AppLocalizationsDelegate
