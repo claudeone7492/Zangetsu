@@ -66,10 +66,11 @@ String? resolveVideoOutput({
   required bool isTv,
   required String choice,
   required String shaderStyle,
+  String upscaler = 'none',
 }) {
   if (isTv) return null;
   if (choice != 'auto') return choice;
-  return shaderStyle != 'off' ? 'gpu-next' : null;
+  return shaderStyle != 'off' || upscaler != 'none' ? 'gpu-next' : null;
 }
 
 /// Scalers used alongside the optional mpv shader enhancement.
@@ -567,6 +568,14 @@ class PlaybackPrefs {
       _box.get('videoShaderStyle', defaultValue: 'off') as String;
   Future<void> setVideoShaderStyle(String value) =>
       _box.put('videoShaderStyle', value);
+
+  /// Which bundled neural upscaler runs instead of Anime4K: `none` (off),
+  /// `nvscaler`, `artcnn` or `artcnn_hq`. Choosing one clears the Anime4K
+  /// style, and choosing an Anime4K style clears this — one upscaler at a time.
+  String get videoUpscaler =>
+      _box.get('videoUpscaler', defaultValue: 'none') as String;
+  Future<void> setVideoUpscaler(String value) =>
+      _box.put('videoUpscaler', value);
 
   String get videoShaderTier =>
       _box.get('videoShaderTier', defaultValue: 'mid') as String;

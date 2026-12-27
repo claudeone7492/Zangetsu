@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import '../../core/platform/app_paths.dart';
 
 /// Anime4K — real-time GLSL upscaling (MIT-licensed, bloc97). Two dimensions:
@@ -14,6 +15,50 @@ class ShaderStyle {
   final String label;
   final String description;
   const ShaderStyle(this.id, this.label, this.description);
+}
+
+/// A neural upscaler shipped inside the app: one GLSL file, used on its own
+/// instead of an Anime4K chain (upstream's ArtCNN and NVIDIA Image Scaling).
+/// Bundled rather than downloaded — they are MIT-licensed and fixed, and a TV
+/// that has never been to Settings should still get them.
+class ShaderUpscaler {
+  const ShaderUpscaler(this.id, this.label, this.description, this.asset);
+
+  final String id;
+  final String label;
+  final String description;
+
+  /// Bundle path of the shader, or null for Off.
+  final String? asset;
+
+  bool get isOff => asset == null;
+
+  static const off = ShaderUpscaler('none', 'Off', "mpv's own scaling", null);
+
+  static const List<ShaderUpscaler> all = [
+    off,
+    ShaderUpscaler(
+      'nvscaler',
+      'NVIDIA Image Scaling',
+      'Sharper upscale · light on the GPU',
+      'assets/shaders/neural/NVScaler.glsl',
+    ),
+    ShaderUpscaler(
+      'artcnn',
+      'ArtCNN',
+      'Anime and art · neural upscale',
+      'assets/shaders/neural/ArtCNN_C4F16.glsl',
+    ),
+    ShaderUpscaler(
+      'artcnn_hq',
+      'ArtCNN · high quality',
+      'Anime and art · needs a strong GPU',
+      'assets/shaders/neural/ArtCNN_C4F32.glsl',
+    ),
+  ];
+
+  static ShaderUpscaler byId(String id) =>
+      all.firstWhere((u) => u.id == id, orElse: () => off);
 }
 
 class ShaderPresets {
@@ -155,6 +200,33 @@ class ShaderPresets {
 
   static ShaderStyle styleById(String id) =>
       styles.firstWhere((s) => s.id == id, orElse: () => styles.first);
+
+  static Directory? _neuralDirCache;
+
+  /// Copies [u]'s shader out of the asset bundle (mpv/libmpv can only read a
+  /// real path) and returns it. Null when Off or the copy fails.
+  static Future<File?> upscalerFile(ShaderUpscaler u) async {
+    final asset = u.asset;
+    if (asset == null) return null;
+    final dir = _neuralDirCache ??= await writableAppSubdir('shaders/neural');
+    final out = File('${dir.path}/${asset.split('/').last}');
+    if (out.existsSync() && out.lengthSync() > 0) return out;
+    try {
+      if (!dir.existsSync()) dir.createSync(recursive: true);
+      final data = await rootBundle.load(asset);
+      await out.writeAsBytes(
+        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+        flush: true,
+      );
+      return out;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// The mpv `glsl-shaders` value for a bundled upscaler, or '' for Off.
+  static Future<String> upscalerValue(String id) async =>
+      (await upscalerFile(ShaderUpscaler.byId(id)))?.path ?? '';
 
   /// The mpv `glsl-shaders` value (colon-joined absolute paths) for [tier] /
   /// [style], or '' when off / not downloaded.

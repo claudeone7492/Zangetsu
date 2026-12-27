@@ -97,6 +97,22 @@ class _PlaybackSettingsScreenState extends State<PlaybackSettingsScreen> {
     if (mounted) setState(() {});
   }
 
+  Future<void> _pickUpscaler() async {
+    final picked = await _pick<String>(
+      title: 'Neural upscaler',
+      options: [
+        for (final u in ShaderUpscaler.all) (u.id, u.label),
+      ],
+      current: _prefs.videoUpscaler,
+    );
+    if (picked == null) return;
+    await _prefs.setVideoUpscaler(picked);
+    // Artists and anime get one upscaler at a time: clearing the Anime4K style
+    // is what makes the neural one the one that runs.
+    if (picked != 'none') await _prefs.setVideoShaderStyle('off');
+    if (mounted) setState(() {});
+  }
+
   Future<void> _pickShaderTier() async {
     final l10n = context.l10n;
     final picked = await _pick<String>(
@@ -759,6 +775,16 @@ class _PlaybackSettingsScreenState extends State<PlaybackSettingsScreen> {
                   title: context.l10n.anime4kGPUTier,
                   subtitle: shaderTierPickerLabel(context.l10n, _prefs.videoShaderTier),
                   onTap: _pickShaderTier,
+                ),
+              // Bundled neural upscalers (ArtCNN, NVIDIA Image Scaling). No
+              // download step — they ship with the app and replace Anime4K
+              // rather than stacking on it.
+              if (!sl<AppMode>().isTv)
+                SettingsTile(
+                  icon: Icons.auto_fix_high_outlined,
+                  title: 'Neural upscaler',
+                  subtitle: ShaderUpscaler.byId(_prefs.videoUpscaler).description,
+                  onTap: _pickUpscaler,
                 ),
             ],
           ),

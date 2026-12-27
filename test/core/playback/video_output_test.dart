@@ -23,6 +23,27 @@ void main() {
       }
     });
 
+    test('a neural upscaler alone also takes gpu-next', () {
+      expect(
+        resolveVideoOutput(
+          isTv: false,
+          choice: 'auto',
+          shaderStyle: 'off',
+          upscaler: 'artcnn',
+        ),
+        'gpu-next',
+      );
+      expect(
+        resolveVideoOutput(
+          isTv: false,
+          choice: 'auto',
+          shaderStyle: 'off',
+          upscaler: 'none',
+        ),
+        isNull,
+      );
+    });
+
     test('spelled out: Anime4K off → null, on → gpu-next', () {
       expect(
         resolveVideoOutput(isTv: false, choice: 'auto', shaderStyle: 'off'),

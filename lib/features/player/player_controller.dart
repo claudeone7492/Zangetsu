@@ -91,6 +91,7 @@ String? _resolveVideoOutput() => resolveVideoOutput(
   isTv: sl<AppMode>().isTv,
   choice: sl<PlaybackPrefs>().videoOutput,
   shaderStyle: sl<PlaybackPrefs>().videoShaderStyle,
+  upscaler: sl<PlaybackPrefs>().videoUpscaler,
 );
 
 /// The decoder to hand media_kit at VideoController creation — Apple only.
@@ -1056,11 +1057,15 @@ class PlayerCubit extends Cubit<PlayerState> {
       final prefs = sl<PlaybackPrefs>();
       final style = prefs.videoShaderStyle;
       final tier = prefs.videoShaderTier;
-      await p.setProperty(
-        'glsl-shaders',
-        await ShaderPresets.mpvValue(tier, style),
-      );
-      await _applyRenderQuality(p, on: style != 'off', high: tier == 'high');
+      final upscaler = prefs.videoUpscaler;
+      // One upscaler at a time: a bundled neural shader wins over the Anime4K
+      // chain (the settings and the in-player sheet keep the two exclusive).
+      final value = upscaler != 'none'
+          ? await ShaderPresets.upscalerValue(upscaler)
+          : await ShaderPresets.mpvValue(tier, style);
+      final on = value.isNotEmpty;
+      await p.setProperty('glsl-shaders', on ? value : '');
+      await _applyRenderQuality(p, on: on, high: tier == 'high');
     } catch (_) {}
   }
 
@@ -1090,10 +1095,23 @@ class PlayerCubit extends Cubit<PlayerState> {
   /// mid-playback runs the shader on the current renderer until the next open —
   /// the shader itself applies immediately either way.
   Future<void> setShaderStyle(String style) async {
-    await sl<PlaybackPrefs>().setVideoShaderStyle(style);
+    final prefs = sl<PlaybackPrefs>();
+    await prefs.setVideoShaderStyle(style);
+    if (style != 'off') await prefs.setVideoUpscaler('none');
     final p = player.platform;
     if (p is NativePlayer) await _applyShader(p);
     _toast('Anime4K Enhancement: ${ShaderPresets.styleById(style).label}');
+  }
+
+  /// Swap in a bundled neural upscaler (ArtCNN, NVIDIA Image Scaling) or turn
+  /// it off. Picking one clears the Anime4K style: they share `glsl-shaders`.
+  Future<void> setUpscaler(String id) async {
+    final prefs = sl<PlaybackPrefs>();
+    await prefs.setVideoUpscaler(id);
+    if (id != 'none') await prefs.setVideoShaderStyle('off');
+    final p = player.platform;
+    if (p is NativePlayer) await _applyShader(p);
+    _toast('Upscaler: ${ShaderUpscaler.byId(id).label}');
   }
 
   /// Change the Anime4K GPU tier (mid/high) live and re-apply the current style.

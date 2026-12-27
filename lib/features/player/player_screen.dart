@@ -1676,8 +1676,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
     // _c isn't built until this point.
     _playingSub = _c.player.stream.playing.listen((playing) {
       _syncWakelock();
-      if (!playing) unawaited(widget.progress?.paused(_serverPosition) ??
-          Future<void>.value());
+      if (!playing) {
+        unawaited(widget.progress?.paused(_serverPosition) ?? Future<void>.value());
+      }
     });
     _bufferingSub = _c.player.stream.buffering.listen((_) => _syncWakelock());
     _syncWakelock();
@@ -2574,10 +2575,26 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final prefs = sl<PlaybackPrefs>();
     final currentStyle = prefs.videoShaderStyle;
     final currentTier = prefs.videoShaderTier;
+    final currentUpscaler = prefs.videoUpscaler;
     _sheet<void>(
       _SheetColumn(
         header: context.l10n.anime4kEnhancement,
         children: [
+          // Bundled neural upscalers, first because they need no download and
+          // are the ones upstream leads with. Picking one turns Anime4K off and
+          // vice versa: they share mpv's single shader chain.
+          for (final u in ShaderUpscaler.all)
+            _SheetRow(
+              label: u.label,
+              subtitle: u.description,
+              active: u.id == currentUpscaler,
+              onTap: () {
+                Navigator.pop(context);
+                _c.setUpscaler(u.id);
+                if (mounted) setState(() {});
+                _bumpControls();
+              },
+            ),
           for (final s in ShaderPresets.styles)
             _SheetRow(
               label: s.label,
