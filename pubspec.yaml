@@ -200,6 +200,8 @@ dependencies:
   # app's native libraries. Vendored at packages/vyse_usenet.
   vyse_usenet:
     path: packages/vyse_usenet
+  livekit_client: 2.13.2
+  flutter_webrtc: ^1.6.3
 dev_dependencies:
   video_player_platform_interface: ^6.9.0
   flutter_test:
@@ -213,6 +215,11 @@ dev_dependencies:
 
 # Keep the player runtime and native libraries on the same fork revision.
 dependency_overrides:
+  # livekit_client asks for dart_jsonwebtoken ^3.3.2, which moved to
+  # pointycastle 4. The source bridge (encrypt 5.0.3) needs pointycastle 3, so
+  # the JWT library stays on the last pointycastle-3 release — same JWT API,
+  # and this app only ever lets livekit build its own signalling tokens.
+  dart_jsonwebtoken: 3.1.1
   # d4rt currently declares analyzer <9, while this app already resolves 10.0.1.
   analyzer: 10.0.1
   # screen_brightness 2.1.4+ jumped to Kotlin 2.3.21 / AGP 8.13.2, which the

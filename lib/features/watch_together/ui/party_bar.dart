@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 
 import '../../../core/di/injector.dart';
 import '../../../core/ui/global_messenger.dart';
+import '../voice/party_voice.dart';
+import '../voice/party_voice_sheet.dart';
 import '../watch_together_controller.dart';
 import 'room_panel.dart';
 import '../../../l10n/l10n.dart';
@@ -21,6 +23,8 @@ class PartyBar extends StatelessWidget {
       animation: controller,
       builder: (context, _) {
         final room = controller.room;
+        // A call cannot outlive its room (a host ending the party, a kick).
+        PartyVoice.roomChanged(room?.code);
         if (room == null) return const SizedBox.shrink();
 
         final roleLabel = controller.isHost ? 'Hosting' : context.l10n.statusWatching;
@@ -63,6 +67,16 @@ class PartyBar extends StatelessWidget {
                     icon: Icons.chat_bubble_outline,
                     label: context.l10n.chat,
                     onTap: () => _openSheet(showRoomChatSheet),
+                  ),
+                  AnimatedBuilder(
+                    animation: PartyVoice.state,
+                    builder: (context, _) => _BarButton(
+                      icon: PartyVoice.state.value == VoiceState.on
+                          ? Icons.mic_rounded
+                          : Icons.mic_none_rounded,
+                      label: 'Voice',
+                      onTap: () => _openSheet(showPartyVoiceSheet),
+                    ),
                   ),
                   _BarButton(
                     icon: Icons.exit_to_app,

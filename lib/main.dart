@@ -18,6 +18,7 @@ import 'core/app_mode.dart';
 import 'core/bandwidth/bandwidth_share.dart';
 import 'core/boot_network.dart';
 import 'core/di/injector.dart';
+import 'features/watch_together/voice/party_voice.dart';
 import 'core/device/device_fingerprint.dart';
 import 'core/subscription/subscription_repository.dart';
 import 'core/ui/splash_style.dart';
@@ -218,6 +219,8 @@ Future<void> main() async {
       // asked at all, and it lives in the keychain — read it before the shell
       // can open a film.
       unawaited(FebBox.initialize());
+      // Party voice's saved LiveKit source and push-to-talk key.
+      unawaited(PartyVoice.start());
       // Dependency init happens inside the boot gate so the splash shows
       // immediately instead of a blank screen.
       runApp(WatchApp(bootOffline: bootOffline));

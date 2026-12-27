@@ -2,6 +2,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../auth/auth_cubit.dart';
+import 'voice/party_voice.dart';
 import '../../core/di/injector.dart';
 import '../../core/ui/global_messenger.dart';
 import 'model/room_state.dart';
@@ -374,6 +375,8 @@ class WatchTogetherController extends ChangeNotifier {
       _viewerPlayerUp = false;
       _viewerStageKey = null;
     }
+    // The party's voice call belongs to the room: leaving hangs up.
+    unawaited(PartyVoice.leave());
     _teardown();
   }
 
