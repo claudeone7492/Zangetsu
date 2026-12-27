@@ -150,7 +150,9 @@ closed line names the commit's subject so the work can be read back.
    ~~music rooms~~ (feat(music): listen together in a room, one song at one
    second). Video party itself ships switched off (`WatchTogetherController
    .isEnabled` is false); the listening room does not depend on that flag, so it
-   works in this build.
+   works in this build. The lobby now says so instead of offering two buttons
+   that could not start a room, and the switch no longer hides Debrid beside it:
+   it had been gating the neighbouring settings tile by mistake.
 4. ~~Choosing the engine that translates a chapter~~ (feat(reader): the chapter
    translation engine is the reader's to choose). The engine had seven
    providers and a sheet to pick one; nothing in the app reached either, so every

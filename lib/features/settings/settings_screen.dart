@@ -95,7 +95,6 @@ import '../auth/auth_cubit.dart';
 import '../backup/backup_screen.dart';
 import 'phone_link_screen.dart';
 import '../watch_together/ui/watch_party_lobby_screen.dart';
-import '../watch_together/watch_together_controller.dart';
 import '../profiles/viewer_profiles_screen.dart';
 import '../onboarding/how_it_works.dart';
 import '../notify/subscriptions_screen.dart';
@@ -868,19 +867,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
           if (mounted) setState(() {});
         },
       ),
-    if (WatchTogetherController.isEnabled)
-      _SettingsEntry(
-        section: SettingsSection.account,
-        icon: Icons.cloud_outlined,
-        title: l10n.settingsDebrid,
-        subtitle: l10n.settingsDebridSubtitle,
-        keywords:
-            'debrid real-debrid realdebrid torbox magnet torrent cache rd',
-        onTap: () async {
-          await _push(const DebridSettingsScreen());
-          if (mounted) setState(() {});
-        },
-      ),
+    _SettingsEntry(
+      section: SettingsSection.account,
+      icon: Icons.cloud_outlined,
+      title: l10n.settingsDebrid,
+      subtitle: l10n.settingsDebridSubtitle,
+      keywords: 'debrid real-debrid realdebrid torbox magnet torrent cache rd',
+      onTap: () async {
+        await _push(const DebridSettingsScreen());
+        if (mounted) setState(() {});
+      },
+    ),
     _SettingsEntry(
       section: SettingsSection.account,
       icon: Icons.groups_2_outlined,

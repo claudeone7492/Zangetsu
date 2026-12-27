@@ -38,9 +38,9 @@ class _WatchPartyLobbyScreenState extends State<WatchPartyLobbyScreen> {
   bool _isLoggedIn() => sl<AuthCubit>().state.user != null;
 
   void _showNotLoggedIn() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.l10n.signInToUseWatchParty)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.signInToUseWatchParty)));
   }
 
   // ── Create ────────────────────────────────────────────────────────────────
@@ -64,29 +64,31 @@ class _WatchPartyLobbyScreenState extends State<WatchPartyLobbyScreen> {
     final nav = Navigator.of(context);
     setState(() => _busy = true);
     try {
-      await controller.host(const RoomState(
-        code: '',
-        hostId: '',
-        hostName: '',
-        hostAvatar: '',
-        sourceId: '',
-        sourceLabel: '',
-        showUrl: '',
-        showTitle: '',
-        cover: '',
-        episodeId: '',
-        episodeNumber: null,
-        episodeUrl: '',
-        category: 'sub',
-        malId: null,
-        tmdbId: null,
-        positionMs: 0,
-        playing: false,
-        rate: 1.0,
-        updatedAt: 0,
-        status: 'active',
-        mode: 'lobby',
-      ));
+      await controller.host(
+        const RoomState(
+          code: '',
+          hostId: '',
+          hostName: '',
+          hostAvatar: '',
+          sourceId: '',
+          sourceLabel: '',
+          showUrl: '',
+          showTitle: '',
+          cover: '',
+          episodeId: '',
+          episodeNumber: null,
+          episodeUrl: '',
+          category: 'sub',
+          malId: null,
+          tmdbId: null,
+          positionMs: 0,
+          playing: false,
+          rate: 1.0,
+          updatedAt: 0,
+          status: 'active',
+          mode: 'lobby',
+        ),
+      );
     } catch (e) {
       // host() can throw inside _enter() AFTER the room was created — in that
       // case room != null and we still proceed to pop below. Only surface an
@@ -144,7 +146,8 @@ class _WatchPartyLobbyScreenState extends State<WatchPartyLobbyScreen> {
         backgroundColor: const Color(0xFF0E0E0E),
         foregroundColor: Colors.white,
         elevation: 0,
-        title: Text(context.l10n.watchParty,
+        title: Text(
+          context.l10n.watchParty,
           style: TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.w700,
@@ -183,7 +186,8 @@ class _WatchPartyLobbyScreenState extends State<WatchPartyLobbyScreen> {
                 ),
                 const SizedBox(height: 24),
 
-                Text(context.l10n.watchTogether2,
+                Text(
+                  context.l10n.watchTogether2,
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 22,
@@ -193,7 +197,10 @@ class _WatchPartyLobbyScreenState extends State<WatchPartyLobbyScreen> {
                 ),
                 const SizedBox(height: 10),
 
-                Text(context.l10n.createAPartyAndInviteFriendsOrJoinAnExistingOneWithACode,
+                Text(
+                  context
+                      .l10n
+                      .createAPartyAndInviteFriendsOrJoinAnExistingOneWithACode,
                   style: TextStyle(
                     color: Colors.white54,
                     fontSize: 14,
@@ -203,47 +210,51 @@ class _WatchPartyLobbyScreenState extends State<WatchPartyLobbyScreen> {
                 ),
                 const SizedBox(height: 40),
 
-                // Create button — shows a spinner + "Creating…" while the room
-                // is being created (Appwrite round-trip), so the tap has visible
-                // feedback instead of feeling unresponsive.
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    icon: _busy
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Icon(Icons.group_add),
-                    label: Text(_busy ? 'Creating…' : 'Create a party'),
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                    ),
-                    onPressed: _busy ? null : _onCreate,
-                  ),
-                ),
-                const SizedBox(height: 12),
-
-                // Join button.
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    icon: const Icon(Icons.login),
-                    label: Text(context.l10n.joinWithACode),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      side: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.25),
+                if (!WatchTogetherController.isEnabled)
+                  _RoomsOffNotice()
+                else ...[
+                  // Create button — shows a spinner + "Creating…" while the room
+                  // is being created (Appwrite round-trip), so the tap has visible
+                  // feedback instead of feeling unresponsive.
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      icon: _busy
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Icon(Icons.group_add),
+                      label: Text(_busy ? 'Creating…' : 'Create a party'),
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      onPressed: _busy ? null : _onCreate,
                     ),
-                    onPressed: _busy ? null : _onJoin,
                   ),
-                ),
+                  const SizedBox(height: 12),
+
+                  // Join button.
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      icon: const Icon(Icons.login),
+                      label: Text(context.l10n.joinWithACode),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.white,
+                        side: BorderSide(
+                          color: Colors.white.withValues(alpha: 0.25),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                      ),
+                      onPressed: _busy ? null : _onJoin,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -268,9 +279,7 @@ Future<void> routeAfterJoin(
   if (controller.room == null) return;
 
   final nav = Navigator.of(context, rootNavigator: true);
-  nav.push(MaterialPageRoute(
-    builder: (_) => const HostChoosingScreen(),
-  ));
+  nav.push(MaterialPageRoute(builder: (_) => const HostChoosingScreen()));
   controller.refollow();
 }
 
@@ -289,7 +298,7 @@ Future<String?> _askCode(BuildContext context) {
         autofocus: true,
         textCapitalization: TextCapitalization.characters,
         decoration: InputDecoration(hintText: context.l10n.eGABC234),
-              ),
+      ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx),
@@ -302,4 +311,25 @@ Future<String?> _askCode(BuildContext context) {
       ],
     ),
   );
+}
+
+/// Says plainly that video rooms are off in this build, so the two room buttons
+/// are not offering something that cannot start.
+class _RoomsOffNotice extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Text(
+        'Video parties are switched off in this build. Friends, messages and '
+        'saved lounges still work.',
+        style: TextStyle(color: Colors.white70, fontSize: 13, height: 1.5),
+        textAlign: TextAlign.center,
+      ),
+    );
+  }
 }

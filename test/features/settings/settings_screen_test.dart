@@ -311,6 +311,20 @@ void main() {
     expect(find.text('NOVEL'), findsOneWidget);
   });
 
+  testWidgets('Debrid is offered whether or not video rooms are on', (
+    tester,
+  ) async {
+    await pumpSettings(tester);
+
+    await tester.tap(find.text('Account & sync'));
+    await tester.pumpAndSettle();
+
+    // The party switch once gated the tile beside it by mistake, which hid
+    // Debrid in every build with video rooms off.
+    expect(find.text('Debrid'), findsOneWidget);
+    expect(find.text('Watch Party'), findsOneWidget);
+  });
+
   testWidgets('Manga page translation is configurable in Reader settings', (
     tester,
   ) async {
