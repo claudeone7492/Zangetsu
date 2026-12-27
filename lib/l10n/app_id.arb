@@ -3940,5 +3940,16 @@
   "plexExpired": "Kode kedaluwarsa. Coba lagi.",
   "plexNoServers": "Akun itu tidak punya server Plex.",
   "mediaServerLiveTv": "TV Langsung",
-  "mediaServerLiveTvNone": "Server ini tidak punya saluran. Tambahkan tuner di pengaturan server."
+  "mediaServerLiveTvNone": "Server ini tidak punya saluran. Tambahkan tuner di pengaturan server.",
+  "partyFriends": "Teman",
+  "partyAddFriend": "Tambah teman lewat kode",
+  "partyFriendCode": "Kode teman Anda",
+  "partyBadCode": "Itu bukan kode teman.",
+  "partyFriendsEmpty": "Belum ada teman. Bagikan kode Anda agar seseorang menambahkan Anda.",
+  "partyDmExpiry": "Pesan hilang setelah sehari.",
+  "partyOnline": "Online",
+  "partyDmOffline": "Tidak terhubung. Buka lagi Party saat kembali online.",
+  "partyLounges": "Lounge",
+  "partyLoungeAdd": "Simpan lounge",
+  "partyLoungeEmpty": "Belum ada lounge tersimpan."
 }

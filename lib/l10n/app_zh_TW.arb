@@ -3901,5 +3901,16 @@
   "plexExpired": "代碼已過期，請重試。",
   "plexNoServers": "該帳號沒有 Plex 伺服器。",
   "mediaServerLiveTv": "直播電視",
-  "mediaServerLiveTvNone": "此伺服器沒有頻道。請在伺服器設定中新增調諧器。"
+  "mediaServerLiveTvNone": "此伺服器沒有頻道。請在伺服器設定中新增調諧器。",
+  "partyFriends": "好友",
+  "partyAddFriend": "透過代碼新增好友",
+  "partyFriendCode": "你的好友代碼",
+  "partyBadCode": "這不是好友代碼。",
+  "partyFriendsEmpty": "還沒有好友。分享你的代碼讓別人加入你。",
+  "partyDmExpiry": "訊息一天後消失。",
+  "partyOnline": "線上",
+  "partyDmOffline": "未連線。恢復網路後請重新開啟 Party。",
+  "partyLounges": "休息室",
+  "partyLoungeAdd": "儲存休息室",
+  "partyLoungeEmpty": "還沒有儲存的休息室。"
 }

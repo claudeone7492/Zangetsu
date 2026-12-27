@@ -1,6 +1,8 @@
 // lib/features/watch_together/ui/watch_party_lobby_screen.dart
 import 'package:flutter/material.dart';
 
+import '../party_friends_screen.dart';
+
 import '../../../core/di/injector.dart';
 import '../../auth/auth_cubit.dart';
 import '../model/room_state.dart';
@@ -16,7 +18,11 @@ import '../../../l10n/l10n.dart';
 ///   and routes to the content player (mode `playing`) or
 ///   [HostChoosingScreen] (mode `lobby`).
 class WatchPartyLobbyScreen extends StatefulWidget {
-  const WatchPartyLobbyScreen({super.key});
+  const WatchPartyLobbyScreen({super.key, this.initialCode});
+
+  /// A code to join straight away, when the screen is opened from a saved
+  /// lounge rather than from the party button.
+  final String? initialCode;
 
   @override
   State<WatchPartyLobbyScreen> createState() => _WatchPartyLobbyScreenState();
@@ -107,7 +113,7 @@ class _WatchPartyLobbyScreenState extends State<WatchPartyLobbyScreen> {
       return;
     }
 
-    final code = await _askCode(context);
+    final code = widget.initialCode ?? await _askCode(context);
     if (code == null || code.trim().isEmpty) return;
     if (!mounted) return;
 
@@ -145,6 +151,14 @@ class _WatchPartyLobbyScreenState extends State<WatchPartyLobbyScreen> {
             fontSize: 18,
           ),
         ),
+        actions: [
+          IconButton(
+            tooltip: context.l10n.partyFriends,
+            icon: const Icon(Icons.people_outline_rounded),
+            onPressed: () =>
+                Navigator.of(context).push(PartyFriendsScreen.route()),
+          ),
+        ],
       ),
       body: SafeArea(
         child: Center(

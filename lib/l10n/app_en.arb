@@ -4224,5 +4224,16 @@
   "plexExpired": "That code expired. Try again.",
   "plexNoServers": "That account has no Plex server.",
   "mediaServerLiveTv": "Live TV",
-  "mediaServerLiveTvNone": "This server has no channels. Add a tuner in the server's own settings."
+  "mediaServerLiveTvNone": "This server has no channels. Add a tuner in the server's own settings.",
+  "partyFriends": "Friends",
+  "partyAddFriend": "Add a friend by code",
+  "partyFriendCode": "Your friend code",
+  "partyBadCode": "That is not a friend code.",
+  "partyFriendsEmpty": "No friends yet. Share your code so someone can add you.",
+  "partyDmExpiry": "Messages disappear after a day.",
+  "partyOnline": "Online",
+  "partyDmOffline": "Not connected. Reopen Party when you are back online.",
+  "partyLounges": "Lounges",
+  "partyLoungeAdd": "Save a lounge",
+  "partyLoungeEmpty": "No lounges saved yet."
 }

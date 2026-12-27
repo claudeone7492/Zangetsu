@@ -3900,5 +3900,16 @@
   "plexExpired": "コードの有効期限が切れました。もう一度お試しください。",
   "plexNoServers": "このアカウントには Plex サーバーがありません。",
   "mediaServerLiveTv": "ライブ TV",
-  "mediaServerLiveTvNone": "このサーバーにはチャンネルがありません。サーバーの設定でチューナーを追加してください。"
+  "mediaServerLiveTvNone": "このサーバーにはチャンネルがありません。サーバーの設定でチューナーを追加してください。",
+  "partyFriends": "フレンド",
+  "partyAddFriend": "コードでフレンドを追加",
+  "partyFriendCode": "あなたのフレンドコード",
+  "partyBadCode": "フレンドコードではありません。",
+  "partyFriendsEmpty": "フレンドがいません。コードを共有すると追加されます。",
+  "partyDmExpiry": "メッセージは 1 日で消えます。",
+  "partyOnline": "オンライン",
+  "partyDmOffline": "未接続です。オンラインに戻ったら Party を開き直してください。",
+  "partyLounges": "ラウンジ",
+  "partyLoungeAdd": "ラウンジを保存",
+  "partyLoungeEmpty": "保存したラウンジはありません。"
 }

@@ -8389,4 +8389,39 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get mediaServerLiveTvNone =>
       'Dieser Server hat keine Sender. Füge in den Servereinstellungen einen Tuner hinzu.';
+
+  @override
+  String get partyFriends => 'Freunde';
+
+  @override
+  String get partyAddFriend => 'Freund per Code hinzufügen';
+
+  @override
+  String get partyFriendCode => 'Dein Freundescode';
+
+  @override
+  String get partyBadCode => 'Das ist kein Freundescode.';
+
+  @override
+  String get partyFriendsEmpty =>
+      'Noch keine Freunde. Teile deinen Code, damit dich jemand hinzufügen kann.';
+
+  @override
+  String get partyDmExpiry => 'Nachrichten verschwinden nach einem Tag.';
+
+  @override
+  String get partyOnline => 'Online';
+
+  @override
+  String get partyDmOffline =>
+      'Nicht verbunden. Öffne Party erneut, wenn du wieder online bist.';
+
+  @override
+  String get partyLounges => 'Lounges';
+
+  @override
+  String get partyLoungeAdd => 'Lounge speichern';
+
+  @override
+  String get partyLoungeEmpty => 'Noch keine Lounges gespeichert.';
 }

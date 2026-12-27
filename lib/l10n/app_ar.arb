@@ -3940,5 +3940,16 @@
   "plexExpired": "انتهت صلاحية الرمز. حاول مرة أخرى.",
   "plexNoServers": "لا يوجد خادم Plex في هذا الحساب.",
   "mediaServerLiveTv": "البث المباشر",
-  "mediaServerLiveTvNone": "لا توجد قنوات على هذا الخادم. أضف موالفًا من إعدادات الخادم."
+  "mediaServerLiveTvNone": "لا توجد قنوات على هذا الخادم. أضف موالفًا من إعدادات الخادم.",
+  "partyFriends": "الأصدقاء",
+  "partyAddFriend": "أضف صديقًا بالرمز",
+  "partyFriendCode": "رمز صداقتك",
+  "partyBadCode": "هذا ليس رمز صداقة.",
+  "partyFriendsEmpty": "لا أصدقاء بعد. شارك رمزك ليضيفك أحدهم.",
+  "partyDmExpiry": "تختفي الرسائل بعد يوم.",
+  "partyOnline": "متصل",
+  "partyDmOffline": "غير متصل. أعد فتح Party عند عودة الاتصال.",
+  "partyLounges": "الصالات",
+  "partyLoungeAdd": "احفظ صالة",
+  "partyLoungeEmpty": "لا توجد صالات محفوظة بعد."
 }

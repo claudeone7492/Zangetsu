@@ -3900,5 +3900,16 @@
   "plexExpired": "Der Code ist abgelaufen. Versuch es erneut.",
   "plexNoServers": "Dieses Konto hat keinen Plex-Server.",
   "mediaServerLiveTv": "Live-TV",
-  "mediaServerLiveTvNone": "Dieser Server hat keine Sender. Füge in den Servereinstellungen einen Tuner hinzu."
+  "mediaServerLiveTvNone": "Dieser Server hat keine Sender. Füge in den Servereinstellungen einen Tuner hinzu.",
+  "partyFriends": "Freunde",
+  "partyAddFriend": "Freund per Code hinzufügen",
+  "partyFriendCode": "Dein Freundescode",
+  "partyBadCode": "Das ist kein Freundescode.",
+  "partyFriendsEmpty": "Noch keine Freunde. Teile deinen Code, damit dich jemand hinzufügen kann.",
+  "partyDmExpiry": "Nachrichten verschwinden nach einem Tag.",
+  "partyOnline": "Online",
+  "partyDmOffline": "Nicht verbunden. Öffne Party erneut, wenn du wieder online bist.",
+  "partyLounges": "Lounges",
+  "partyLoungeAdd": "Lounge speichern",
+  "partyLoungeEmpty": "Noch keine Lounges gespeichert."
 }

@@ -3900,5 +3900,16 @@
   "plexExpired": "Ce code a expiré. Réessayez.",
   "plexNoServers": "Ce compte n'a aucun serveur Plex.",
   "mediaServerLiveTv": "TV en direct",
-  "mediaServerLiveTvNone": "Ce serveur n'a aucune chaîne. Ajoutez un tuner dans les réglages du serveur."
+  "mediaServerLiveTvNone": "Ce serveur n'a aucune chaîne. Ajoutez un tuner dans les réglages du serveur.",
+  "partyFriends": "Amis",
+  "partyAddFriend": "Ajouter un ami par code",
+  "partyFriendCode": "Votre code d'ami",
+  "partyBadCode": "Ce n'est pas un code d'ami.",
+  "partyFriendsEmpty": "Pas encore d'amis. Partagez votre code pour qu'on vous ajoute.",
+  "partyDmExpiry": "Les messages disparaissent après un jour.",
+  "partyOnline": "En ligne",
+  "partyDmOffline": "Non connecté. Rouvrez Party une fois en ligne.",
+  "partyLounges": "Salons",
+  "partyLoungeAdd": "Enregistrer un salon",
+  "partyLoungeEmpty": "Aucun salon enregistré."
 }

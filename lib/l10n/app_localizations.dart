@@ -14684,6 +14684,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This server has no channels. Add a tuner in the server\'s own settings.'**
   String get mediaServerLiveTvNone;
+
+  /// No description provided for @partyFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get partyFriends;
+
+  /// No description provided for @partyAddFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a friend by code'**
+  String get partyAddFriend;
+
+  /// No description provided for @partyFriendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Your friend code'**
+  String get partyFriendCode;
+
+  /// No description provided for @partyBadCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a friend code.'**
+  String get partyBadCode;
+
+  /// No description provided for @partyFriendsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No friends yet. Share your code so someone can add you.'**
+  String get partyFriendsEmpty;
+
+  /// No description provided for @partyDmExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages disappear after a day.'**
+  String get partyDmExpiry;
+
+  /// No description provided for @partyOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get partyOnline;
+
+  /// No description provided for @partyDmOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected. Reopen Party when you are back online.'**
+  String get partyDmOffline;
+
+  /// No description provided for @partyLounges.
+  ///
+  /// In en, this message translates to:
+  /// **'Lounges'**
+  String get partyLounges;
+
+  /// No description provided for @partyLoungeAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a lounge'**
+  String get partyLoungeAdd;
+
+  /// No description provided for @partyLoungeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No lounges saved yet.'**
+  String get partyLoungeEmpty;
 }
 
 class _AppLocalizationsDelegate

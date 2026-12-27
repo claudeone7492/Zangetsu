@@ -8335,4 +8335,39 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get mediaServerLiveTvNone =>
       'Server ini tidak punya saluran. Tambahkan tuner di pengaturan server.';
+
+  @override
+  String get partyFriends => 'Teman';
+
+  @override
+  String get partyAddFriend => 'Tambah teman lewat kode';
+
+  @override
+  String get partyFriendCode => 'Kode teman Anda';
+
+  @override
+  String get partyBadCode => 'Itu bukan kode teman.';
+
+  @override
+  String get partyFriendsEmpty =>
+      'Belum ada teman. Bagikan kode Anda agar seseorang menambahkan Anda.';
+
+  @override
+  String get partyDmExpiry => 'Pesan hilang setelah sehari.';
+
+  @override
+  String get partyOnline => 'Online';
+
+  @override
+  String get partyDmOffline =>
+      'Tidak terhubung. Buka lagi Party saat kembali online.';
+
+  @override
+  String get partyLounges => 'Lounge';
+
+  @override
+  String get partyLoungeAdd => 'Simpan lounge';
+
+  @override
+  String get partyLoungeEmpty => 'Belum ada lounge tersimpan.';
 }

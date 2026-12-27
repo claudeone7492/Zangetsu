@@ -8331,4 +8331,39 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get mediaServerLiveTvNone =>
       'Bu sunucuda kanal yok. Sunucu ayarlarından bir alıcı ekleyin.';
+
+  @override
+  String get partyFriends => 'Arkadaşlar';
+
+  @override
+  String get partyAddFriend => 'Kodla arkadaş ekle';
+
+  @override
+  String get partyFriendCode => 'Arkadaş kodun';
+
+  @override
+  String get partyBadCode => 'Bu bir arkadaş kodu değil.';
+
+  @override
+  String get partyFriendsEmpty =>
+      'Henüz arkadaş yok. Birinin seni eklemesi için kodunu paylaş.';
+
+  @override
+  String get partyDmExpiry => 'Mesajlar bir gün sonra kaybolur.';
+
+  @override
+  String get partyOnline => 'Çevrimiçi';
+
+  @override
+  String get partyDmOffline =>
+      'Bağlı değil. Çevrimiçi olunca Party\'yi yeniden aç.';
+
+  @override
+  String get partyLounges => 'Lounge\'lar';
+
+  @override
+  String get partyLoungeAdd => 'Lounge kaydet';
+
+  @override
+  String get partyLoungeEmpty => 'Henüz kayıtlı lounge yok.';
 }

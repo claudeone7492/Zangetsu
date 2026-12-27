@@ -3939,5 +3939,16 @@
   "plexExpired": "Kodun süresi doldu. Tekrar dene.",
   "plexNoServers": "Bu hesabın Plex sunucusu yok.",
   "mediaServerLiveTv": "Canlı TV",
-  "mediaServerLiveTvNone": "Bu sunucuda kanal yok. Sunucu ayarlarından bir alıcı ekleyin."
+  "mediaServerLiveTvNone": "Bu sunucuda kanal yok. Sunucu ayarlarından bir alıcı ekleyin.",
+  "partyFriends": "Arkadaşlar",
+  "partyAddFriend": "Kodla arkadaş ekle",
+  "partyFriendCode": "Arkadaş kodun",
+  "partyBadCode": "Bu bir arkadaş kodu değil.",
+  "partyFriendsEmpty": "Henüz arkadaş yok. Birinin seni eklemesi için kodunu paylaş.",
+  "partyDmExpiry": "Mesajlar bir gün sonra kaybolur.",
+  "partyOnline": "Çevrimiçi",
+  "partyDmOffline": "Bağlı değil. Çevrimiçi olunca Party'yi yeniden aç.",
+  "partyLounges": "Lounge'lar",
+  "partyLoungeAdd": "Lounge kaydet",
+  "partyLoungeEmpty": "Henüz kayıtlı lounge yok."
 }

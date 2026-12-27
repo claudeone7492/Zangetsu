@@ -8013,6 +8013,39 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mediaServerLiveTvNone => '此服务器没有频道。请在服务器设置中添加调谐器。';
+
+  @override
+  String get partyFriends => '好友';
+
+  @override
+  String get partyAddFriend => '通过代码添加好友';
+
+  @override
+  String get partyFriendCode => '你的好友代码';
+
+  @override
+  String get partyBadCode => '这不是好友代码。';
+
+  @override
+  String get partyFriendsEmpty => '还没有好友。分享你的代码让别人添加你。';
+
+  @override
+  String get partyDmExpiry => '消息一天后消失。';
+
+  @override
+  String get partyOnline => '在线';
+
+  @override
+  String get partyDmOffline => '未连接。恢复网络后请重新打开 Party。';
+
+  @override
+  String get partyLounges => '休息室';
+
+  @override
+  String get partyLoungeAdd => '保存休息室';
+
+  @override
+  String get partyLoungeEmpty => '还没有保存的休息室。';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -16024,4 +16057,37 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get mediaServerLiveTvNone => '此伺服器沒有頻道。請在伺服器設定中新增調諧器。';
+
+  @override
+  String get partyFriends => '好友';
+
+  @override
+  String get partyAddFriend => '透過代碼新增好友';
+
+  @override
+  String get partyFriendCode => '你的好友代碼';
+
+  @override
+  String get partyBadCode => '這不是好友代碼。';
+
+  @override
+  String get partyFriendsEmpty => '還沒有好友。分享你的代碼讓別人加入你。';
+
+  @override
+  String get partyDmExpiry => '訊息一天後消失。';
+
+  @override
+  String get partyOnline => '線上';
+
+  @override
+  String get partyDmOffline => '未連線。恢復網路後請重新開啟 Party。';
+
+  @override
+  String get partyLounges => '休息室';
+
+  @override
+  String get partyLoungeAdd => '儲存休息室';
+
+  @override
+  String get partyLoungeEmpty => '還沒有儲存的休息室。';
 }

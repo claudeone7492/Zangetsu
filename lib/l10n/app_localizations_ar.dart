@@ -8356,4 +8356,37 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get mediaServerLiveTvNone =>
       'لا توجد قنوات على هذا الخادم. أضف موالفًا من إعدادات الخادم.';
+
+  @override
+  String get partyFriends => 'الأصدقاء';
+
+  @override
+  String get partyAddFriend => 'أضف صديقًا بالرمز';
+
+  @override
+  String get partyFriendCode => 'رمز صداقتك';
+
+  @override
+  String get partyBadCode => 'هذا ليس رمز صداقة.';
+
+  @override
+  String get partyFriendsEmpty => 'لا أصدقاء بعد. شارك رمزك ليضيفك أحدهم.';
+
+  @override
+  String get partyDmExpiry => 'تختفي الرسائل بعد يوم.';
+
+  @override
+  String get partyOnline => 'متصل';
+
+  @override
+  String get partyDmOffline => 'غير متصل. أعد فتح Party عند عودة الاتصال.';
+
+  @override
+  String get partyLounges => 'الصالات';
+
+  @override
+  String get partyLoungeAdd => 'احفظ صالة';
+
+  @override
+  String get partyLoungeEmpty => 'لا توجد صالات محفوظة بعد.';
 }

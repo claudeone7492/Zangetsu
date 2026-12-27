@@ -8075,4 +8075,37 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get mediaServerLiveTvNone =>
       'このサーバーにはチャンネルがありません。サーバーの設定でチューナーを追加してください。';
+
+  @override
+  String get partyFriends => 'フレンド';
+
+  @override
+  String get partyAddFriend => 'コードでフレンドを追加';
+
+  @override
+  String get partyFriendCode => 'あなたのフレンドコード';
+
+  @override
+  String get partyBadCode => 'フレンドコードではありません。';
+
+  @override
+  String get partyFriendsEmpty => 'フレンドがいません。コードを共有すると追加されます。';
+
+  @override
+  String get partyDmExpiry => 'メッセージは 1 日で消えます。';
+
+  @override
+  String get partyOnline => 'オンライン';
+
+  @override
+  String get partyDmOffline => '未接続です。オンラインに戻ったら Party を開き直してください。';
+
+  @override
+  String get partyLounges => 'ラウンジ';
+
+  @override
+  String get partyLoungeAdd => 'ラウンジを保存';
+
+  @override
+  String get partyLoungeEmpty => '保存したラウンジはありません。';
 }
