@@ -6,6 +6,7 @@ import 'package:get_it/get_it.dart';
 import '../../core/models/home_section.dart';
 import '../../core/models/media_item.dart';
 import '../../core/models/provider_info.dart';
+import '../../core/novels/novel_search.dart';
 import '../../core/repository/source_repository.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
@@ -48,7 +49,7 @@ class _NovelsScreenState extends State<NovelsScreen> {
 
   List<({String id, String name})> _sources = const [];
   final Map<String, Future<List<MediaItem>>> _rails = {};
-  Future<List<MediaItem>>? _results;
+  Future<List<NovelHit>>? _results;
   List<NovelProgress> _continuing = const [];
   bool _loadingSources = true;
 
@@ -60,6 +61,7 @@ class _NovelsScreenState extends State<NovelsScreen> {
     NovelFavorites.reload();
     NovelFavorites.items.addListener(_onFavourites);
     NovelHistory.revision.addListener(_onHistory);
+    NovelSearchPrefs.revision.addListener(_onPrefs);
     if (widget.sourceId != null) {
       _loadSource(widget.sourceId!);
     } else {
@@ -74,12 +76,82 @@ class _NovelsScreenState extends State<NovelsScreen> {
     _debounce?.cancel();
     NovelFavorites.items.removeListener(_onFavourites);
     NovelHistory.revision.removeListener(_onHistory);
+    NovelSearchPrefs.revision.removeListener(_onPrefs);
     _text.dispose();
     super.dispose();
   }
 
   void _onFavourites() {
     if (mounted) setState(() {});
+  }
+
+  /// A source turned off or merging switched: re-run the search that is on
+  /// screen, so the change is visible while it is made.
+  void _onPrefs() {
+    if (!mounted) return;
+    setState(() {
+      if (_query.isNotEmpty) _results = _searchAll(_query);
+    });
+  }
+
+  Future<void> _openSearchSheet() async {
+    final sources = _sources.isEmpty ? _repo.novelSources : _sources;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      builder: (sheet) => StatefulBuilder(
+        builder: (context, setSheet) => SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 6),
+                child: Row(
+                  children: [
+                    Text(
+                      'Novel search',
+                      style: AppText.title.copyWith(
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SwitchListTile(
+                value: NovelSearchPrefs.merge,
+                title: const Text('One card per title'),
+                subtitle: const Text(
+                  'A book several sites carry is listed once, with how many '
+                  'have it',
+                ),
+                onChanged: (on) async {
+                  await NovelSearchPrefs.setMerge(on);
+                  setSheet(() {});
+                },
+              ),
+              const Divider(color: AppColors.hairline, height: 1),
+              Flexible(
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    for (final s in sources)
+                      CheckboxListTile(
+                        value: NovelSearchPrefs.asks(s.id),
+                        title: Text(s.name, maxLines: 1),
+                        onChanged: (on) async {
+                          await NovelSearchPrefs.setAsks(s.id, on ?? true);
+                          setSheet(() {});
+                        },
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   void _onHistory() => _loadHistory();
@@ -139,11 +211,14 @@ class _NovelsScreenState extends State<NovelsScreen> {
 
   /// Everyone at once, one rail per source that answered: a novel several sites
   /// carry is normal, and the shelves read better than one merged grid.
-  Future<List<MediaItem>> _searchAll(String q) async {
-    final sources = _sources.isEmpty ? _repo.novelSources : _sources;
+  Future<List<NovelHit>> _searchAll(String q) async {
+    final sources = (_sources.isEmpty ? _repo.novelSources : _sources)
+        .where((s) => NovelSearchPrefs.asks(s.id))
+        .take(_railLimit)
+        .toList();
     final out = <MediaItem>[];
     await Future.wait([
-      for (final s in sources.take(_railLimit))
+      for (final s in sources)
         () async {
           try {
             final p = await _repo.providerFor(s.id);
@@ -152,7 +227,16 @@ class _NovelsScreenState extends State<NovelsScreen> {
           } catch (_) {}
         }(),
     ]);
-    return out;
+    // Every source answers in its own time, so the list is put in a settled
+    // order before merging: otherwise "which listing keeps the card" would
+    // follow whichever host replied first.
+    out.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+    return NovelSearchPrefs.merge
+        ? mergeNovelHits(out)
+        : [
+            for (final item in out)
+              NovelHit(item: item, sources: [item.sourceId]),
+          ];
   }
 
   void _openItem(MediaItem item) =>
@@ -187,6 +271,16 @@ class _NovelsScreenState extends State<NovelsScreen> {
               decoration: InputDecoration(
                 hintText: 'Search novels',
                 prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                suffixIcon: IconButton(
+                  tooltip: 'Which sources to search',
+                  onPressed: _openSearchSheet,
+                  icon: Icon(
+                    NovelSearchPrefs.merge
+                        ? Icons.filter_alt_rounded
+                        : Icons.filter_alt_outlined,
+                    size: 20,
+                  ),
+                ),
                 isDense: true,
                 filled: true,
                 fillColor: AppColors.surface,
@@ -247,8 +341,7 @@ class _NovelsScreenState extends State<NovelsScreen> {
             onOpen: _openItem,
             onSeeAll: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) =>
-                    NovelSourceScreen(sourceId: s.id, name: s.name),
+                builder: (_) => NovelSourceScreen(sourceId: s.id, name: s.name),
               ),
             ),
           ),
@@ -384,20 +477,20 @@ class _NovelCard extends StatelessWidget {
 class _SearchResults extends StatelessWidget {
   const _SearchResults({required this.results, required this.onOpen});
 
-  final Future<List<MediaItem>>? results;
+  final Future<List<NovelHit>>? results;
   final ValueChanged<MediaItem> onOpen;
 
   @override
   Widget build(BuildContext context) {
     final future = results;
     if (future == null) return const SizedBox.shrink();
-    return FutureBuilder<List<MediaItem>>(
+    return FutureBuilder<List<NovelHit>>(
       future: future,
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
           return const Center(child: CircularProgressIndicator());
         }
-        final items = snap.data ?? const <MediaItem>[];
+        final items = snap.data ?? const <NovelHit>[];
         if (items.isEmpty) {
           return Padding(
             padding: const EdgeInsets.all(28),
@@ -408,18 +501,26 @@ class _SearchResults extends StatelessWidget {
             ),
           );
         }
-        return _NovelGrid(items: items, onOpen: onOpen);
+        return _NovelGrid(items: items, onOpen: onOpen, showSourceCount: true);
       },
     );
   }
 }
 
 class _NovelGrid extends StatelessWidget {
-  const _NovelGrid({required this.items, required this.onOpen, this.scroll});
+  const _NovelGrid({
+    required this.items,
+    required this.onOpen,
+    this.scroll,
+    this.showSourceCount = false,
+  });
 
-  final List<MediaItem> items;
+  final List<NovelHit> items;
   final ValueChanged<MediaItem> onOpen;
   final ScrollController? scroll;
+
+  /// Search results only: a card that stands for several sites says how many.
+  final bool showSourceCount;
 
   @override
   Widget build(BuildContext context) => GridView.builder(
@@ -433,10 +534,13 @@ class _NovelGrid extends StatelessWidget {
     ),
     itemCount: items.length,
     itemBuilder: (context, i) => PosterCard(
-      title: items[i].title,
-      imageUrl: items[i].cover,
+      title: items[i].item.title,
+      imageUrl: items[i].item.cover,
       cellWidth: 130,
-      onTap: () => onOpen(items[i]),
+      tags: showSourceCount && items[i].several
+          ? ['${items[i].sources.length} sources']
+          : const [],
+      onTap: () => onOpen(items[i].item),
     ),
   );
 }
@@ -543,7 +647,10 @@ class _NovelSourceScreenState extends State<NovelSourceScreen> {
               : const Center(child: Text('Nothing here yet.')))
         : NotificationListener<ScrollNotification>(
             child: _NovelGrid(
-              items: _items,
+              items: [
+                for (final item in _items)
+                  NovelHit(item: item, sources: [item.sourceId]),
+              ],
               scroll: _scroll,
               onOpen: (item) =>
                   Navigator.of(context).push(DetailScreen.route(item)),
