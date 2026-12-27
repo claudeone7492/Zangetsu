@@ -3917,5 +3917,7 @@
   "syncFailed": "Konto nicht erreichbar. Es wurde nichts geändert.",
   "syncNothingNew": "Schon auf demselben Stand.",
   "syncMerged": "{count} Wiedergabepositionen zusammengeführt.",
-  "@syncMerged": {"placeholders": {"count": {"type": "int"}}}
+  "@syncMerged": {"placeholders": {"count": {"type": "int"}}},
+  "contentWarning": "Inhaltswarnungen",
+  "contentWarningBody": "Altersfreigabe und Inhalte beim Start der Wiedergabe anzeigen."
 }

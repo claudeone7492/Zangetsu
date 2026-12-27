@@ -3918,5 +3918,7 @@
   "syncFailed": "無法存取你的帳號。未做任何變更。",
   "syncNothingNew": "已經一致。",
   "syncMerged": "已合併 {count} 個播放進度。",
-  "@syncMerged": {"placeholders": {"count": {"type": "int"}}}
+  "@syncMerged": {"placeholders": {"count": {"type": "int"}}},
+  "contentWarning": "內容提示",
+  "contentWarningBody": "播放開始時顯示年齡分級和內容說明。"
 }

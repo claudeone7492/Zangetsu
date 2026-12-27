@@ -8444,4 +8444,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String syncMerged(int count) {
     return '$count positions de lecture fusionnées.';
   }
+
+  @override
+  String get contentWarning => 'Avertissements de contenu';
+
+  @override
+  String get contentWarningBody =>
+      'Afficher la classification d\'âge et le contenu au début de la lecture.';
 }

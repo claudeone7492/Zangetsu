@@ -623,6 +623,13 @@ class PlaybackPrefs {
   Future<void> setPhoneNativeCacheEnabled(bool value) =>
       _box.put('phoneNativeCacheEnabled', value);
 
+  /// The age rating and content descriptors shown over the picture for a few
+  /// seconds when a title starts (Settings > Playback).
+  bool get contentWarningEnabled =>
+      _box.get('contentWarningEnabled', defaultValue: true) == true;
+  Future<void> setContentWarningEnabled(bool value) =>
+      _box.put('contentWarningEnabled', value);
+
   bool get phoneDiskCacheEnabled =>
       _box.get('phoneDiskCacheEnabled', defaultValue: false) == true;
   Future<void> setPhoneDiskCacheEnabled(bool value) =>

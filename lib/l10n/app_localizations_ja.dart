@@ -8125,4 +8125,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String syncMerged(int count) {
     return '再生位置を $count 件統合しました。';
   }
+
+  @override
+  String get contentWarning => 'コンテンツ警告';
+
+  @override
+  String get contentWarningBody => '再生開始時に年齢区分と内容を表示します。';
 }

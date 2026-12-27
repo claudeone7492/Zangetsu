@@ -8442,4 +8442,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String syncMerged(int count) {
     return '$count Wiedergabepositionen zusammengeführt.';
   }
+
+  @override
+  String get contentWarning => 'Inhaltswarnungen';
+
+  @override
+  String get contentWarningBody =>
+      'Altersfreigabe und Inhalte beim Start der Wiedergabe anzeigen.';
 }

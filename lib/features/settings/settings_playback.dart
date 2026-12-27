@@ -25,10 +25,16 @@ class _PlaybackSettingsScreenState extends State<PlaybackSettingsScreen> {
   double _shaderProgress = 0;
   bool _slow = NetTuning.slow;
   bool _perf = PerfMode.on;
+  bool _warning = true;
 
   Future<void> _setSlow(bool value) async {
     await NetTuning.setSlow(value);
     if (mounted) setState(() => _slow = value);
+  }
+
+  Future<void> _setWarning(bool value) async {
+    await _prefs.setContentWarningEnabled(value);
+    if (mounted) setState(() => _warning = value);
   }
 
   Future<void> _setPerf(bool value) async {
@@ -42,6 +48,7 @@ class _PlaybackSettingsScreenState extends State<PlaybackSettingsScreen> {
   @override
   void initState() {
     super.initState();
+    _warning = _prefs.contentWarningEnabled;
     _loadCacheSize();
     ShaderPresets.refreshDownloaded().then((v) {
       if (mounted) setState(() => _shadersReady = v);
@@ -698,6 +705,17 @@ class _PlaybackSettingsScreenState extends State<PlaybackSettingsScreen> {
                   value: _perf,
                   activeThumbColor: AppColors.accent,
                   onChanged: _setPerf,
+                ),
+              ),
+              SettingsTile(
+                icon: Icons.shield_outlined,
+                title: context.l10n.contentWarning,
+                subtitle: context.l10n.contentWarningBody,
+                onTap: () => _setWarning(!_warning),
+                trailing: Switch.adaptive(
+                  value: _warning,
+                  activeThumbColor: AppColors.accent,
+                  onChanged: _setWarning,
                 ),
               ),
               // Video decoder + Anime4K are mpv-renderer-only — the native TV

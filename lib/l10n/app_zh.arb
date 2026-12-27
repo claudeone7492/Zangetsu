@@ -3917,5 +3917,7 @@
   "syncFailed": "无法访问你的账号。未做任何更改。",
   "syncNothingNew": "已经一致。",
   "syncMerged": "已合并 {count} 个播放进度。",
-  "@syncMerged": {"placeholders": {"count": {"type": "int"}}}
+  "@syncMerged": {"placeholders": {"count": {"type": "int"}}},
+  "contentWarning": "内容提示",
+  "contentWarningBody": "播放开始时显示年龄分级和内容说明。"
 }

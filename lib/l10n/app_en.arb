@@ -4241,5 +4241,7 @@
   "syncFailed": "Could not reach your account. Nothing was changed.",
   "syncNothingNew": "Already in step.",
   "syncMerged": "Merged {count} playback positions.",
-  "@syncMerged": {"placeholders": {"count": {"type": "int"}}}
+  "@syncMerged": {"placeholders": {"count": {"type": "int"}}},
+  "contentWarning": "Content warnings",
+  "contentWarningBody": "Show the age rating and what a title contains when playback starts."
 }

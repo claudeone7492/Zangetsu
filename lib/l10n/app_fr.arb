@@ -3917,5 +3917,7 @@
   "syncFailed": "Compte injoignable. Rien n'a été modifié.",
   "syncNothingNew": "Déjà à jour.",
   "syncMerged": "{count} positions de lecture fusionnées.",
-  "@syncMerged": {"placeholders": {"count": {"type": "int"}}}
+  "@syncMerged": {"placeholders": {"count": {"type": "int"}}},
+  "contentWarning": "Avertissements de contenu",
+  "contentWarningBody": "Afficher la classification d'âge et le contenu au début de la lecture."
 }

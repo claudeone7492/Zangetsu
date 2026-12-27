@@ -8384,4 +8384,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String syncMerged(int count) {
     return '$count oynatma konumu birleştirildi.';
   }
+
+  @override
+  String get contentWarning => 'İçerik uyarıları';
+
+  @override
+  String get contentWarningBody =>
+      'Oynatma başladığında yaş sınırını ve içeriği göster.';
 }

@@ -14780,6 +14780,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Merged {count} playback positions.'**
   String syncMerged(int count);
+
+  /// No description provided for @contentWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Content warnings'**
+  String get contentWarning;
+
+  /// No description provided for @contentWarningBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the age rating and what a title contains when playback starts.'**
+  String get contentWarningBody;
 }
 
 class _AppLocalizationsDelegate

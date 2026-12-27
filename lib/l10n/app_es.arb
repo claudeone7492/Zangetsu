@@ -3917,5 +3917,7 @@
   "syncFailed": "No se pudo acceder a tu cuenta. No se cambió nada.",
   "syncNothingNew": "Ya está todo igual.",
   "syncMerged": "Se combinaron {count} posiciones de reproducción.",
-  "@syncMerged": {"placeholders": {"count": {"type": "int"}}}
+  "@syncMerged": {"placeholders": {"count": {"type": "int"}}},
+  "contentWarning": "Avisos de contenido",
+  "contentWarningBody": "Mostrar la clasificación por edad y el contenido al iniciar la reproducción."
 }

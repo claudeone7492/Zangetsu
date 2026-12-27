@@ -8406,4 +8406,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String syncMerged(int count) {
     return 'تم دمج $count من مواضع التشغيل.';
   }
+
+  @override
+  String get contentWarning => 'تحذيرات المحتوى';
+
+  @override
+  String get contentWarningBody =>
+      'إظهار التصنيف العمري ومحتوى العمل عند بدء التشغيل.';
 }

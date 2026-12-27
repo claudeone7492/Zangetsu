@@ -3957,5 +3957,7 @@
   "syncFailed": "تعذر الوصول إلى حسابك. لم يتغير شيء.",
   "syncNothingNew": "متزامن بالفعل.",
   "syncMerged": "تم دمج {count} من مواضع التشغيل.",
-  "@syncMerged": {"placeholders": {"count": {"type": "int"}}}
+  "@syncMerged": {"placeholders": {"count": {"type": "int"}}},
+  "contentWarning": "تحذيرات المحتوى",
+  "contentWarningBody": "إظهار التصنيف العمري ومحتوى العمل عند بدء التشغيل."
 }

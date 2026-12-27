@@ -8389,4 +8389,11 @@ class AppLocalizationsId extends AppLocalizations {
   String syncMerged(int count) {
     return '$count posisi pemutaran digabungkan.';
   }
+
+  @override
+  String get contentWarning => 'Peringatan konten';
+
+  @override
+  String get contentWarningBody =>
+      'Tampilkan rating usia dan isi judul saat pemutaran dimulai.';
 }

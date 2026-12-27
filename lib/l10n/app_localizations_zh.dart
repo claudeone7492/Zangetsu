@@ -8063,6 +8063,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String syncMerged(int count) {
     return '已合并 $count 个播放进度。';
   }
+
+  @override
+  String get contentWarning => '内容提示';
+
+  @override
+  String get contentWarningBody => '播放开始时显示年龄分级和内容说明。';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -16124,4 +16130,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String syncMerged(int count) {
     return '已合併 $count 個播放進度。';
   }
+
+  @override
+  String get contentWarning => '內容提示';
+
+  @override
+  String get contentWarningBody => '播放開始時顯示年齡分級和內容說明。';
 }

@@ -43,6 +43,8 @@ import '../../core/download/download_source_cache.dart';
 import '../../core/download/download_source_resolver.dart';
 import '../downloads/episode_download_icon.dart';
 import '../downloads/episode_download_source_sheet.dart';
+import '../../core/metadata/content_warning.dart';
+import 'content_warning_overlay.dart';
 import '../../core/playback/playback_prefs.dart';
 import 'subtitle_style.dart';
 import 'subtitle_style_model.dart';
@@ -587,6 +589,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
   // a position event arrives.
   Duration _duration = Duration.zero;
 
+  // ── Content warning (age rating + what is in it, for the first seconds) ───
+  final bool _warningEnabled = sl<PlaybackPrefs>().contentWarningEnabled;
+  ContentWarning? _warning;
+  Timer? _warningTimer;
+
   // User's preferred double-tap seek step (±5/10/15/30s), read once at session
   // start. Backed by PlaybackPrefs.doubleTapSeconds.
   final int _seekSeconds = sl<PlaybackPrefs>().doubleTapSeconds;
@@ -717,9 +724,31 @@ class _PlayerScreenState extends State<PlayerScreen> {
     // Refresh the "enhancement shaders downloaded?" flag so the in-player picker
     // gates correctly (they're fetched on demand from Settings). Fire-and-forget.
     unawaited(ShaderPresets.refreshDownloaded());
+    unawaited(_loadWarning());
     // Playback is the one place entitlement is enforced, so every route into the
     // player (Home, History, Downloads, share links, watch-together) is covered.
     unawaited(_gateThenInit());
+  }
+
+  /// Loads the age rating and its descriptors, and shows them for eight
+  /// seconds once they arrive. Silent when the setting is off, when the title
+  /// has no TMDB/IMDb identity, or when nothing is known about it.
+  Future<void> _loadWarning() async {
+    if (!_warningEnabled) return;
+    final id = widget.tmdbId?.toString();
+    final imdb = widget.imdbId;
+    if (id == null && imdb == null) return;
+    final warning = await ContentWarning.of(
+      tmdbId: id,
+      isTv: widget.tmdbIsTv,
+      imdbId: imdb,
+    );
+    if (!mounted || warning == null) return;
+    setState(() => _warning = warning);
+    _warningTimer?.cancel();
+    _warningTimer = Timer(const Duration(seconds: 8), () {
+      if (mounted) setState(() => _warning = null);
+    });
   }
 
   /// Checks this device's entitlement before any playback starts, then runs the
@@ -1884,6 +1913,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   @override
   void dispose() {
+    _warningTimer?.cancel();
     _orientationTurns?.cancel();
     _serverProgressSub?.cancel();
     unawaited(
@@ -4956,6 +4986,17 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       );
                     },
                   ),
+
+                  // 9b. What is in the title, top left, for the first seconds.
+                  if (_warning case final warning?)
+                    Positioned(
+                      left: 24,
+                      top: MediaQuery.paddingOf(context).top + 18,
+                      child: ContentWarningOverlay(
+                        warning: warning,
+                        scale: sl<AppMode>().isTv ? 1.45 : 1,
+                      ),
+                    ),
 
                   // 10. The caption, on top of everything so it is touchable.
                   // Gated on libass being off (libass draws its own) and on no

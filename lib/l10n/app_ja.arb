@@ -3917,5 +3917,7 @@
   "syncFailed": "アカウントに接続できませんでした。変更はありません。",
   "syncNothingNew": "すでに同じ状態です。",
   "syncMerged": "再生位置を {count} 件統合しました。",
-  "@syncMerged": {"placeholders": {"count": {"type": "int"}}}
+  "@syncMerged": {"placeholders": {"count": {"type": "int"}}},
+  "contentWarning": "コンテンツ警告",
+  "contentWarningBody": "再生開始時に年齢区分と内容を表示します。"
 }

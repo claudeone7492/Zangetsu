@@ -3956,5 +3956,7 @@
   "syncFailed": "Hesabına ulaşılamadı. Hiçbir şey değişmedi.",
   "syncNothingNew": "Zaten aynı durumda.",
   "syncMerged": "{count} oynatma konumu birleştirildi.",
-  "@syncMerged": {"placeholders": {"count": {"type": "int"}}}
+  "@syncMerged": {"placeholders": {"count": {"type": "int"}}},
+  "contentWarning": "İçerik uyarıları",
+  "contentWarningBody": "Oynatma başladığında yaş sınırını ve içeriği göster."
 }

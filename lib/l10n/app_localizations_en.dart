@@ -8349,4 +8349,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String syncMerged(int count) {
     return 'Merged $count playback positions.';
   }
+
+  @override
+  String get contentWarning => 'Content warnings';
+
+  @override
+  String get contentWarningBody =>
+      'Show the age rating and what a title contains when playback starts.';
 }

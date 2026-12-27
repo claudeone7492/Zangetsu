@@ -3957,5 +3957,7 @@
   "syncFailed": "Tidak dapat menghubungi akun Anda. Tidak ada yang berubah.",
   "syncNothingNew": "Sudah sama.",
   "syncMerged": "{count} posisi pemutaran digabungkan.",
-  "@syncMerged": {"placeholders": {"count": {"type": "int"}}}
+  "@syncMerged": {"placeholders": {"count": {"type": "int"}}},
+  "contentWarning": "Peringatan konten",
+  "contentWarningBody": "Tampilkan rating usia dan isi judul saat pemutaran dimulai."
 }
