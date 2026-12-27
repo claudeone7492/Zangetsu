@@ -202,6 +202,14 @@ void _driftGuard() {
       // account this install signed into; carrying it to another device would
       // redeem the friend's one-time code against the wrong account.
       'referral_invite': 'pending one-time invite code',
+      // The LAN bubble's on/off is about this device's Wi-Fi, not the
+      // account's preferences: a TV restored from a phone should not start
+      // announcing itself because the phone does.
+      'lan_prefs': 'per-device LAN opt-in',
+      // The three-way baseline for the settings sync. It describes what THIS
+      // device last saw; another device's baseline would make every key look
+      // changed and turn the merge into a blind overwrite.
+      'sync_base': 'per-device sync baseline',
     };
 
     test('every settings box is either backed up or explicitly excluded', () {
