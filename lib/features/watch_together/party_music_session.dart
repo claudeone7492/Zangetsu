@@ -57,7 +57,8 @@ class PlayerMusicRoomTarget implements MusicRoomTarget {
   void addListener(VoidCallback listener) => _player.addListener(listener);
 
   @override
-  void removeListener(VoidCallback listener) => _player.removeListener(listener);
+  void removeListener(VoidCallback listener) =>
+      _player.removeListener(listener);
 
   @override
   Future<void> open(MusicTrack track, {Duration? at}) async {

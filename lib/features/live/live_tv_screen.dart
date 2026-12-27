@@ -35,6 +35,7 @@ import '../../l10n/l10n.dart';
 import '../detail/detail_screen.dart';
 import '../../core/live/iptv_mark_store.dart';
 import 'live_manage_screens.dart';
+import '../watch_together/party_live_share.dart';
 import 'smart_channels_screen.dart';
 import 'live_tv_guide_screen.dart';
 import 'live_playlists_screen.dart';
@@ -911,6 +912,28 @@ class _LiveTvScreenState extends State<LiveTvScreen> {
     return Stack(
       children: [
         card,
+        Positioned(
+          top: 2,
+          left: 2,
+          child: IconButton(
+            key: ValueKey('live-party-${item.id}'),
+            visualDensity: VisualDensity.compact,
+            iconSize: 20,
+            tooltip: 'Watch in a party',
+            onPressed: () => unawaited(
+              shareLiveChannelToParty(
+                context,
+                name: item.title,
+                url: item.url,
+                logo: item.cover,
+              ),
+            ),
+            icon: const Icon(
+              Icons.groups_2_outlined,
+              color: Colors.white70,
+            ),
+          ),
+        ),
         Positioned(
           top: 2,
           right: 2,

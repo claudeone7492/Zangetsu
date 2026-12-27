@@ -174,9 +174,7 @@ class _PartyFriendsScreenState extends State<PartyFriendsScreen> {
               return ValueListenableBuilder<Map<String, PartyProfile>>(
                 valueListenable: PartyLobby.online,
                 builder: (context, online, _) {
-                  final onlineCodes = {
-                    for (final p in online.values) p.code,
-                  };
+                  final onlineCodes = {for (final p in online.values) p.code};
                   return ListView(
                     padding: const EdgeInsets.only(bottom: 24),
                     children: [
@@ -231,9 +229,9 @@ class _PartyFriendsScreenState extends State<PartyFriendsScreen> {
                       else
                         for (final friend in friends)
                           ListTile(
-                            onTap: () => Navigator.of(context).push(
-                              PartyDmScreen.route(friend),
-                            ),
+                            onTap: () => Navigator.of(
+                              context,
+                            ).push(PartyDmScreen.route(friend)),
                             leading: CircleAvatar(
                               backgroundColor: AppColors.surface2,
                               child: Text(
@@ -296,7 +294,9 @@ class _PartyFriendsScreenState extends State<PartyFriendsScreen> {
                             else
                               for (final lounge in lounges)
                                 ListTile(
-                                  leading: const Icon(Icons.meeting_room_outlined),
+                                  leading: const Icon(
+                                    Icons.meeting_room_outlined,
+                                  ),
                                   title: Text(lounge.name, style: AppText.body),
                                   subtitle: Text(
                                     lounge.code,

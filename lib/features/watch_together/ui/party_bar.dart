@@ -27,10 +27,14 @@ class PartyBar extends StatelessWidget {
         PartyVoice.roomChanged(room?.code);
         if (room == null) return const SizedBox.shrink();
 
-        final roleLabel = controller.isHost ? 'Hosting' : context.l10n.statusWatching;
+        final roleLabel = controller.isHost
+            ? 'Hosting'
+            : context.l10n.statusWatching;
         final code = room.code;
         final count = controller.participants.length;
-        final modeLabel = controller.mode == 'playing' ? 'Playing' : 'Choosing…';
+        final modeLabel = controller.mode == 'playing'
+            ? 'Playing'
+            : 'Choosing…';
 
         return Material(
           color: Colors.black87,

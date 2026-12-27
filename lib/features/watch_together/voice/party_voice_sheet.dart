@@ -299,10 +299,7 @@ class _PartyVoiceSheetState extends State<_PartyVoiceSheet> {
         _field(_token, 'Access token'),
         Align(
           alignment: Alignment.centerRight,
-          child: TextButton(
-            onPressed: _save,
-            child: const Text('Save'),
-          ),
+          child: TextButton(onPressed: _save, child: const Text('Save')),
         ),
       ],
     ),

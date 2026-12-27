@@ -214,6 +214,15 @@ class WatchTogetherController extends ChangeNotifier {
         'episodeUrl': episodeUrl, 'positionMs': 0});
   }
 
+  /// Swaps what the room is watching, wholesale — a host handing a live
+  /// channel to a party that is already running. Clients follow through
+  /// [onEpisodeChange], the same path a new episode takes.
+  void replaceContent(Map<String, dynamic> patch) {
+    if (!isHost) return;
+    _lastEpisodeId = (patch['episodeId'] ?? '').toString();
+    _writeHost(extra: {...patch, 'positionMs': 0});
+  }
+
   /// Play/pause/seek/episode/mode/host-transfer anchor writes — these are
   /// discrete, user-driven events (not the 4s beat), so a `watch_rooms` row
   /// update here is the "pause-stop anchor" the design calls for: late

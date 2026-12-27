@@ -24,7 +24,8 @@ Future<void> showWatchTogetherSheet(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(context.l10n.watchTogether,
+            Text(
+              context.l10n.watchTogether,
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -47,7 +48,10 @@ Future<void> showWatchTogetherSheet(
               onPressed: () async {
                 final code = await _askCode(ctx);
                 if (code == null || code.trim().isEmpty || !ctx.mounted) return;
-                final rootContext = Navigator.of(ctx, rootNavigator: true).context;
+                final rootContext = Navigator.of(
+                  ctx,
+                  rootNavigator: true,
+                ).context;
                 Navigator.pop(ctx); // close the sheet
                 await joinWatchPartyByCode(rootContext, code);
               },
@@ -76,35 +80,37 @@ Future<void> joinWatchPartyByCode(BuildContext context, String code) async {
   final room = await sl<WatchRoomService>().getRoom(upper);
   if (!context.mounted) return;
   if (room == null || room.status == 'ended') {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.l10n.roomNotFound)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.roomNotFound)));
     return;
   }
   final repo = sl<SourceRepository>();
-  Navigator.of(context, rootNavigator: true).push(MaterialPageRoute(
-    builder: (_) => PlayerScreen(
-      sourceId: room.sourceId,
-      episodesResolver: () => repo.episodes(
-        room.showUrl,
-        category: room.category,
+  Navigator.of(context, rootNavigator: true).push(
+    MaterialPageRoute(
+      builder: (_) => PlayerScreen(
         sourceId: room.sourceId,
+        episodesResolver: () => repo.episodes(
+          room.showUrl,
+          category: room.category,
+          sourceId: room.sourceId,
+        ),
+        resumeEpisodeId: room.episodeId,
+        resumeEpisodeNumber: room.episodeNumber,
+        resumePosition: Duration(milliseconds: room.positionMs),
+        resume: sl<ResumeStore>(),
+        resolveSources: (u) =>
+            repo.sources(u, sourceId: room.sourceId, fast: true),
+        history: sl<WatchHistory>(),
+        showTitle: room.showTitle,
+        cover: room.cover,
+        showUrl: room.showUrl,
+        category: room.category,
+        malId: room.malId,
+        joinRoomCode: upper,
       ),
-      resumeEpisodeId: room.episodeId,
-      resumeEpisodeNumber: room.episodeNumber,
-      resumePosition: Duration(milliseconds: room.positionMs),
-      resume: sl<ResumeStore>(),
-      resolveSources: (u) =>
-          repo.sources(u, sourceId: room.sourceId, fast: true),
-      history: sl<WatchHistory>(),
-      showTitle: room.showTitle,
-      cover: room.cover,
-      showUrl: room.showUrl,
-      category: room.category,
-      malId: room.malId,
-      joinRoomCode: upper,
     ),
-  ));
+  );
 }
 
 Future<String?> _askCode(BuildContext context) {
@@ -118,7 +124,7 @@ Future<String?> _askCode(BuildContext context) {
         autofocus: true,
         textCapitalization: TextCapitalization.characters,
         decoration: InputDecoration(hintText: context.l10n.eGABC234),
-              ),
+      ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx),

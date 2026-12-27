@@ -242,10 +242,7 @@ class PartyVoice {
     if (pushToTalk.value) unawaited(_applyMic());
   }
 
-  static Future<void> setPushToTalk(
-    bool on, {
-    LogicalKeyboardKey? key,
-  }) async {
+  static Future<void> setPushToTalk(bool on, {LogicalKeyboardKey? key}) async {
     pushToTalk.value = on;
     if (key != null) pttKey.value = key;
     talking.value = false;
@@ -456,8 +453,8 @@ class PartyVoice {
     }
     inCall.value = {
       if (room.localParticipant != null)
-        room.localParticipant!.identity:
-            room.localParticipant!.isMicrophoneEnabled(),
+        room.localParticipant!.identity: room.localParticipant!
+            .isMicrophoneEnabled(),
       for (final p in room.remoteParticipants.values)
         p.identity: p.isMicrophoneEnabled(),
     };

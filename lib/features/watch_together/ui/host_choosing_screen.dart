@@ -69,7 +69,8 @@ class _HostChoosingScreenState extends State<HostChoosingScreen> {
                           const SizedBox(height: 24),
 
                           // Title.
-                          Text(context.l10n.hostIsChoosing,
+                          Text(
+                            context.l10n.hostIsChoosing,
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 20,
@@ -81,7 +82,10 @@ class _HostChoosingScreenState extends State<HostChoosingScreen> {
                           const SizedBox(height: 10),
 
                           // Subtitle.
-                          Text(context.l10n.youLlStartWatchingAutomaticallyWhenTheHostPlaysSomething,
+                          Text(
+                            context
+                                .l10n
+                                .youLlStartWatchingAutomaticallyWhenTheHostPlaysSomething,
                             style: TextStyle(
                               color: Colors.white54,
                               fontSize: 14,
@@ -94,7 +98,9 @@ class _HostChoosingScreenState extends State<HostChoosingScreen> {
                           // Room code + participant count pill.
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 8),
+                              horizontal: 14,
+                              vertical: 8,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.07),
                               borderRadius: BorderRadius.circular(20),
@@ -106,8 +112,11 @@ class _HostChoosingScreenState extends State<HostChoosingScreen> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.meeting_room_outlined,
-                                    size: 14, color: Colors.white38),
+                                const Icon(
+                                  Icons.meeting_room_outlined,
+                                  size: 14,
+                                  color: Colors.white38,
+                                ),
                                 const SizedBox(width: 6),
                                 Text(
                                   room.code,
@@ -119,8 +128,11 @@ class _HostChoosingScreenState extends State<HostChoosingScreen> {
                                   ),
                                 ),
                                 const SizedBox(width: 10),
-                                const Icon(Icons.circle,
-                                    size: 5, color: Colors.white24),
+                                const Icon(
+                                  Icons.circle,
+                                  size: 5,
+                                  color: Colors.white24,
+                                ),
                                 const SizedBox(width: 10),
                                 Text(
                                   '$count watching',
@@ -229,8 +241,8 @@ class _ActionButton extends StatelessWidget {
     final Color fg = destructive
         ? Colors.redAccent
         : active
-            ? Colors.white
-            : Colors.white70;
+        ? Colors.white
+        : Colors.white70;
     final Color bg = active
         ? Colors.white.withValues(alpha: 0.12)
         : Colors.white.withValues(alpha: 0.06);
