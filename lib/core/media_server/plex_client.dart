@@ -62,10 +62,7 @@ class PlexClient implements MediaServerApi {
     http.Client? httpClient,
   }) async {
     final client = PlexClient(deviceId: deviceId, httpClient: httpClient);
-    final json = await client._plexTvJson(
-      'POST',
-      '/api/v2/pins?strong=true',
-    );
+    final json = await client._plexTvJson('POST', '/api/v2/pins?strong=true');
     final id = (json['id'] as num?)?.toInt();
     final code = json['code'] as String?;
     if (id == null || code == null) {
@@ -143,11 +140,10 @@ class PlexClient implements MediaServerApi {
     String sortBy = 'SortName',
     int limit = 300,
   }) async {
-    final json = await _get(
-      '/library/sections/$parentId/all',
-      server,
-      {'X-Plex-Container-Start': '0', 'X-Plex-Container-Size': '$limit'},
-    );
+    final json = await _get('/library/sections/$parentId/all', server, {
+      'X-Plex-Container-Start': '0',
+      'X-Plex-Container-Size': '$limit',
+    });
     final items = _itemsOf(json, server);
     return [
       for (final i in items)
@@ -157,24 +153,25 @@ class PlexClient implements MediaServerApi {
 
   @override
   Future<List<MediaItem>> resume(MediaServer server, {int limit = 24}) async {
-    final json = await _get(
-      '/library/onDeck',
-      server,
-      {'X-Plex-Container-Start': '0', 'X-Plex-Container-Size': '$limit'},
-    );
+    final json = await _get('/library/onDeck', server, {
+      'X-Plex-Container-Start': '0',
+      'X-Plex-Container-Size': '$limit',
+    });
     return _itemsOf(json, server);
   }
 
   @override
   Future<List<MediaItem>> nextUp(MediaServer server, {int limit = 24}) async {
     // Plex's onDeck is exactly "the next episode of what you are watching".
-    final json = await _get(
-      '/library/onDeck',
-      server,
-      {'X-Plex-Container-Start': '0', 'X-Plex-Container-Size': '$limit'},
-    );
+    final json = await _get('/library/onDeck', server, {
+      'X-Plex-Container-Start': '0',
+      'X-Plex-Container-Size': '$limit',
+    });
     final items = _itemsOf(json, server);
-    return [for (final i in items) if (i.type == 'Episode') i];
+    return [
+      for (final i in items)
+        if (i.type == 'Episode') i,
+    ];
   }
 
   @override
@@ -240,20 +237,96 @@ class PlexClient implements MediaServerApi {
 
   int _byEpisode(MediaItem a, MediaItem b) {
     final s = (a.seasonNumber ?? 0).compareTo(b.seasonNumber ?? 0);
-    return s != 0
-        ? s
-        : (a.episodeNumber ?? 0).compareTo(b.episodeNumber ?? 0);
+    return s != 0 ? s : (a.episodeNumber ?? 0).compareTo(b.episodeNumber ?? 0);
   }
 
-  /// Plex's Live TV needs a DVR and a guide that this client does not talk to;
-  /// the settings screen says so rather than showing an empty grid.
+  /// The channels a Plex DVR is tuned to.
+  ///
+  /// Unlike Jellyfin, Plex does not answer channels off a single endpoint: the
+  /// account's DVRs are listed first and each one then names its own channels,
+  /// keyed by a path rather than a rating key. A server with no tuner answers no
+  /// DVRs, which is an empty list and not an error.
   @override
-  Future<List<MediaItem>> liveChannels(MediaServer server, {int limit = 200}) async =>
-      const [];
+  Future<List<MediaItem>> liveChannels(
+    MediaServer server, {
+    int limit = 200,
+  }) async {
+    final dvrs = _container(await _get('/livetv/dvrs', server))['Dvr'];
+    final out = <MediaItem>[];
+    for (final dvr in (dvrs as List<Object?>? ?? const [])) {
+      if (dvr is! Map) continue;
+      final dvrKey = (dvr['key'] ?? dvr['uuid'] ?? '').toString();
+      if (dvrKey.isEmpty) continue;
+      final json = await _get(
+        '/livetv/dvrs/${Uri.encodeComponent(dvrKey)}/channels',
+        server,
+      );
+      final channels = _container(json)['Channel'];
+      for (final channel in (channels as List<Object?>? ?? const [])) {
+        if (channel is! Map) continue;
+        final item = _liveChannelOf(channel);
+        if (item != null) out.add(item);
+        if (out.length >= limit) return out;
+      }
+    }
+    return out;
+  }
 
+  /// What is on now across those channels, as the guide knows it.
+  ///
+  /// A DVR answers its own airings under `all`, which is the channel's own
+  /// programme list; that is the one place a Plex server says what is on.
   @override
-  Future<List<MediaItem>> livePrograms(MediaServer server, {int limit = 200}) async =>
-      const [];
+  Future<List<MediaItem>> livePrograms(
+    MediaServer server, {
+    int limit = 200,
+  }) async {
+    final dvrs = _container(await _get('/livetv/dvrs', server))['Dvr'];
+    final out = <MediaItem>[];
+    for (final dvr in (dvrs as List<Object?>? ?? const [])) {
+      if (dvr is! Map) continue;
+      final dvrKey = (dvr['key'] ?? dvr['uuid'] ?? '').toString();
+      if (dvrKey.isEmpty) continue;
+      final json = await _get(
+        '/livetv/dvrs/${Uri.encodeComponent(dvrKey)}/channels',
+        server,
+      );
+      final channels = _container(json)['Channel'];
+      for (final channel in (channels as List<Object?>? ?? const [])) {
+        if (channel is! Map) continue;
+        final key = (channel['key'] ?? '').toString();
+        if (key.isEmpty) continue;
+        try {
+          final airings = _container(await _get('$key/all', server))['Video'];
+          for (final airing in (airings as List<Object?>? ?? const [])) {
+            if (airing is! Map) continue;
+            out.add(_itemOf(Map<String, Object?>.from(airing), server.name));
+            if (out.length >= limit) return out;
+          }
+        } on MediaServerException {
+          // A channel without guide data answers nothing; the rest still count.
+        }
+      }
+    }
+    return out;
+  }
+
+  /// One channel row: its tune path is the id, so playing it is a `tune`.
+  MediaItem? _liveChannelOf(Map channel) {
+    final key = (channel['key'] ?? '').toString();
+    final title = (channel['title'] ?? channel['callSign'] ?? '').toString();
+    if (key.isEmpty || title.isEmpty) return null;
+    final number =
+        (channel['channelNumber'] ?? channel['vcn'] ?? channel['index'])
+            ?.toString();
+    final thumb = (channel['thumb'] ?? '').toString();
+    return MediaItem(
+      id: key,
+      name: number == null || number.isEmpty ? title : '$number · $title',
+      type: 'Video',
+      imageTag: thumb.isEmpty ? null : thumb,
+    );
+  }
 
   @override
   Future<PlaybackTarget> playbackTarget(
@@ -261,6 +334,7 @@ class PlexClient implements MediaServerApi {
     String itemId, {
     Duration? startAt,
   }) async {
+    if (itemId.startsWith('/livetv/')) return _tune(server, itemId);
     final json = await _get('/library/metadata/$itemId', server);
     final items = _itemsOfRaw(json);
     final raw = items.isEmpty ? const <String, Object?>{} : items.first;
@@ -305,6 +379,42 @@ class PlexClient implements MediaServerApi {
     );
   }
 
+  /// Starts a live session on a channel and plays the session it opens.
+  ///
+  /// A channel has nothing to seek and no file of its own: the server tunes the
+  /// tuner and answers with a session whose `Media/Part` key is the stream. The
+  /// key is absolute, so it is played as it came — prefixed by the server it
+  /// came from — rather than rebuilt from a library path.
+  Future<PlaybackTarget> _tune(MediaServer server, String channelKey) async {
+    final response = await _http
+        .put(
+          _uri('$channelKey/tune', {'X-Plex-Token': server.token}),
+          headers: _headers(server.token),
+        )
+        .timeout(_timeout);
+    final json = _decode(response);
+    final items = _itemsOfRaw(json);
+    final part = items.isEmpty ? null : _firstPart(items.first);
+    final key = part?['key'] as String?;
+    if (key == null || key.isEmpty) {
+      throw const MediaServerException(
+        "Plex tuned the channel but gave no stream back. The tuner may be busy.",
+      );
+    }
+    final headers = {
+      'X-Plex-Token': server.token,
+      'X-Plex-Client-Identifier': deviceId,
+      'X-Plex-Product': product,
+    };
+    return PlaybackTarget(
+      url: key.startsWith('http')
+          ? key
+          : _uri(key, {'X-Plex-Token': server.token}).toString(),
+      headers: headers,
+      hls: key.contains('.m3u8') || key.contains('hls'),
+    );
+  }
+
   Map<String, Object?>? _firstPart(Map<String, Object?> item) {
     final media = item['Media'];
     if (media is! List || media.isEmpty) return null;
@@ -317,11 +427,20 @@ class PlexClient implements MediaServerApi {
   }
 
   @override
-  Uri imageUrl(String itemId, {int width = 400}) => Uri.parse(
-    '${_clean(serverUrl)}/photo/:/transcode?width=$width&height='
-    '${(width * 1.5).round()}&minSize=1&upscale=0&url='
-    '${Uri.encodeQueryComponent('/library/metadata/$itemId/thumb')}',
-  );
+  /// An item's picture, through Plex's own image resizer.
+  ///
+  /// A library item is a rating key and its thumb sits under it; a live channel
+  /// is already a path, and its thumb hangs off the same path.
+  Uri imageUrl(String itemId, {int width = 400}) {
+    final thumb = itemId.startsWith('/')
+        ? '$itemId/thumb'
+        : '/library/metadata/$itemId/thumb';
+    return Uri.parse(
+      '${_clean(serverUrl)}/photo/:/transcode?width=$width&height='
+      '${(width * 1.5).round()}&minSize=1&upscale=0&url='
+      '${Uri.encodeQueryComponent(thumb)}',
+    );
+  }
 
   @override
   Map<String, String> imageHeaders(MediaServer server) => {
@@ -331,11 +450,10 @@ class PlexClient implements MediaServerApi {
 
   @override
   Future<void> setPlayed(MediaServer server, String itemId, bool played) async {
-    await _send(
-      server,
-      played ? '/:/scrobble' : '/:/unscrobble',
-      {'key': itemId, 'identifier': 'com.plexapp.plugins.library'},
-    );
+    await _send(server, played ? '/:/scrobble' : '/:/unscrobble', {
+      'key': itemId,
+      'identifier': 'com.plexapp.plugins.library',
+    });
   }
 
   @override
@@ -347,26 +465,21 @@ class PlexClient implements MediaServerApi {
     String? mediaSourceId,
   }) async {
     if (report == PlaybackReport.stopped) {
-      await _send(
-        server,
-        '/:/scrobble',
-        {'key': itemId, 'identifier': 'com.plexapp.plugins.library'},
-      );
+      await _send(server, '/:/scrobble', {
+        'key': itemId,
+        'identifier': 'com.plexapp.plugins.library',
+      });
       return;
     }
     final state = report == PlaybackReport.paused ? 'paused' : 'playing';
-    await _send(
-      server,
-      '/:/timeline',
-      {
-        'ratingKey': itemId,
-        'key': '/library/metadata/$itemId',
-        'state': state,
-        'time': '${position.inMilliseconds}',
-        'duration': '0',
-        'identifier': 'com.plexapp.plugins.library',
-      },
-    );
+    await _send(server, '/:/timeline', {
+      'ratingKey': itemId,
+      'key': '/library/metadata/$itemId',
+      'state': state,
+      'time': '${position.inMilliseconds}',
+      'duration': '0',
+      'identifier': 'com.plexapp.plugins.library',
+    });
   }
 
   @override
@@ -403,9 +516,7 @@ class PlexClient implements MediaServerApi {
   }) async {
     final uri = Uri.parse('$_plexTv$path');
     final response = method == 'POST'
-        ? await _http
-              .post(uri, headers: _headers(bearer))
-              .timeout(_timeout)
+        ? await _http.post(uri, headers: _headers(bearer)).timeout(_timeout)
         : await _http.get(uri, headers: _headers(bearer)).timeout(_timeout);
     return _decode(response);
   }
@@ -460,9 +571,7 @@ class PlexClient implements MediaServerApi {
 
   List<MediaItem> _itemsOf(Map<String, Object?> json, MediaServer server) {
     final title = server.name;
-    return [
-      for (final raw in _itemsOfRaw(json)) _itemOf(raw, title),
-    ];
+    return [for (final raw in _itemsOfRaw(json)) _itemOf(raw, title)];
   }
 
   MediaItem _itemOf(Map<String, Object?> raw, String libraryTitle) {
@@ -487,7 +596,8 @@ class PlexClient implements MediaServerApi {
       runTime: durationMs > 0 ? Duration(milliseconds: durationMs) : null,
       imageTag: raw['thumb'] as String?,
       backdropTag: raw['art'] as String?,
-      played: (raw['viewCount'] as num?)?.toInt() != null &&
+      played:
+          (raw['viewCount'] as num?)?.toInt() != null &&
           (raw['viewCount'] as num?)!.toInt() > 0,
       resumePosition: offset > 0 ? Duration(milliseconds: offset) : null,
     );
@@ -531,7 +641,8 @@ class PlexServerRef {
           .whereType<Map>()
           .toList();
       if (connections.isEmpty) continue;
-      final best = [...connections]..sort((a, b) => _score(a).compareTo(_score(b)));
+      final best = [...connections]
+        ..sort((a, b) => _score(a).compareTo(_score(b)));
       final uri = (best.first['uri'] as String?) ?? '';
       if (uri.isEmpty) continue;
       out.add(

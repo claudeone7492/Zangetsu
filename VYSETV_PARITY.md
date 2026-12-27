@@ -141,8 +141,10 @@ closed line names the commit's subject so the work can be read back.
    name, because a YouTube Music channel id is not the catalogue's).
 2. ~~Plex — PIN sign-in, client dialect~~ (feat(media servers): Plex, behind
    one interface with Jellyfin) and ~~server Live TV~~ (feat(media servers):
-   Live TV from the server's own tuner). Plex Live TV stays out: its DVR and
-   guide are a different API, and `PlexClient.liveChannels` answers empty.
+   Live TV from the server's own tuner; `PlexClient.liveChannels` walks the
+   account's DVRs, a channel plays by tuning it, and the guide's own airings
+   fill the programme list). A server with no tuner answers no channels, which
+   is what the screen already says.
 3. Party social — ~~friends, DMs, lounges~~ (feat(party): friends, direct
    messages and saved lounges), ~~voice~~ (feat(party): voice rooms),
    ~~music rooms~~ (feat(music): listen together in a room, one song at one
@@ -178,8 +180,6 @@ closed line names the commit's subject so the work can be read back.
    the service's own rate gate), ~~portal browser~~ (feat(live): browse the
    portal itself), ~~ArtCNN/NVScaler upscalers~~ (bundled under
    `assets/shaders/neural` and offered beside Anime4K), ~~phone edit~~ (feat
-   (settings): edit this device's settings from a phone on the Wi-Fi). Still
-   open: LAN profile transfer (`data/lan_sync` upstream is 2.9k lines of
-   paired-peer sync with its own beacon, ledger and web pairing — a subsystem,
-   not a lane), ~~LAN profile transfer~~ (feat(lan): keep the account's devices
-   in step while on one Wi-Fi).
+   (settings): edit this device's settings from a phone on the Wi-Fi),
+   ~~LAN profile transfer~~ (feat(lan): keep the account's devices in step while
+   on one Wi-Fi — the beacon, the ledger and the web pairing included).
