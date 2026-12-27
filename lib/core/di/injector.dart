@@ -133,6 +133,7 @@ import '../anilist/anilist_store.dart';
 import '../tracker/mal_service.dart';
 import '../tracker/mangabaka_service.dart';
 import '../tracker/simkl_service.dart';
+import '../tracker/tracker_rate_gate.dart';
 import '../tracker/trakt_service.dart';
 import '../tracker/tracker_binding_store.dart';
 import '../tracker/tracker_hub.dart';
@@ -724,6 +725,9 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
       headers: {'User-Agent': 'Mozilla/5.0 (WATCH_APP) Chrome/120.0'},
     ),
   );
+  // Tracker services publish their own limits (Trakt one write a second,
+  // Simkl one at a time, AniList 25 a minute); the gate follows the host.
+  dio.interceptors.add(TrackerRateGate());
   // A chosen DNS provider takes over resolution for the app's own HTTP; the
   // default ("Automatic") leaves this Dio exactly as it was.
   DohDns.applyTo(dio);
