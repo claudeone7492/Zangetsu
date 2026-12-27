@@ -834,6 +834,58 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   /// Shared entry list for phone and TV. Visibility gates use [_isTv],
   /// [Platform.isAndroid], and [isAppleTv] so one catalog drives both hubs.
+  /// What the Wi-Fi exchange is allowed to carry. Three switches, because the
+  /// three kinds of thing are not equally private.
+  Future<void> _showLanContents() async {
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setLocal) => AlertDialog(
+          backgroundColor: AppColors.surface,
+          title: Text('What the Wi-Fi shares', style: AppText.title),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _LanContentSwitch(
+                title: 'Where you stopped',
+                subtitle: 'Positions, and the ones you removed',
+                value: LanPrefs.positions,
+                onChanged: (v) async {
+                  await LanPrefs.setPositions(v);
+                  setLocal(() {});
+                },
+              ),
+              _LanContentSwitch(
+                title: 'Preferences',
+                subtitle: 'Filled in, never overwritten',
+                value: LanPrefs.settings,
+                onChanged: (v) async {
+                  await LanPrefs.setSettings(v);
+                  setLocal(() {});
+                },
+              ),
+              _LanContentSwitch(
+                title: 'Library',
+                subtitle: 'My List and what you follow',
+                value: LanPrefs.library,
+                onChanged: (v) async {
+                  await LanPrefs.setLibrary(v);
+                  setLocal(() {});
+                },
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Done'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   List<_SettingsEntry> _buildSettingsEntries({
     required AppLocalizations l10n,
     required int enabledCount,
@@ -994,8 +1046,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
       icon: Icons.devices_other_rounded,
       title: 'Keep devices in step',
       subtitle: 'Share your place with this account on the same Wi-Fi',
-      keywords: 'lan wifi local peers devices sync position continuous',
-      trailing: const _LanSyncSwitch(),
+      keywords:
+          'lan wifi local peers devices sync position continuous '
+          'positions preferences library categories what syncs',
+      onTap: _showLanContents,
+      trailing: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _LanSyncSwitch(),
+          Icon(
+            Icons.chevron_right_rounded,
+            size: 20,
+            color: AppColors.textTertiary,
+          ),
+        ],
+      ),
     ),
     // Sources
     _SettingsEntry(
@@ -1943,6 +2008,33 @@ class _TvSettingsLeaf {
 /// Stateful so the switch answers the tap immediately: the bubble starts on a
 /// socket and could take a moment, and a control that looks ignored gets tapped
 /// twice.
+class _LanContentSwitch extends StatelessWidget {
+  const _LanContentSwitch({
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return SwitchListTile.adaptive(
+      dense: true,
+      contentPadding: EdgeInsets.zero,
+      value: value,
+      onChanged: onChanged,
+      activeThumbColor: AppColors.accent,
+      title: Text(title, style: AppText.body),
+      subtitle: Text(subtitle, style: AppText.caption),
+    );
+  }
+}
+
 class _LanSyncSwitch extends StatefulWidget {
   const _LanSyncSwitch();
 

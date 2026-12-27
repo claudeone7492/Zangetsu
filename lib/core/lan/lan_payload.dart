@@ -4,6 +4,7 @@ import '../backup/library_backup.dart';
 import '../backup/settings_backup.dart';
 import '../playback/resume_store.dart';
 import '../sync/cross_device_sync.dart';
+import 'lan_prefs.dart';
 
 /// What two devices on the same Wi-Fi exchange, and how it lands.
 ///
@@ -30,19 +31,30 @@ class LanPayload {
   final SettingsBackup _settings;
   final LibraryBackup _library;
 
-  static const version = 1;
+  static const version = 2;
 
-  /// Everything this device holds, ready to send.
+  /// Everything this device is willing to send, ready to hand over.
+  ///
+  /// Each bundle is gated by its own switch in Settings › LAN sync, so a viewer
+  /// can share positions without their library. A switch turned off means the
+  /// bundle is neither sent nor taken, and both sides leave each other alone —
+  /// an empty bundle would otherwise read as "this device has nothing" and be
+  /// merged as such.
   Map<String, dynamic> snapshot() => {
     'version': version,
     'bundles': {
-      'resume': {
-        'entries': {for (final e in _positions().entries) e.key: e.value},
-      },
-      'settings': {'entries': _settings.flatten()},
-      'library': {
-        'entries': {'all': _library.build()},
-      },
+      if (LanPrefs.positions)
+        'resume': {
+          'entries': {for (final e in _positions().entries) e.key: e.value},
+          // Deletions travel with the positions they cancel, which is what
+          // stops the other device handing a removed mark back.
+          'deleted': resume.deletedSnapshot(),
+        },
+      if (LanPrefs.settings) 'settings': {'entries': _settings.flatten()},
+      if (LanPrefs.library)
+        'library': {
+          'entries': {'all': _library.build()},
+        },
     },
     'updatedAt': DateTime.now().toUtc().toIso8601String(),
   };
@@ -61,13 +73,16 @@ class LanPayload {
   /// holds afterwards, so the caller can send the union straight back.
   Future<Map<String, dynamic>> apply(Map<String, dynamic> remote) async {
     final bundles = _bundles(remote);
-    await _mergePositions(bundles['resume']);
-    await _fillSettings(bundles['settings']);
-    await _mergeLibrary(bundles['library']);
+    if (LanPrefs.positions) await _mergePositions(bundles['resume']);
+    if (LanPrefs.settings) await _fillSettings(bundles['settings']);
+    if (LanPrefs.library) await _mergeLibrary(bundles['library']);
     return snapshot();
   }
 
   Future<void> _mergePositions(Object? bundle) async {
+    // Deletions first: a mark the other device removed must not be merged back
+    // in, whatever else this exchange carries.
+    await _applyDeletions(_deleted(bundle));
     final entries = {
       for (final e in _entries(bundle).entries)
         if (e.value is Map) e.key: Map<String, Object?>.from(e.value as Map),
@@ -86,6 +101,27 @@ class LanPayload {
       // A device that refuses half a merge keeps what it had; the next round
       // offers it again.
     }
+  }
+
+  Future<void> _applyDeletions(Map<String, int> deleted) async {
+    if (deleted.isEmpty) return;
+    try {
+      await resume.applyDeleted(deleted);
+    } catch (_) {
+      // The positions that remain are still worth merging.
+    }
+  }
+
+  /// The `deleted` map of a resume bundle: key → ms since epoch. Any other
+  /// shape is read as "no deletions", which is what an older device sends.
+  static Map<String, int> _deleted(Object? bundle) {
+    if (bundle is! Map) return const {};
+    final raw = bundle['deleted'];
+    if (raw is! Map) return const {};
+    return {
+      for (final e in raw.entries)
+        if (e.value is num) '${e.key}': (e.value as num).toInt(),
+    };
   }
 
   /// A preference this device has never set is taken; one it has is kept.

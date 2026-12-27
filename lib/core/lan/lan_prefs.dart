@@ -24,8 +24,38 @@ class LanPrefs {
   }
 
   static Future<void> setEnabled(bool value) async {
-    if (!Hive.isBoxOpen(boxName)) await openBoxSafely(boxName);
-    if (!Hive.isBoxOpen(boxName)) return;
-    await Hive.box(boxName).put(_enabledKey, value);
+    if (_box == null) await openBoxSafely(boxName);
+    await _box?.put(_enabledKey, value);
   }
+
+  // ── What travels ─────────────────────────────────────────────────────────
+  //
+  // Three separate switches, because the three things are not equally
+  // sensitive: a viewer may want the TV to know where they stopped without
+  // that TV also collecting their library. All default on, which is the
+  // behaviour before the switches existed.
+
+  static Box? get _box => Hive.isBoxOpen(boxName) ? Hive.box(boxName) : null;
+
+  static bool _flag(String key) {
+    final saved = _box?.get(key);
+    return saved is bool ? saved : true;
+  }
+
+  static Future<void> _setFlag(String key, bool value) async {
+    if (_box == null) await openBoxSafely(boxName);
+    await _box?.put(key, value);
+  }
+
+  /// Where each title was left off.
+  static bool get positions => _flag('positions');
+  static Future<void> setPositions(bool v) => _setFlag('positions', v);
+
+  /// Preferences (theme, player options…) — filled, never overwritten.
+  static bool get settings => _flag('settings');
+  static Future<void> setSettings(bool v) => _setFlag('settings', v);
+
+  /// My List and the rest of the library.
+  static bool get library => _flag('library');
+  static Future<void> setLibrary(bool v) => _setFlag('library', v);
 }
