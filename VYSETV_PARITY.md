@@ -40,11 +40,11 @@ host-level "missing" often means "not hardcoded here", not "unsupported".
 | `data/sources` | 30 | 14,785 | `core/{provider,mihon,aniyomi,mangayomi,lnreader,stremio,universal,scrapers_port}` | **Replaced** | engines + packs instead of 14 hardcoded source classes; 379/564 upstream hosts present |
 | `data/manga`, `services/manga`, `screens/manga` | 26 | 7,692 | `core/{mihon,aniyomi,mangayomi}`, `features/reader`, `features/downloads` | **Replaced** | 0% name carry-over by design; chapter download screen present |
 | `data/trackers` | 16 | 4,594 | `core/tracker` (13 files) | **Rewritten, near parity** | Trakt, MAL, Kitsu, Shikimori, Simkl, MangaBaka + upstream's `rate_gate.dart` copied verbatim and wired as a host-keyed Dio interceptor (`TrackerRateGate`): 25/min AniList, 1 s serial Trakt and Simkl, `x-ratelimit-*` and `Retry-After` honoured. Secrets stay out of Dart on purpose |
-| `data/subtitles` | 14 | 4,192 | `core/playback/{online_subtitle_search,subtitlecat_source,subtitle_download_service}` | **Partial** | OpenSubtitles + SubtitleCat only; upstream's `silero_vad`, `sound_sync`, `voice_activity` (local audio→subtitle) absent |
+| `data/subtitles` | 14 | 4,192 | `core/playback/{online_subtitle_search,subtitlecat_source,subtitle_download_service}`, `core/subtitles/{silero_vad,sound_sync,sound_listener}`, `core/playback/pcm_probe.dart` + `AudioPcm.kt` | **Mostly** | OpenSubtitles + SubtitleCat; local speech detection carried (Silero in plain Dart, PCM from the platform decoder) and used to sync a caption by ear. `voice_activity`'s WebRTC detector is not carried — Silero superseded it upstream for the same job |
 | `data/playback` | 11 | 4,114 | `core/playback`, `features/player` | **Partial** | 40% strings; stream proxy, resume, reports present; upstream's outside-playback routing untested |
 | `data/party` + `screens/party` | 32 | 14,328 | `features/watch_together` (16 files) | **Partial — rooms, friends, voice, music** | sync rooms, friends, DMs, lounges, voice (LiveKit), music rooms; lounges' own social feed not carried |
 | `data/lan_sync` | 2 | 2,869 | `core/pair/pair_protocol.dart`, `core/phone_link/phone_link_transfer.dart` | **Minimal** | one-shot only: a pair code, and pulling another device's settings bundle by address and code from Phone Link. Upstream's continuous replication — UDP beacons, HMAC'd HTTP, Lamport counters, tombstones, per-category opt-in — is a subsystem of its own and is not carried |
-| `data/account` | 3 | 1,808 | `features/auth`, `core/supabase` | **Replaced** | Supabase instead of PocketBase; upstream's cross-device settings sync has no counterpart (`core/music/music_sync` only) |
+| `data/account` | 3 | 1,808 | `features/auth`, `core/supabase`, `core/sync/{cross_device_sync,sync_kind,sync_sources}` | **Replaced** | Supabase instead of PocketBase. Per-kind settings replication carried: `SyncKind` + a device-side baseline make the merge three-way, so an untouched key follows the account, a key changed here wins, and removals travel. Kinds: positions, every preference box the restore path trusts, and the library |
 | `data/discord` | 4 | 1,324 | `core/discord` (6 files) | **Parity** | OAuth PKCE, gateway, presence |
 | `data/phone_edit` | 3 | 1,583 | `core/phone_link` (5 files) + `features/settings/phone_link_screen.dart` | **Ported on its own transport** | upstream pairs a 16-character code over its account server, sealed with AES-GCM in the browser via WebCrypto, so the server relays but cannot read. Ours serves the page from the device's own `HttpServer` on the LAN and needs no server at all: six-digit code, five wrong tries then a one-minute lock, page and stores both in the app. Same effect (nine settings edited from a phone, plus pulling another device's setup); both show a QR — ours points at the device's own address, upstream's at its server |
 | `data/downloads` | 3 | 1,504 | `features/downloads` (7 files, 4,536 LOC) | **Parity** | episode + chapter download screens |
@@ -86,14 +86,14 @@ host-level "missing" often means "not hardcoded here", not "unsupported".
 | Party rooms + playback sync | ✅ | `watch_together/watch_room_service.dart` |
 | Party friends / DMs / lounges / music rooms / voice | ✅ | `features/watch_together/party_friends_screen.dart`, `ui/watch_party_lobby_screen.dart`; voice over `livekit_client` 2.13.2 — `test/features/watch_together/party_voice_test.dart`; music rooms — `features/watch_together/party_music_session.dart` + `features/music/music_party.dart`, reached from the now-playing screen, 19 tests across `test/features/watch_together/party_music_session_test.dart` and `test/features/music/music_party_sheet_test.dart` |
 | Music playlist import | ✅ | `features/music/music_playlist_screen.dart` (import path) |
-| Music artist / album pages | ✅ | `core/music/yt_music.dart` shelves + `features/music` pages |
+| Music artist / album pages | ✅ | `features/music/music_artist_screen.dart` — followers, top five with "show all", albums, related artists, all reachable |
 | Music downloads screen | ✅ | `features/music/music_downloads_screen.dart` |
 | Music charts / moods rows | ✅ | `YtMusic.charts()` / `shelvesPage` surfaced in `features/music` |
 | Manga chapter downloads | ✅ | `features/downloads/chapter_downloads_screen.dart` |
 | Novel EPUB import | ✅ | 21 hits |
 | LNReader sources | ✅ | `core/lnreader` (43 references) |
 | Manga page translation | ✅ | `features/reader/manga_page_translation_*` |
-| Cross-device settings sync | **Partly** | `core/sync/cross_device_sync.dart` merges playback positions across the account's devices (further-along mark wins, hand-set watched flags survive). Upstream's `account_sync.dart` replicates arbitrary per-kind/per-key settings with change listeners; that half is not carried |
+| Cross-device settings sync | ✅ | `core/sync/cross_device_sync.dart` merges positions (further-along mark wins, hand-set watched flags survive); `core/sync/sync_kind.dart` adds per-key three-way merge against a device-side baseline, and `sync_sources.dart` registers `settings` (every `SettingsBackup.boxNames` key) and `library` (union, by `LibraryBackup`) beside it |
 | Portal browser (Xtream VOD browse) | ✅ | `features/live/portal_browser_screen.dart` (Live / Movies / Series tabs, the panel's categories, poster grid, season/episode detail, plays the panel's own URL) + `XtreamApi.seriesInfo`; 4 widget tests + 4 parse tests |
 | In-app update | ✅ | `features/update/update_dialog.dart` |
 | Stats screen | ✅ | `features/stats/stats_screen.dart` |
@@ -148,19 +148,18 @@ closed line names the commit's subject so the work can be read back.
    second). Video party itself ships switched off (`WatchTogetherController
    .isEnabled` is false); the listening room does not depend on that flag, so it
    works in this build.
-4. Subtitle local speech — `silero_vad` + `sound_sync` + `voice_activity`.
-   Blocked, and not on the detector: upstream's Silero is pure Dart already
-   (`silero_vad.dart`, 254 lines, weights read from whisper.cpp's ggml file).
-   What is missing underneath is the sound. `sound_listener.dart` decodes a
-   stretch of a film to 16 kHz mono PCM through upstream's own mpv binding
-   (`lib/mpv/mpv.dart`), an audio-only core that writes a file far faster than
-   real time. Our player is media_kit, which plays through libmpv but exposes no
-   decode-to-file tap; without one there is no PCM to detect speech in. A port
-   needs either a native PCM tap beside media_kit or an FFmpeg-backed decode
-   step, and this build ships neither, so the feature stays out rather than
-   shipping a detector that never hears anything.
+4. ~~Subtitle local speech~~ (feat(subtitles): sync a caption by listening to
+   the film). The blocker was never the detector — Silero is pure Dart — but the
+   sound: mpv decodes to the speaker and hands nothing over. `AudioPcm.kt` now
+   asks Android's own MediaExtractor/MediaCodec for one stretch at a time
+   (channel `zangetsu/pcm`), `core/playback/pcm_probe.dart` resamples it to
+   16 kHz mono, and `core/subtitles/sound_sync.dart` fits the caption to the
+   speech, refusing when the fit is not clear. `voice_activity.dart`'s WebRTC
+   detector stays out: Silero replaced it upstream for this job.
+
 5. Small — ~~cross-device playback sync~~ (feat(sync): merge playback positions
-   across devices), ~~novels browse page~~ (feat(novels): a Novels tab),
+   across devices, feat(sync): settings and the library travel with the
+   positions), ~~novels browse page~~ (feat(novels): a Novels tab),
    ~~content-warning overlay~~ (feat(player): the age rating and content
    warning), ~~tracker rating gate~~ (feat(trackers): pace every call through
    the service's own rate gate), ~~portal browser~~ (feat(live): browse the
