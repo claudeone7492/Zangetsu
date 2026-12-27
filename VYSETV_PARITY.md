@@ -82,7 +82,7 @@ host-level "missing" often means "not hardcoded here", not "unsupported".
 | Content-warning overlay | ✅ | `features/player/content_warning_overlay.dart` |
 | Jellyfin / Emby | ✅ | `core/media_server/jellyfin_client.dart` |
 | Plex | ✅ | `features/media_servers/plex_sign_in.dart` + `plex_client` wiring in `core/media_server` |
-| Server Live TV | ❌ | Jellyfin/Emby LiveTV endpoints still uncalled |
+| Server Live TV | ✅ | `jellyfin_client.liveChannels` (/LiveTv/Channels + /LiveTv/Programs). Plex's DVR stays out — it is a different API and `PlexClient.liveChannels` answers empty |
 | Party rooms + playback sync | ✅ | `watch_together/watch_room_service.dart` |
 | Party friends / DMs / lounges / music rooms / voice | ✅ (voice landed) | `features/watch_together/party_friends_screen.dart`, `ui/watch_party_lobby_screen.dart`; voice over `livekit_client` 2.13.2 — `test/features/watch_together/party_voice_test.dart`. Music rooms still engine-only |
 | Music playlist import | ✅ | `features/music/music_playlist_screen.dart` (import path) |
@@ -141,14 +141,18 @@ closed line names the commit's subject so the work can be read back.
    Live TV from the server's own tuner). Plex Live TV stays out: its DVR and
    guide are a different API, and `PlexClient.liveChannels` answers empty.
 3. Party social — ~~friends, DMs, lounges~~ (feat(party): friends, direct
-   messages and saved lounges). Remaining: music rooms and voice, which need a
-   realtime media server (upstream uses LiveKit) that this app does not carry.
+   messages and saved lounges), ~~voice~~ (feat(party): voice rooms). Remaining:
+   music rooms — the LiveKit room plumbing exists; the music player side does
+   not.
 4. Subtitle local speech — `silero_vad` + whisper on device. Untouched: it
    needs a native VAD/whisper build, not Dart.
 5. Small — ~~cross-device playback sync~~ (feat(sync): merge playback positions
    across devices), ~~novels browse page~~ (feat(novels): a Novels tab),
    ~~content-warning overlay~~ (feat(player): the age rating and content
    warning), ~~tracker rating gate~~ (feat(trackers): pace every call through
-   the service's own rate gate). Still open: portal browser, phone edit (needs
-   FFmpeg), ArtCNN/NVScaler upscalers (shader files are bundled upstream, ours
-   downloads Anime4K only), LAN profile transfer.
+   the service's own rate gate), ~~portal browser~~ (feat(live): browse the
+   portal itself), ~~ArtCNN/NVScaler upscalers~~ (bundled under
+   `assets/shaders/neural` and offered beside Anime4K). Still open: phone edit
+   (needs FFmpeg), LAN profile transfer (`data/lan_sync` upstream is 2.9k lines
+   of paired-peer sync with its own beacon, ledger and web pairing — a
+   subsystem, not a lane).
