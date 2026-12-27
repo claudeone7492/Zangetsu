@@ -51,6 +51,7 @@ import '../../core/playback/source_selection.dart';
 import '../../core/playback/title_prefs.dart';
 import '../../core/playback/watch_history.dart';
 import '../../core/playback/subtitle_download_service.dart';
+import '../../core/subtitles/mkv_subtitle_index.dart';
 import '../../core/playback/subtitle_exporter.dart';
 import '../../core/playback/subtitle_text_codec.dart';
 import '../../core/playback/subtitle_translate_service.dart';
@@ -4397,13 +4398,17 @@ class PlayerCubit extends Cubit<PlayerState> {
         break;
       }
     }
-    if (referenceSub == null) {
-      await sl<PlaybackPrefs>().setSubtitleSyncFit('');
-      _toast('No second track to sync against');
-      return;
-    }
-    final reference = await _cuesFor(referenceSub.url, softSubs);
+    var reference = referenceSub == null
+        ? <SubtitleCue>[]
+        : await _cuesFor(referenceSub.url, softSubs);
+    // Nothing else alongside: the film's own subtitle track is the reference,
+    // read from the MKV's index (a few range requests, no audio, no re-mux).
+    // Its language needn't be the caption's — only the timing is compared.
     if (reference.isEmpty) {
+      reference = await _embeddedSubtitleCues();
+    }
+    if (reference.isEmpty) {
+      await sl<PlaybackPrefs>().setSubtitleSyncFit('');
       _toast('No second track to sync against');
       return;
     }
@@ -4434,6 +4439,36 @@ class PlayerCubit extends Cubit<PlayerState> {
     await setSubtitleDelay(Duration.zero);
     await _applySubtitleRate();
     await applySubtitleStyle();
+  }
+
+  /// The film's own subtitle track, timed by the MKV's cue index. Empty for a
+  /// file that isn't Matroska, keeps no index, or only has picture subtitles
+  /// (PGS, VobSub — their lines have timing too, so those are used as well).
+  Future<List<SubtitleCue>> _embeddedSubtitleCues() async {
+    final active = state.active;
+    if (active == null) return const [];
+    try {
+      final tracks = await MkvSubtitleIndex.read(
+        active.url,
+        headers: active.headers ?? const {},
+      );
+      if (tracks == null) return const [];
+      final usable = tracks.where((t) => t.lines.length >= 6).toList();
+      if (usable.isEmpty) return const [];
+      // The track with the most lines: a full dialogue track, not a signs-only
+      // one, which would match a caption's lines only now and then.
+      usable.sort((a, b) => b.lines.length.compareTo(a.lines.length));
+      return [
+        for (final (start, end) in usable.first.lines)
+          SubtitleCue(
+            startMillis: (start * 1000).round(),
+            endMillis: (end * 1000).round(),
+            text: '',
+          ),
+      ];
+    } catch (_) {
+      return const [];
+    }
   }
 
   /// The cues of the caption currently loaded, or an empty list when there is
