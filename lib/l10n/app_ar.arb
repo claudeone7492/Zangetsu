@@ -3925,5 +3925,10 @@
   "albums": "الألبومات",
   "artists": "الفنانون",
   "musicDownloadsEmpty": "لا شيء تم تنزيله بعد. الموسيقى التي تحفظها تُشغَّل دون اتصال.",
-  "musicDownloadQueued": "في الانتظار"
+  "musicDownloadQueued": "في الانتظار",
+  "musicImportPlaylist": "استيراد قائمة تشغيل",
+  "musicPlaylistHint": "الصق رابط قائمة تشغيل YouTube Music",
+  "musicPlaylistKeep": "احفظها كقائمة تشغيلي",
+  "musicPlaylistEmpty": "لا توجد أغانٍ في هذه القائمة بعد.",
+  "musicPlaylistLoad": "تحميل"
 }

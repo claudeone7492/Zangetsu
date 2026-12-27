@@ -8343,4 +8343,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get musicDownloadQueued => 'In Warteschlange';
+
+  @override
+  String get musicImportPlaylist => 'Playlist importieren';
+
+  @override
+  String get musicPlaylistHint => 'YouTube-Music-Playlist-Link einfügen';
+
+  @override
+  String get musicPlaylistKeep => 'Als meine Playlist speichern';
+
+  @override
+  String get musicPlaylistEmpty => 'Noch keine Titel in dieser Playlist.';
+
+  @override
+  String get musicPlaylistLoad => 'Laden';
 }

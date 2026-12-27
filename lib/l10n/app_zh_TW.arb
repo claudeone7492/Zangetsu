@@ -3886,5 +3886,10 @@
   "albums": "專輯",
   "artists": "藝人",
   "musicDownloadsEmpty": "還沒有下載內容。儲存的音樂可離線播放。",
-  "musicDownloadQueued": "排隊中"
+  "musicDownloadQueued": "排隊中",
+  "musicImportPlaylist": "匯入播放清單",
+  "musicPlaylistHint": "貼上 YouTube Music 播放清單連結",
+  "musicPlaylistKeep": "儲存為我的播放清單",
+  "musicPlaylistEmpty": "此播放清單尚無歌曲。",
+  "musicPlaylistLoad": "載入"
 }

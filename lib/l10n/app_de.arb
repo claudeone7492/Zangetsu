@@ -3885,5 +3885,10 @@
   "albums": "Alben",
   "artists": "Künstler",
   "musicDownloadsEmpty": "Noch nichts heruntergeladen. Gespeicherte Musik läuft offline.",
-  "musicDownloadQueued": "In Warteschlange"
+  "musicDownloadQueued": "In Warteschlange",
+  "musicImportPlaylist": "Playlist importieren",
+  "musicPlaylistHint": "YouTube-Music-Playlist-Link einfügen",
+  "musicPlaylistKeep": "Als meine Playlist speichern",
+  "musicPlaylistEmpty": "Noch keine Titel in dieser Playlist.",
+  "musicPlaylistLoad": "Laden"
 }

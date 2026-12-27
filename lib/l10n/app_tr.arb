@@ -3924,5 +3924,10 @@
   "albums": "Albümler",
   "artists": "Sanatçılar",
   "musicDownloadsEmpty": "Henüz indirme yok. Kaydettiğin müzik çevrimdışı çalar.",
-  "musicDownloadQueued": "Sırada"
+  "musicDownloadQueued": "Sırada",
+  "musicImportPlaylist": "Çalma listesi içe aktar",
+  "musicPlaylistHint": "YouTube Music çalma listesi bağlantısını yapıştır",
+  "musicPlaylistKeep": "Kendi listem olarak sakla",
+  "musicPlaylistEmpty": "Bu listede henüz şarkı yok.",
+  "musicPlaylistLoad": "Yükle"
 }

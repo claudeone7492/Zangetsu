@@ -8029,4 +8029,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get musicDownloadQueued => '待機中';
+
+  @override
+  String get musicImportPlaylist => 'プレイリストを読み込む';
+
+  @override
+  String get musicPlaylistHint => 'YouTube Music のプレイリストリンクを貼り付け';
+
+  @override
+  String get musicPlaylistKeep => '自分のプレイリストとして保存';
+
+  @override
+  String get musicPlaylistEmpty => 'このプレイリストにはまだ曲がありません。';
+
+  @override
+  String get musicPlaylistLoad => '読み込む';
 }

@@ -8310,4 +8310,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get musicDownloadQueued => 'في الانتظار';
+
+  @override
+  String get musicImportPlaylist => 'استيراد قائمة تشغيل';
+
+  @override
+  String get musicPlaylistHint => 'الصق رابط قائمة تشغيل YouTube Music';
+
+  @override
+  String get musicPlaylistKeep => 'احفظها كقائمة تشغيلي';
+
+  @override
+  String get musicPlaylistEmpty => 'لا توجد أغانٍ في هذه القائمة بعد.';
+
+  @override
+  String get musicPlaylistLoad => 'تحميل';
 }

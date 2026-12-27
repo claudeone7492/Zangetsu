@@ -3885,5 +3885,10 @@
   "albums": "Albums",
   "artists": "Artistes",
   "musicDownloadsEmpty": "Rien de téléchargé pour l'instant. La musique enregistrée se lit hors ligne.",
-  "musicDownloadQueued": "En attente"
+  "musicDownloadQueued": "En attente",
+  "musicImportPlaylist": "Importer une playlist",
+  "musicPlaylistHint": "Collez un lien de playlist YouTube Music",
+  "musicPlaylistKeep": "Garder comme ma playlist",
+  "musicPlaylistEmpty": "Aucun titre dans cette playlist.",
+  "musicPlaylistLoad": "Charger"
 }

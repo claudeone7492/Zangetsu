@@ -8289,4 +8289,19 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get musicDownloadQueued => 'Dalam antrean';
+
+  @override
+  String get musicImportPlaylist => 'Impor playlist';
+
+  @override
+  String get musicPlaylistHint => 'Tempel tautan playlist YouTube Music';
+
+  @override
+  String get musicPlaylistKeep => 'Simpan sebagai playlist saya';
+
+  @override
+  String get musicPlaylistEmpty => 'Belum ada lagu di playlist ini.';
+
+  @override
+  String get musicPlaylistLoad => 'Muat';
 }

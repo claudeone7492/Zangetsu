@@ -3885,5 +3885,10 @@
   "albums": "Album",
   "artists": "Artisti",
   "musicDownloadsEmpty": "Niente scaricato. La musica salvata si riproduce offline.",
-  "musicDownloadQueued": "In coda"
+  "musicDownloadQueued": "In coda",
+  "musicImportPlaylist": "Importa una playlist",
+  "musicPlaylistHint": "Incolla un link di una playlist di YouTube Music",
+  "musicPlaylistKeep": "Salva come mia playlist",
+  "musicPlaylistEmpty": "Nessun brano in questa playlist.",
+  "musicPlaylistLoad": "Carica"
 }

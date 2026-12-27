@@ -3885,5 +3885,10 @@
   "albums": "专辑",
   "artists": "艺人",
   "musicDownloadsEmpty": "还没有下载内容。保存的音乐可离线播放。",
-  "musicDownloadQueued": "排队中"
+  "musicDownloadQueued": "排队中",
+  "musicImportPlaylist": "导入播放列表",
+  "musicPlaylistHint": "粘贴 YouTube Music 播放列表链接",
+  "musicPlaylistKeep": "保存为我的播放列表",
+  "musicPlaylistEmpty": "此播放列表还没有歌曲。",
+  "musicPlaylistLoad": "加载"
 }

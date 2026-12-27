@@ -4209,5 +4209,10 @@
   "albums": "Albums",
   "artists": "Artists",
   "musicDownloadsEmpty": "Nothing downloaded yet. Music you save plays offline.",
-  "musicDownloadQueued": "Queued"
+  "musicDownloadQueued": "Queued",
+  "musicImportPlaylist": "Import a playlist",
+  "musicPlaylistHint": "Paste a YouTube Music playlist link",
+  "musicPlaylistKeep": "Keep as my playlist",
+  "musicPlaylistEmpty": "No songs in this playlist yet.",
+  "musicPlaylistLoad": "Load"
 }

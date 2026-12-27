@@ -8250,4 +8250,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get musicDownloadQueued => 'Queued';
+
+  @override
+  String get musicImportPlaylist => 'Import a playlist';
+
+  @override
+  String get musicPlaylistHint => 'Paste a YouTube Music playlist link';
+
+  @override
+  String get musicPlaylistKeep => 'Keep as my playlist';
+
+  @override
+  String get musicPlaylistEmpty => 'No songs in this playlist yet.';
+
+  @override
+  String get musicPlaylistLoad => 'Load';
 }

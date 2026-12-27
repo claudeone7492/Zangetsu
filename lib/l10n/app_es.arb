@@ -3885,5 +3885,10 @@
   "albums": "Álbumes",
   "artists": "Artistas",
   "musicDownloadsEmpty": "Aún no has descargado nada. La música guardada se reproduce sin conexión.",
-  "musicDownloadQueued": "En cola"
+  "musicDownloadQueued": "En cola",
+  "musicImportPlaylist": "Importar una lista",
+  "musicPlaylistHint": "Pega un enlace de lista de YouTube Music",
+  "musicPlaylistKeep": "Guardar como mi lista",
+  "musicPlaylistEmpty": "Aún no hay canciones en esta lista.",
+  "musicPlaylistLoad": "Cargar"
 }

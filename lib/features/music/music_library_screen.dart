@@ -8,6 +8,8 @@ import '../../core/theme/app_text.dart';
 import '../../l10n/l10n.dart';
 import 'music_focus.dart';
 import 'music_now_playing_screen.dart';
+import 'music_playlist_import_screen.dart';
+import 'music_playlist_screen.dart';
 
 /// What the app already knows you like: the songs you starred, the playlists you
 /// made, and what you heard last.
@@ -36,6 +38,14 @@ class MusicLibraryScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.defaultBg,
         title: Text(context.l10n.favourites, style: AppText.title),
+        actions: [
+          IconButton(
+            tooltip: context.l10n.musicImportPlaylist,
+            icon: const Icon(Icons.playlist_add_rounded),
+            onPressed: () =>
+                Navigator.of(context).push(MusicPlaylistImportScreen.route()),
+          ),
+        ],
       ),
       body: ListenableBuilder(
         listenable: MusicLibrary.changes,
@@ -63,6 +73,13 @@ class MusicLibraryScreen extends StatelessWidget {
                       subtitle: Text(
                         '${list.tracks.length}',
                         style: AppText.caption,
+                      ),
+                      trailing: IconButton(
+                        tooltip: context.l10n.rename,
+                        icon: const Icon(Icons.edit_outlined, size: 20),
+                        onPressed: () => Navigator.of(
+                          context,
+                        ).push(MusicPlaylistScreen.route(list.id)),
                       ),
                     ),
                   ),

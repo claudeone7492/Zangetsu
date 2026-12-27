@@ -3925,5 +3925,10 @@
   "albums": "Álbuns",
   "artists": "Artistas",
   "musicDownloadsEmpty": "Nada baixado ainda. A música salva toca offline.",
-  "musicDownloadQueued": "Na fila"
+  "musicDownloadQueued": "Na fila",
+  "musicImportPlaylist": "Importar uma playlist",
+  "musicPlaylistHint": "Cole um link de playlist do YouTube Music",
+  "musicPlaylistKeep": "Guardar como minha playlist",
+  "musicPlaylistEmpty": "Ainda não há músicas nesta playlist.",
+  "musicPlaylistLoad": "Carregar"
 }

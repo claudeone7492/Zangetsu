@@ -3925,5 +3925,10 @@
   "albums": "Album",
   "artists": "Artis",
   "musicDownloadsEmpty": "Belum ada unduhan. Musik yang disimpan diputar offline.",
-  "musicDownloadQueued": "Dalam antrean"
+  "musicDownloadQueued": "Dalam antrean",
+  "musicImportPlaylist": "Impor playlist",
+  "musicPlaylistHint": "Tempel tautan playlist YouTube Music",
+  "musicPlaylistKeep": "Simpan sebagai playlist saya",
+  "musicPlaylistEmpty": "Belum ada lagu di playlist ini.",
+  "musicPlaylistLoad": "Muat"
 }

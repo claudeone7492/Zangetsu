@@ -8284,4 +8284,20 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get musicDownloadQueued => 'Sırada';
+
+  @override
+  String get musicImportPlaylist => 'Çalma listesi içe aktar';
+
+  @override
+  String get musicPlaylistHint =>
+      'YouTube Music çalma listesi bağlantısını yapıştır';
+
+  @override
+  String get musicPlaylistKeep => 'Kendi listem olarak sakla';
+
+  @override
+  String get musicPlaylistEmpty => 'Bu listede henüz şarkı yok.';
+
+  @override
+  String get musicPlaylistLoad => 'Yükle';
 }

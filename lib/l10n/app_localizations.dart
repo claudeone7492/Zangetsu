@@ -14594,6 +14594,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Queued'**
   String get musicDownloadQueued;
+
+  /// No description provided for @musicImportPlaylist.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a playlist'**
+  String get musicImportPlaylist;
+
+  /// No description provided for @musicPlaylistHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a YouTube Music playlist link'**
+  String get musicPlaylistHint;
+
+  /// No description provided for @musicPlaylistKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep as my playlist'**
+  String get musicPlaylistKeep;
+
+  /// No description provided for @musicPlaylistEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No songs in this playlist yet.'**
+  String get musicPlaylistEmpty;
+
+  /// No description provided for @musicPlaylistLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Load'**
+  String get musicPlaylistLoad;
 }
 
 class _AppLocalizationsDelegate

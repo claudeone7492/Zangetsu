@@ -7968,6 +7968,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get musicDownloadQueued => '排队中';
+
+  @override
+  String get musicImportPlaylist => '导入播放列表';
+
+  @override
+  String get musicPlaylistHint => '粘贴 YouTube Music 播放列表链接';
+
+  @override
+  String get musicPlaylistKeep => '保存为我的播放列表';
+
+  @override
+  String get musicPlaylistEmpty => '此播放列表还没有歌曲。';
+
+  @override
+  String get musicPlaylistLoad => '加载';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -15934,4 +15949,19 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get musicDownloadQueued => '排隊中';
+
+  @override
+  String get musicImportPlaylist => '匯入播放清單';
+
+  @override
+  String get musicPlaylistHint => '貼上 YouTube Music 播放清單連結';
+
+  @override
+  String get musicPlaylistKeep => '儲存為我的播放清單';
+
+  @override
+  String get musicPlaylistEmpty => '此播放清單尚無歌曲。';
+
+  @override
+  String get musicPlaylistLoad => '載入';
 }

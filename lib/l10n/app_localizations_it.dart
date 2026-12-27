@@ -8333,4 +8333,20 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get musicDownloadQueued => 'In coda';
+
+  @override
+  String get musicImportPlaylist => 'Importa una playlist';
+
+  @override
+  String get musicPlaylistHint =>
+      'Incolla un link di una playlist di YouTube Music';
+
+  @override
+  String get musicPlaylistKeep => 'Salva come mia playlist';
+
+  @override
+  String get musicPlaylistEmpty => 'Nessun brano in questa playlist.';
+
+  @override
+  String get musicPlaylistLoad => 'Carica';
 }
