@@ -31,6 +31,7 @@ import '../player/player_screen.dart';
 import '../player/tv_playback_launch.dart';
 import 'downloaded_episode_playback.dart';
 import 'chapter_downloads_screen.dart';
+import 'saved_books_tab.dart';
 import 'downloads_screen_tv.dart';
 import '../player/ads/ad_placements.dart';
 import '../player/ads/ad_route.dart';
@@ -59,7 +60,7 @@ class _DownloadsScreenState extends State<DownloadsScreen>
   @override
   void initState() {
     super.initState();
-    _tabs = TabController(length: 3, vsync: this)..addListener(_onTabChanged);
+    _tabs = TabController(length: 4, vsync: this)..addListener(_onTabChanged);
     WidgetsBinding.instance.addObserver(this);
     _prune();
   }
@@ -386,6 +387,7 @@ class _DownloadsScreenState extends State<DownloadsScreen>
                               )
                             : _list(groups, manager),
                       ),
+                      const SavedBooksTab(),
                       for (final mode in const [
                         ContentMode.manga,
                         ContentMode.novel,
@@ -432,6 +434,7 @@ class _DownloadsScreenState extends State<DownloadsScreen>
           dividerColor: AppColors.hairline,
           tabs: [
             Tab(height: 34, text: context.l10n.episodes),
+            const Tab(height: 34, text: 'Books'),
             for (final mode in const [ContentMode.manga, ContentMode.novel])
               Tab(
                 height: 34,
@@ -460,7 +463,11 @@ class _DownloadsScreenState extends State<DownloadsScreen>
     );
   }
 
-  void _onTabChanged() => _selectKind(ContentMode.values[_tabs.index]);
+  void _onTabChanged() {
+    // The last tab is saved books, which are not a content mode.
+    if (_tabs.index >= ContentMode.values.length) return;
+    _selectKind(ContentMode.values[_tabs.index]);
+  }
 
   void _selectKind(ContentMode mode) {
     if (_kind == mode) return;
@@ -1439,10 +1446,7 @@ class _ThumbDuration extends StatelessWidget {
                 borderRadius: BorderRadius.circular(5),
               ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 5,
-                  vertical: 2,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                 child: Text(
                   _clock(total),
                   style: const TextStyle(

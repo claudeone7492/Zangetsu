@@ -210,6 +210,10 @@ void _driftGuard() {
       // device last saw; another device's baseline would make every key look
       // changed and turn the merge into a blind overwrite.
       'sync_base': 'per-device sync baseline',
+      // Which audiobook chapters are on THIS device, and where. The files
+      // themselves are in Documents/Audiobooks and are not in a settings
+      // backup; a restore would point at paths that are not there.
+      'audiobook_downloads': 'downloaded audiobook files',
     };
 
     test('every settings box is either backed up or explicitly excluded', () {

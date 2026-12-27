@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/audiobooks/audiobook_downloads.dart';
 import '../../core/audiobooks/audiobook_model.dart';
 import '../../core/audiobooks/audiobook_scraper.dart';
 import '../../core/di/injector.dart';
@@ -10,6 +11,7 @@ import '../../core/models/video_source.dart';
 import '../../core/playback/resume_store.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
+import '../../core/ui/app_toast.dart';
 import '../../l10n/l10n.dart';
 import '../player/player_screen.dart';
 
@@ -239,6 +241,60 @@ class _AudiobooksScreenState extends State<AudiobooksScreen> {
   }
 }
 
+/// The download state of one chapter, as a button: save, a spinner while it
+/// writes, a tick when it is here, and a retry when it failed.
+class _ChapterSave extends StatelessWidget {
+  const _ChapterSave({
+    required this.item,
+    required this.onSave,
+    required this.onRetry,
+  });
+
+  final AudiobookChapterDownload item;
+  final VoidCallback onSave;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    switch (item.state) {
+      case AudiobookDownloadState.done when item.path.isNotEmpty:
+        return IconButton(
+          tooltip: 'On this device',
+          onPressed: null,
+          icon: Icon(
+            Icons.download_done_rounded,
+            color: AppColors.accent.withValues(alpha: 0.7),
+          ),
+        );
+      case AudiobookDownloadState.queued:
+      case AudiobookDownloadState.running:
+        return const Padding(
+          padding: EdgeInsets.all(12),
+          child: SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        );
+      case AudiobookDownloadState.failed:
+        return IconButton(
+          tooltip: item.error ?? 'Try again',
+          onPressed: onRetry,
+          icon: const Icon(Icons.refresh_rounded, color: AppColors.danger),
+        );
+      case AudiobookDownloadState.done:
+        return IconButton(
+          tooltip: 'Save this chapter',
+          onPressed: onSave,
+          icon: const Icon(
+            Icons.download_outlined,
+            color: AppColors.textTertiary,
+          ),
+        );
+    }
+  }
+}
+
 /// One book: cover, chapters, and playback. Chapters are handed to the player
 /// as episodes so next/previous walk the book.
 class AudiobookDetailScreen extends StatefulWidget {
@@ -256,11 +312,38 @@ class _AudiobookDetailScreenState extends State<AudiobookDetailScreen> {
   List<AudiobookChapter> _chapters = const [];
   bool _loading = true;
   String? _error;
+  final _downloads = AudiobookDownloads.instance;
 
   @override
   void initState() {
     super.initState();
+    _downloads.changed.addListener(_onDownloads);
+    unawaited(_downloads.initialize().then((_) => _onDownloads()));
     _load();
+  }
+
+  @override
+  void dispose() {
+    _downloads.changed.removeListener(_onDownloads);
+    super.dispose();
+  }
+
+  void _onDownloads() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _saveChapter(int index) =>
+      _downloads.downloadBook(widget.book, _chapters, which: [index]);
+
+  Future<void> _saveAll() async {
+    final added = await _downloads.downloadBook(widget.book, _chapters);
+    if (!mounted) return;
+    showAppToast(
+      context,
+      added == 0
+          ? 'Every chapter is already here'
+          : '$added chapter${added == 1 ? '' : 's'} queued',
+    );
   }
 
   Future<void> _load() async {
@@ -281,7 +364,16 @@ class _AudiobookDetailScreenState extends State<AudiobookDetailScreen> {
 
   Future<void> _play(int index) async {
     final book = widget.book;
-    final byUrl = {for (final c in _chapters) c.url: c};
+    // A chapter already on this device plays from here: no address to fetch,
+    // no scraper to ask, works on a plane.
+    final local = [
+      for (var i = 0; i < _chapters.length; i++)
+        _downloads.savedChapter(book.uuid, i)?.path ?? _chapters[i].url,
+    ];
+    final byUrl = {
+      for (var i = 0; i < _chapters.length; i++)
+        if (local[i].isNotEmpty) local[i]: _chapters[i],
+    };
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => PlayerScreen(
@@ -292,7 +384,7 @@ class _AudiobookDetailScreenState extends State<AudiobookDetailScreen> {
                 id: '${book.uuid}#$i',
                 title: _chapters[i].title,
                 number: (i + 1).toDouble(),
-                url: _chapters[i].url,
+                url: local[i],
                 thumbnail: book.coverImage.isEmpty ? null : book.coverImage,
               ),
           ],
@@ -328,6 +420,14 @@ class _AudiobookDetailScreenState extends State<AudiobookDetailScreen> {
           overflow: TextOverflow.ellipsis,
           style: AppText.title.copyWith(color: AppColors.textPrimary),
         ),
+        actions: [
+          if (_chapters.isNotEmpty)
+            IconButton(
+              tooltip: 'Download this book',
+              icon: const Icon(Icons.download_for_offline_outlined),
+              onPressed: _saveAll,
+            ),
+        ],
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -430,21 +530,46 @@ class _AudiobookDetailScreenState extends State<AudiobookDetailScreen> {
                     itemCount: _chapters.length,
                     separatorBuilder: (_, _) =>
                         const Divider(color: AppColors.hairline, height: 1),
-                    itemBuilder: (context, i) => ListTile(
-                      onTap: () => _play(i),
-                      leading: const Icon(
-                        Icons.play_circle_outline_rounded,
-                        color: AppColors.textTertiary,
-                      ),
-                      title: Text(
-                        _chapters[i].title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppText.body.copyWith(
-                          color: AppColors.textPrimary,
+                    itemBuilder: (context, i) {
+                      final saved = _downloads.savedChapter(book.uuid, i);
+                      final pending = _downloads.items.firstWhere(
+                        (d) => d.bookId == book.uuid && d.chapter == i,
+                        orElse: () => AudiobookChapterDownload(
+                          bookId: book.uuid,
+                          chapter: i,
+                          chapters: _chapters.length,
+                          title: _chapters[i].title,
+                          url: _chapters[i].url,
+                          headers: const {},
+                          state: AudiobookDownloadState.done,
+                          path: saved?.path ?? '',
                         ),
-                      ),
-                    ),
+                      );
+                      return ListTile(
+                        onTap: () => _play(i),
+                        leading: Icon(
+                          saved != null
+                              ? Icons.offline_pin_rounded
+                              : Icons.play_circle_outline_rounded,
+                          color: saved != null
+                              ? AppColors.accent
+                              : AppColors.textTertiary,
+                        ),
+                        title: Text(
+                          _chapters[i].title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.body.copyWith(
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        trailing: _ChapterSave(
+                          item: pending,
+                          onSave: () => _saveChapter(i),
+                          onRetry: () => _downloads.retry(pending),
+                        ),
+                      );
+                    },
                   ),
           ),
         ],

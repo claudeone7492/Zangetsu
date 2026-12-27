@@ -15,6 +15,7 @@ import 'package:watch_app/core/download/download_record.dart';
 import 'package:watch_app/core/playback/resume_store.dart';
 import 'package:watch_app/core/mode/content_mode.dart';
 import 'package:watch_app/features/downloads/downloads_screen.dart';
+import 'package:watch_app/features/downloads/saved_books_tab.dart';
 
 class _Manager extends ChangeNotifier implements DownloadManager {
   final records = <DownloadRecord>[
@@ -378,20 +379,26 @@ void main() {
     expect(find.byType(SliverGrid), findsOneWidget);
   });
 
-  testWidgets('swiping content keeps all three tabs in sync', (tester) async {
+  testWidgets('swiping content keeps every tab in sync', (tester) async {
     await open(tester);
     expect(find.byType(TabBarView), findsOneWidget);
     await tester.drag(find.byType(TabBarView), const Offset(-350, 0));
     await tester.pumpAndSettle();
     final tabs = tester.widget<TabBar>(find.byType(TabBar));
     expect(tabs.controller!.index, 1);
+    // Saved books sit between episodes and the chapter tabs, so a book plays
+    // from Downloads without opening the audiobook browser first.
+    expect(find.byType(SavedBooksTab), findsOneWidget);
+    await tester.drag(find.byType(TabBarView), const Offset(-350, 0));
+    await tester.pumpAndSettle();
+    expect(tabs.controller!.index, 2);
     expect(
       find.text('Manga chapters you download appear here'),
       findsOneWidget,
     );
     await tester.drag(find.byType(TabBarView), const Offset(-350, 0));
     await tester.pumpAndSettle();
-    expect(tabs.controller!.index, 2);
+    expect(tabs.controller!.index, 3);
     expect(
       find.text('Novel chapters you download appear here'),
       findsOneWidget,
