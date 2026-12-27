@@ -20,6 +20,20 @@ class TorrentPrefs {
   Future<void> setAllowMobileData(bool value) =>
       _box.put('allowMobileData', value);
 
+  // ── A TorrServer box, when there is one ─────────────────────────────────
+
+  /// Where magnets go: a TorrServer address (`192.168.1.5:8090`), or empty for
+  /// the engine built into this app. Kept as typed; [TorrServerClient.normalise]
+  /// turns it into a URL.
+  String get torrServerUrl =>
+      _box.get('torrServerUrl', defaultValue: '') as String;
+
+  Future<void> setTorrServerUrl(String value) =>
+      _box.put('torrServerUrl', value.trim());
+
+  /// Whether the app talks to a server instead of its own engine.
+  bool get usesTorrServer => torrServerUrl.trim().isNotEmpty;
+
   // ── Engine tuning (ported from VyseTV's TorrServer settings) ──────────────
 
   /// Seed while the stream is open. Peers give more to those who give.
@@ -28,13 +42,15 @@ class TorrentPrefs {
 
   /// Peers one torrent may connect to. TorrServer runs 300 on desktop, 150 on
   /// phones; so does this.
-  int get connections => (_box.get('connections', defaultValue: 150) as num).toInt();
+  int get connections =>
+      (_box.get('connections', defaultValue: 150) as num).toInt();
   Future<void> setConnections(int value) => _box.put('connections', value);
 
   /// 0 = no limit. Both are KB/s, as the settings screen shows them.
   int get downloadLimitKb =>
       (_box.get('downloadLimitKb', defaultValue: 0) as num).toInt();
-  Future<void> setDownloadLimitKb(int value) => _box.put('downloadLimitKb', value);
+  Future<void> setDownloadLimitKb(int value) =>
+      _box.put('downloadLimitKb', value);
 
   int get uploadLimitKb =>
       (_box.get('uploadLimitKb', defaultValue: 0) as num).toInt();

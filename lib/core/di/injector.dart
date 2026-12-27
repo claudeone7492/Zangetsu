@@ -154,6 +154,7 @@ import '../debrid/debrid_prefs.dart';
 import '../debrid/debrid_resolver.dart';
 import '../debrid/playable_torrent.dart';
 import '../torrent/torrent_download_service.dart';
+import '../torrent/torrserver.dart';
 import '../torrent/torrent_prefs.dart';
 import '../torrent/torrent_service.dart';
 import '../novels/novel_filters.dart';
@@ -682,6 +683,17 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
       debrid: sl<DebridResolver>(),
       torrents: sl<TorrentService>(),
       torrentPrefs: sl<TorrentPrefs>(),
+      // A TorrServer address typed into Settings is picked up by the next
+      // magnet; Dio is registered further down, so it is looked up on use.
+      torrServerOf: () {
+        final url = sl<TorrentPrefs>().torrServerUrl;
+        if (url.trim().isEmpty) return null;
+        try {
+          return TorrServerClient(sl<Dio>(), url);
+        } catch (_) {
+          return null;
+        }
+      },
     ),
   );
   await SearchHistory.init();

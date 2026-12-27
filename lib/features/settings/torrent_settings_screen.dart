@@ -1,6 +1,8 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/di/injector.dart';
+import '../../core/torrent/torrserver.dart';
 import '../../core/torrent/torrent_prefs.dart';
 import '../../core/torrent/torrent_service.dart';
 import '../../core/theme/app_colors.dart';
@@ -68,8 +70,63 @@ class _TorrentSettingsScreenState extends State<TorrentSettingsScreen> {
     if (mounted) setState(() {});
   }
 
-  static String _rate(int kb) =>
-      kb == 0 ? 'No limit' : kb >= 1024 ? '${kb ~/ 1024} MB/s' : '$kb KB/s';
+  /// Where magnets go. A blank answer is the engine in this app; anything else
+  /// is a TorrServer address, tested before it is saved so a typo is caught
+  /// here rather than on the next film.
+  Future<void> _editServer() async {
+    final controller = TextEditingController(text: _prefs.torrServerUrl);
+    final saved = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        title: Text('TorrServer', style: AppText.title),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          keyboardType: TextInputType.url,
+          style: AppText.body,
+          decoration: const InputDecoration(
+            hintText: '192.168.1.5:8090',
+            helperText: 'Leave empty to stream from this device',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, ''),
+            child: const Text('Use this device'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, controller.text),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    if (saved == null || !mounted) return;
+    final url = saved.trim();
+    if (url.isNotEmpty) {
+      final version = await TorrServerClient(sl<Dio>(), url).version();
+      if (!mounted) return;
+      if (version == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'No answer from that address. Saved anyway — check it when the '
+              'box is awake.',
+            ),
+          ),
+        );
+      }
+    }
+    await _prefs.setTorrServerUrl(url);
+    if (mounted) setState(() {});
+  }
+
+  static String _rate(int kb) => kb == 0
+      ? 'No limit'
+      : kb >= 1024
+      ? '${kb ~/ 1024} MB/s'
+      : '$kb KB/s';
 
   @override
   Widget build(BuildContext context) {
@@ -110,6 +167,30 @@ class _TorrentSettingsScreenState extends State<TorrentSettingsScreen> {
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
             child: Text(
               context.l10n.torrentsOffWifiBlurb,
+              style: AppText.caption,
+            ),
+          ),
+
+          // ── Where the downloading happens ───────────────────────────────
+          const SettingsSectionLabel('Downloading'),
+          SettingsCard(
+            children: [
+              SettingsTile(
+                icon: Icons.dns_outlined,
+                title: 'TorrServer',
+                subtitle: _prefs.usesTorrServer
+                    ? _prefs.torrServerUrl
+                    : 'This device (built-in engine)',
+                onTap: _editServer,
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+            child: Text(
+              'A TorrServer box on the network can take the magnets instead: '
+              'it keeps downloading after the phone sleeps, and this app only '
+              'opens its stream. Empty means the engine here does the work.',
               style: AppText.caption,
             ),
           ),
