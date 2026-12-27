@@ -77,6 +77,7 @@ import 'subtitle_sync_engine.dart';
 import 'player_lifecycle.dart';
 import 'playback_failover.dart';
 import 'player_engine_fallback.dart';
+import 'seek_burst.dart';
 
 /// The mpv video output (renderer) to create the player with, from the user's
 /// Video renderer setting.
@@ -1276,6 +1277,14 @@ class PlayerCubit extends Cubit<PlayerState> {
       player.stream.position.listen((p) {
         final jumped = (p - _lastPos).abs() > const Duration(seconds: 3);
         _lastPos = p;
+        // The engine is playing at the spot a burst seek asked for: it landed,
+        // so whatever the presses queued meanwhile may go.
+        final sent = _seekBurst.sent;
+        if (_seekBurst.inFlight &&
+            sent != null &&
+            (p - sent).abs() < const Duration(seconds: 2)) {
+          _seekBurst.landed();
+        }
         // Keep the resume target as a FLOOR for re-opens until we're safely past
         // it (NOT the instant it's touched — a re-open firing right then would
         // otherwise lose the floor and snap back to ~0). 15s past = stable.
@@ -1500,13 +1509,27 @@ class PlayerCubit extends Cubit<PlayerState> {
     }
   }
 
+  /// A run of skips, handed to the engine one seek at a time (see
+  /// [SeekBurst]): the bar follows every press, the decoder only ever gets the
+  /// target the presses ended on.
+  late final SeekBurst _seekBurst = SeekBurst(_sendSeek);
+
+  /// Where the presses have got to while a seek is still on its way, for the
+  /// bar to show at once; null when the engine is showing the truth.
+  Duration? get seekPreview =>
+      _seekBurst.pending ?? (_seekBurst.inFlight ? _seekBurst.sent : null);
+
+  void _sendSeek(Duration to) {
+    _markUserSeek(to);
+    player.seek(to);
+    _scheduleSeekPersist();
+    if (roomRole == RoomRole.host) onLocalPlayback?.call('seek', to);
+  }
+
   void seekTo(Duration d) {
     if (_isRoomViewer) return;
     _pendingResume = Duration.zero; // user took control → drop the resume floor
-    _markUserSeek(d);
-    player.seek(d);
-    _scheduleSeekPersist();
-    if (roomRole == RoomRole.host) onLocalPlayback?.call('seek', d);
+    _seekBurst.request(d);
   }
 
   /// Save once, a second after the scrub settles. Not a periodic timer; a
@@ -1520,19 +1543,18 @@ class PlayerCubit extends Cubit<PlayerState> {
     });
   }
 
-  /// Seek by [delta] (signed), clamped into 0..duration.
+  /// Seek by [delta] (signed), clamped into 0..duration. Skips stack on the
+  /// burst's own target, so ten presses add up even though the engine has only
+  /// been given the first of them.
   void seekBy(Duration delta) {
     if (_isRoomViewer) return;
     _pendingResume = Duration.zero; // user took control → drop the resume floor
-    final target = _lastPos + delta;
+    final target = (_seekBurst.pending ?? _lastPos) + delta;
     final dur = _lastDur;
     final clamped = target < Duration.zero
         ? Duration.zero
         : (dur > Duration.zero && target > dur ? dur : target);
-    _markUserSeek(clamped);
-    player.seek(clamped);
-    _scheduleSeekPersist();
-    if (roomRole == RoomRole.host) onLocalPlayback?.call('seek', clamped);
+    _seekBurst.request(clamped);
   }
 
   /// Record a deliberate user seek to [target]. Besides flagging the jump as
@@ -2524,6 +2546,7 @@ class PlayerCubit extends Cubit<PlayerState> {
     // episodes — a same-episode re-open (recovery/failover) must keep
     // targeting the live position and resume mark.
     if (index != state.currentIndex) {
+      _seekBurst.cancel(); // a new episode: nothing a skip asked for waits
       _pendingResume = Duration.zero;
       _lastPos = Duration.zero;
       _lastDur = Duration.zero;
@@ -4926,6 +4949,7 @@ class PlayerCubit extends Cubit<PlayerState> {
 
   @override
   Future<void> close() {
+    _seekBurst.cancel();
     _simklPlayback?.stop();
     // Leaving supersedes anything still in flight. Every delayed continuation
     // in here bails when _gen moves on, so bumping it once is what stops one

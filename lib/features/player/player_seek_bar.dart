@@ -131,8 +131,12 @@ class _PlayerSeekBarState extends State<PlayerSeekBar> {
           final streamMs = (snap.data ?? Duration.zero).inMilliseconds
               .clamp(0, max.toInt())
               .toDouble();
-          // Use the drag value while scrubbing, else the live position.
-          final value = (_dragMs ?? streamMs).clamp(0.0, max);
+          // While scrubbing the drag value wins; a run of skips shows on the
+          // burst's target at once, before the engine has got there.
+          final previewMs = widget.controller.seekPreview?.inMilliseconds
+              .toDouble()
+              .clamp(0.0, max);
+          final value = (_dragMs ?? previewMs ?? streamMs).clamp(0.0, max);
           final shownPos = Duration(milliseconds: value.round());
           return Column(
             mainAxisSize: MainAxisSize.min,
