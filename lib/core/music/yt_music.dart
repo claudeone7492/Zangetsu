@@ -15,7 +15,8 @@ class YtMusic {
   static final instance = YtMusic._();
 
   static const _base = 'https://music.youtube.com/youtubei/v1';
-  static const _ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36';
+  static const _ua =
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36';
 
   String? _visitor;
   final _cache = <String, (DateTime, Object)>{};
@@ -31,12 +32,22 @@ class YtMusic {
   /// the JSON YouTube would give. Null: the network.
   static Future<(int, String)> Function(Uri url, String body)? debugHttp;
 
-  Future<Map<String, dynamic>> _post(String endpoint, Map<String, dynamic> body, {String query = ''}) async {
+  Future<Map<String, dynamic>> _post(
+    String endpoint,
+    Map<String, dynamic> body, {
+    String query = '',
+  }) async {
     final url = Uri.parse('$_base/$endpoint?prettyPrint=false$query');
     final payload = json.encode({
       ...body,
       'context': {
-        'client': {'clientName': 'WEB_REMIX', 'clientVersion': _version, 'hl': 'en', 'gl': 'US', 'visitorData': ?_visitor},
+        'client': {
+          'clientName': 'WEB_REMIX',
+          'clientVersion': _version,
+          'hl': 'en',
+          'gl': 'US',
+          'visitorData': ?_visitor,
+        },
         'user': <String, dynamic>{},
       },
     });
@@ -80,9 +91,14 @@ class YtMusic {
   }
 
   /// The same answer for a few minutes, so going back is instant.
-  Future<T> _cached<T extends Object>(String key, Future<T> Function() load, {Duration keep = const Duration(minutes: 10)}) async {
+  Future<T> _cached<T extends Object>(
+    String key,
+    Future<T> Function() load, {
+    Duration keep = const Duration(minutes: 10),
+  }) async {
     final hit = _cache[key];
-    if (hit != null && DateTime.now().difference(hit.$1) < keep) return hit.$2 as T;
+    if (hit != null && DateTime.now().difference(hit.$1) < keep)
+      return hit.$2 as T;
     final v = await load();
     _cache[key] = (DateTime.now(), v);
     if (_cache.length > 120) _cache.remove(_cache.keys.first);
@@ -98,18 +114,33 @@ class YtMusic {
   };
 
   /// Just one kind (songs, albums, artists, playlists), up to about 20.
-  Future<List<YtItem>> searchOnly(String query, YtKind kind) => _cached('s/${kind.name}/$query', () async {
-    final j = await _post('search', {'query': query, 'params': Uri.decodeComponent(_filters[kind]!)});
-    final sections = _dig(j, ['contents', 'tabbedSearchResultsRenderer', 'tabs', 0, 'tabRenderer', 'content', 'sectionListRenderer', 'contents']);
-    final out = <YtItem>[];
-    for (final s in _list(sections)) {
-      for (final c in _list(_dig(s, ['musicShelfRenderer', 'contents']))) {
-        final i = _responsive(_dig(c, ['musicResponsiveListItemRenderer']));
-        if (i != null) out.add(i.kind == YtKind.unknown ? i.copyAs(kind) : i);
+  Future<List<YtItem>> searchOnly(String query, YtKind kind) => _cached(
+    's/${kind.name}/$query',
+    () async {
+      final j = await _post('search', {
+        'query': query,
+        'params': Uri.decodeComponent(_filters[kind]!),
+      });
+      final sections = _dig(j, [
+        'contents',
+        'tabbedSearchResultsRenderer',
+        'tabs',
+        0,
+        'tabRenderer',
+        'content',
+        'sectionListRenderer',
+        'contents',
+      ]);
+      final out = <YtItem>[];
+      for (final s in _list(sections)) {
+        for (final c in _list(_dig(s, ['musicShelfRenderer', 'contents']))) {
+          final i = _responsive(_dig(c, ['musicResponsiveListItemRenderer']));
+          if (i != null) out.add(i.kind == YtKind.unknown ? i.copyAs(kind) : i);
+        }
       }
-    }
-    return out;
-  });
+      return out;
+    },
+  );
 
   /// What people type that starts like [input].
   Future<List<String>> suggestions(String input) async {
@@ -118,7 +149,9 @@ class YtMusic {
       final j = await _post('music/get_search_suggestions', {'input': input});
       final out = <String>[];
       for (final sec in _list(j['contents'])) {
-        for (final c in _list(_dig(sec, ['searchSuggestionsSectionRenderer', 'contents']))) {
+        for (final c in _list(
+          _dig(sec, ['searchSuggestionsSectionRenderer', 'contents']),
+        )) {
           final t = _text(_dig(c, ['searchSuggestionRenderer', 'suggestion']));
           if (t != null && t.isNotEmpty) out.add(t);
         }
@@ -131,27 +164,56 @@ class YtMusic {
 
   // ───────────────────────── browse pages ─────────────────────────
 
-  Future<Map<String, dynamic>> _browse(String browseId, {String? params}) => _post('browse', {'browseId': browseId, 'params': ?params});
+  Future<Map<String, dynamic>> _browse(String browseId, {String? params}) =>
+      _post('browse', {'browseId': browseId, 'params': ?params});
 
   /// The home feed: Quick picks, Listen again, mixes, new releases… (a few pages of it).
   Future<YtHome> home() => _cached('home', () async {
     final j = await _browse('FEmusic_home');
-    final list = _dig(j, ['contents', 'singleColumnBrowseResultsRenderer', 'tabs', 0, 'tabRenderer', 'content', 'sectionListRenderer']);
+    final list = _dig(j, [
+      'contents',
+      'singleColumnBrowseResultsRenderer',
+      'tabs',
+      0,
+      'tabRenderer',
+      'content',
+      'sectionListRenderer',
+    ]);
     final shelves = _shelves(_dig(list, ['contents']));
     final moods = <YtMood>[];
-    for (final c in _list(_dig(list, ['header', 'chipCloudRenderer', 'chips']))) {
+    for (final c in _list(
+      _dig(list, ['header', 'chipCloudRenderer', 'chips']),
+    )) {
       final chip = c['chipCloudChipRenderer'];
       final title = _text(_dig(chip, ['text']));
       final ep = _dig(chip, ['navigationEndpoint', 'browseEndpoint']);
-      if (title != null && ep is Map && ep['params'] != null) moods.add(YtMood(title: title, browseId: _s(ep['browseId']) ?? 'FEmusic_home', params: _s(ep['params'])));
+      if (title != null && ep is Map && ep['params'] != null)
+        moods.add(
+          YtMood(
+            title: title,
+            browseId: _s(ep['browseId']) ?? 'FEmusic_home',
+            params: _s(ep['params']),
+          ),
+        );
     }
-    var token = _s(_dig(list, ['continuations', 0, 'nextContinuationData', 'continuation']));
+    var token = _s(
+      _dig(list, ['continuations', 0, 'nextContinuationData', 'continuation']),
+    );
     for (var page = 0; page < 3 && token != null; page++) {
       try {
-        final more = await _post('browse', {}, query: '&ctoken=$token&continuation=$token&type=next');
-        final c = _dig(more, ['continuationContents', 'sectionListContinuation']);
+        final more = await _post(
+          'browse',
+          {},
+          query: '&ctoken=$token&continuation=$token&type=next',
+        );
+        final c = _dig(more, [
+          'continuationContents',
+          'sectionListContinuation',
+        ]);
         shelves.addAll(_shelves(_dig(c, ['contents'])));
-        token = _s(_dig(c, ['continuations', 0, 'nextContinuationData', 'continuation']));
+        token = _s(
+          _dig(c, ['continuations', 0, 'nextContinuationData', 'continuation']),
+        );
       } catch (_) {
         break;
       }
@@ -160,30 +222,64 @@ class YtMusic {
   }, keep: const Duration(minutes: 30));
 
   /// A page made of shelves: a mood or genre, charts, new releases, a home chip.
-  Future<List<YtShelf>> shelvesPage(String browseId, {String? params}) => _cached('p/$browseId/$params', () async {
-    final j = await _browse(browseId, params: params);
-    final tabs = _dig(j, ['contents', 'singleColumnBrowseResultsRenderer', 'tabs', 0, 'tabRenderer', 'content', 'sectionListRenderer', 'contents']);
-    final out = _shelves(tabs);
-    // grids (new releases, a genre's playlists)
-    for (final s in _list(tabs)) {
-      final grid = _dig(s, ['gridRenderer']);
-      if (grid is Map) {
-        final items = [for (final c in _list(grid['items'])) ?_twoRow(_dig(c, ['musicTwoRowItemRenderer']))];
-        if (items.isNotEmpty) out.add(YtShelf(title: _text(_dig(grid, ['header', 'gridHeaderRenderer', 'title'])) ?? '', items: items, grid: true));
-      }
-    }
-    return out;
-  });
+  Future<List<YtShelf>> shelvesPage(String browseId, {String? params}) =>
+      _cached('p/$browseId/$params', () async {
+        final j = await _browse(browseId, params: params);
+        final tabs = _dig(j, [
+          'contents',
+          'singleColumnBrowseResultsRenderer',
+          'tabs',
+          0,
+          'tabRenderer',
+          'content',
+          'sectionListRenderer',
+          'contents',
+        ]);
+        final out = _shelves(tabs);
+        // grids (new releases, a genre's playlists)
+        for (final s in _list(tabs)) {
+          final grid = _dig(s, ['gridRenderer']);
+          if (grid is Map) {
+            final items = [
+              for (final c in _list(grid['items']))
+                ?_twoRow(_dig(c, ['musicTwoRowItemRenderer'])),
+            ];
+            if (items.isNotEmpty)
+              out.add(
+                YtShelf(
+                  title:
+                      _text(
+                        _dig(grid, ['header', 'gridHeaderRenderer', 'title']),
+                      ) ??
+                      '',
+                  items: items,
+                  grid: true,
+                ),
+              );
+          }
+        }
+        return out;
+      });
 
   /// Moods & genres: the buttons, by group ("Moods & moments", "Genres").
   Future<List<(String, List<YtMood>)>> moods() => _cached('moods', () async {
     final j = await _browse('FEmusic_moods_and_genres');
-    final sections = _dig(j, ['contents', 'singleColumnBrowseResultsRenderer', 'tabs', 0, 'tabRenderer', 'content', 'sectionListRenderer', 'contents']);
+    final sections = _dig(j, [
+      'contents',
+      'singleColumnBrowseResultsRenderer',
+      'tabs',
+      0,
+      'tabRenderer',
+      'content',
+      'sectionListRenderer',
+      'contents',
+    ]);
     final out = <(String, List<YtMood>)>[];
     for (final s in _list(sections)) {
       final grid = _dig(s, ['gridRenderer']);
       if (grid is! Map) continue;
-      final title = _text(_dig(grid, ['header', 'gridHeaderRenderer', 'title'])) ?? '';
+      final title =
+          _text(_dig(grid, ['header', 'gridHeaderRenderer', 'title'])) ?? '';
       final items = <YtMood>[];
       for (final c in _list(grid['items'])) {
         final b = _dig(c, ['musicNavigationButtonRenderer']);
@@ -191,7 +287,14 @@ class YtMusic {
         final ep = _dig(b, ['clickCommand', 'browseEndpoint']);
         if (name == null || ep is! Map) continue;
         final color = (_dig(b, ['solid', 'leftStripeColor']) as num?)?.toInt();
-        items.add(YtMood(title: name, browseId: _s(ep['browseId']) ?? '', params: _s(ep['params']), color: color));
+        items.add(
+          YtMood(
+            title: name,
+            browseId: _s(ep['browseId']) ?? '',
+            params: _s(ep['params']),
+            color: color,
+          ),
+        );
       }
       if (items.isNotEmpty) out.add((title, items));
     }
@@ -204,29 +307,87 @@ class YtMusic {
   /// An artist: their header, top songs, albums, singles, videos and who fans also like.
   Future<YtArtist> artist(String id) => _cached('a/$id', () async {
     final j = await _browse(id);
-    final header = _firstOf(j['header'], ['musicImmersiveHeaderRenderer', 'musicVisualHeaderRenderer', 'musicHeaderRenderer']);
+    final header = _firstOf(j['header'], [
+      'musicImmersiveHeaderRenderer',
+      'musicVisualHeaderRenderer',
+      'musicHeaderRenderer',
+    ]);
     final name = _text(_dig(header, ['title'])) ?? '';
-    final thumb = _thumb(_dig(header, ['thumbnail'])) ?? _thumb(_dig(header, ['foregroundThumbnail']));
-    final subs = _text(_dig(header, ['subscriptionButton', 'subscribeButtonRenderer', 'subscriberCountText'])) ??
-        _text(_dig(header, ['subscriptionButton', 'subscribeButtonRenderer', 'shortSubscriberCountText']));
+    final thumb =
+        _thumb(_dig(header, ['thumbnail'])) ??
+        _thumb(_dig(header, ['foregroundThumbnail']));
+    final subs =
+        _text(
+          _dig(header, [
+            'subscriptionButton',
+            'subscribeButtonRenderer',
+            'subscriberCountText',
+          ]),
+        ) ??
+        _text(
+          _dig(header, [
+            'subscriptionButton',
+            'subscribeButtonRenderer',
+            'shortSubscriberCountText',
+          ]),
+        );
     final monthly = _text(_dig(header, ['monthlyListenerCount']));
     var description = _text(_dig(header, ['description'])) ?? '';
-    final radio = _s(_dig(header, ['startRadioButton', 'buttonRenderer', 'navigationEndpoint', 'watchPlaylistEndpoint', 'playlistId']));
-    final shuffle = _s(_dig(header, ['playButton', 'buttonRenderer', 'navigationEndpoint', 'watchPlaylistEndpoint', 'playlistId']));
-    final sections = _dig(j, ['contents', 'singleColumnBrowseResultsRenderer', 'tabs', 0, 'tabRenderer', 'content', 'sectionListRenderer', 'contents']);
+    final radio = _s(
+      _dig(header, [
+        'startRadioButton',
+        'buttonRenderer',
+        'navigationEndpoint',
+        'watchPlaylistEndpoint',
+        'playlistId',
+      ]),
+    );
+    final shuffle = _s(
+      _dig(header, [
+        'playButton',
+        'buttonRenderer',
+        'navigationEndpoint',
+        'watchPlaylistEndpoint',
+        'playlistId',
+      ]),
+    );
+    final sections = _dig(j, [
+      'contents',
+      'singleColumnBrowseResultsRenderer',
+      'tabs',
+      0,
+      'tabRenderer',
+      'content',
+      'sectionListRenderer',
+      'contents',
+    ]);
     var songs = <YtItem>[];
     String? allSongs;
     final shelves = <YtShelf>[];
     for (final s in _list(sections)) {
       final shelf = s['musicShelfRenderer'];
       if (shelf is Map) {
-        songs = [for (final c in _list(shelf['contents'])) ?_responsive(_dig(c, ['musicResponsiveListItemRenderer']))];
-        allSongs = _s(_dig(shelf, ['title', 'runs', 0, 'navigationEndpoint', 'browseEndpoint', 'browseId'])) ??
+        songs = [
+          for (final c in _list(shelf['contents']))
+            ?_responsive(_dig(c, ['musicResponsiveListItemRenderer'])),
+        ];
+        allSongs =
+            _s(
+              _dig(shelf, [
+                'title',
+                'runs',
+                0,
+                'navigationEndpoint',
+                'browseEndpoint',
+                'browseId',
+              ]),
+            ) ??
             _s(_dig(shelf, ['bottomEndpoint', 'browseEndpoint', 'browseId']));
         continue;
       }
       final about = s['musicDescriptionShelfRenderer'];
-      if (about is Map && description.isEmpty) description = _text(about['description']) ?? '';
+      if (about is Map && description.isEmpty)
+        description = _text(about['description']) ?? '';
       final c = s['musicCarouselShelfRenderer'];
       if (c is Map) {
         final sh = _carousel(c);
@@ -251,20 +412,84 @@ class YtMusic {
   /// An album (or single, or EP) and its songs.
   Future<YtAlbum> album(String browseId) => _cached('al/$browseId', () async {
     final j = await _browse(browseId);
-    final tab = _dig(j, ['contents', 'twoColumnBrowseResultsRenderer', 'tabs', 0, 'tabRenderer', 'content', 'sectionListRenderer', 'contents', 0]);
-    final h = _firstOf(tab, ['musicResponsiveHeaderRenderer', 'musicDetailHeaderRenderer']) ?? _firstOf(j['header'], ['musicDetailHeaderRenderer']);
+    final tab = _dig(j, [
+      'contents',
+      'twoColumnBrowseResultsRenderer',
+      'tabs',
+      0,
+      'tabRenderer',
+      'content',
+      'sectionListRenderer',
+      'contents',
+      0,
+    ]);
+    final h =
+        _firstOf(tab, [
+          'musicResponsiveHeaderRenderer',
+          'musicDetailHeaderRenderer',
+        ]) ??
+        _firstOf(j['header'], ['musicDetailHeaderRenderer']);
     final title = _text(_dig(h, ['title'])) ?? '';
     final sub = _runs(_dig(h, ['subtitle']));
     final type = sub.isNotEmpty ? sub.first.text : 'Album';
-    final year = sub.map((r) => r.text).where((t) => RegExp(r'^\d{4}$').hasMatch(t)).firstOrNull;
-    var artists = [for (final r in _runs(_dig(h, ['straplineTextOne']))) if (r.artistId != null) YtRef(r.artistId!, r.text)];
-    if (artists.isEmpty) artists = [for (final r in sub) if (r.artistId != null) YtRef(r.artistId!, r.text)];
+    final year = sub
+        .map((r) => r.text)
+        .where((t) => RegExp(r'^\d{4}$').hasMatch(t))
+        .firstOrNull;
+    var artists = [
+      for (final r in _runs(_dig(h, ['straplineTextOne'])))
+        if (r.artistId != null) YtRef(r.artistId!, r.text),
+    ];
+    if (artists.isEmpty)
+      artists = [
+        for (final r in sub)
+          if (r.artistId != null) YtRef(r.artistId!, r.text),
+      ];
     final thumb = _thumb(_dig(h, ['thumbnail']));
     final second = _text(_dig(h, ['secondSubtitle'])) ?? '';
-    final description = _text(_dig(h, ['description', 'musicDescriptionShelfRenderer', 'description'])) ?? '';
-    final shelf = _dig(j, ['contents', 'twoColumnBrowseResultsRenderer', 'secondaryContents', 'sectionListRenderer', 'contents', 0, 'musicShelfRenderer']);
-    final playlistId = _s(_dig(shelf, ['contents', 0, 'musicResponsiveListItemRenderer', 'overlay', 'musicItemThumbnailOverlayRenderer', 'content', 'musicPlayButtonRenderer', 'playNavigationEndpoint', 'watchEndpoint', 'playlistId'])) ??
-        RegExp(r'list=([\w-]+)').firstMatch(_s(_dig(j, ['microformat', 'microformatDataRenderer', 'urlCanonical'])) ?? '')?[1];
+    final description =
+        _text(
+          _dig(h, [
+            'description',
+            'musicDescriptionShelfRenderer',
+            'description',
+          ]),
+        ) ??
+        '';
+    final shelf = _dig(j, [
+      'contents',
+      'twoColumnBrowseResultsRenderer',
+      'secondaryContents',
+      'sectionListRenderer',
+      'contents',
+      0,
+      'musicShelfRenderer',
+    ]);
+    final playlistId =
+        _s(
+          _dig(shelf, [
+            'contents',
+            0,
+            'musicResponsiveListItemRenderer',
+            'overlay',
+            'musicItemThumbnailOverlayRenderer',
+            'content',
+            'musicPlayButtonRenderer',
+            'playNavigationEndpoint',
+            'watchEndpoint',
+            'playlistId',
+          ]),
+        ) ??
+        RegExp(r'list=([\w-]+)').firstMatch(
+          _s(
+                _dig(j, [
+                  'microformat',
+                  'microformatDataRenderer',
+                  'urlCanonical',
+                ]),
+              ) ??
+              '',
+        )?[1];
     final tracks = <YtItem>[];
     for (final c in _list(_dig(shelf, ['contents']))) {
       final i = _responsive(_dig(c, ['musicResponsiveListItemRenderer']));
@@ -272,7 +497,15 @@ class YtMusic {
       tracks.add(i.withAlbum(YtRef(browseId, title), thumb ?? '', artists));
     }
     final others = <YtShelf>[];
-    for (final s in _list(_dig(j, ['contents', 'twoColumnBrowseResultsRenderer', 'secondaryContents', 'sectionListRenderer', 'contents']))) {
+    for (final s in _list(
+      _dig(j, [
+        'contents',
+        'twoColumnBrowseResultsRenderer',
+        'secondaryContents',
+        'sectionListRenderer',
+        'contents',
+      ]),
+    )) {
       final c = s['musicCarouselShelfRenderer'];
       if (c is Map) {
         final sh = _carousel(c);
@@ -295,7 +528,8 @@ class YtMusic {
   });
 
   /// A playlist and its songs (all of them, page by page, up to [limit]).
-  Future<YtPlaylist> playlist(String id, {int limit = 600}) => _cached('pl/$id', () => _readPlaylist(id, limit: limit));
+  Future<YtPlaylist> playlist(String id, {int limit = 600}) =>
+      _cached('pl/$id', () => _readPlaylist(id, limit: limit));
 
   /// The most songs YouTube lets a playlist hold.
   static const maxPlaylistSongs = 5000;
@@ -307,29 +541,85 @@ class YtMusic {
   ///
   /// Throws [YtPlaylistUnavailable] for a private or missing playlist (YouTube answers both with
   /// an empty page), and [YtMusicError] when YouTube can't be reached or stops answering.
-  Future<YtPlaylist> wholePlaylist(String id, {void Function(YtPlaylist sofar)? onPage}) =>
-      _readPlaylist(id, limit: maxPlaylistSongs, whole: true, onPage: onPage);
+  Future<YtPlaylist> wholePlaylist(
+    String id, {
+    void Function(YtPlaylist sofar)? onPage,
+  }) => _readPlaylist(id, limit: maxPlaylistSongs, whole: true, onPage: onPage);
 
   /// How long [wholePlaylist] waits before asking for a failed page again.
   @visibleForTesting
   static Duration retryAfter = const Duration(seconds: 1);
 
-  Future<YtPlaylist> _readPlaylist(String id, {required int limit, bool whole = false, void Function(YtPlaylist sofar)? onPage}) async {
+  Future<YtPlaylist> _readPlaylist(
+    String id, {
+    required int limit,
+    bool whole = false,
+    void Function(YtPlaylist sofar)? onPage,
+  }) async {
     final browseId = id.startsWith('VL') ? id : 'VL$id';
     final j = await _browse(browseId);
     if (whole && j['contents'] is! Map) throw YtPlaylistUnavailable();
-    final tab = _dig(j, ['contents', 'twoColumnBrowseResultsRenderer', 'tabs', 0, 'tabRenderer', 'content', 'sectionListRenderer', 'contents', 0]);
-    final h = _firstOf(tab, ['musicResponsiveHeaderRenderer', 'musicEditablePlaylistDetailHeaderRenderer']) ?? _firstOf(j['header'], ['musicDetailHeaderRenderer']);
-    final head = h is Map && h['header'] is Map ? _firstOf(h['header'], ['musicResponsiveHeaderRenderer', 'musicDetailHeaderRenderer']) : h;
+    final tab = _dig(j, [
+      'contents',
+      'twoColumnBrowseResultsRenderer',
+      'tabs',
+      0,
+      'tabRenderer',
+      'content',
+      'sectionListRenderer',
+      'contents',
+      0,
+    ]);
+    final h =
+        _firstOf(tab, [
+          'musicResponsiveHeaderRenderer',
+          'musicEditablePlaylistDetailHeaderRenderer',
+        ]) ??
+        _firstOf(j['header'], ['musicDetailHeaderRenderer']);
+    final head = h is Map && h['header'] is Map
+        ? _firstOf(h['header'], [
+            'musicResponsiveHeaderRenderer',
+            'musicDetailHeaderRenderer',
+          ])
+        : h;
     final title = _text(_dig(head, ['title'])) ?? '';
-    final author = _runs(_dig(head, ['straplineTextOne'])).map((r) => r.text).join().isNotEmpty
+    final author =
+        _runs(
+          _dig(head, ['straplineTextOne']),
+        ).map((r) => r.text).join().isNotEmpty
         ? _runs(_dig(head, ['straplineTextOne'])).map((r) => r.text).join()
-        : (_s(_dig(head, ['facepile', 'avatarStackViewModel', 'text', 'content'])) ?? '');
+        : (_s(
+                _dig(head, [
+                  'facepile',
+                  'avatarStackViewModel',
+                  'text',
+                  'content',
+                ]),
+              ) ??
+              '');
     final sub = _text(_dig(head, ['subtitle'])) ?? '';
     final info = _text(_dig(head, ['secondSubtitle'])) ?? '';
-    final description = _text(_dig(head, ['description', 'musicDescriptionShelfRenderer', 'description'])) ?? '';
+    final description =
+        _text(
+          _dig(head, [
+            'description',
+            'musicDescriptionShelfRenderer',
+            'description',
+          ]),
+        ) ??
+        '';
     final thumb = _thumb(_dig(head, ['thumbnail']));
-    final shelf = _firstOf(_dig(j, ['contents', 'twoColumnBrowseResultsRenderer', 'secondaryContents', 'sectionListRenderer', 'contents', 0]), ['musicPlaylistShelfRenderer', 'musicShelfRenderer']);
+    final shelf = _firstOf(
+      _dig(j, [
+        'contents',
+        'twoColumnBrowseResultsRenderer',
+        'secondaryContents',
+        'sectionListRenderer',
+        'contents',
+        0,
+      ]),
+      ['musicPlaylistShelfRenderer', 'musicShelfRenderer'],
+    );
     if (whole && shelf == null && title.isEmpty) throw YtPlaylistUnavailable();
     final tracks = <YtItem>[];
     final counted = _songCount(info) ?? _songCount(sub);
@@ -340,7 +630,9 @@ class YtMusic {
       thumb: thumb,
       info: info.isNotEmpty ? info : sub,
       description: description,
-      tracks: List.unmodifiable(tracks.length > limit ? tracks.take(limit) : tracks),
+      tracks: List.unmodifiable(
+        tracks.length > limit ? tracks.take(limit) : tracks,
+      ),
       count: counted,
     );
     String? token;
@@ -349,13 +641,22 @@ class YtMusic {
       for (final c in _list(contents)) {
         final i = _responsive(_dig(c, ['musicResponsiveListItemRenderer']));
         if (i != null && i.videoId != null) tracks.add(i);
-        final t = _s(_dig(c, ['continuationItemRenderer', 'continuationEndpoint', 'continuationCommand', 'token']));
+        final t = _s(
+          _dig(c, [
+            'continuationItemRenderer',
+            'continuationEndpoint',
+            'continuationCommand',
+            'token',
+          ]),
+        );
         if (t != null) token = t;
       }
     }
 
     take(_dig(shelf, ['contents']));
-    token ??= _s(_dig(shelf, ['continuations', 0, 'nextContinuationData', 'continuation']));
+    token ??= _s(
+      _dig(shelf, ['continuations', 0, 'nextContinuationData', 'continuation']),
+    );
     onPage?.call(made());
     final asked = <String>{};
     var empty = 0;
@@ -371,14 +672,35 @@ class YtMusic {
         try {
           more = await _post('browse', {'continuation': t});
         } catch (_) {
-          throw YtMusicError("Couldn't load every song (${tracks.length}${counted != null ? ' of $counted' : ''})");
+          throw YtMusicError(
+            "Couldn't load every song (${tracks.length}${counted != null ? ' of $counted' : ''})",
+          );
         }
       }
-      final items = _dig(more, ['onResponseReceivedActions', 0, 'appendContinuationItemsAction', 'continuationItems']) ??
-          _dig(more, ['continuationContents', 'musicPlaylistShelfContinuation', 'contents']);
+      final items =
+          _dig(more, [
+            'onResponseReceivedActions',
+            0,
+            'appendContinuationItemsAction',
+            'continuationItems',
+          ]) ??
+          _dig(more, [
+            'continuationContents',
+            'musicPlaylistShelfContinuation',
+            'contents',
+          ]);
       final before = tracks.length;
       take(items);
-      token ??= _s(_dig(more, ['continuationContents', 'musicPlaylistShelfContinuation', 'continuations', 0, 'nextContinuationData', 'continuation']));
+      token ??= _s(
+        _dig(more, [
+          'continuationContents',
+          'musicPlaylistShelfContinuation',
+          'continuations',
+          0,
+          'nextContinuationData',
+          'continuation',
+        ]),
+      );
       if (tracks.length == before) {
         // a page of songs no longer there (deleted or private videos) can still lead on
         if (!whole || ++empty >= 3) break;
@@ -392,41 +714,88 @@ class YtMusic {
 
   /// "182 tracks" (or songs, videos, episodes) in a playlist's line about itself.
   static int? _songCount(String line) {
-    final m = RegExp(r'([\d][\d,.]*)\s+(?:songs?|tracks?|videos?|episodes?)\b', caseSensitive: false).firstMatch(line);
-    return m == null ? null : int.tryParse(m[1]!.replaceAll(RegExp(r'[,.]'), ''));
+    final m = RegExp(
+      r'([\d][\d,.]*)\s+(?:songs?|tracks?|videos?|episodes?)\b',
+      caseSensitive: false,
+    ).firstMatch(line);
+    return m == null
+        ? null
+        : int.tryParse(m[1]!.replaceAll(RegExp(r'[,.]'), ''));
   }
 
   /// What plays after [videoId]: a radio of songs like it (YouTube Music's own "up next").
-  Future<List<YtItem>> radio(String videoId, {String? playlistId}) => _cached('r/$videoId/$playlistId', () async {
-    final j = await _post('next', {
-      'videoId': videoId,
-      'playlistId': playlistId ?? 'RDAMVM$videoId',
-      'isAudioOnly': true,
-      'tunerSettingValue': 'AUTOMIX_SETTING_NORMAL',
-      'enablePersistentPlaylistPanel': true,
-    });
-    final panel = _dig(j, [
-      'contents', 'singleColumnMusicWatchNextResultsRenderer', 'tabbedRenderer', 'watchNextTabbedResultsRenderer', 'tabs', 0, //
-      'tabRenderer', 'content', 'musicQueueRenderer', 'content', 'playlistPanelRenderer', 'contents',
-    ]);
-    final out = <YtItem>[];
-    for (final c in _list(panel)) {
-      final v = _dig(c, ['playlistPanelVideoRenderer']) ?? _dig(c, ['playlistPanelVideoWrapperRenderer', 'primaryRenderer', 'playlistPanelVideoRenderer']);
-      final i = _panelVideo(v);
-      if (i != null) out.add(i);
-    }
-    return out;
-  });
+  Future<List<YtItem>> radio(String videoId, {String? playlistId}) =>
+      _cached('r/$videoId/$playlistId', () async {
+        final j = await _post('next', {
+          'videoId': videoId,
+          'playlistId': playlistId ?? 'RDAMVM$videoId',
+          'isAudioOnly': true,
+          'tunerSettingValue': 'AUTOMIX_SETTING_NORMAL',
+          'enablePersistentPlaylistPanel': true,
+        });
+        final panel = _dig(j, [
+          'contents',
+          'singleColumnMusicWatchNextResultsRenderer',
+          'tabbedRenderer',
+          'watchNextTabbedResultsRenderer',
+          'tabs',
+          0, //
+          'tabRenderer',
+          'content',
+          'musicQueueRenderer',
+          'content',
+          'playlistPanelRenderer',
+          'contents',
+        ]);
+        final out = <YtItem>[];
+        for (final c in _list(panel)) {
+          final v =
+              _dig(c, ['playlistPanelVideoRenderer']) ??
+              _dig(c, [
+                'playlistPanelVideoWrapperRenderer',
+                'primaryRenderer',
+                'playlistPanelVideoRenderer',
+              ]);
+          final i = _panelVideo(v);
+          if (i != null) out.add(i);
+        }
+        return out;
+      });
 
   /// Plays a whole playlist the way "Shuffle" or "Radio" on an artist does.
-  Future<List<YtItem>> watchPlaylist(String playlistId) => _cached('w/$playlistId', () async {
-    final j = await _post('next', {'playlistId': playlistId, 'isAudioOnly': true, 'enablePersistentPlaylistPanel': true});
-    final panel = _dig(j, [
-      'contents', 'singleColumnMusicWatchNextResultsRenderer', 'tabbedRenderer', 'watchNextTabbedResultsRenderer', 'tabs', 0, //
-      'tabRenderer', 'content', 'musicQueueRenderer', 'content', 'playlistPanelRenderer', 'contents',
-    ]);
-    return [for (final c in _list(panel)) ?_panelVideo(_dig(c, ['playlistPanelVideoRenderer']) ?? _dig(c, ['playlistPanelVideoWrapperRenderer', 'primaryRenderer', 'playlistPanelVideoRenderer']))];
-  });
+  Future<List<YtItem>> watchPlaylist(String playlistId) =>
+      _cached('w/$playlistId', () async {
+        final j = await _post('next', {
+          'playlistId': playlistId,
+          'isAudioOnly': true,
+          'enablePersistentPlaylistPanel': true,
+        });
+        final panel = _dig(j, [
+          'contents',
+          'singleColumnMusicWatchNextResultsRenderer',
+          'tabbedRenderer',
+          'watchNextTabbedResultsRenderer',
+          'tabs',
+          0, //
+          'tabRenderer',
+          'content',
+          'musicQueueRenderer',
+          'content',
+          'playlistPanelRenderer',
+          'contents',
+        ]);
+        return [
+          for (final c in _list(panel))
+            ?_panelVideo(
+              _dig(c, ['playlistPanelVideoRenderer']) ??
+                  _dig(c, [
+                    'playlistPanelVideoWrapperRenderer',
+                    'primaryRenderer',
+                    'playlistPanelVideoRenderer',
+                  ]),
+            ),
+        ];
+      });
 
   // ───────────────────────── parsing ─────────────────────────
 
@@ -441,8 +810,12 @@ class YtMusic {
       }
       final shelf = s['musicShelfRenderer'];
       if (shelf is Map) {
-        final items = [for (final x in _list(shelf['contents'])) ?_responsive(_dig(x, ['musicResponsiveListItemRenderer']))];
-        if (items.isNotEmpty) out.add(YtShelf(title: _text(shelf['title']) ?? '', items: items));
+        final items = [
+          for (final x in _list(shelf['contents']))
+            ?_responsive(_dig(x, ['musicResponsiveListItemRenderer'])),
+        ];
+        if (items.isNotEmpty)
+          out.add(YtShelf(title: _text(shelf['title']) ?? '', items: items));
       }
     }
     return out;
@@ -452,10 +825,25 @@ class YtMusic {
     final head = _dig(c, ['header', 'musicCarouselShelfBasicHeaderRenderer']);
     final title = _text(_dig(head, ['title'])) ?? '';
     final strap = _text(_dig(head, ['strapline']));
-    final more = _dig(head, ['moreContentButton', 'buttonRenderer', 'navigationEndpoint', 'browseEndpoint']) ?? _dig(head, ['title', 'runs', 0, 'navigationEndpoint', 'browseEndpoint']);
+    final more =
+        _dig(head, [
+          'moreContentButton',
+          'buttonRenderer',
+          'navigationEndpoint',
+          'browseEndpoint',
+        ]) ??
+        _dig(head, [
+          'title',
+          'runs',
+          0,
+          'navigationEndpoint',
+          'browseEndpoint',
+        ]);
     final items = <YtItem>[];
     for (final x in _list(c['contents'])) {
-      final i = _twoRow(_dig(x, ['musicTwoRowItemRenderer'])) ?? _responsive(_dig(x, ['musicResponsiveListItemRenderer']));
+      final i =
+          _twoRow(_dig(x, ['musicTwoRowItemRenderer'])) ??
+          _responsive(_dig(x, ['musicResponsiveListItemRenderer']));
       if (i != null) items.add(i);
     }
     if (items.isEmpty) return null;
@@ -475,28 +863,72 @@ class YtMusic {
     if (title == null) return null;
     final sub = _runs(r['subtitle']);
     final thumb = _thumb(_dig(r, ['thumbnailRenderer']));
-    final explicit = _list(r['subtitleBadges']).any((b) => _dig(b, ['musicInlineBadgeRenderer', 'icon', 'iconType']) == 'MUSIC_EXPLICIT_BADGE');
-    final i = _fromEndpoint(r['navigationEndpoint'], title, sub, thumb, explicit: explicit);
+    final explicit = _list(r['subtitleBadges']).any(
+      (b) =>
+          _dig(b, ['musicInlineBadgeRenderer', 'icon', 'iconType']) ==
+          'MUSIC_EXPLICIT_BADGE',
+    );
+    final i = _fromEndpoint(
+      r['navigationEndpoint'],
+      title,
+      sub,
+      thumb,
+      explicit: explicit,
+    );
     if (i == null) return null;
     // a song card's play button knows its video
     return i;
   }
 
-  YtItem? _fromEndpoint(Object? ep, String title, List<_Run> sub, String? thumb, {bool explicit = false}) {
+  YtItem? _fromEndpoint(
+    Object? ep,
+    String title,
+    List<_Run> sub,
+    String? thumb, {
+    bool explicit = false,
+  }) {
     if (ep is! Map) return null;
     final watch = ep['watchEndpoint'];
-    final artists = [for (final r in sub) if (r.artistId != null) YtRef(r.artistId!, r.text)];
-    final album = sub.where((r) => r.albumId != null).map((r) => YtRef(r.albumId!, r.text)).firstOrNull;
-    final words = sub.map((r) => r.text).where((t) => t.trim().isNotEmpty && t != ' • ').toList();
+    final artists = [
+      for (final r in sub)
+        if (r.artistId != null) YtRef(r.artistId!, r.text),
+    ];
+    final album = sub
+        .where((r) => r.albumId != null)
+        .map((r) => YtRef(r.albumId!, r.text))
+        .firstOrNull;
+    final words = sub
+        .map((r) => r.text)
+        .where((t) => t.trim().isNotEmpty && t != ' • ')
+        .toList();
     if (watch is Map && watch['videoId'] != null) {
-      final type = _s(_dig(watch, ['watchEndpointMusicSupportedConfigs', 'watchEndpointMusicConfig', 'musicVideoType']));
+      final type = _s(
+        _dig(watch, [
+          'watchEndpointMusicSupportedConfigs',
+          'watchEndpointMusicConfig',
+          'musicVideoType',
+        ]),
+      );
       return YtItem(
-        kind: type == 'MUSIC_VIDEO_TYPE_ATV' ? YtKind.song : (words.firstOrNull == 'Song' ? YtKind.song : YtKind.video),
+        kind: type == 'MUSIC_VIDEO_TYPE_ATV'
+            ? YtKind.song
+            : (words.firstOrNull == 'Song' ? YtKind.song : YtKind.video),
         id: _s(watch['videoId'])!,
         videoId: _s(watch['videoId']),
         playlistId: _s(watch['playlistId']),
         title: title,
-        artists: artists.isNotEmpty ? artists : [if (words.isNotEmpty) YtRef('', words.where((w) => w != 'Song' && w != 'Video').firstOrNull ?? '')],
+        artists: artists.isNotEmpty
+            ? artists
+            : [
+                if (words.isNotEmpty)
+                  YtRef(
+                    '',
+                    words
+                            .where((w) => w != 'Song' && w != 'Video')
+                            .firstOrNull ??
+                        '',
+                  ),
+              ],
         album: album,
         thumb: thumb,
         subtitle: words.join(' · '),
@@ -505,18 +937,38 @@ class YtMusic {
     }
     final watchList = ep['watchPlaylistEndpoint'];
     if (watchList is Map && watchList['playlistId'] != null) {
-      return YtItem(kind: YtKind.playlist, id: _s(watchList['playlistId'])!, title: title, thumb: thumb, subtitle: words.join(' · '), artists: artists);
+      return YtItem(
+        kind: YtKind.playlist,
+        id: _s(watchList['playlistId'])!,
+        title: title,
+        thumb: thumb,
+        subtitle: words.join(' · '),
+        artists: artists,
+      );
     }
     final browse = ep['browseEndpoint'];
     if (browse is! Map) return null;
     final id = _s(browse['browseId']);
     if (id == null) return null;
-    final page = _s(_dig(browse, ['browseEndpointContextSupportedConfigs', 'browseEndpointContextMusicConfig', 'pageType']));
+    final page = _s(
+      _dig(browse, [
+        'browseEndpointContextSupportedConfigs',
+        'browseEndpointContextMusicConfig',
+        'pageType',
+      ]),
+    );
     final kind = switch (page) {
-      'MUSIC_PAGE_TYPE_ARTIST' || 'MUSIC_PAGE_TYPE_USER_CHANNEL' || 'MUSIC_PAGE_TYPE_LIBRARY_ARTIST' => YtKind.artist,
+      'MUSIC_PAGE_TYPE_ARTIST' ||
+      'MUSIC_PAGE_TYPE_USER_CHANNEL' ||
+      'MUSIC_PAGE_TYPE_LIBRARY_ARTIST' => YtKind.artist,
       'MUSIC_PAGE_TYPE_ALBUM' || 'MUSIC_PAGE_TYPE_AUDIOBOOK' => YtKind.album,
       'MUSIC_PAGE_TYPE_PLAYLIST' => YtKind.playlist,
-      _ => id.startsWith('UC') ? YtKind.artist : (id.startsWith('MPRE') ? YtKind.album : (id.startsWith('VL') ? YtKind.playlist : YtKind.unknown)),
+      _ =>
+        id.startsWith('UC')
+            ? YtKind.artist
+            : (id.startsWith('MPRE')
+                  ? YtKind.album
+                  : (id.startsWith('VL') ? YtKind.playlist : YtKind.unknown)),
     };
     final year = words.where((w) => RegExp(r'^\d{4}$').hasMatch(w)).firstOrNull;
     return YtItem(
@@ -527,7 +979,12 @@ class YtMusic {
       subtitle: words.join(' · '),
       artists: artists,
       year: year,
-      albumType: kind == YtKind.album ? words.where((w) => w == 'Album' || w == 'Single' || w == 'EP').firstOrNull ?? 'Album' : null,
+      albumType: kind == YtKind.album
+          ? words
+                    .where((w) => w == 'Album' || w == 'Single' || w == 'EP')
+                    .firstOrNull ??
+                'Album'
+          : null,
       explicit: explicit,
     );
   }
@@ -535,34 +992,113 @@ class YtMusic {
   /// A row in a list: a song (search, album, playlist, top songs) or an album, artist, playlist.
   YtItem? _responsive(Object? r) {
     if (r is! Map) return null;
-    final cols = [for (final c in _list(r['flexColumns'])) _runs(_dig(c, ['musicResponsiveListItemFlexColumnRenderer', 'text']))];
+    final cols = [
+      for (final c in _list(r['flexColumns']))
+        _runs(_dig(c, ['musicResponsiveListItemFlexColumnRenderer', 'text'])),
+    ];
     if (cols.isEmpty || cols.first.isEmpty) return null;
     final title = cols.first.map((x) => x.text).join();
     final rest = [for (final c in cols.skip(1)) ...c];
     final thumb = _thumb(_dig(r, ['thumbnail']));
-    final explicit = _list(r['badges']).any((b) => _dig(b, ['musicInlineBadgeRenderer', 'icon', 'iconType']) == 'MUSIC_EXPLICIT_BADGE');
-    final fixed = _text(_dig(r, ['fixedColumns', 0, 'musicResponsiveListItemFixedColumnRenderer', 'text']));
-    final videoId = _s(_dig(r, ['playlistItemData', 'videoId'])) ??
-        _s(_dig(r, ['overlay', 'musicItemThumbnailOverlayRenderer', 'content', 'musicPlayButtonRenderer', 'playNavigationEndpoint', 'watchEndpoint', 'videoId'])) ??
-        _s(_dig(r, ['flexColumns', 0, 'musicResponsiveListItemFlexColumnRenderer', 'text', 'runs', 0, 'navigationEndpoint', 'watchEndpoint', 'videoId']));
+    final explicit = _list(r['badges']).any(
+      (b) =>
+          _dig(b, ['musicInlineBadgeRenderer', 'icon', 'iconType']) ==
+          'MUSIC_EXPLICIT_BADGE',
+    );
+    final fixed = _text(
+      _dig(r, [
+        'fixedColumns',
+        0,
+        'musicResponsiveListItemFixedColumnRenderer',
+        'text',
+      ]),
+    );
+    final videoId =
+        _s(_dig(r, ['playlistItemData', 'videoId'])) ??
+        _s(
+          _dig(r, [
+            'overlay',
+            'musicItemThumbnailOverlayRenderer',
+            'content',
+            'musicPlayButtonRenderer',
+            'playNavigationEndpoint',
+            'watchEndpoint',
+            'videoId',
+          ]),
+        ) ??
+        _s(
+          _dig(r, [
+            'flexColumns',
+            0,
+            'musicResponsiveListItemFlexColumnRenderer',
+            'text',
+            'runs',
+            0,
+            'navigationEndpoint',
+            'watchEndpoint',
+            'videoId',
+          ]),
+        );
     final rowBrowse = _dig(r, ['navigationEndpoint', 'browseEndpoint']);
     if (rowBrowse is Map && videoId == null) {
-      return _fromEndpoint({'browseEndpoint': rowBrowse}, title, rest, thumb, explicit: explicit);
+      return _fromEndpoint(
+        {'browseEndpoint': rowBrowse},
+        title,
+        rest,
+        thumb,
+        explicit: explicit,
+      );
     }
     if (videoId == null) return null;
-    final words = rest.map((x) => x.text).where((t) => t.trim().isNotEmpty && t != ' • ' && t != ' & ' && t != ', ').toList();
-    final duration = [fixed, ...words].whereType<String>().where((t) => RegExp(r'^\d{1,2}(:\d{2}){1,2}$').hasMatch(t)).firstOrNull;
-    final artists = [for (final x in rest) if (x.artistId != null) YtRef(x.artistId!, x.text)];
-    final album = rest.where((x) => x.albumId != null).map((x) => YtRef(x.albumId!, x.text)).firstOrNull;
-    final type = _s(_dig(r, ['overlay', 'musicItemThumbnailOverlayRenderer', 'content', 'musicPlayButtonRenderer', 'playNavigationEndpoint', 'watchEndpoint', 'watchEndpointMusicSupportedConfigs', 'watchEndpointMusicConfig', 'musicVideoType']));
+    final words = rest
+        .map((x) => x.text)
+        .where(
+          (t) => t.trim().isNotEmpty && t != ' • ' && t != ' & ' && t != ', ',
+        )
+        .toList();
+    final duration = [fixed, ...words]
+        .whereType<String>()
+        .where((t) => RegExp(r'^\d{1,2}(:\d{2}){1,2}$').hasMatch(t))
+        .firstOrNull;
+    final artists = [
+      for (final x in rest)
+        if (x.artistId != null) YtRef(x.artistId!, x.text),
+    ];
+    final album = rest
+        .where((x) => x.albumId != null)
+        .map((x) => YtRef(x.albumId!, x.text))
+        .firstOrNull;
+    final type = _s(
+      _dig(r, [
+        'overlay',
+        'musicItemThumbnailOverlayRenderer',
+        'content',
+        'musicPlayButtonRenderer',
+        'playNavigationEndpoint',
+        'watchEndpoint',
+        'watchEndpointMusicSupportedConfigs',
+        'watchEndpointMusicConfig',
+        'musicVideoType',
+      ]),
+    );
     final first = words.firstOrNull;
-    final kind = first == 'Video' || type == 'MUSIC_VIDEO_TYPE_UGC' || type == 'MUSIC_VIDEO_TYPE_OMV' ? YtKind.video : YtKind.song;
+    final kind =
+        first == 'Video' ||
+            type == 'MUSIC_VIDEO_TYPE_UGC' ||
+            type == 'MUSIC_VIDEO_TYPE_OMV'
+        ? YtKind.video
+        : YtKind.song;
     // unlinked artist names (no channel), when nothing else names them
     final plain = artists.isNotEmpty
         ? artists
         : [
             for (final w in words)
-              if (w != 'Song' && w != 'Video' && w != duration && !RegExp(r'(plays|views)$').hasMatch(w) && w != album?.name) YtRef('', w),
+              if (w != 'Song' &&
+                  w != 'Video' &&
+                  w != duration &&
+                  !RegExp(r'(plays|views)$').hasMatch(w) &&
+                  w != album?.name)
+                YtRef('', w),
           ].take(1).toList();
     return YtItem(
       kind: kind,
@@ -573,7 +1109,9 @@ class YtMusic {
       album: album,
       thumb: thumb,
       duration: duration,
-      plays: words.where((w) => RegExp(r'(plays|views)$').hasMatch(w)).firstOrNull,
+      plays: words
+          .where((w) => RegExp(r'(plays|views)$').hasMatch(w))
+          .firstOrNull,
       subtitle: words.join(' · '),
       explicit: explicit,
     );
@@ -582,20 +1120,43 @@ class YtMusic {
   YtItem? _panelVideo(Object? v) {
     if (v is! Map || v['videoId'] == null) return null;
     final by = _runs(v['longBylineText']);
-    final artists = [for (final r in by) if (r.artistId != null) YtRef(r.artistId!, r.text)];
-    final album = by.where((r) => r.albumId != null).map((r) => YtRef(r.albumId!, r.text)).firstOrNull;
-    final words = by.map((r) => r.text).where((t) => t.trim().isNotEmpty && t != ' • ').toList();
-    final type = _s(_dig(v, ['navigationEndpoint', 'watchEndpoint', 'watchEndpointMusicSupportedConfigs', 'watchEndpointMusicConfig', 'musicVideoType']));
+    final artists = [
+      for (final r in by)
+        if (r.artistId != null) YtRef(r.artistId!, r.text),
+    ];
+    final album = by
+        .where((r) => r.albumId != null)
+        .map((r) => YtRef(r.albumId!, r.text))
+        .firstOrNull;
+    final words = by
+        .map((r) => r.text)
+        .where((t) => t.trim().isNotEmpty && t != ' • ')
+        .toList();
+    final type = _s(
+      _dig(v, [
+        'navigationEndpoint',
+        'watchEndpoint',
+        'watchEndpointMusicSupportedConfigs',
+        'watchEndpointMusicConfig',
+        'musicVideoType',
+      ]),
+    );
     return YtItem(
       kind: type == 'MUSIC_VIDEO_TYPE_ATV' ? YtKind.song : YtKind.video,
       id: _s(v['videoId'])!,
       videoId: _s(v['videoId']),
       title: _text(v['title']) ?? '',
-      artists: artists.isNotEmpty ? artists : [if (words.isNotEmpty) YtRef('', words.first)],
+      artists: artists.isNotEmpty
+          ? artists
+          : [if (words.isNotEmpty) YtRef('', words.first)],
       album: album,
       thumb: _thumbList(_dig(v, ['thumbnail', 'thumbnails'])),
       duration: _text(v['lengthText']),
-      explicit: _list(v['badges']).any((b) => _dig(b, ['musicInlineBadgeRenderer', 'icon', 'iconType']) == 'MUSIC_EXPLICIT_BADGE'),
+      explicit: _list(v['badges']).any(
+        (b) =>
+            _dig(b, ['musicInlineBadgeRenderer', 'icon', 'iconType']) ==
+            'MUSIC_EXPLICIT_BADGE',
+      ),
     );
   }
 }
@@ -616,7 +1177,8 @@ class YtRef {
   final String id;
   final String name;
   Map<String, dynamic> toJson() => {'id': id, 'name': name};
-  static YtRef fromJson(Object? j) => YtRef('${(j as Map?)?['id'] ?? ''}', '${j?['name'] ?? ''}');
+  static YtRef fromJson(Object? j) =>
+      YtRef('${(j as Map?)?['id'] ?? ''}', '${j?['name'] ?? ''}');
 }
 
 /// One thing on a page: a song or video (by [videoId]), or an album, artist or playlist (by [id]).
@@ -654,7 +1216,8 @@ class YtItem {
   final bool explicit;
 
   bool get playable => videoId != null;
-  String get artistNames => artists.map((a) => a.name).where((n) => n.isNotEmpty).join(', ');
+  String get artistNames =>
+      artists.map((a) => a.name).where((n) => n.isNotEmpty).join(', ');
 
   int get seconds {
     final d = duration;
@@ -712,7 +1275,14 @@ class YtItem {
 }
 
 class YtShelf {
-  const YtShelf({required this.title, required this.items, this.strapline, this.moreId, this.moreParams, this.grid = false});
+  const YtShelf({
+    required this.title,
+    required this.items,
+    this.strapline,
+    this.moreId,
+    this.moreParams,
+    this.grid = false,
+  });
   final String title;
   final String? strapline;
   final List<YtItem> items;
@@ -728,7 +1298,12 @@ class YtHome {
 }
 
 class YtMood {
-  const YtMood({required this.title, required this.browseId, this.params, this.color});
+  const YtMood({
+    required this.title,
+    required this.browseId,
+    this.params,
+    this.color,
+  });
   final String title;
   final String browseId;
   final String? params;
@@ -790,7 +1365,16 @@ class YtAlbum {
 }
 
 class YtPlaylist {
-  const YtPlaylist({required this.id, required this.title, this.author = '', this.thumb, this.info = '', this.description = '', this.tracks = const [], this.count});
+  const YtPlaylist({
+    required this.id,
+    required this.title,
+    this.author = '',
+    this.thumb,
+    this.info = '',
+    this.description = '',
+    this.tracks = const [],
+    this.count,
+  });
   final String id;
   final String title;
   final String author;
@@ -824,11 +1408,19 @@ class YtListLink {
 
   /// A mix YouTube makes as you listen (RD…, other than YouTube Music's own lists): no page of its
   /// own to save.
-  bool get mix => id.startsWith('RD') && !id.startsWith('RDCLAK5uy_') && !id.startsWith('RDTMAK5uy_');
+  bool get mix =>
+      id.startsWith('RD') &&
+      !id.startsWith('RDCLAK5uy_') &&
+      !id.startsWith('RDTMAK5uy_');
 
   static final _idChars = RegExp(r'^[A-Za-z0-9_-]{2,}$');
-  static final _bareId = RegExp(r'^(?:VL)?(PL[A-Za-z0-9_-]{16,}|OLAK5uy_[A-Za-z0-9_-]{20,}|RD(?:CL|TM)AK5uy_[A-Za-z0-9_-]{20,})$');
-  static final _linkIn = RegExp(r'(?<![\w.-])(?:https?://)?(?:[a-z0-9-]+\.)*(?:youtube\.com|youtu\.be|youtube-nocookie\.com)/\S*', caseSensitive: false);
+  static final _bareId = RegExp(
+    r'^(?:VL)?(PL[A-Za-z0-9_-]{16,}|OLAK5uy_[A-Za-z0-9_-]{20,}|RD(?:CL|TM)AK5uy_[A-Za-z0-9_-]{20,})$',
+  );
+  static final _linkIn = RegExp(
+    r'(?<![\w.-])(?:https?://)?(?:[a-z0-9-]+\.)*(?:youtube\.com|youtu\.be|youtube-nocookie\.com)/\S*',
+    caseSensitive: false,
+  );
 
   /// The playlist [text] names, or null when it names none (a search, or a link to one song).
   static YtListLink? parse(String text) {
@@ -842,7 +1434,8 @@ class YtListLink {
     if (uri == null) return null;
     final host = uri.host.toLowerCase();
     bool on(String domain) => host == domain || host.endsWith('.$domain');
-    if (!on('youtube.com') && !on('youtu.be') && !on('youtube-nocookie.com')) return null;
+    if (!on('youtube.com') && !on('youtu.be') && !on('youtube-nocookie.com'))
+      return null;
     String? id;
     try {
       id = uri.queryParameters['list'];
@@ -853,7 +1446,8 @@ class YtListLink {
       // music.youtube.com/browse/VLPL…
       final segs = uri.pathSegments;
       final at = segs.indexOf('browse');
-      if (at >= 0 && at + 1 < segs.length && segs[at + 1].startsWith('VL')) id = segs[at + 1];
+      if (at >= 0 && at + 1 < segs.length && segs[at + 1].startsWith('VL'))
+        id = segs[at + 1];
     }
     if (id == null) return null;
     if (id.startsWith('VL') && id.length > 4) id = id.substring(2);
@@ -861,7 +1455,8 @@ class YtListLink {
   }
 
   @override
-  bool operator ==(Object other) => other is YtListLink && other.id == id && other.bare == bare;
+  bool operator ==(Object other) =>
+      other is YtListLink && other.id == id && other.bare == bare;
   @override
   int get hashCode => Object.hash(id, bare);
 }
@@ -897,7 +1492,8 @@ String? _text(Object? v) {
   if (v is! Map) return null;
   if (v['simpleText'] is String) return v['simpleText'] as String;
   final runs = v['runs'];
-  if (runs is List) return runs.map((r) => r is Map ? '${r['text'] ?? ''}' : '').join();
+  if (runs is List)
+    return runs.map((r) => r is Map ? '${r['text'] ?? ''}' : '').join();
   return null;
 }
 
@@ -917,10 +1513,19 @@ List<_Run> _runs(Object? v) {
     String? artist, album;
     if (b is Map) {
       final id = _s(b['browseId']);
-      final page = _s(_dig(b, ['browseEndpointContextSupportedConfigs', 'browseEndpointContextMusicConfig', 'pageType']));
-      if (page == 'MUSIC_PAGE_TYPE_ALBUM' || (page == null && (id?.startsWith('MPRE') ?? false))) {
+      final page = _s(
+        _dig(b, [
+          'browseEndpointContextSupportedConfigs',
+          'browseEndpointContextMusicConfig',
+          'pageType',
+        ]),
+      );
+      if (page == 'MUSIC_PAGE_TYPE_ALBUM' ||
+          (page == null && (id?.startsWith('MPRE') ?? false))) {
         album = id;
-      } else if (page == 'MUSIC_PAGE_TYPE_ARTIST' || page == 'MUSIC_PAGE_TYPE_USER_CHANNEL' || (page == null && (id?.startsWith('UC') ?? false))) {
+      } else if (page == 'MUSIC_PAGE_TYPE_ARTIST' ||
+          page == 'MUSIC_PAGE_TYPE_USER_CHANNEL' ||
+          (page == null && (id?.startsWith('UC') ?? false))) {
         artist = id;
       }
     }
@@ -931,7 +1536,8 @@ List<_Run> _runs(Object? v) {
 
 /// The largest picture in a thumbnail renderer.
 String? _thumb(Object? v) {
-  final list = _dig(v, ['musicThumbnailRenderer', 'thumbnail', 'thumbnails']) ??
+  final list =
+      _dig(v, ['musicThumbnailRenderer', 'thumbnail', 'thumbnails']) ??
       _dig(v, ['croppedSquareThumbnailRenderer', 'thumbnail', 'thumbnails']) ??
       _dig(v, ['thumbnails']) ??
       _dig(v, ['thumbnail', 'thumbnails']);
@@ -950,8 +1556,12 @@ String? _thumbList(Object? list) {
 String sizedArt(String? url, int size) {
   if (url == null || url.isEmpty) return '';
   if (url.contains('googleusercontent.com') || url.contains('ggpht.com')) {
-    final out = url.replaceAll(RegExp(r'=w\d+-h\d+'), '=w$size-h$size').replaceAll(RegExp(r'=s\d+'), '=s$size');
-    return out.contains('=w$size') || out.contains('=s$size') ? out : '$url=w$size-h$size-l90-rj';
+    final out = url
+        .replaceAll(RegExp(r'=w\d+-h\d+'), '=w$size-h$size')
+        .replaceAll(RegExp(r'=s\d+'), '=s$size');
+    return out.contains('=w$size') || out.contains('=s$size')
+        ? out
+        : '$url=w$size-h$size-l90-rj';
   }
   return url;
 }

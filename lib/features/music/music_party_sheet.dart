@@ -106,7 +106,9 @@ class _MusicPartySheetState extends State<_MusicPartySheet> {
                   ),
                   const SizedBox(width: 10),
                   FilledButton(
-                    onPressed: _busy ? null : () => _run(() => _party.join(_code.text)),
+                    onPressed: _busy
+                        ? null
+                        : () => _run(() => _party.join(_code.text)),
                     child: Text(context.l10n.connect),
                   ),
                 ],
@@ -142,7 +144,12 @@ class _MusicPartySheetState extends State<_MusicPartySheet> {
                 ),
               const SizedBox(height: 14),
               OutlinedButton.icon(
-                onPressed: _busy ? null : () => _run(() async { await _party.leave(); return true; }),
+                onPressed: _busy
+                    ? null
+                    : () => _run(() async {
+                        await _party.leave();
+                        return true;
+                      }),
                 icon: const Icon(Icons.logout_rounded),
                 label: const Text('Leave the room'),
               ),

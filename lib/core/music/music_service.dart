@@ -60,6 +60,28 @@ class MusicService {
     return _deezer.searchTracks(query);
   }
 
+  /// The artist a name refers to, as the catalogue knows them.
+  ///
+  /// YouTube Music shelves give a channel id, which the catalogue has never
+  /// heard of; a name is what both sides agree on. Null means the catalogue has
+  /// nobody by that name, and the caller should keep whatever it had.
+  Future<MusicArtist?> artistByName(String name) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return null;
+    try {
+      final found = await _deezer.searchArtists(trimmed, limit: 5);
+      if (found.isEmpty) return null;
+      final wanted = trimmed.toLowerCase();
+      return found.firstWhere(
+        (a) => a.name.trim().toLowerCase() == wanted,
+        orElse: () => found.first,
+      );
+    } catch (e) {
+      debugPrint('artistByName error: $e');
+      return null;
+    }
+  }
+
   Future<List<MusicArtist>> fetchTrendingArtists() async {
     try {
       final artists = await _deezer.getChartArtists(limit: 20);
@@ -143,7 +165,10 @@ class MusicService {
     return _deezer.searchTracks('$genreName Top Hits', limit: 25);
   }
 
-  Future<MusicStreamResult?> getAudioStream(MusicTrack track, {bool fresh = false}) async {
+  Future<MusicStreamResult?> getAudioStream(
+    MusicTrack track, {
+    bool fresh = false,
+  }) async {
     final yt = await _streamResolver.resolveUrl(track, fresh: fresh);
     if (yt != null && yt.url.isNotEmpty) {
       return MusicStreamResult(

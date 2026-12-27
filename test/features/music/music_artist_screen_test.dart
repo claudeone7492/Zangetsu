@@ -192,4 +192,65 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Song 1'), findsOneWidget);
   });
+
+  testWidgets('a name from a shelf row is looked up, then loaded', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(900, 2600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final asked = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: MusicArtistScreen(
+          artistId: '',
+          name: 'Nova',
+          resolveName: (name) async {
+            asked.add(name);
+            return _artist('a1', 'Nova');
+          },
+          load: (id) async {
+            expect(id, 'a1');
+            return _details(tracks: 1, albums: 0, related: 0);
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(asked, ['Nova']);
+    expect(find.text('Song 1'), findsOneWidget);
+  });
+
+  testWidgets('a name the catalogue has never heard of is not an error', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(900, 2600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var loads = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: MusicArtistScreen(
+          artistId: '',
+          name: 'Nobody At All',
+          resolveName: (_) async => null,
+          load: (_) async {
+            loads++;
+            return _details(tracks: 1);
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(loads, 0);
+    // The name is all that is known, so it is what the page shows.
+    expect(find.text('Nobody At All'), findsWidgets);
+    expect(find.text("Couldn't load this artist"), findsOneWidget);
+  });
 }

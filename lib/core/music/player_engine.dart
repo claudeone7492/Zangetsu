@@ -35,7 +35,8 @@ class PlayerStreams {
   Stream<Duration> get duration => _player.stream.duration;
   Stream<bool> get completed => _player.stream.completed;
 
-  Stream<PlayerError> get error => _player.stream.error.map((e) => PlayerError(e, null));
+  Stream<PlayerError> get error =>
+      _player.stream.error.map((e) => PlayerError(e, null));
 
   /// Fires once a media file has been opened and its duration is known.
   Stream<void> get fileLoaded =>

@@ -5,6 +5,7 @@ import '../../core/music/yt_music.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../l10n/l10n.dart';
+import 'music_artist_screen.dart';
 import 'music_collection_screen.dart';
 import 'music_focus.dart';
 
@@ -76,9 +77,7 @@ class _MusicExploreScreenState extends State<MusicExploreScreen> {
         title: Text(context.l10n.musicExplore, style: AppText.title),
       ),
       body: _failed
-          ? Center(
-              child: Text(context.l10n.noResults, style: AppText.caption),
-            )
+          ? Center(child: Text(context.l10n.noResults, style: AppText.caption))
           : _charts == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(
@@ -88,7 +87,9 @@ class _MusicExploreScreenState extends State<MusicExploreScreen> {
                   _MoodGroups(groups: _moods!, loader: widget.moodLoader),
                 for (final shelf in [...?_charts, ...?_new])
                   _ShelfStrip(shelf: shelf),
-                if (_charts!.isEmpty && _new!.isEmpty && (_moods?.isEmpty ?? true))
+                if (_charts!.isEmpty &&
+                    _new!.isEmpty &&
+                    (_moods?.isEmpty ?? true))
                   Padding(
                     padding: const EdgeInsets.all(24),
                     child: Text(
@@ -141,11 +142,12 @@ class _MusicShelvesScreenState extends State<MusicShelvesScreen> {
 
   Future<void> _load() async {
     try {
-      final shelves = await (widget.load ??
-          () => YtMusic.instance.shelvesPage(
-            widget.browseId,
-            params: widget.params,
-          ))();
+      final shelves =
+          await (widget.load ??
+              () => YtMusic.instance.shelvesPage(
+                widget.browseId,
+                params: widget.params,
+              ))();
       if (!mounted) return;
       setState(() => _shelves = shelves);
     } catch (_) {
@@ -189,10 +191,7 @@ class _MoodGroups extends StatelessWidget {
         for (final (title, moods) in groups) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-            child: Text(
-              title,
-              style: AppText.title.copyWith(fontSize: 15),
-            ),
+            child: Text(title, style: AppText.title.copyWith(fontSize: 15)),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -270,9 +269,16 @@ class _ShelfStrip extends StatelessWidget {
               return SizedBox(
                 width: 132,
                 child: MusicTap(
-                  onTap: () => Navigator.of(
-                    context,
-                  ).push(MusicCollectionScreen.fromYt(item)),
+                  // An artist row is a person, not a list: it opens their
+                  // page. Anything else is a mix and still opens as one.
+                  onTap: () => Navigator.of(context).push(
+                    item.kind == YtKind.artist
+                        ? MusicArtistScreen.byName(
+                            item.title,
+                            coverUrl: item.thumb ?? '',
+                          )
+                        : MusicCollectionScreen.fromYt(item),
+                  ),
                   label: item.title,
                   radius: 10,
                   child: Padding(
@@ -280,7 +286,10 @@ class _ShelfStrip extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _Art(url: item.thumb, round: item.kind == YtKind.artist),
+                        _Art(
+                          url: item.thumb,
+                          round: item.kind == YtKind.artist,
+                        ),
                         const SizedBox(height: 6),
                         Text(
                           item.title,

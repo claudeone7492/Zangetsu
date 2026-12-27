@@ -22,6 +22,7 @@ class MusicArtistScreen extends StatefulWidget {
     required this.artistId,
     required this.name,
     this.coverUrl = '',
+    this.resolveName,
     this.load,
     this.play,
     this.openPlayer = true,
@@ -30,6 +31,10 @@ class MusicArtistScreen extends StatefulWidget {
   final String artistId;
   final String name;
   final String coverUrl;
+
+  /// Injected by tests; turns a name into the catalogue's artist. Only asked
+  /// when [artistId] is empty.
+  final Future<MusicArtist?> Function(String name)? resolveName;
 
   /// Injected by tests; the app asks the music service.
   final Future<MusicArtistDetails?> Function(String id)? load;
@@ -57,6 +62,27 @@ class MusicArtistScreen extends StatefulWidget {
     ),
   );
 
+  /// An artist the caller only knows by name — a YouTube Music shelf row,
+  /// whose id the catalogue has never seen. The page opens on the name and
+  /// picture it was given and asks the catalogue who that is; if the catalogue
+  /// has nobody by that name, the page says so instead of pretending.
+  static Route<void> byName(
+    String name, {
+    String coverUrl = '',
+    Future<MusicArtist?> Function(String name)? resolve,
+    Future<MusicArtistDetails?> Function(String id)? load,
+    Future<void> Function(List<MusicTrack> tracks, {bool shuffled})? play,
+  }) => MaterialPageRoute(
+    builder: (_) => MusicArtistScreen(
+      artistId: '',
+      name: name,
+      coverUrl: coverUrl,
+      resolveName: resolve,
+      load: load,
+      play: play,
+    ),
+  );
+
   @override
   State<MusicArtistScreen> createState() => _MusicArtistScreenState();
 }
@@ -74,9 +100,16 @@ class _MusicArtistScreenState extends State<MusicArtistScreen> {
 
   void _ask() {
     _failed = false;
-    _details = (widget.load ?? MusicService.instance.fetchArtistDetails)(
-      widget.artistId,
-    );
+    _details = _detailsFor(widget.artistId);
+  }
+
+  Future<MusicArtistDetails?> _detailsFor(String id) async {
+    final load = widget.load ?? MusicService.instance.fetchArtistDetails;
+    if (id.isNotEmpty) return load(id);
+    final resolve = widget.resolveName ?? MusicService.instance.artistByName;
+    final artist = await resolve(widget.name);
+    if (artist == null || artist.id.isEmpty) return null;
+    return load(artist.id);
   }
 
   Future<void> _playTracks(

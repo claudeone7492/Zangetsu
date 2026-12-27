@@ -136,8 +136,9 @@ closed line names the commit's subject so the work can be read back.
    ~~playlist editing + YouTube playlist import~~ (feat(music): edit playlists),
    ~~chart / mood / new-release browse~~ (feat(music): browse charts, new
    releases and moods), ~~lyrics~~ (`core/music/lyrics_service.dart`, shown
-   under the controls in the now-playing screen). Remaining: an artist page of
-   its own — artists are rows in the explore shelves today, with nowhere to go.
+   under the controls in the now-playing screen), ~~an artist page of its own~~
+   (feat(music): an artist page of its own; explore shelf rows now open it by
+   name, because a YouTube Music channel id is not the catalogue's).
 2. ~~Plex — PIN sign-in, client dialect~~ (feat(media servers): Plex, behind
    one interface with Jellyfin) and ~~server Live TV~~ (feat(media servers):
    Live TV from the server's own tuner). Plex Live TV stays out: its DVR and
@@ -157,7 +158,11 @@ closed line names the commit's subject so the work can be read back.
    speech, refusing when the fit is not clear. `voice_activity.dart`'s WebRTC
    detector stays out: Silero replaced it upstream for this job.
 
-5. Small — ~~cross-device playback sync~~ (feat(sync): merge playback positions
+5. Small — ~~one title page drawn two ways~~ (feat(detail): a title page drawn
+   the old way when asked for; the choice sits in `ui_prefs` beside the header
+   height), ~~choosing which novel sites a search asks, and one card per title~~
+   (feat(novels): choose which sites a search asks, and one card per title),
+   ~~cross-device playback sync~~ (feat(sync): merge playback positions
    across devices, feat(sync): settings and the library travel with the
    positions), ~~novels browse page~~ (feat(novels): a Novels tab),
    ~~content-warning overlay~~ (feat(player): the age rating and content

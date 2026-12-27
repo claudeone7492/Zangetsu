@@ -49,8 +49,9 @@ class MusicDownloadsScreen extends StatelessWidget {
           ListenableBuilder(
             listenable: Downloads.instance,
             builder: (context, _) {
-              final hasFinished = (items ?? Downloads.instance.musicItems)
-                  .any((i) => i.done);
+              final hasFinished = (items ?? Downloads.instance.musicItems).any(
+                (i) => i.done,
+              );
               if (!hasFinished) return const SizedBox.shrink();
               return TextButton(
                 onPressed: () =>
@@ -93,7 +94,10 @@ class MusicDownloadsScreen extends StatelessWidget {
                     ),
                     const Spacer(),
                     if (total > 0)
-                      Text(MediaCache.formatBytes(total), style: AppText.caption),
+                      Text(
+                        MediaCache.formatBytes(total),
+                        style: AppText.caption,
+                      ),
                   ],
                 ),
               ),
@@ -237,10 +241,7 @@ class _Status extends StatelessWidget {
         return SizedBox(
           width: 28,
           height: 28,
-          child: CircularProgressIndicator(
-            value: p,
-            strokeWidth: 2.5,
-          ),
+          child: CircularProgressIndicator(value: p, strokeWidth: 2.5),
         );
     }
   }

@@ -221,9 +221,14 @@ class YoutubeAudioExtractor {
       return (url: cached.url, userAgent: cached.userAgent);
     }
 
-    var result = await _extractAudioInternal(videoId, forceRefreshConfig: fresh);
+    var result = await _extractAudioInternal(
+      videoId,
+      forceRefreshConfig: fresh,
+    );
     if (result == null && !fresh) {
-      _log('First extraction attempt failed for $videoId, retrying with fresh config...');
+      _log(
+        'First extraction attempt failed for $videoId, retrying with fresh config...',
+      );
       result = await _extractAudioInternal(videoId, forceRefreshConfig: true);
     }
 
@@ -254,13 +259,18 @@ class YoutubeAudioExtractor {
     );
     for (final id in ids.take(_maxVideoCandidates)) {
       try {
-        final res = await getAudioUrl(id, verifyStream: verifyStream, fresh: fresh).timeout(
-          const Duration(seconds: 7),
-          onTimeout: () {
-            _log('candidate $id timed out');
-            return null;
-          },
-        );
+        final res =
+            await getAudioUrl(
+              id,
+              verifyStream: verifyStream,
+              fresh: fresh,
+            ).timeout(
+              const Duration(seconds: 7),
+              onTimeout: () {
+                _log('candidate $id timed out');
+                return null;
+              },
+            );
         if (res != null) {
           return (videoId: id, audioUrl: res.url, userAgent: res.userAgent);
         }
@@ -304,43 +314,52 @@ class YoutubeAudioExtractor {
           final mimeType = _str(format, 'mimeType')?.toLowerCase() ?? '';
           if (!mimeType.contains('audio/')) continue;
 
-          final bitrate = (_num(format, 'bitrate') ?? _num(format, 'averageBitrate') ?? 0).toDouble();
-          final asr = double.tryParse(_str(format, 'audioSampleRate') ?? '') ?? 0.0;
+          final bitrate =
+              (_num(format, 'bitrate') ?? _num(format, 'averageBitrate') ?? 0)
+                  .toDouble();
+          final asr =
+              double.tryParse(_str(format, 'audioSampleRate') ?? '') ?? 0.0;
           final score = (bitrate * 1000000.0) + asr;
           final hasN = _hasNParam(url);
           final ext = mimeType.contains('webm') ? 'webm' : 'm4a';
 
-          candidates.add(_NuvioAudioCandidate(
-            clientKey: client.key,
-            clientPriority: client.priority,
-            userAgent: client.userAgent,
-            url: url,
-            score: score,
-            hasN: hasN,
-            itag: _str(format, 'itag') ?? '',
-            bitrate: bitrate,
-            ext: ext,
-          ));
+          candidates.add(
+            _NuvioAudioCandidate(
+              clientKey: client.key,
+              clientPriority: client.priority,
+              userAgent: client.userAgent,
+              url: url,
+              score: score,
+              hasN: hasN,
+              itag: _str(format, 'itag') ?? '',
+              bitrate: bitrate,
+              ext: ext,
+            ),
+          );
         }
 
         final formats = _listOfMaps(streamingData['formats']);
         for (final format in formats) {
           final url = _usableUrl(format);
           if (url == null || url.isEmpty) continue;
-          final bitrate = (_num(format, 'bitrate') ?? _num(format, 'averageBitrate') ?? 0).toDouble();
+          final bitrate =
+              (_num(format, 'bitrate') ?? _num(format, 'averageBitrate') ?? 0)
+                  .toDouble();
           final hasN = _hasNParam(url);
 
-          candidates.add(_NuvioAudioCandidate(
-            clientKey: client.key,
-            clientPriority: client.priority,
-            userAgent: client.userAgent,
-            url: url,
-            score: bitrate,
-            hasN: hasN,
-            itag: _str(format, 'itag') ?? '',
-            bitrate: bitrate,
-            ext: 'mp4',
-          ));
+          candidates.add(
+            _NuvioAudioCandidate(
+              clientKey: client.key,
+              clientPriority: client.priority,
+              userAgent: client.userAgent,
+              url: url,
+              score: bitrate,
+              hasN: hasN,
+              itag: _str(format, 'itag') ?? '',
+              bitrate: bitrate,
+              ext: 'mp4',
+            ),
+          );
         }
       } catch (e) {
         _log('Client ${client.key} failed: $e');
@@ -348,7 +367,9 @@ class YoutubeAudioExtractor {
     }
 
     if (loginRequiredCount == _clients.length) {
-      _log('All ${_clients.length} clients returned LOGIN_REQUIRED, invalidating config');
+      _log(
+        'All ${_clients.length} clients returned LOGIN_REQUIRED, invalidating config',
+      );
       _config = null;
       return null;
     }
@@ -366,9 +387,14 @@ class YoutubeAudioExtractor {
     });
 
     for (final best in candidates) {
-      final reachableUrl = await _resolveReachableUrl(best.url, userAgent: best.userAgent);
+      final reachableUrl = await _resolveReachableUrl(
+        best.url,
+        userAgent: best.userAgent,
+      );
       if (reachableUrl != null) {
-        _log('Resolved reachable audio URL (client=${best.clientKey}, itag=${best.itag}, ext=${best.ext})');
+        _log(
+          'Resolved reachable audio URL (client=${best.clientKey}, itag=${best.itag}, ext=${best.ext})',
+        );
         return (url: reachableUrl, userAgent: best.userAgent);
       }
     }
@@ -376,7 +402,10 @@ class YoutubeAudioExtractor {
     return null;
   }
 
-  Future<String?> _resolveReachableUrl(String url, {required String userAgent}) async {
+  Future<String?> _resolveReachableUrl(
+    String url, {
+    required String userAgent,
+  }) async {
     if (!url.contains('googlevideo.com')) return url;
     final uri = Uri.tryParse(url);
     if (uri == null) return url;
@@ -386,7 +415,11 @@ class YoutubeAudioExtractor {
       return await _isUrlReachable(url, userAgent: userAgent) ? url : null;
     }
 
-    final servers = mnParam.split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
+    final servers = mnParam
+        .split(',')
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
     if (servers.length < 2) {
       return await _isUrlReachable(url, userAgent: userAgent) ? url : null;
     }
@@ -405,7 +438,9 @@ class YoutubeAudioExtractor {
     }
 
     if (candidates.length == 1) {
-      return await _isUrlReachable(candidates[0], userAgent: userAgent) ? candidates[0] : null;
+      return await _isUrlReachable(candidates[0], userAgent: userAgent)
+          ? candidates[0]
+          : null;
     }
 
     final completer = Completer<String?>();
@@ -422,20 +457,25 @@ class YoutubeAudioExtractor {
 
     return await completer.future.timeout(
       const Duration(milliseconds: 2000),
-      onTimeout: () => _isUrlReachable(candidates.first, userAgent: userAgent).then((ok) => ok ? candidates.first : null),
+      onTimeout: () => _isUrlReachable(
+        candidates.first,
+        userAgent: userAgent,
+      ).then((ok) => ok ? candidates.first : null),
     );
   }
 
   Future<bool> _isUrlReachable(String url, {required String userAgent}) async {
     try {
-      final res = await http.get(
-        Uri.parse(url),
-        headers: {
-          'Range': 'bytes=0-0',
-          'User-Agent': userAgent,
-          'Accept-Language': 'en-US,en;q=0.9',
-        },
-      ).timeout(const Duration(milliseconds: 1500));
+      final res = await http
+          .get(
+            Uri.parse(url),
+            headers: {
+              'Range': 'bytes=0-0',
+              'User-Agent': userAgent,
+              'Accept-Language': 'en-US,en;q=0.9',
+            },
+          )
+          .timeout(const Duration(milliseconds: 1500));
       return res.statusCode == 200 || res.statusCode == 206;
     } catch (_) {
       return false;
@@ -639,7 +679,8 @@ class YoutubeAudioExtractor {
       }
 
       if (targetDuration != null && candDuration != null) {
-        final diffSecs = (candDuration.inSeconds - targetDuration.inSeconds).abs();
+        final diffSecs = (candDuration.inSeconds - targetDuration.inSeconds)
+            .abs();
         if (diffSecs <= 4) {
           score += 80.0;
         } else if (diffSecs <= 10) {
@@ -860,7 +901,9 @@ class YoutubeAudioExtractor {
   static Set<String> _detectVariants(String norm) {
     final tags = <String>{};
 
-    if (RegExp(r'\b(8d|16d|spatial\saudio?|binaural|360|surround)\b').hasMatch(norm)) {
+    if (RegExp(
+      r'\b(8d|16d|spatial\saudio?|binaural|360|surround)\b',
+    ).hasMatch(norm)) {
       tags.add('8d');
     }
     if (RegExp(r'\b(slowed|reverb)\b').hasMatch(norm)) {
@@ -872,13 +915,19 @@ class YoutubeAudioExtractor {
     if (RegExp(r'\blo[\s]?fi\b').hasMatch(norm)) {
       tags.add('lofi');
     }
-    if (RegExp(r'\b(instrumental|karaoke|no\svo[ck]als?|backing\strack)\b').hasMatch(norm)) {
+    if (RegExp(
+      r'\b(instrumental|karaoke|no\svo[ck]als?|backing\strack)\b',
+    ).hasMatch(norm)) {
       tags.add('instrumental');
     }
-    if (RegExp(r'\b(remix|mashup|bootleg|flip|vip\smix|reedit)\b').hasMatch(norm)) {
+    if (RegExp(
+      r'\b(remix|mashup|bootleg|flip|vip\smix|reedit)\b',
+    ).hasMatch(norm)) {
       tags.add('remix');
     }
-    if (RegExp(r'\b(live\b|in\sconcert|live\sat|live\sfrom)\b').hasMatch(norm)) {
+    if (RegExp(
+      r'\b(live\b|in\sconcert|live\sat|live\sfrom)\b',
+    ).hasMatch(norm)) {
       tags.add('live');
     }
     if (RegExp(r'\b(acoustic|unplugged)\b').hasMatch(norm)) {

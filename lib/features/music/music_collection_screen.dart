@@ -62,8 +62,7 @@ class MusicCollectionScreen extends StatefulWidget {
             title: item.title,
             subtitle: item.subtitle,
             coverUrl: item.thumb ?? '',
-            load: () async =>
-                ytTracks((await music.album(item.id)).tracks),
+            load: () async => ytTracks((await music.album(item.id)).tracks),
           ),
         );
       case YtKind.artist:
@@ -72,8 +71,7 @@ class MusicCollectionScreen extends StatefulWidget {
             title: item.title,
             subtitle: item.subtitle,
             coverUrl: item.thumb ?? '',
-            load: () async =>
-                ytTracks((await music.artist(item.id)).songs),
+            load: () async => ytTracks((await music.artist(item.id)).songs),
           ),
         );
       case YtKind.playlist:

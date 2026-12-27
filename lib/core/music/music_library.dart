@@ -22,7 +22,10 @@ MusicTrack ytTrack(YtItem i) => MusicTrack.fromJson({
   'explicit': i.explicit,
 });
 
-List<MusicTrack> ytTracks(Iterable<YtItem> items) => [for (final i in items) if (i.playable) ytTrack(i)];
+List<MusicTrack> ytTracks(Iterable<YtItem> items) => [
+  for (final i in items)
+    if (i.playable) ytTrack(i),
+];
 
 /// A saved song back from JSON (null when it isn't one).
 MusicTrack? trackFromJson(Object? j) => _track(j);
@@ -46,14 +49,27 @@ class LikedSong {
 
 /// An album, artist or YouTube Music playlist you saved: what's needed to show it.
 class SavedRef {
-  const SavedRef({required this.id, required this.title, this.subtitle = '', this.thumb, required this.added});
+  const SavedRef({
+    required this.id,
+    required this.title,
+    this.subtitle = '',
+    this.thumb,
+    required this.added,
+  });
   final String id;
   final String title;
   final String subtitle;
   final String? thumb;
   final DateTime added;
 
-  Map<String, dynamic> toJson() => {'id': id, 'title': title, 'sub': subtitle, 'thumb': thumb, 'a': added.millisecondsSinceEpoch, 'u': added.millisecondsSinceEpoch};
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'sub': subtitle,
+    'thumb': thumb,
+    'a': added.millisecondsSinceEpoch,
+    'u': added.millisecondsSinceEpoch,
+  };
   static SavedRef? fromJson(Map<String, dynamic> j) {
     final id = j['id'];
     if (id is! String || id.isEmpty) return null;
@@ -62,7 +78,9 @@ class SavedRef {
       title: '${j['title'] ?? ''}',
       subtitle: '${j['sub'] ?? ''}',
       thumb: j['thumb'] as String?,
-      added: DateTime.fromMillisecondsSinceEpoch((j['a'] as num?)?.toInt() ?? 0),
+      added: DateTime.fromMillisecondsSinceEpoch(
+        (j['a'] as num?)?.toInt() ?? 0,
+      ),
     );
   }
 }
@@ -107,10 +125,20 @@ class MyPlaylist {
   /// Up to four distinct covers for the mosaic.
   List<String> get covers {
     final seen = <String>{};
-    return [for (final t in tracks) if (t.coverUrl.isNotEmpty && seen.add(t.coverUrl)) t.coverUrl].take(4).toList();
+    return [
+      for (final t in tracks)
+        if (t.coverUrl.isNotEmpty && seen.add(t.coverUrl)) t.coverUrl,
+    ].take(4).toList();
   }
 
-  MyPlaylist copyWith({String? name, String? description, bool? public, List<MusicTrack>? tracks, String? cover, bool clearCover = false}) => MyPlaylist(
+  MyPlaylist copyWith({
+    String? name,
+    String? description,
+    bool? public,
+    List<MusicTrack>? tracks,
+    String? cover,
+    bool clearCover = false,
+  }) => MyPlaylist(
     id: id,
     name: name ?? this.name,
     description: description ?? this.description,
@@ -147,10 +175,16 @@ class MyPlaylist {
       public: j['public'] != false,
       cover: j['cover'] as String?,
       tracks: [for (final t in (j['tracks'] as List?) ?? const []) ?_track(t)],
-      created: DateTime.fromMillisecondsSinceEpoch((j['c'] as num?)?.toInt() ?? 0),
-      updated: DateTime.fromMillisecondsSinceEpoch((j['u'] as num?)?.toInt() ?? 0),
+      created: DateTime.fromMillisecondsSinceEpoch(
+        (j['c'] as num?)?.toInt() ?? 0,
+      ),
+      updated: DateTime.fromMillisecondsSinceEpoch(
+        (j['u'] as num?)?.toInt() ?? 0,
+      ),
       owner: owner,
-      source: j['yt'] is String && (j['yt'] as String).isNotEmpty ? j['yt'] as String : null,
+      source: j['yt'] is String && (j['yt'] as String).isNotEmpty
+          ? j['yt'] as String
+          : null,
       part: (j['ytPart'] as num?)?.toInt() ?? 1,
     );
   }
@@ -174,7 +208,10 @@ class _Store {
     try {
       final raw = p.getString(_key);
       if (raw == null) return;
-      items.value = {for (final e in (json.decode(raw) as Map).entries) '${e.key}': Map<String, dynamic>.from(e.value as Map)};
+      items.value = {
+        for (final e in (json.decode(raw) as Map).entries)
+          '${e.key}': Map<String, dynamic>.from(e.value as Map),
+      };
     } catch (_) {}
   }
 
@@ -256,7 +293,14 @@ class MusicLibrary {
   static final _saved = _Store('music_savedpl');
 
   /// Fires on any change, for screens that show several kinds.
-  static final Listenable changes = Listenable.merge([_likes.items, _playlists.items, _albums.items, _artists.items, _saved.items, history]);
+  static final Listenable changes = Listenable.merge([
+    _likes.items,
+    _playlists.items,
+    _albums.items,
+    _artists.items,
+    _saved.items,
+    history,
+  ]);
 
   static final history = ValueNotifier<List<LikedSong>>(const []);
   static SharedPreferences? _prefs;
@@ -270,8 +314,13 @@ class MusicLibrary {
       final raw = p.getString('music.history');
       if (raw != null) {
         history.value = [
-          for (final j in (json.decode(raw) as List).cast<Map<String, dynamic>>())
-            if (_track(j['t']) case final t?) LikedSong(t, DateTime.fromMillisecondsSinceEpoch((j['a'] as num).toInt())),
+          for (final j
+              in (json.decode(raw) as List).cast<Map<String, dynamic>>())
+            if (_track(j['t']) case final t?)
+              LikedSong(
+                t,
+                DateTime.fromMillisecondsSinceEpoch((j['a'] as num).toInt()),
+              ),
         ];
       }
     } catch (_) {}
@@ -281,7 +330,10 @@ class MusicLibrary {
     kind: 'music_history',
     snapshot: () async => {
       for (final h in history.value)
-        h.track.id: {'t': h.track.toJson(), 'a': h.added.millisecondsSinceEpoch},
+        h.track.id: {
+          't': h.track.toJson(),
+          'a': h.added.millisecondsSinceEpoch,
+        },
     },
     apply: (id, data) async {
       final list = [...history.value]..removeWhere((h) => h.track.id == id);
@@ -289,14 +341,27 @@ class MusicLibrary {
         final t = _track(data['t']);
         final a = (data['a'] as num?)?.toInt();
         if (t != null) {
-          list.add(LikedSong(t, DateTime.fromMillisecondsSinceEpoch(a ?? DateTime.now().millisecondsSinceEpoch)));
+          list.add(
+            LikedSong(
+              t,
+              DateTime.fromMillisecondsSinceEpoch(
+                a ?? DateTime.now().millisecondsSinceEpoch,
+              ),
+            ),
+          );
         }
       }
       list.sort((x, y) => y.added.compareTo(x.added));
       final capped = list.take(300).toList();
       history.value = capped;
       final prefs = _prefs ??= await SharedPreferences.getInstance();
-      await prefs.setString('music.history', json.encode([for (final h in capped) {'t': h.track.toJson(), 'a': h.added.millisecondsSinceEpoch}]));
+      await prefs.setString(
+        'music.history',
+        json.encode([
+          for (final h in capped)
+            {'t': h.track.toJson(), 'a': h.added.millisecondsSinceEpoch},
+        ]),
+      );
     },
     changes: history,
     timeOf: (d) => (d['a'] as num?)?.toInt(),
@@ -322,14 +387,19 @@ class MusicLibrary {
 
   // ── liked songs ──
 
-  static ValueListenable<Map<String, Map<String, dynamic>>> get likesListenable => _likes.items;
+  static ValueListenable<Map<String, Map<String, dynamic>>>
+  get likesListenable => _likes.items;
 
   static bool isLiked(String id) => _likes.items.value.containsKey(id);
 
   static List<LikedSong> get likes {
     final out = [
       for (final d in _likes.items.value.values)
-        if (_track(d['t']) case final t?) LikedSong(t, DateTime.fromMillisecondsSinceEpoch((d['a'] as num?)?.toInt() ?? 0)),
+        if (_track(d['t']) case final t?)
+          LikedSong(
+            t,
+            DateTime.fromMillisecondsSinceEpoch((d['a'] as num?)?.toInt() ?? 0),
+          ),
     ];
     out.sort((a, b) => b.added.compareTo(a.added));
     return out;
@@ -348,7 +418,10 @@ class MusicLibrary {
   /// songs then lists the new ones in the order given, the first on top. How many changed.
   static int setLikedAll(List<MusicTrack> tracks, bool on) {
     if (!on) {
-      final gone = {for (final t in tracks) if (isLiked(t.id)) t.id};
+      final gone = {
+        for (final t in tracks)
+          if (isLiked(t.id)) t.id,
+      };
       _likes.removeAll(gone);
       return gone.length;
     }
@@ -370,10 +443,13 @@ class MusicLibrary {
 
   // ── your playlists ──
 
-  static ValueListenable<Map<String, Map<String, dynamic>>> get playlistsListenable => _playlists.items;
+  static ValueListenable<Map<String, Map<String, dynamic>>>
+  get playlistsListenable => _playlists.items;
 
   static List<MyPlaylist> get playlists {
-    final out = [for (final d in _playlists.items.value.values) ?MyPlaylist.fromJson(d)];
+    final out = [
+      for (final d in _playlists.items.value.values) ?MyPlaylist.fromJson(d),
+    ];
     out.sort((a, b) => b.updated.compareTo(a.updated));
     return out;
   }
@@ -383,10 +459,24 @@ class MusicLibrary {
     return d == null ? null : MyPlaylist.fromJson(d);
   }
 
-  static String createPlaylist(String name, {String description = '', bool public = true, List<MusicTrack> tracks = const []}) {
+  static String createPlaylist(
+    String name, {
+    String description = '',
+    bool public = true,
+    List<MusicTrack> tracks = const [],
+  }) {
     final now = DateTime.now();
-    final id = 'p${now.millisecondsSinceEpoch.toRadixString(36)}${math.Random().nextInt(1 << 20).toRadixString(36)}';
-    final p = MyPlaylist(id: id, name: name.trim().isEmpty ? 'New playlist' : name.trim(), description: description, public: public, tracks: _unique(tracks), created: now, updated: now);
+    final id =
+        'p${now.millisecondsSinceEpoch.toRadixString(36)}${math.Random().nextInt(1 << 20).toRadixString(36)}';
+    final p = MyPlaylist(
+      id: id,
+      name: name.trim().isEmpty ? 'New playlist' : name.trim(),
+      description: description,
+      public: public,
+      tracks: _unique(tracks),
+      created: now,
+      updated: now,
+    );
     _playlists.put(id, p.toJson());
     return id;
   }
@@ -400,7 +490,10 @@ class MusicLibrary {
     final p = playlist(id);
     if (p == null) return 0;
     final have = {for (final t in p.tracks) t.id};
-    final add = [for (final t in _unique(tracks)) if (!have.contains(t.id)) t];
+    final add = [
+      for (final t in _unique(tracks))
+        if (!have.contains(t.id)) t,
+    ];
     if (add.isNotEmpty) savePlaylist(p.copyWith(tracks: [...p.tracks, ...add]));
     return add.length;
   }
@@ -423,7 +516,10 @@ class MusicLibrary {
 
   static List<MusicTrack> _unique(Iterable<MusicTrack> t) {
     final seen = <String>{};
-    return [for (final x in t) if (seen.add(x.id)) x];
+    return [
+      for (final x in t)
+        if (seen.add(x.id)) x,
+    ];
   }
 
   // ── playlists saved from YouTube ──
@@ -434,7 +530,10 @@ class MusicLibrary {
 
   /// [tracks] in order, in as few runs as there must be for each to fit in one playlist
   /// ([budget] bytes of songs each).
-  static List<List<MusicTrack>> fitRows(List<MusicTrack> tracks, {int budget = rowBytes}) {
+  static List<List<MusicTrack>> fitRows(
+    List<MusicTrack> tracks, {
+    int budget = rowBytes,
+  }) {
     final out = <List<MusicTrack>>[[]];
     var size = 0;
     for (final t in tracks) {
@@ -451,7 +550,10 @@ class MusicLibrary {
 
   /// Your playlists saved from the YouTube playlist [source], first part first.
   static List<MyPlaylist> importedFrom(String source) {
-    final out = [for (final d in _playlists.items.value.values) if (d['yt'] == source) ?MyPlaylist.fromJson(d)];
+    final out = [
+      for (final d in _playlists.items.value.values)
+        if (d['yt'] == source) ?MyPlaylist.fromJson(d),
+    ];
     out.sort((a, b) => a.part.compareTo(b.part));
     return out;
   }
@@ -471,8 +573,12 @@ class MusicLibrary {
     bool public = true,
   }) {
     final had = importedFrom(source);
-    final base = name.trim().isNotEmpty ? name.trim() : (had.firstOrNull?.name ?? 'Playlist');
-    final about = description.length > 300 ? '${description.substring(0, 299).trimRight()}…' : description;
+    final base = name.trim().isNotEmpty
+        ? name.trim()
+        : (had.firstOrNull?.name ?? 'Playlist');
+    final about = description.length > 300
+        ? '${description.substring(0, 299).trimRight()}…'
+        : description;
     final runs = fitRows(_unique(tracks));
     final now = DateTime.now();
     final ids = <String>[];
@@ -483,7 +589,9 @@ class MusicLibrary {
       // the first part a moment newer, so the parts list in order (newest first)
       final at = now.subtract(Duration(milliseconds: i));
       final p = MyPlaylist(
-        id: old?.id ?? 'p${now.millisecondsSinceEpoch.toRadixString(36)}${math.Random().nextInt(1 << 20).toRadixString(36)}$i',
+        id:
+            old?.id ??
+            'p${now.millisecondsSinceEpoch.toRadixString(36)}${math.Random().nextInt(1 << 20).toRadixString(36)}$i',
         name: label,
         description: old?.description ?? first?.description ?? about,
         public: old?.public ?? first?.public ?? public,
@@ -520,16 +628,46 @@ class MusicLibrary {
   static bool follows(String id) => _artists.items.value.containsKey(id);
   static bool hasSavedPlaylist(String id) => _saved.items.value.containsKey(id);
 
-  static bool toggleAlbum(String id, String title, {String subtitle = '', String? thumb}) => _toggle(_albums, id, title, subtitle, thumb);
-  static bool toggleArtist(String id, String name, {String subtitle = '', String? thumb}) => _toggle(_artists, id, name, subtitle, thumb);
-  static bool toggleSavedPlaylist(String id, String title, {String subtitle = '', String? thumb}) => _toggle(_saved, id, title, subtitle, thumb);
+  static bool toggleAlbum(
+    String id,
+    String title, {
+    String subtitle = '',
+    String? thumb,
+  }) => _toggle(_albums, id, title, subtitle, thumb);
+  static bool toggleArtist(
+    String id,
+    String name, {
+    String subtitle = '',
+    String? thumb,
+  }) => _toggle(_artists, id, name, subtitle, thumb);
+  static bool toggleSavedPlaylist(
+    String id,
+    String title, {
+    String subtitle = '',
+    String? thumb,
+  }) => _toggle(_saved, id, title, subtitle, thumb);
 
-  static bool _toggle(_Store s, String id, String title, String subtitle, String? thumb) {
+  static bool _toggle(
+    _Store s,
+    String id,
+    String title,
+    String subtitle,
+    String? thumb,
+  ) {
     if (s.items.value.containsKey(id)) {
       s.remove(id);
       return false;
     }
-    s.put(id, SavedRef(id: id, title: title, subtitle: subtitle, thumb: thumb, added: DateTime.now()).toJson());
+    s.put(
+      id,
+      SavedRef(
+        id: id,
+        title: title,
+        subtitle: subtitle,
+        thumb: thumb,
+        added: DateTime.now(),
+      ).toJson(),
+    );
     return true;
   }
 
@@ -537,9 +675,18 @@ class MusicLibrary {
 
   static void recordPlay(MusicTrack t) {
     final now = DateTime.now();
-    final list = [LikedSong(t, now), ...history.value.where((h) => h.track.id != t.id)].take(300).toList();
+    final list = [
+      LikedSong(t, now),
+      ...history.value.where((h) => h.track.id != t.id),
+    ].take(300).toList();
     history.value = list;
-    _prefs?.setString('music.history', json.encode([for (final h in list) {'t': h.track.toJson(), 'a': h.added.millisecondsSinceEpoch}]));
+    _prefs?.setString(
+      'music.history',
+      json.encode([
+        for (final h in list)
+          {'t': h.track.toJson(), 'a': h.added.millisecondsSinceEpoch},
+      ]),
+    );
     _plays++;
     _prefs?.setInt('music.plays', (_prefs?.getInt('music.plays') ?? 0) + 1);
   }
@@ -547,7 +694,8 @@ class MusicLibrary {
   static int _plays = 0;
 
   /// Songs started on this device, ever.
-  static int get plays => (_prefs?.getInt('music.plays') ?? 0) + (_prefs == null ? _plays : 0);
+  static int get plays =>
+      (_prefs?.getInt('music.plays') ?? 0) + (_prefs == null ? _plays : 0);
 
   static void clearHistory() {
     history.value = const [];

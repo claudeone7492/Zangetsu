@@ -19,13 +19,18 @@ class DeezerApiClient {
     String fullUrl = '$_defaultBaseUrl$path';
     if (queryParams != null && queryParams.isNotEmpty) {
       final queryString = queryParams.entries
-          .map((e) => '${Uri.encodeQueryComponent(e.key)}=${Uri.encodeQueryComponent(e.value.toString())}')
+          .map(
+            (e) =>
+                '${Uri.encodeQueryComponent(e.key)}=${Uri.encodeQueryComponent(e.value.toString())}',
+          )
           .join('&');
       fullUrl += (fullUrl.contains('?') ? '&' : '?') + queryString;
     }
 
     try {
-      final res = await http.get(Uri.parse(fullUrl), headers: _headers).timeout(const Duration(seconds: 10));
+      final res = await http
+          .get(Uri.parse(fullUrl), headers: _headers)
+          .timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
         return jsonDecode(res.body);
       }
@@ -113,9 +118,15 @@ class DeezerApiClient {
     return [];
   }
 
-  Future<List<MusicArtist>> searchArtists(String query, {int limit = 20}) async {
+  Future<List<MusicArtist>> searchArtists(
+    String query, {
+    int limit = 20,
+  }) async {
     if (query.trim().isEmpty) return [];
-    final data = await _get('/search/artist', {'q': query.trim(), 'limit': limit});
+    final data = await _get('/search/artist', {
+      'q': query.trim(),
+      'limit': limit,
+    });
     if (data is Map && data['data'] is List) {
       return (data['data'] as List)
           .whereType<Map<String, dynamic>>()
@@ -127,7 +138,10 @@ class DeezerApiClient {
 
   Future<List<MusicAlbum>> searchAlbums(String query, {int limit = 20}) async {
     if (query.trim().isEmpty) return [];
-    final data = await _get('/search/album', {'q': query.trim(), 'limit': limit});
+    final data = await _get('/search/album', {
+      'q': query.trim(),
+      'limit': limit,
+    });
     if (data is Map && data['data'] is List) {
       return (data['data'] as List)
           .whereType<Map<String, dynamic>>()
@@ -137,9 +151,15 @@ class DeezerApiClient {
     return [];
   }
 
-  Future<List<MusicPlaylist>> searchPlaylists(String query, {int limit = 20}) async {
+  Future<List<MusicPlaylist>> searchPlaylists(
+    String query, {
+    int limit = 20,
+  }) async {
     if (query.trim().isEmpty) return [];
-    final data = await _get('/search/playlist', {'q': query.trim(), 'limit': limit});
+    final data = await _get('/search/playlist', {
+      'q': query.trim(),
+      'limit': limit,
+    });
     if (data is Map && data['data'] is List) {
       return (data['data'] as List)
           .whereType<Map<String, dynamic>>()
@@ -161,7 +181,11 @@ class DeezerApiClient {
       final albumsFuture = _get('/artist/$artistId/albums', {'limit': 50});
       final relatedFuture = _get('/artist/$artistId/related', {'limit': 20});
 
-      final results = await Future.wait([topTracksFuture, albumsFuture, relatedFuture]);
+      final results = await Future.wait([
+        topTracksFuture,
+        albumsFuture,
+        relatedFuture,
+      ]);
 
       List<MusicTrack> topTracks = [];
       if (results[0] is Map && results[0]['data'] is List) {
@@ -213,7 +237,11 @@ class DeezerApiClient {
             .map((json) {
               final trackMap = Map<String, dynamic>.from(json);
               if (trackMap['album'] == null) {
-                trackMap['album'] = {'id': album.id, 'title': album.title, 'cover_big': album.coverUrl};
+                trackMap['album'] = {
+                  'id': album.id,
+                  'title': album.title,
+                  'cover_big': album.coverUrl,
+                };
               }
               return MusicTrack.fromJson(trackMap);
             })
@@ -226,7 +254,11 @@ class DeezerApiClient {
               .map((json) {
                 final trackMap = Map<String, dynamic>.from(json);
                 if (trackMap['album'] == null) {
-                  trackMap['album'] = {'id': album.id, 'title': album.title, 'cover_big': album.coverUrl};
+                  trackMap['album'] = {
+                    'id': album.id,
+                    'title': album.title,
+                    'cover_big': album.coverUrl,
+                  };
                 }
                 return MusicTrack.fromJson(trackMap);
               })
@@ -255,7 +287,9 @@ class DeezerApiClient {
             .map((json) => MusicTrack.fromJson(json))
             .toList();
       } else {
-        final tracksData = await _get('/playlist/$playlistId/tracks', {'limit': 100});
+        final tracksData = await _get('/playlist/$playlistId/tracks', {
+          'limit': 100,
+        });
         if (tracksData is Map && tracksData['data'] is List) {
           tracks = (tracksData['data'] as List)
               .whereType<Map<String, dynamic>>()

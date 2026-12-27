@@ -36,13 +36,18 @@ class MusicPlayer extends ChangeNotifier {
       position.value = p;
       // half a minute of the song playing well since it was mended: it gets its two tries back
       // (Metrolist's rule: a failure that far on is a new one, not the same one again)
-      if (_retries > 0 && p - _mendedAt > const Duration(seconds: 30)) _retries = 0;
+      if (_retries > 0 && p - _mendedAt > const Duration(seconds: 30))
+        _retries = 0;
       // a while into a song: the next one is looked up now, so it starts at once
-      if (_started && p > const Duration(seconds: 15) && _aheadFor != _generation) {
+      if (_started &&
+          p > const Duration(seconds: 15) &&
+          _aheadFor != _generation) {
         _aheadFor = _generation;
         _lookAhead();
       }
-      if (MusicLog.enabled && !_logSound && p > const Duration(milliseconds: 400)) {
+      if (MusicLog.enabled &&
+          !_logSound &&
+          p > const Duration(milliseconds: 400)) {
         _logSound = true;
         MusicLog.line('  sound   after ${_logClock.elapsedMilliseconds}ms');
       }
@@ -55,14 +60,24 @@ class MusicPlayer extends ChangeNotifier {
       final at = position.value, len = duration.value;
       MusicLog.line('  ended   at ${fmtClock(at)} of ${fmtClock(len)}');
       // "over" with a good part of the song unplayed: the connection was cut, not the song
-      if (_started && len > const Duration(seconds: 30) && len - at > const Duration(seconds: 12) && at < len * .9) {
-        _trouble('it stopped at ${fmtClock(at)} of ${fmtClock(len)}', ended: true);
+      if (_started &&
+          len > const Duration(seconds: 30) &&
+          len - at > const Duration(seconds: 12) &&
+          at < len * .9) {
+        _trouble(
+          'it stopped at ${fmtClock(at)} of ${fmtClock(len)}',
+          ended: true,
+        );
       } else {
         _onCompleted();
       }
     });
     // mpv gave up on the address: refused, expired, or the connection changed under it
-    _player.streams.error.listen((e) => _trouble('mpv: ${e.message}${e.cause == null ? '' : ' (${e.cause})'}'));
+    _player.streams.error.listen(
+      (e) => _trouble(
+        'mpv: ${e.message}${e.cause == null ? '' : ' (${e.cause})'}',
+      ),
+    );
     // the address answered: this song is fine, and so is the connection
     _player.streams.fileLoaded.listen((_) {
       MusicLog.line('  loaded  after ${_logClock.elapsedMilliseconds}ms');
@@ -73,11 +88,18 @@ class MusicPlayer extends ChangeNotifier {
       MusicLog.line('──────── VyseTV started, music log on ────────');
       // what mpv and ffmpeg say about the address: refusals (403), unknown formats, dead links
       _player.streams.log.listen((l) {
-        if (l.level.index <= PlayerLogLevel.warn.index || l.prefix == 'ffmpeg' || l.prefix == 'cplayer' || l.prefix.startsWith('stream')) {
-          MusicLog.line('  mpv     ${l.level.name} [${l.prefix}] ${MusicLog.clip(l.text)}');
+        if (l.level.index <= PlayerLogLevel.warn.index ||
+            l.prefix == 'ffmpeg' ||
+            l.prefix == 'cplayer' ||
+            l.prefix.startsWith('stream')) {
+          MusicLog.line(
+            '  mpv     ${l.level.name} [${l.prefix}] ${MusicLog.clip(l.text)}',
+          );
         }
       });
-      _player.streams.fileLoadFailed.listen((_) => MusicLog.line('  ERROR   mpv could not load the address'));
+      _player.streams.fileLoadFailed.listen(
+        (_) => MusicLog.line('  ERROR   mpv could not load the address'),
+      );
     }
   }
 
@@ -113,7 +135,12 @@ class MusicPlayer extends ChangeNotifier {
   DateTime? _expires;
   DateTime _lastAsk = DateTime.fromMillisecondsSinceEpoch(0);
 
-  bool get _addressDead => _stale || (_expires != null && DateTime.now().isAfter(_expires!.subtract(const Duration(minutes: 1))));
+  bool get _addressDead =>
+      _stale ||
+      (_expires != null &&
+          DateTime.now().isAfter(
+            _expires!.subtract(const Duration(minutes: 1)),
+          ));
 
   static DateTime? _expiryOf(String url) {
     final s = int.tryParse(Uri.tryParse(url)?.queryParameters['expire'] ?? '');
@@ -152,16 +179,25 @@ class MusicPlayer extends ChangeNotifier {
   /// In someone else's listening party, your controls go here first (true: dealt with), so the
   /// mini player and the full player act for the room instead of drifting away from it.
   bool Function(String action, Duration? at)? partyGate;
-  bool _gated(String action, [Duration? at]) => partyGate?.call(action, at) ?? false;
+  bool _gated(String action, [Duration? at]) =>
+      partyGate?.call(action, at) ?? false;
 
-  MusicTrack? get current => index >= 0 && index < queue.length ? queue[index] : null;
+  MusicTrack? get current =>
+      index >= 0 && index < queue.length ? queue[index] : null;
   bool get hasNext => index < queue.length - 1 || repeat == LoopMode.all;
-  List<MusicTrack> get upNext => index < 0 ? const [] : queue.sublist(index + 1);
+  List<MusicTrack> get upNext =>
+      index < 0 ? const [] : queue.sublist(index + 1);
 
-  Future<LyricsData> lyricsFor(MusicTrack t) => _lyrics.putIfAbsent(t.id, () => MusicService.instance.fetchLyrics(t));
+  Future<LyricsData> lyricsFor(MusicTrack t) =>
+      _lyrics.putIfAbsent(t.id, () => MusicService.instance.fetchLyrics(t));
 
   /// Replaces the queue with [tracks] and starts at [start].
-  Future<void> playQueue(List<MusicTrack> tracks, {int start = 0, bool shuffled = false, Duration? at}) async {
+  Future<void> playQueue(
+    List<MusicTrack> tracks, {
+    int start = 0,
+    bool shuffled = false,
+    Duration? at,
+  }) async {
     if (tracks.isEmpty) return;
     _gated('own');
     _failStreak = 0;
@@ -300,6 +336,7 @@ class MusicPlayer extends ChangeNotifier {
     _userPaused = true;
     return _player.pause();
   }
+
   Future<void> partySeek(Duration d) => _player.seek(d);
   Future<void> partyRate(double rate) => _player.setRate(rate);
 
@@ -345,11 +382,18 @@ class MusicPlayer extends ChangeNotifier {
   Future<void> _extend({bool force = false}) async {
     final last = queue.isEmpty ? null : queue.last;
     if (last == null || _extending || partyGate != null) return;
-    if (!force && (!AppSettings.musicAutoplay.value || repeat != LoopMode.off || index < queue.length - 2)) return;
+    if (!force &&
+        (!AppSettings.musicAutoplay.value ||
+            repeat != LoopMode.off ||
+            index < queue.length - 2))
+      return;
     _extending = true;
     try {
       final have = {for (final t in queue) t.id};
-      final more = [for (final t in ytTracks(await YtMusic.instance.radio(last.id))) if (have.add(t.id)) t].take(25).toList();
+      final more = [
+        for (final t in ytTracks(await YtMusic.instance.radio(last.id)))
+          if (have.add(t.id)) t,
+      ].take(25).toList();
       if (more.isEmpty || queue.isEmpty) return;
       queue.addAll(more);
       _original.addAll(more);
@@ -410,15 +454,18 @@ class MusicPlayer extends ChangeNotifier {
   }
 
   /// The stream lookup with anything it prints on the way copied into the trouble log.
-  Future<MusicStreamResult?> _loggedLookup(MusicTrack t, {bool fresh = false}) => runZoned(
-        () => MusicService.instance.getAudioStream(t, fresh: fresh),
-        zoneSpecification: ZoneSpecification(
-          print: (self, parent, zone, text) {
-            MusicLog.line('  said    ${MusicLog.clip(text, 400)}');
-            parent.print(zone, text);
-          },
-        ),
-      );
+  Future<MusicStreamResult?> _loggedLookup(
+    MusicTrack t, {
+    bool fresh = false,
+  }) => runZoned(
+    () => MusicService.instance.getAudioStream(t, fresh: fresh),
+    zoneSpecification: ZoneSpecification(
+      print: (self, parent, zone, text) {
+        MusicLog.line('  said    ${MusicLog.clip(text, 400)}');
+        parent.print(zone, text);
+      },
+    ),
+  );
 
   /// Tests: answers in place of YouTube's (nothing is asked of the network).
   @visibleForTesting
@@ -430,7 +477,8 @@ class MusicPlayer extends ChangeNotifier {
 
   /// Tests: answers in place of VyseTV's own lookup (yt_audio.dart); null leaves it out.
   @visibleForTesting
-  static Future<MusicAddress?> Function(MusicTrack t, {required bool fresh})? debugOwnLookup;
+  static Future<MusicAddress?> Function(MusicTrack t, {required bool fresh})?
+  debugOwnLookup;
 
   /// One question to the lookup: [t]'s address, or null when it found none. VyseTV's own lookup
   /// first (yt_audio.dart: a plain request, AAC on Samsung's and LG's players, a second or less),
@@ -448,7 +496,9 @@ class MusicPlayer extends ChangeNotifier {
       } else {
         final r = await YtAudio.instance.find(t.id, fresh: fresh);
         if (r != null) {
-          MusicLog.line('  own     ${r.client} itag ${r.itag} ${r.mimeType.split(';').first}');
+          MusicLog.line(
+            '  own     ${r.client} itag ${r.itag} ${r.mimeType.split(';').first}',
+          );
           return (url: r.url, userAgent: r.userAgent);
         }
         MusicLog.line('  own     found nothing: asking the other lookup');
@@ -460,7 +510,9 @@ class MusicPlayer extends ChangeNotifier {
       MusicLog.line('  own     failed: ${MusicLog.clip('$e', 200)}');
     }
     if (own != null) return null; // (a test's own lookup stands for both)
-    final r = await (MusicLog.enabled ? _loggedLookup(t, fresh: fresh) : MusicService.instance.getAudioStream(t, fresh: fresh));
+    final r = await (MusicLog.enabled
+        ? _loggedLookup(t, fresh: fresh)
+        : MusicService.instance.getAudioStream(t, fresh: fresh));
     return r == null ? null : (url: r.url, userAgent: r.userAgent);
   }
 
@@ -469,12 +521,20 @@ class MusicPlayer extends ChangeNotifier {
   /// on 23 Nov 2026, 2 of 34 songs came back with nothing, and both answered when asked again.
   /// Never more than twice: a burst of look-ups is what makes YouTube refuse a device. A song
   /// looked up while the one before it played ([_lookAhead]) is answered from that.
-  Future<MusicAddress?> _lookup(MusicTrack t, int gen, {bool fresh = false}) async {
+  Future<MusicAddress?> _lookup(
+    MusicTrack t,
+    int gen, {
+    bool fresh = false,
+  }) async {
     final ahead = _ahead.remove(t.id);
     if (ahead != null && !fresh) {
       final r = await ahead;
       final ends = r == null ? null : _expiryOf(r.url);
-      if (r != null && (ends == null || DateTime.now().isBefore(ends.subtract(const Duration(minutes: 5))))) {
+      if (r != null &&
+          (ends == null ||
+              DateTime.now().isBefore(
+                ends.subtract(const Duration(minutes: 5)),
+              ))) {
         MusicLog.line('  lookup  found while the song before played');
         return r;
       }
@@ -483,16 +543,23 @@ class MusicPlayer extends ChangeNotifier {
       Object? failure;
       StackTrace? trace;
       try {
-        final r = await _ask(t, fresh: fresh).timeout(const Duration(seconds: 20));
+        final r = await _ask(
+          t,
+          fresh: fresh,
+        ).timeout(const Duration(seconds: 20));
         if (r != null) return r;
-        MusicLog.line('  lookup  try $attempt found nothing at ${_logClock.elapsedMilliseconds}ms');
+        MusicLog.line(
+          '  lookup  try $attempt found nothing at ${_logClock.elapsedMilliseconds}ms',
+        );
       } on YtBotCheck {
         // (not asked again a moment later: that is what makes YouTube refuse a device for longer)
         return null;
       } catch (e, st) {
         failure = e;
         trace = st;
-        MusicLog.line('  lookup  try $attempt failed at ${_logClock.elapsedMilliseconds}ms: ${MusicLog.clip('$e', 300)}');
+        MusicLog.line(
+          '  lookup  try $attempt failed at ${_logClock.elapsedMilliseconds}ms: ${MusicLog.clip('$e', 300)}',
+        );
       }
       if (attempt == 2 || gen != _generation) {
         if (failure != null) Error.throwWithStackTrace(failure, trace!);
@@ -533,7 +600,8 @@ class MusicPlayer extends ChangeNotifier {
           } on YtBotCheck {
             return null; // (not asked again: see [_lookup])
           } catch (_) {}
-          if (attempt == 1) await Future<void>.delayed(const Duration(seconds: 2));
+          if (attempt == 1)
+            await Future<void>.delayed(const Duration(seconds: 2));
         }
         return null;
       }();
@@ -551,7 +619,9 @@ class MusicPlayer extends ChangeNotifier {
       if (_openCalled) _pendingTrouble = why;
       return;
     }
-    MusicLog.line('  BROKE   ${t.id}: $why  (started=$_started tries=$_retries paused=$_userPaused)');
+    MusicLog.line(
+      '  BROKE   ${t.id}: $why  (started=$_started tries=$_retries paused=$_userPaused)',
+    );
     if (_userPaused) {
       _stale = true; // mended when play is pressed
       return;
@@ -561,7 +631,9 @@ class MusicPlayer extends ChangeNotifier {
     if (_retries < (_started ? 2 : 1)) {
       _retries++;
       _mendedAt = position.value;
-      unawaited(_playCurrent(resume: _started ? position.value : null, again: true));
+      unawaited(
+        _playCurrent(resume: _started ? position.value : null, again: true),
+      );
     } else if (ended) {
       _onCompleted(); // it really does end there
     } else {
@@ -575,17 +647,22 @@ class MusicPlayer extends ChangeNotifier {
   void _giveUp(MusicTrack t, int gen) {
     _failStreak++;
     if (_failStreak >= 3) {
-      error = "The last $_failStreak songs wouldn't play. Check your connection, or try again in a few minutes.";
+      error =
+          "The last $_failStreak songs wouldn't play. Check your connection, or try again in a few minutes.";
     } else {
       error = "Couldn't play ${t.title}";
       if (index < queue.length - 1) {
         // a little longer each time
-        unawaited(Future<void>.delayed(Duration(milliseconds: 800 * _failStreak), () {
-          if (gen == _generation) next(auto: true);
-        }));
+        unawaited(
+          Future<void>.delayed(Duration(milliseconds: 800 * _failStreak), () {
+            if (gen == _generation) next(auto: true);
+          }),
+        );
       }
     }
-    MusicLog.line('  GAVE UP ${t.id}  (in a row: $_failStreak${_failStreak >= 3 ? ', the queue stops here' : ''})');
+    MusicLog.line(
+      '  GAVE UP ${t.id}  (in a row: $_failStreak${_failStreak >= 3 ? ', the queue stops here' : ''})',
+    );
     notifyListeners();
   }
 
@@ -619,7 +696,9 @@ class MusicPlayer extends ChangeNotifier {
         ..reset()
         ..start();
       _logSound = true; // nothing to note until the new address is opened
-      MusicLog.line('${again ? 'AGAIN ' : 'PLAY  '}  ${t.id}  "${t.title}" by ${t.artist}  ${t.durationSeconds}s  (${index + 1} of ${queue.length})${resume == null ? '' : '  from ${fmtClock(resume)}'}');
+      MusicLog.line(
+        '${again ? 'AGAIN ' : 'PLAY  '}  ${t.id}  "${t.title}" by ${t.artist}  ${t.durationSeconds}s  (${index + 1} of ${queue.length})${resume == null ? '' : '  from ${fmtClock(resume)}'}',
+      );
       if (!_logLevelSet) {
         _logLevelSet = true;
         unawaited(_player.setLogLevel('info').catchError((Object _) {}));
@@ -632,7 +711,8 @@ class MusicPlayer extends ChangeNotifier {
         await Future<void>.delayed(const Duration(milliseconds: 450));
         if (gen != _generation) return;
       }
-      final localPath = (!again && debugLookup == null && debugOwnLookup == null)
+      final localPath =
+          (!again && debugLookup == null && debugOwnLookup == null)
           ? await MusicDownloads.localPathFor(t.id)
           : null;
       if (gen != _generation) return;
@@ -649,29 +729,46 @@ class MusicPlayer extends ChangeNotifier {
       }
       final stream = await _lookup(t, gen, fresh: again);
       if (gen != _generation) {
-        MusicLog.line('  dropped ${t.id}: another song was picked while this one was looked up');
+        MusicLog.line(
+          '  dropped ${t.id}: another song was picked while this one was looked up',
+        );
         return;
       }
       final url = stream?.url ?? t.previewUrl;
       if (MusicLog.enabled) {
-        MusicLog.line('  lookup  ${_logClock.elapsedMilliseconds}ms  ${stream == null ? 'NOTHING came back' : MusicLog.url(stream.url)}');
-        if (stream == null) MusicLog.line('  preview ${MusicLog.url(t.previewUrl)}');
-        if (stream?.userAgent != null) MusicLog.line('  agent   ${MusicLog.clip(stream?.userAgent, 120)}');
+        MusicLog.line(
+          '  lookup  ${_logClock.elapsedMilliseconds}ms  ${stream == null ? 'NOTHING came back' : MusicLog.url(stream.url)}',
+        );
+        if (stream == null)
+          MusicLog.line('  preview ${MusicLog.url(t.previewUrl)}');
+        if (stream?.userAgent != null)
+          MusicLog.line('  agent   ${MusicLog.clip(stream?.userAgent, 120)}');
       }
-      if (url == null || url.isEmpty) throw StateError('No stream for ${t.title}');
+      if (url == null || url.isEmpty)
+        throw StateError('No stream for ${t.title}');
       final ua = stream?.userAgent;
       _expires = _expiryOf(url);
       _openCalled = true;
-      await _player.open(Media(url, headers: ua == null ? null : {'User-Agent': ua}, start: resume));
+      await _player.open(
+        Media(
+          url,
+          headers: ua == null ? null : {'User-Agent': ua},
+          start: resume,
+        ),
+      );
       if (MusicLog.enabled) {
         MusicLog.line('  opened  ${_logClock.elapsedMilliseconds}ms');
         _logSound = false;
         // no sound ten seconds on: say what the player is doing instead
-        unawaited(Future.delayed(const Duration(seconds: 10), () {
-          if (gen == _generation && !_logSound) {
-            MusicLog.line('  SILENT  ${t.id} ten seconds after opening: playing=$playing buffering=$buffering at ${fmtClock(position.value)}');
-          }
-        }));
+        unawaited(
+          Future.delayed(const Duration(seconds: 10), () {
+            if (gen == _generation && !_logSound) {
+              MusicLog.line(
+                '  SILENT  ${t.id} ten seconds after opening: playing=$playing buffering=$buffering at ${fmtClock(position.value)}',
+              );
+            }
+          }),
+        );
       }
       if (gen == _generation && !again) {
         MusicLibrary.recordPlay(t);
@@ -679,7 +776,9 @@ class MusicPlayer extends ChangeNotifier {
       }
     } catch (e, st) {
       if (MusicLog.enabled) {
-        MusicLog.line('  FAILED  ${t.id} after ${_logClock.elapsedMilliseconds}ms: ${MusicLog.clip('$e', 400)}');
+        MusicLog.line(
+          '  FAILED  ${t.id} after ${_logClock.elapsedMilliseconds}ms: ${MusicLog.clip('$e', 400)}',
+        );
         for (final l in '$st'.split('\n').take(8)) {
           if (l.trim().isNotEmpty) MusicLog.line('          $l');
         }

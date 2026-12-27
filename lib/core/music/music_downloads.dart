@@ -18,23 +18,31 @@ abstract final class MusicDownloads {
     Downloads.resolveMusic = _resolveForDownload;
   }
 
-  static Future<({String url, Map<String, String> headers})?> _resolveForDownload(DownloadItem d) async {
+  static Future<({String url, Map<String, String> headers})?>
+  _resolveForDownload(DownloadItem d) async {
     final track = trackOf(d);
     try {
       final direct = await YtAudio.instance.find(track.id, fresh: true);
       if (direct != null && direct.url.isNotEmpty) {
         return (
           url: direct.url,
-          headers: direct.userAgent == null ? const <String, String>{} : {'User-Agent': direct.userAgent!},
+          headers: direct.userAgent == null
+              ? const <String, String>{}
+              : {'User-Agent': direct.userAgent!},
         );
       }
     } catch (_) {}
 
-    final stream = await MusicService.instance.getAudioStream(track, fresh: true);
+    final stream = await MusicService.instance.getAudioStream(
+      track,
+      fresh: true,
+    );
     if (stream != null && stream.url.isNotEmpty) {
       return (
         url: stream.url,
-        headers: stream.userAgent == null ? const <String, String>{} : {'User-Agent': stream.userAgent!},
+        headers: stream.userAgent == null
+            ? const <String, String>{}
+            : {'User-Agent': stream.userAgent!},
       );
     }
     if (track.previewUrl != null && track.previewUrl!.isNotEmpty) {
@@ -63,8 +71,9 @@ abstract final class MusicDownloads {
   }
 
   /// Active or finished [DownloadItem] for [trackId], if present.
-  static DownloadItem? itemFor(String trackId) =>
-      Downloads.instance.items.where((d) => d.kind == DownloadKind.music && d.url == trackId).firstOrNull;
+  static DownloadItem? itemFor(String trackId) => Downloads.instance.items
+      .where((d) => d.kind == DownloadKind.music && d.url == trackId)
+      .firstOrNull;
 
   static bool isDownloaded(String trackId) =>
       Downloads.instance.savedMusic(trackId) != null;

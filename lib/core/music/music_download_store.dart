@@ -165,9 +165,9 @@ class Downloads extends ChangeNotifier {
     final dir = _dir;
     if (dir == null) return;
     try {
-      await File(p.join(dir.path, 'index.json')).writeAsString(
-        jsonEncode([for (final i in _items) i.toJson()]),
-      );
+      await File(
+        p.join(dir.path, 'index.json'),
+      ).writeAsString(jsonEncode([for (final i in _items) i.toJson()]));
     } catch (_) {}
   }
 

@@ -69,9 +69,9 @@ class LyricsService {
       }
 
       final uri = Uri.https('lrclib.net', '/api/get', query);
-      final res = await http.get(uri, headers: {
-        'User-Agent': 'VyseTV/1.0.0',
-      }).timeout(const Duration(seconds: 6));
+      final res = await http
+          .get(uri, headers: {'User-Agent': 'VyseTV/1.0.0'})
+          .timeout(const Duration(seconds: 6));
 
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body) as Map<String, dynamic>;
@@ -102,9 +102,9 @@ class LyricsService {
   Future<LyricsData?> _searchLrcLib(String trackId, String query) async {
     try {
       final uri = Uri.https('lrclib.net', '/api/search', {'q': query});
-      final res = await http.get(uri, headers: {
-        'User-Agent': 'VyseTV/1.0.0',
-      }).timeout(const Duration(seconds: 6));
+      final res = await http
+          .get(uri, headers: {'User-Agent': 'VyseTV/1.0.0'})
+          .timeout(const Duration(seconds: 6));
 
       if (res.statusCode == 200) {
         final list = jsonDecode(res.body);

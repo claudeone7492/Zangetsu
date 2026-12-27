@@ -87,8 +87,7 @@ class _MusicPlaylistImportScreenState extends State<MusicPlaylistImportScreen> {
     if (list == null) return;
     final keep =
         widget.onKeep ??
-        (name, tracks) =>
-            MusicLibrary.createPlaylist(name, tracks: tracks);
+        (name, tracks) => MusicLibrary.createPlaylist(name, tracks: tracks);
     final id = keep(list.title.isEmpty ? 'Playlist' : list.title, _tracks);
     if (!mounted) return;
     Navigator.of(context).pushReplacement(MusicPlaylistScreen.route(id));

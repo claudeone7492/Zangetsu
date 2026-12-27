@@ -51,10 +51,8 @@ class _MusicPlaylistScreenState extends State<MusicPlaylistScreen> {
         TvAlertAction(
           label: context.l10n.save,
           primary: true,
-          onTap: () => Navigator.of(
-            context,
-            rootNavigator: true,
-          ).pop(controller.text),
+          onTap: () =>
+              Navigator.of(context, rootNavigator: true).pop(controller.text),
         ),
       ],
     );

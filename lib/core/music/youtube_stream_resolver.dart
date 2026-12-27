@@ -6,11 +6,13 @@ import 'youtube_audio_extractor.dart';
 import 'youtube_rate_limit_guard.dart';
 
 class YoutubeStreamResolver {
-  static final YoutubeStreamResolver instance = YoutubeStreamResolver._internal();
+  static final YoutubeStreamResolver instance =
+      YoutubeStreamResolver._internal();
   YoutubeStreamResolver._internal();
 
   final Map<String, String> _cache = <String, String>{};
-  final Map<String, ({String url, String userAgent, DateTime? expires})> _streamCache = {};
+  final Map<String, ({String url, String userAgent, DateTime? expires})>
+  _streamCache = {};
 
   static final _ytIdRe = RegExp(r'^[A-Za-z0-9_-]{11}$');
 
@@ -23,9 +25,12 @@ class YoutubeStreamResolver {
     return pe == null ? null : DateTime.fromMillisecondsSinceEpoch(pe * 1000);
   }
 
-  static bool _isFreshEntry(({String url, String userAgent, DateTime? expires}) e) {
+  static bool _isFreshEntry(
+    ({String url, String userAgent, DateTime? expires}) e,
+  ) {
     final exp = e.expires;
-    return exp == null || DateTime.now().isBefore(exp.subtract(const Duration(minutes: 2)));
+    return exp == null ||
+        DateTime.now().isBefore(exp.subtract(const Duration(minutes: 2)));
   }
 
   Future<({String url, String? userAgent})?> resolveUrl(
@@ -35,7 +40,8 @@ class YoutubeStreamResolver {
   }) async {
     YoutubeRateLimitGuard.throwIfLimited();
 
-    final directId = _cache[track.id] ?? (_ytIdRe.hasMatch(track.id) ? track.id : null);
+    final directId =
+        _cache[track.id] ?? (_ytIdRe.hasMatch(track.id) ? track.id : null);
     if (fresh) {
       _streamCache.remove(track.id);
       if (directId != null) YoutubeAudioExtractor.instance.invalidate(directId);
@@ -56,7 +62,11 @@ class YoutubeStreamResolver {
             .timeout(const Duration(seconds: 9), onTimeout: () => null);
         if (res != null) {
           _cache[track.id] = directId;
-          _streamCache[track.id] = (url: res.url, userAgent: res.userAgent, expires: _expiryOf(res.url));
+          _streamCache[track.id] = (
+            url: res.url,
+            userAgent: res.userAgent,
+            expires: _expiryOf(res.url),
+          );
           return (url: res.url, userAgent: res.userAgent);
         }
       } catch (_) {
@@ -70,7 +80,9 @@ class YoutubeStreamResolver {
             .extract(
               track.title,
               track.artist,
-              targetDuration: track.durationSeconds > 0 ? Duration(seconds: track.durationSeconds) : null,
+              targetDuration: track.durationSeconds > 0
+                  ? Duration(seconds: track.durationSeconds)
+                  : null,
               verifyStream: verifyStream,
               fresh: fresh,
             )
@@ -79,14 +91,19 @@ class YoutubeStreamResolver {
 
       if (res != null) {
         _cache[track.id] = res.videoId;
-        _streamCache[track.id] = (url: res.audioUrl, userAgent: res.userAgent, expires: _expiryOf(res.audioUrl));
+        _streamCache[track.id] = (
+          url: res.audioUrl,
+          userAgent: res.userAgent,
+          expires: _expiryOf(res.audioUrl),
+        );
         return (url: res.audioUrl, userAgent: res.userAgent);
       }
     } catch (e) {
       debugPrint('YoutubeAudioExtractor error for ${track.title}: $e');
     }
 
-    final vidId = _cache[track.id] ?? (_ytIdRe.hasMatch(track.id) ? track.id : null);
+    final vidId =
+        _cache[track.id] ?? (_ytIdRe.hasMatch(track.id) ? track.id : null);
     if (vidId != null) {
       try {
         final streamUrl = await Convertytmp3Client.getStreamUrl(vidId);
@@ -107,7 +124,7 @@ class YoutubeStreamResolver {
       return (
         url: track.previewUrl!,
         userAgent:
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
       );
     }
 

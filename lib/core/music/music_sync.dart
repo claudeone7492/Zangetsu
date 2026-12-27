@@ -26,5 +26,6 @@ class SyncSource {
   final Map<String, dynamic> Function(
     Map<String, dynamic> local,
     Map<String, dynamic> remote,
-  )? merge;
+  )?
+  merge;
 }
