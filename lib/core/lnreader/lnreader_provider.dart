@@ -7,6 +7,7 @@ import '../models/media_item.dart';
 import '../models/page_content.dart';
 import '../models/provider_info.dart';
 import '../models/video_source.dart';
+import '../novels/novel_filters.dart';
 import '../provider/base_provider.dart';
 import '../provider/reading_provider.dart';
 import 'lnreader_extension_service.dart';
@@ -92,28 +93,43 @@ class LnReaderProvider implements BaseProvider, ReadingProvider {
     int page = 1,
   }) async {
     await manager.ensureLoaded(meta.id);
-    final filters = manager.filtersFor(meta.id);
     return _fetchNovelList('popularNovels', [
       page,
-      {'showLatestNovels': false, 'filters': filters},
+      {'showLatestNovels': false, 'filters': _filters()},
     ]);
   }
 
   /// The same feed with `showLatestNovels` true — the plugin's newest entries.
   Future<List<MediaItem>> latest({int page = 1}) async {
     await manager.ensureLoaded(meta.id);
-    final filters = manager.filtersFor(meta.id);
     return _fetchNovelList('popularNovels', [
       page,
-      {'showLatestNovels': true, 'filters': filters},
+      {'showLatestNovels': true, 'filters': _filters()},
     ]);
   }
+
+  /// The plugin's filter schema, with whatever the user picked folded in.
+  ///
+  /// The schema alone is not a value: a plugin reads `filters.sort.value`, so
+  /// every key sent has to carry the `type` and the `value` it should use.
+  Map<String, Object?> _filters() => novelFilterPayload(
+    novelFilterFields(manager.filtersFor(meta.id)),
+    NovelFilterStore.valuesFor(meta.id),
+  );
+
+  /// The filters this source declares, for the sheet that sets them.
+  List<NovelFilterField> get filterFields =>
+      novelFilterFields(manager.filtersFor(meta.id));
 
   /// [category] is unused. `searchNovels(term, page)` takes no filters
   /// argument (unlike `popularNovels`) — verified against the design spec's
   /// plugin-interface mapping.
   @override
-  Future<List<MediaItem>> search(String query, int page, {String category = ''}) async {
+  Future<List<MediaItem>> search(
+    String query,
+    int page, {
+    String category = '',
+  }) async {
     await manager.ensureLoaded(meta.id);
     return _fetchNovelList('searchNovels', [query, page]);
   }
@@ -138,11 +154,14 @@ class LnReaderProvider implements BaseProvider, ReadingProvider {
       url: url,
       description: j['summary'] as String?,
       status: _statusFromString(j['status'] as String?),
-      genres: j['genres'] is List ? List<String>.from(j['genres'] as List) : const [],
+      genres: j['genres'] is List
+          ? List<String>.from(j['genres'] as List)
+          : const [],
       // MediaDetail has no dedicated author field — fold it into studios,
       // the same slot MihonProvider's mapping uses for SManga's author/artist.
       studios: [
-        if ((j['author'] as String?)?.isNotEmpty ?? false) j['author'] as String,
+        if ((j['author'] as String?)?.isNotEmpty ?? false)
+          j['author'] as String,
       ],
       episodes: _chaptersFromNovel(j),
       type: ProviderType.novel,
@@ -151,7 +170,10 @@ class LnReaderProvider implements BaseProvider, ReadingProvider {
   }
 
   @override
-  Future<List<Episode>> getEpisodes(String url, {String category = 'sub'}) async {
+  Future<List<Episode>> getEpisodes(
+    String url, {
+    String category = 'sub',
+  }) async {
     await manager.ensureLoaded(meta.id);
     final raw = await _safeCall('parseNovel', [url]);
     if (raw is! Map) return const [];
@@ -161,8 +183,10 @@ class LnReaderProvider implements BaseProvider, ReadingProvider {
   /// LNReader is a reading source, not a video one — no playable streams.
   /// Doesn't touch the runtime at all.
   @override
-  Future<List<VideoSource>> getVideoSources(String episodeUrl, {bool fast = false}) async =>
-      const [];
+  Future<List<VideoSource>> getVideoSources(
+    String episodeUrl, {
+    bool fast = false,
+  }) async => const [];
 
   // ── ReadingProvider ─────────────────────────────────────────────────────────
 
@@ -208,7 +232,10 @@ class LnReaderProvider implements BaseProvider, ReadingProvider {
 
   /// Invokes [method] expecting a JSON array of `{name, path, cover?}`
   /// novels and maps it to [MediaItem]s.
-  Future<List<MediaItem>> _fetchNovelList(String method, List<Object?> args) async {
+  Future<List<MediaItem>> _fetchNovelList(
+    String method,
+    List<Object?> args,
+  ) async {
     final raw = await _safeCall(method, args);
     if (raw is! List) return const [];
     return raw
@@ -238,7 +265,10 @@ class LnReaderProvider implements BaseProvider, ReadingProvider {
     return [
       for (var i = 0; i < chaptersRaw.length; i++)
         if (chaptersRaw[i] is Map)
-          _episodeFromChapter(Map<String, dynamic>.from(chaptersRaw[i] as Map), i),
+          _episodeFromChapter(
+            Map<String, dynamic>.from(chaptersRaw[i] as Map),
+            i,
+          ),
     ];
   }
 
@@ -254,7 +284,9 @@ class LnReaderProvider implements BaseProvider, ReadingProvider {
       title: (j['name'] as String?) ?? '',
       number: chapterNumber ?? (index + 1).toDouble(),
       url: path,
-      date: (releaseTime is String && releaseTime.isNotEmpty) ? releaseTime : null,
+      date: (releaseTime is String && releaseTime.isNotEmpty)
+          ? releaseTime
+          : null,
       scanlator: scanlator,
     );
   }

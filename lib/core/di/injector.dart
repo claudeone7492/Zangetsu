@@ -156,6 +156,8 @@ import '../debrid/playable_torrent.dart';
 import '../torrent/torrent_download_service.dart';
 import '../torrent/torrent_prefs.dart';
 import '../torrent/torrent_service.dart';
+import '../novels/novel_filters.dart';
+import '../novels/novel_search.dart';
 import '../notify/daily_picks_prefs.dart';
 import '../notify/subscription_store.dart';
 import '../notify/subscription_checker.dart';
@@ -729,6 +731,12 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
   await HeaderPrefs.load();
   await DetailLook.load();
   await DnsProviders.load();
+  // The Novels tab reads these before its first search: which sources to ask,
+  // whether to merge their answers, and the filters each source is browsed
+  // with. They are memory-only until loaded, so a skipped load looks like the
+  // user's choices reset on every launch.
+  await NovelSearchPrefs.load();
+  await NovelFilterStore.load();
 
   final dio = Dio(
     BaseOptions(

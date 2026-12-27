@@ -6,6 +6,7 @@ import 'package:get_it/get_it.dart';
 import '../../core/models/home_section.dart';
 import '../../core/models/media_item.dart';
 import '../../core/models/provider_info.dart';
+import '../../core/novels/novel_filters.dart';
 import '../../core/novels/novel_search.dart';
 import '../../core/repository/source_repository.dart';
 import '../../core/theme/app_colors.dart';
@@ -14,6 +15,7 @@ import '../../core/ui/poster_card.dart';
 import '../../core/vendored/novel/novel.dart';
 import '../../core/vendored/novel/novel_library.dart';
 import '../detail/detail_screen.dart';
+import 'novel_filter_sheet.dart';
 
 /// Novels tab, built the way VyseTV's is: Continue reading and Favourites
 /// shelves, then a rail for each installed novel source with its popular list,
@@ -617,10 +619,36 @@ class _NovelSourceScreenState extends State<NovelSourceScreen> {
     });
   }
 
+  Future<void> _openFilters() async {
+    final changed = await NovelFilterSheet.show(
+      context,
+      sourceId: widget.sourceId,
+      name: widget.name,
+    );
+    if (!changed || !mounted) return;
+    setState(() {
+      _items.clear();
+      _page = 0;
+      _done = false;
+    });
+    await _loadMore();
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: Text(widget.name, style: AppText.title),
+      actions: [
+        IconButton(
+          tooltip: 'Filters',
+          icon: Icon(
+            NovelFilterStore.anySet(widget.sourceId)
+                ? Icons.filter_alt_rounded
+                : Icons.filter_alt_outlined,
+          ),
+          onPressed: _openFilters,
+        ),
+      ],
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(52),
         child: Row(

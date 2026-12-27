@@ -214,6 +214,10 @@ void _driftGuard() {
       // themselves are in Documents/Audiobooks and are not in a settings
       // backup; a restore would point at paths that are not there.
       'audiobook_downloads': 'downloaded audiobook files',
+      // Which filters a novel site is browsed with. One site's sort is not
+      // another device's habit, and a source the restoring device lacks has
+      // nothing to filter.
+      'novel_filters': 'per-device browse choices',
     };
 
     test('every settings box is either backed up or explicitly excluded', () {
