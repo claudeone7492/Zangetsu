@@ -310,6 +310,51 @@ class WatchRoomService {
     return controller.stream;
   }
 
+  // ── Arbitrary room events (Broadcast — no table, live-only) ─────────────
+  //
+  // A listening room keeps nothing in the database: the song, its position and
+  // who is listening travel as broadcast, so it needs a way to send and hear
+  // events by name rather than a method per feature.
+
+  /// Broadcasts [payload] as [event] to room [code]. Best-effort, like every
+  /// other broadcast here: the next beat carries the same news.
+  Future<void> sendPartyEvent(
+    String code,
+    String event,
+    Map<String, dynamic> payload,
+  ) async {
+    final ch = _channelFor(code);
+    _ensureJoined(code);
+    try {
+      await ch.sendBroadcastMessage(event: event, payload: payload);
+    } catch (_) {
+      /* best-effort; the caller's next beat retries */
+    }
+  }
+
+  /// Emits every broadcast named in [events] on room [code].
+  Stream<(String, Map<String, dynamic>)> watchPartyEvents(
+    String code, {
+    required List<String> events,
+  }) {
+    late final StreamController<(String, Map<String, dynamic>)> controller;
+    controller = StreamController<(String, Map<String, dynamic>)>.broadcast(
+      onListen: () {
+        final ch = _channelFor(code);
+        for (final event in events) {
+          ch.onBroadcast(
+            event: event,
+            callback: (payload) {
+              if (!controller.isClosed) controller.add((event, payload));
+            },
+          );
+        }
+        _ensureJoined(code);
+      },
+    );
+    return controller.stream;
+  }
+
   // ── Messages (Broadcast — no table, live-only) ──────────────────────────
 
   /// Broadcasts a chat message [m] to room [code]. No history is persisted.

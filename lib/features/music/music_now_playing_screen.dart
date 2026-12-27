@@ -6,6 +6,8 @@ import '../../core/theme/app_text.dart';
 import '../../l10n/l10n.dart';
 import 'music_focus.dart';
 import 'music_now_playing_view.dart';
+import 'music_party.dart';
+import 'music_party_sheet.dart';
 
 /// The screen behind a playing song: art, controls, the words, and what is next.
 ///
@@ -70,6 +72,24 @@ class _MusicNowPlayingScreenState extends State<MusicNowPlayingScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.defaultBg,
         title: Text(context.l10n.music, style: AppText.title),
+        actions: [
+          // A listening room works from this screen, and shows on the bar while
+          // one is open, so the way out is never behind the way in.
+          ListenableBuilder(
+            listenable: MusicParty.instance,
+            builder: (context, _) {
+              final inRoom = MusicParty.instance.active;
+              return IconButton(
+                tooltip: 'Listen together',
+                icon: Icon(
+                  Icons.groups_rounded,
+                  color: inRoom ? AppColors.accent : null,
+                ),
+                onPressed: () => showMusicPartySheet(context),
+              );
+            },
+          ),
+        ],
       ),
       body: track == null
           ? Center(
