@@ -20,6 +20,8 @@ import '../../core/theme/app_text.dart';
 import '../../core/tv/tv_back_button.dart';
 import '../../core/tv/tv_focusable.dart';
 import '../../core/ui/states.dart';
+
+import 'fixture_channels_sheet.dart';
 import '../../l10n/l10n.dart';
 import '../home/provider_browse_route.dart' show openProviderExtensionItem;
 
@@ -812,6 +814,7 @@ class _SportsScreenState extends State<SportsScreen> {
       league: league,
       onTap: () => _open(item, league),
       onPlay: () => _open(item, league),
+      onFind: () => showFixtureChannelsSheet(context, item),
     );
     if (!_isTv) return row;
     return TvFocusable(
@@ -830,12 +833,17 @@ class _MatchRow extends StatelessWidget {
     required this.league,
     required this.onTap,
     required this.onPlay,
+    required this.onFind,
   });
 
   final MediaItem item;
   final SportsLeague league;
   final VoidCallback onTap;
   final VoidCallback onPlay;
+
+  /// "Where to watch": the fixture is listed by a provider with no stream, so
+  /// the channel carrying it is found in the guide instead.
+  final VoidCallback onFind;
 
   @override
   Widget build(BuildContext context) {
@@ -963,7 +971,18 @@ class _MatchRow extends StatelessWidget {
                   ),
                 ),
               ],
-              const SizedBox(width: 10),
+              const SizedBox(width: 4),
+              IconButton(
+                tooltip: 'Where to watch',
+                onPressed: onFind,
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  Icons.tv_rounded,
+                  size: 18,
+                  color: AppColors.textTertiary,
+                ),
+              ),
+              const SizedBox(width: 4),
               // The circle is the explicit play control. For a live fixture it
               // opens the player; for a scheduled one it opens the kickoff sheet
               // instead of handing the player an empty handle.

@@ -200,4 +200,121 @@ void main() {
       expect(hits, isEmpty);
     });
   });
+
+  group('playlistChannels', () {
+    Map<String, List<EpgProgramme>> guide() => {
+      'bein2.ar': [
+        show('Premier League: Arsenal v Chelsea', start: kickOff),
+        show(
+          'La Liga: Real Madrid v Sevilla',
+          start: kickOff,
+          length: const Duration(minutes: 30),
+        ),
+      ],
+      'ssc1.ar': [
+        show(
+          'La Liga: Real Madrid v Sevilla',
+          start: kickOff.add(const Duration(minutes: 30)),
+        ),
+      ],
+    };
+
+    test('resolves a guide hit onto the channel the playlist carries', () {
+      final hits = FixtureFinder.playlistChannels(
+        fixture: fixture('Arsenal vs Chelsea'),
+        guide: guide(),
+        channels: const [
+          FixtureChannelCandidate(
+            name: 'beIN 2',
+            url: 'https://cdn.test/bein2.m3u8',
+            tvgId: 'bein2.ar',
+          ),
+          FixtureChannelCandidate(
+            name: 'SSC 1',
+            url: 'https://cdn.test/ssc1.m3u8',
+            tvgId: 'ssc1.ar',
+          ),
+        ],
+      );
+      expect(hits.map((h) => h.name), ['beIN 2']);
+      expect(hits.single.url, 'https://cdn.test/bein2.m3u8');
+      expect(hits.single.score, 2);
+      expect(hits.single.subtitle, contains('Arsenal v Chelsea'));
+    });
+
+    test(
+      'a guide id nobody carries resolves to nothing, not to a wrong row',
+      () {
+        final hits = FixtureFinder.playlistChannels(
+          fixture: fixture('Arsenal vs Chelsea'),
+          guide: guide(),
+          channels: const [
+            FixtureChannelCandidate(
+              name: 'Unrelated',
+              url: 'https://cdn.test/x.m3u8',
+              tvgId: 'sky1.uk',
+            ),
+            FixtureChannelCandidate(name: 'No ids', url: 'https://cdn.test/y'),
+          ],
+        );
+        expect(hits, isEmpty);
+      },
+    );
+
+    test('the resolver callback is used when tvg-id alone is not enough', () {
+      final hits = FixtureFinder.playlistChannels(
+        fixture: fixture('Arsenal vs Chelsea'),
+        guide: guide(),
+        channels: const [
+          FixtureChannelCandidate(
+            name: 'BEIN SPORTS 2 HD',
+            url: 'https://cdn.test/bein2.m3u8',
+          ),
+        ],
+        resolveId: ({tvgId, tvgName, displayName}) =>
+            displayName == 'BEIN SPORTS 2 HD' ? 'bein2.ar' : null,
+      );
+      expect(hits.single.name, 'BEIN SPORTS 2 HD');
+    });
+
+    test('two playlists carrying the same stream produce one row', () {
+      final hits = FixtureFinder.playlistChannels(
+        fixture: fixture('Arsenal vs Chelsea'),
+        guide: guide(),
+        channels: const [
+          FixtureChannelCandidate(
+            name: 'beIN 2',
+            url: 'https://cdn.test/bein2.m3u8',
+            tvgId: 'bein2.ar',
+          ),
+          FixtureChannelCandidate(
+            name: 'beIN 2 (dup)',
+            url: 'https://cdn.test/bein2.m3u8',
+            tvgId: 'bein2.ar',
+          ),
+        ],
+      );
+      expect(hits, hasLength(1));
+    });
+
+    test('a stronger match is listed first', () {
+      final hits = FixtureFinder.playlistChannels(
+        fixture: fixture('Real Madrid vs Sevilla', league: 'la-liga'),
+        guide: guide(),
+        channels: const [
+          FixtureChannelCandidate(
+            name: 'beIN 2',
+            url: 'https://cdn.test/bein2.m3u8',
+            tvgId: 'bein2.ar',
+          ),
+          FixtureChannelCandidate(
+            name: 'SSC 1',
+            url: 'https://cdn.test/ssc1.m3u8',
+            tvgId: 'ssc1.ar',
+          ),
+        ],
+      );
+      expect(hits.map((h) => h.name), ['beIN 2', 'SSC 1']);
+    });
+  });
 }

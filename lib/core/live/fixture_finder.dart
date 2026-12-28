@@ -71,6 +71,60 @@ abstract final class FixtureFinder {
     return hits;
   }
 
+  /// The playlist channels that are showing [fixture], best first.
+  ///
+  /// [channelsShowing] answers in guide channel ids; a viewer cannot press one.
+  /// This resolves each id onto the channel the playlist actually carries, so
+  /// the answer is something to open. [resolveId] is the guide's own
+  /// `resolveChannelId` — kept as a parameter because a bare `tvg-id` match is
+  /// only half the story (prefixes, display names), and that logic lives with
+  /// the guide, not here.
+  static List<FixtureChannel> playlistChannels({
+    required SportsFixture fixture,
+    required Map<String, List<EpgProgramme>> guide,
+    required Iterable<FixtureChannelCandidate> channels,
+    String? Function({String? tvgId, String? tvgName, String? displayName})?
+    resolveId,
+  }) {
+    final hits = {
+      for (final hit in channelsShowing(fixture: fixture, guide: guide))
+        hit.channelId: hit,
+    };
+    if (hits.isEmpty) return const [];
+
+    final out = <FixtureChannel>[];
+    final seen = <String>{};
+    for (final channel in channels) {
+      final id = resolveId != null
+          ? resolveId(
+              tvgId: channel.tvgId,
+              tvgName: channel.tvgName,
+              displayName: channel.name,
+            )
+          : (channel.tvgId?.trim().isNotEmpty ?? false)
+          ? channel.tvgId!.trim()
+          : null;
+      final hit = id == null ? null : hits[id];
+      if (hit == null) continue;
+      if (!seen.add(channel.url)) continue;
+      out.add(
+        FixtureChannel(
+          name: channel.name,
+          logo: channel.logo,
+          url: channel.url,
+          programme: hit.programme,
+          score: hit.score,
+        ),
+      );
+    }
+    out.sort((a, b) {
+      final byScore = b.score.compareTo(a.score);
+      if (byScore != 0) return byScore;
+      return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+    });
+    return out;
+  }
+
   /// The guide entry showing [fixture], or null when the guide has nothing
   /// that mentions either side inside the window.
   static EpgProgramme? bestEntry({
@@ -154,4 +208,54 @@ abstract final class FixtureFinder {
   static bool _mentions(String text, List<String> tokens) => tokens.any(
     (t) => t.length >= 6 ? text.contains(t) : text.contains(' $t '),
   );
+}
+
+/// A playlist channel as the finder sees it: enough to resolve a guide id and
+/// enough to open the stream.
+class FixtureChannelCandidate {
+  const FixtureChannelCandidate({
+    required this.name,
+    required this.url,
+    this.logo = '',
+    this.tvgId,
+    this.tvgName,
+  });
+
+  final String name;
+  final String url;
+  final String logo;
+  final String? tvgId;
+  final String? tvgName;
+}
+
+/// One channel the playlist carries that is showing a fixture right now.
+class FixtureChannel {
+  const FixtureChannel({
+    required this.name,
+    required this.url,
+    required this.programme,
+    required this.score,
+    this.logo = '',
+  });
+
+  final String name;
+  final String url;
+
+  /// What the channel's guide says it is airing, which is what matched.
+  final EpgProgramme programme;
+
+  /// 1 or 2 — how many sides of the fixture the guide entry names.
+  final int score;
+
+  final String logo;
+
+  /// "19:30–22:00: Premier League: Arsenal v Chelsea", for the sheet.
+  String get subtitle {
+    final start = programme.start.toLocal();
+    final stop = programme.stop.toLocal();
+    String clock(DateTime t) =>
+        '${t.hour.toString().padLeft(2, '0')}:'
+        '${t.minute.toString().padLeft(2, '0')}';
+    return '${clock(start)}–${clock(stop)} · ${programme.title}';
+  }
 }
