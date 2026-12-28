@@ -207,6 +207,39 @@ needs a phone with a Telegram account and an `api_id`/`api_hash` pair from
 my.telegram.org, and playback needs a device with mpv. The channel's
 unavailable/fallback paths are the ones exercised on this machine.
 
+## 3d. VyseTV 1.1.8, ported
+
+VyseTV is the sibling app (`80f1dc`, package layout under `lib/data/`); this
+branch carries the pieces that answer something a viewer hits and Zangetsu did
+not. Each one keeps VyseTV's reasoning and drops the parts that only make sense
+against VyseTV's own data.
+
+| VyseTV | Zangetsu | What changed |
+|---|---|---|
+| `channel_catalog.dart` (144 channels) | `core/live/channel_art.dart` | Keyed by display name, not VyseTV's bundled ids: this app imports playlists and does not share them. Names are folded to whole words, longest first, so "beIN SPORTS 2 AR HD" still finds beIN's art. A playlist's own cover wins. |
+| `live_tv.dart` (chips, Manage, tombstones) | `core/live/live_smart_channels.dart` | Already carried; see §4. |
+| `match_finder.dart` | `core/live/fixture_finder.dart` | The team-matching logic only. VyseTV walks portals until a guide answers; this app holds the parsed guide, so `FixtureFinder.channelsShowing` takes it as an argument. Renamed because `MatchFinder` is `flutter_test`'s. |
+| `playback_failure.dart` | `core/playback/playback_failure.dart` | The wording and the address scrubbing. `droppedPart` is not ported: it reads mpv's log lines, which this app does not consume. The player's dead-end message now ends with the engine's last words in plain English. |
+| `audio_focus.dart` | `core/playback/audio_focus.dart` | Ported whole, minus the Android platform channel: the second player here starts without asking the OS, because the player **pool** is what hands it one. Claimed when picture appears, released on close, and the previous owner is paused through its own pause path so a lounge host tells its clients. |
+| `decode_check.dart` | `core/playback/decode_check.dart` + `MainActivity` | The probe and the native `MediaCodecList` walk, software decoders excluded. Two omissions: no master playlist, so the caller supplies codec, size and frame rate; and no third verdict, because sources here name a codec and a size but no profile or level. |
+
+What is not wired, and why:
+
+- `DecodeCheck.playable` has no call site yet. `source_selection.dart` chooses
+  between mirrors by height, and a `VideoSource` carries a `quality` label but
+  no codec or pixel size, so there is nothing to ask the device about until a
+  source starts carrying those. The probe, the native half and their tests are
+  in place for that day; the check that matters today would be a guess dressed
+  as an answer.
+- `FixtureFinder` is likewise a leaf: the sports screen renders the fixtures its
+  source sends, and `groupFixtures` (which would consume the finder) is itself
+  only used by tests.
+
+The Kotlin half of `DecodeCheck` is unverified at build time: no JDK in the
+container this branch was cut in, so it was written against `MediaCodecInfo`
+and not compiled. The Dart half has tests for the asking rules, the verdicts and
+the "never all of them" guard.
+
 ## 4. Landed in this pass
 
 ```
