@@ -63,6 +63,9 @@ class SettingsBackup {
     'dns_prefs', // resolver choice and the custom DoH endpoint
     'radio_prefs', // favourite stations, recents and the user's own streams
     'ported_source_prefs', // which ported sources and anime servers are on
+    // Added 2026-12-10 — same drift: the smart-channel filters a viewer builds
+    // in Live TV are their settings, and a restore was dropping them.
+    'live_smart_channels', // the viewer's saved Live TV filters
   ];
 
   /// Returns a map of `{boxName: {key: value, ...}}` for every open box.

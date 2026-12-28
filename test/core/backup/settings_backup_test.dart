@@ -158,6 +158,9 @@ void _driftGuard() {
       'reader_overrides': 'per-title, library-shaped',
       'reader_highlights': 'per-chapter, library-shaped',
       'chapter_downloads': 'downloads, not settings',
+      // Deletion tombstones for resume marks. Restoring another device's
+      // tombstones would delete the marks this device still holds.
+      'resume_deleted': 'device-local tombstones',
       'downloads': 'downloads, not settings',
       // Caches and transient state — regenerated, never restored.
       'logo_cache': 'cache',

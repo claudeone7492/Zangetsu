@@ -223,27 +223,30 @@ against VyseTV's own data.
 | `audio_focus.dart` | `core/playback/audio_focus.dart` | Ported whole, minus the Android platform channel: the second player here starts without asking the OS, because the player **pool** is what hands it one. Claimed when picture appears, released on close, and the previous owner is paused through its own pause path so a lounge host tells its clients. |
 | `decode_check.dart` | `core/playback/decode_check.dart` + `MainActivity` | The probe and the native `MediaCodecList` walk, software decoders excluded. Two omissions: no master playlist, so the caller supplies codec, size and frame rate; and no third verdict, because sources here name a codec and a size but no profile or level. |
 
-Two VyseTV party features are not ported, because they are not features but
-rows in VyseTV's account server:
+The two party features that read VyseTV's account server are ported too, by
+moving the storage to the two devices instead of adding a table:
 
-- **A lounge's social feed** (`lounges.dart`) and **a friend's library on their
-  profile** (`party_library.dart`) both read `/api/vyse/social/...`. Party here
-  is a Supabase presence channel and nothing else — `party:lobby` carries an id,
-  a name and a friend code, and there is no table behind it, so a post or a
-  saved list has nowhere to land and nobody to read it from. Standing the store
-  up is a backend decision, not a port.
+| VyseTV | Zangetsu | What changed |
+|---|---|---|
+| `lounges.dart` (`feed()`, `/api/vyse/social/lounge/:code`) | `core/party/party_feed.dart` + `ui/party_feed_sheet.dart` | Posts ride the lounge's own broadcast channel, named by the room code, and each install keeps what it heard in a local `FeedLog` pruned to 48h and 50 posts — the same shape DMs already use. A post can be *about* what the room is watching, carried by name and poster so it still reads tomorrow. The Feed button sits in the party bar next to Chat. |
+| `party_library.dart` (`/api/vyse/social/friend/:id/library`) | `core/party/party_library.dart` + `ui/friend_library_sheet.dart` | The list is asked for, not fetched: the question goes over the lobby presence channel both installs are already on, and the answer comes back on `library:<id>_<id>` — the pair channel DMs use, so a list is never broadcast to the lobby. Answers are cached per friend with the time they were true, sharing can be switched off, and a blocked id is never answered. Reached from the friends row menu ("Their list"). |
 
-What is not wired, and why:
+Both inherit the same limitation DMs have, and it is a property of realtime
+without a server rather than a shortcut: a friend answers while Party is open.
+A cached answer still shows when they are away, labelled with when it was true.
 
-- `DecodeCheck.playable` has no call site yet. `source_selection.dart` chooses
-  between mirrors by height, and a `VideoSource` carries a `quality` label but
-  no codec or pixel size, so there is nothing to ask the device about until a
-  source starts carrying those. The probe, the native half and their tests are
-  in place for that day; the check that matters today would be a guess dressed
-  as an answer.
-- `FixtureFinder` is likewise a leaf: the sports screen renders the fixtures its
-  source sends, and `groupFixtures` (which would consume the finder) is itself
-  only used by tests.
+What the wiring changed, so nothing below is a leaf any more:
+
+- `DecodeCheck.playable` is called by `playableVariants`, which the phone
+  controller and the TV exo screen both run over the HLS ladder before it is
+  offered. `HlsVariant` now carries `RESOLUTION`, `CODECS` and `FRAME-RATE`,
+  which is exactly what the probe asks about.
+- `FixtureFinder.playlistChannels` resolves the guide's answer onto the channel
+  a playlist actually carries, and the Sports rows have a "Where to watch"
+  action that lists the hits (both sides named, or only one) and opens the
+  stream. The pure resolver has tests; the sheet is thin by design.
+- `groupFixtures` remains the typed grouping for sports rails; the finder no
+  longer depends on it being called.
 
 The Kotlin half of `DecodeCheck` is unverified at build time: no JDK in the
 container this branch was cut in, so it was written against `MediaCodecInfo`
