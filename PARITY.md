@@ -223,6 +223,16 @@ against VyseTV's own data.
 | `audio_focus.dart` | `core/playback/audio_focus.dart` | Ported whole, minus the Android platform channel: the second player here starts without asking the OS, because the player **pool** is what hands it one. Claimed when picture appears, released on close, and the previous owner is paused through its own pause path so a lounge host tells its clients. |
 | `decode_check.dart` | `core/playback/decode_check.dart` + `MainActivity` | The probe and the native `MediaCodecList` walk, software decoders excluded. Two omissions: no master playlist, so the caller supplies codec, size and frame rate; and no third verdict, because sources here name a codec and a size but no profile or level. |
 
+Two VyseTV party features are not ported, because they are not features but
+rows in VyseTV's account server:
+
+- **A lounge's social feed** (`lounges.dart`) and **a friend's library on their
+  profile** (`party_library.dart`) both read `/api/vyse/social/...`. Party here
+  is a Supabase presence channel and nothing else — `party:lobby` carries an id,
+  a name and a friend code, and there is no table behind it, so a post or a
+  saved list has nowhere to land and nobody to read it from. Standing the store
+  up is a backend decision, not a port.
+
 What is not wired, and why:
 
 - `DecodeCheck.playable` has no call site yet. `source_selection.dart` chooses
