@@ -21,6 +21,7 @@ import '../sync/sync_kind.dart';
 import '../bandwidth/bandwidth_share.dart';
 import '../logging/log_report_service.dart';
 import '../manga/cross_source_merge.dart';
+import '../playback/last_source.dart';
 import '../mangayomi/mangayomi_defaults.dart';
 import '../mangayomi/mangayomi_manager.dart';
 import '../provider/js_pack_engine.dart';
@@ -347,6 +348,9 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
   // Other sites each manga title is also on, read by the detail screen's
   // "Read on another site" sheet (see core/manga/cross_source_merge.dart).
   await openBoxSafely<dynamic>(MergedMangaLinks.boxName);
+  // The stream each title was last played from, read when playback picks a
+  // source (see core/playback/last_source.dart).
+  await openBoxSafely<dynamic>(LastSource.boxName);
   // Ported music module: likes/playlists/history and the offline queue both
   // read disk at boot so the first screen never sees an empty library.
   try {

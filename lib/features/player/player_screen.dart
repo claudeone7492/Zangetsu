@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
@@ -24,6 +25,7 @@ import '../../core/cache/app_image_cache.dart';
 import '../../core/di/injector.dart';
 import '../../core/playback/audio_channel_limit.dart';
 import '../../core/playback/picture_shape.dart';
+import '../../core/playback/seek_thumbs.dart';
 import '../../core/playback/audio_fx.dart';
 import '../../core/metadata/title_logo_service.dart';
 import '../../core/playback/tv_playback_helpers.dart' show mediaItemForPlayback;

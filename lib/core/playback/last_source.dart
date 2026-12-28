@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
-import 'package:watch_app/core/hive/safe_box.dart';
 
 import '../models/video_source.dart';
 
@@ -96,11 +95,11 @@ abstract final class LastSource {
     while (all.length > most) {
       all.remove(all.keys.first);
     }
+    // The box is opened at boot (see injector); a caller that runs before
+    // that — or in a test with no storage — just forgets this one write.
+    if (!Hive.isBoxOpen(boxName)) return;
     try {
-      final box = Hive.isBoxOpen(boxName)
-          ? Hive.box(boxName)
-          : await openBoxSafely(boxName);
-      await box.put(_key, all);
+      await Hive.box(boxName).put(_key, all);
     } catch (e) {
       // A failed memory must never stop playback.
       debugPrint('[last_source] remember failed: $e');

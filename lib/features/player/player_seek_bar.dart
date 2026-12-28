@@ -52,6 +52,12 @@ class _PlayerSeekBarState extends State<PlayerSeekBar> {
   SeekPreview? _preview;
   bool _prewarmed = false;
 
+  // Sprite-sheet thumbnails (`thumbs.vtt`) for streams that ship one. Reads
+  // only a VTT file and its sprites — no second decoder, so unlike the mpv
+  // preview this works online.
+  SeekThumbTrack? _thumbs;
+  bool _thumbsAsked = false;
+
   // Open the online (mpv) preview engine ahead of the first drag so the stream
   // is already loaded by the time the user scrubs — avoids the long "hold and
   // wait" for the box to appear. Offline (MMR) is instant, so no pre-warm.
@@ -103,6 +109,25 @@ class _PlayerSeekBarState extends State<PlayerSeekBar> {
   void _requestPreview(double ms) =>
       _preview?.request(Duration(milliseconds: ms.round()));
 
+  /// Fetches the stream's thumbnail track once, when there is one to fetch.
+  /// Silent on failure: most streams have no track, and that is not an error.
+  void _maybeLoadThumbs() {
+    if (_thumbsAsked || _thumbs != null) return;
+    final c = widget.controller;
+    final uri = c.previewUri;
+    if (uri == null || c.isLocalMedia) return;
+    if (!sl<PlaybackPrefs>().seekPreviewOnline) return;
+    _thumbsAsked = true;
+    unawaited(
+      SeekThumbTrack.forStream(uri, headers: c.previewHeaders ?? const {})
+          .then((t) {
+            if (!mounted || t == null) return;
+            setState(() => _thumbs = t);
+          })
+          .catchError((_) => null),
+    );
+  }
+
   @override
   void dispose() {
     _preview?.dispose();
@@ -119,6 +144,7 @@ class _PlayerSeekBarState extends State<PlayerSeekBar> {
   @override
   Widget build(BuildContext context) {
     _maybePrewarm();
+    _maybeLoadThumbs();
     final totalMs = widget.duration.inMilliseconds;
     final max = totalMs > 0 ? totalMs.toDouble() : 1.0;
     // Playback time runs left to right even when the app language is RTL.
@@ -333,6 +359,8 @@ class _PlayerSeekBarState extends State<PlayerSeekBar> {
                             child: _PreviewBubble(
                               preview: _preview,
                               time: _fmt(shownPos),
+                              thumb: _thumbs?.at(shownPos),
+                              thumbHeaders: _thumbs?.headers ?? const {},
                             ),
                           ),
                       ],
@@ -447,18 +475,34 @@ class _BufferedSliderTrackShape extends SliderTrackShape
 /// target time beneath it. Until a frame lands — or on sources that can't be
 /// previewed — it's just a plain time bubble.
 class _PreviewBubble extends StatelessWidget {
-  const _PreviewBubble({required this.preview, required this.time});
+  const _PreviewBubble({
+    required this.preview,
+    required this.time,
+    this.thumb,
+    this.thumbHeaders = const {},
+  });
 
   final SeekPreview? preview;
   final String time;
 
+  /// The sprite frame at the drag position, when the stream ships a thumbnail
+  /// track. Either this or [preview] draws the picture; neither is fine.
+  final SeekThumbCue? thumb;
+  final Map<String, String> thumbHeaders;
+
   @override
   Widget build(BuildContext context) {
     final p = preview;
+    final t = thumb;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (p != null)
+        if (t != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: _SpriteFrame(cue: t, headers: thumbHeaders),
+          )
+        else if (p != null)
           ValueListenableBuilder<Uint8List?>(
             valueListenable: p.frame,
             builder: (context, bytes, _) {
@@ -509,3 +553,74 @@ class _PreviewBubble extends StatelessWidget {
 // Netflix-style "Skip intro/ending" pill — fades + slides up when it appears
 // (it's mounted only while inside an AniSkip interval), with a ripple + a
 // premium rounded look. A press-scale gives tactile feedback.
+
+/// One frame of a sprite sheet: the cue's crop of its image, sized to the same
+/// box the mpv preview uses so the row never jumps between the two.
+class _SpriteFrame extends StatefulWidget {
+  const _SpriteFrame({required this.cue, required this.headers});
+
+  final SeekThumbCue cue;
+  final Map<String, String> headers;
+
+  @override
+  State<_SpriteFrame> createState() => _SpriteFrameState();
+}
+
+class _SpriteFrameState extends State<_SpriteFrame> {
+  ui.Image? _image;
+  String? _url;
+
+  @override
+  void initState() {
+    super.initState();
+    _resolve();
+  }
+
+  @override
+  void didUpdateWidget(covariant _SpriteFrame old) {
+    super.didUpdateWidget(old);
+    if (old.cue.imageUrl != widget.cue.imageUrl) _resolve();
+  }
+
+  void _resolve() {
+    final url = widget.cue.imageUrl;
+    _url = url;
+    final provider = NetworkImage(url, headers: widget.headers);
+    final stream = provider.resolve(ImageConfiguration.empty);
+    late final ImageStreamListener listener;
+    listener = ImageStreamListener(
+      (info, _) {
+        if (!mounted || _url != url) {
+          info.dispose();
+          return;
+        }
+        setState(() => _image = info.image.clone());
+        stream.removeListener(listener);
+      },
+      onError: (_, _) => stream.removeListener(listener),
+    );
+    stream.addListener(listener);
+  }
+
+  @override
+  void dispose() {
+    _image?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final img = _image;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        width: 168,
+        height: 94,
+        color: Colors.black,
+        child: img == null
+            ? const SizedBox.shrink()
+            : CustomPaint(painter: SeekThumbPainter(image: img, crop: widget.cue.crop)),
+      ),
+    );
+  }
+}
