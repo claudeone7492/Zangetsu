@@ -248,6 +248,20 @@ What the wiring changed, so nothing below is a leaf any more:
 - `groupFixtures` remains the typed grouping for sports rails; the finder no
   longer depends on it being called.
 
+Three VyseTV features are not ported and cannot be, because the app they talk
+to does not exist here. This is architecture, not blocked work:
+
+- `usage_count.dart` tells VyseTV's account server that a device is open, so its
+  owner can count installs. It is the publisher's metric, sent to the
+  publisher's server; there is nothing of Zangetsu's to send it to.
+- `phone_edit/` puts a code on the TV and serves a web page the viewer's phone
+  opens to type settings. The page is part of VyseTV's account server; serving
+  one from the TV would mean shipping a settings web app, which is a product of
+  its own rather than a port of a screen.
+- `party/` native rooms and voice run on LiveKit rooms minted by that server.
+  Zangetsu's party is a Supabase presence channel, so the lounge is text, sync
+  and feed — no voice.
+
 The Kotlin half of `DecodeCheck` is unverified at build time: no JDK in the
 container this branch was cut in, so it was written against `MediaCodecInfo`
 and not compiled. The Dart half has tests for the asking rules, the verdicts and
