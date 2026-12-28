@@ -7,6 +7,7 @@ import '../../../core/ui/global_messenger.dart';
 import '../voice/party_voice.dart';
 import '../voice/party_voice_sheet.dart';
 import '../watch_together_controller.dart';
+import 'party_feed_sheet.dart';
 import 'room_panel.dart';
 import '../../../l10n/l10n.dart';
 
@@ -71,6 +72,11 @@ class PartyBar extends StatelessWidget {
                     icon: Icons.chat_bubble_outline,
                     label: context.l10n.chat,
                     onTap: () => _openSheet(showRoomChatSheet),
+                  ),
+                  _BarButton(
+                    icon: Icons.forum_outlined,
+                    label: 'Feed',
+                    onTap: () => _openSheet(showPartyFeedSheet),
                   ),
                   AnimatedBuilder(
                     animation: PartyVoice.state,
