@@ -115,6 +115,8 @@ void _driftGuard() {
       // Every "also on <site>" link names a source the restoring device may
       // not have installed; the sheet searches again when one is missing.
       'manga_merged': 'source ids',
+      // A stream URL can carry a debrid service's or a provider's key.
+      'last_source': 'device-local stream links',
       // Installed sources — carried by the separate Sources bundle.
       'provider_settings': 'sources bundle',
       'provider_registry': 'sources bundle',

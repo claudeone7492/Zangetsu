@@ -25,6 +25,7 @@ import '../../core/repository/source_repository.dart';
 import '../../core/playback/resume_store.dart';
 import '../../core/playback/watch_history.dart';
 import '../../core/playback/skip_service.dart';
+import '../../core/playback/last_source.dart';
 import '../../core/playback/source_selection.dart';
 import '../../core/playback/subtitle_download_service.dart';
 import '../../core/playback/subtitle_font_stage.dart';
@@ -247,6 +248,12 @@ class _TvExoPlayerScreenState extends State<TvExoPlayerScreen> {
 
   String get _resumeShowId => widget.showUrl ?? widget.sourceId;
 
+  /// The stream this title was last played from wins over the default pick,
+  /// so the next open starts where the viewer left off.
+  VideoSource? _pickSource(List<VideoSource> sources, AudioKind prefer) =>
+      LastSource.find(sources, titleKey: LastSource.key(widget.sourceId, _resumeShowId)) ??
+      pickDefault(sources, prefer: prefer);
+
   void _onViewCreated(int id) {
     final c = TvExoController(id);
     _c = c;
@@ -400,7 +407,15 @@ class _TvExoPlayerScreenState extends State<TvExoPlayerScreen> {
         tvEpisodeUrl(ep.url, _category),
       );
       final prefer = _category == 'dub' ? AudioKind.dub : AudioKind.sub;
-      final src = pickDefault(sources, prefer: prefer);
+      final src = _pickSource(sources, prefer);
+      if (src != null) {
+        unawaited(
+          LastSource.remember(
+            titleKey: LastSource.key(widget.sourceId, _resumeShowId),
+            source: src,
+          ),
+        );
+      }
       if (src == null) {
         await _onEpisodeLoadFailed(
           TvPlaybackLoadFailure(
@@ -861,7 +876,7 @@ class _TvExoPlayerScreenState extends State<TvExoPlayerScreen> {
         }
         final sources = await widget.resolveSources(epUrl);
         final prefer = cat == 'dub' ? AudioKind.dub : AudioKind.sub;
-        final src = pickDefault(sources, prefer: prefer);
+        final src = _pickSource(sources, prefer);
         if (src == null) {
           if (mounted) setState(() => _category = previous);
           return;

@@ -20,6 +20,7 @@ import '../../core/models/video_source.dart';
 import '../../core/playback/playback_prefs.dart';
 import '../../core/playback/title_prefs.dart';
 import '../../core/playback/resume_store.dart';
+import '../../core/playback/last_source.dart';
 import '../../core/playback/source_selection.dart';
 import '../../core/playback/subtitle_encode_skew.dart';
 import '../../core/playback/subtitle_font_stage.dart';
@@ -1244,6 +1245,7 @@ class PhoneNativePlayer {
     }
     final src = seed == null ? _pickSource(prepared) : prepared.first;
     if (src == null) return null;
+    unawaited(LastSource.remember(titleKey: _titleKey, source: src));
     final position = index == _startIndex && _forceInitialResume
         ? _resumeOverride
         : index == _startIndex
@@ -1259,11 +1261,18 @@ class PhoneNativePlayer {
     };
   }
 
-  static VideoSource? _pickSource(List<VideoSource> sources) => pickDefault(
-    sources,
-    prefer: _category == 'dub' ? AudioKind.dub : AudioKind.sub,
-    preferQuality: _preferredQuality(),
-  );
+  /// The title's own key: the provider plus the id the history uses, so the
+  /// same title found on two providers keeps one memory each.
+  static String get _titleKey =>
+      LastSource.key(_sourceId, _showUrl ?? _sourceId);
+
+  static VideoSource? _pickSource(List<VideoSource> sources) =>
+      LastSource.find(sources, titleKey: _titleKey) ??
+      pickDefault(
+        sources,
+        prefer: _category == 'dub' ? AudioKind.dub : AudioKind.sub,
+        preferQuality: _preferredQuality(),
+      );
 
   static String _preferredQuality() {
     final url = _showUrl;
