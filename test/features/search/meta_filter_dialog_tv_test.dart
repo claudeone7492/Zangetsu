@@ -131,4 +131,53 @@ void main() {
 
     expect(find.byKey(ValueKey('tv-genre-$kAdultGenre')), findsOneWidget);
   });
+
+  testWidgets('a genre cannot be both asked for and excluded', (t) async {
+    final picked = await _openDialog(t);
+
+    await _openGenres(t);
+    await _ok(t);
+    await t.tap(find.byKey(const ValueKey('tv-genre-done')));
+    await t.pumpAndSettle();
+
+    final exclude = find.byKey(
+      const ValueKey('tv-meta-filter-exclude-genres'),
+    );
+    await t.ensureVisible(exclude);
+    await t.pumpAndSettle();
+    await t.tap(exclude);
+    await t.pumpAndSettle();
+
+    // Action was asked for; the exclude picker starts empty, so pick it here.
+    await t.tap(find.byKey(const ValueKey('tv-genre-Action')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('tv-genre-done')));
+    await t.pumpAndSettle();
+
+    await t.tap(find.byKey(const ValueKey('tv-meta-filter-apply')));
+    await t.pumpAndSettle();
+
+    expect(picked.value, isNotNull);
+    expect(picked.value!.excludedGenres, ['Action']);
+    expect(picked.value!.genres, isEmpty);
+  });
+
+  testWidgets('the any/all choice only shows with two genres picked', (t) async {
+    await _openDialog(t, current: const MetaFilters(genres: ['Action']));
+    expect(
+      find.byKey(const ValueKey('tv-meta-filter-genre-match')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('the any/all choice shows with two genres picked', (t) async {
+    await _openDialog(
+      t,
+      current: const MetaFilters(genres: ['Action', 'Comedy']),
+    );
+    final match = find.byKey(const ValueKey('tv-meta-filter-genre-match'));
+    await t.ensureVisible(match);
+    await t.pumpAndSettle();
+    expect(match, findsOneWidget);
+  });
 }

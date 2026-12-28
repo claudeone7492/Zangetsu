@@ -5675,6 +5675,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get originalLanguage => 'Language';
 
   @override
+  String get matchGenres => 'Genre match';
+
+  @override
   String get matchAllGenres => 'Match all genres';
 
   @override

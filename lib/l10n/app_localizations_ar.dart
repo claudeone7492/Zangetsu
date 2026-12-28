@@ -5758,6 +5758,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get originalLanguage => 'اللغة';
 
   @override
+  String get matchGenres => 'Genre match';
+
+  @override
   String get matchAllGenres => 'كل الأنواع';
 
   @override

@@ -5733,6 +5733,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get originalLanguage => 'Sprache';
 
   @override
+  String get matchGenres => 'Genre match';
+
+  @override
   String get matchAllGenres => 'Alle Genres treffen';
 
   @override

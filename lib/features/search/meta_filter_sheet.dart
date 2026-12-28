@@ -599,7 +599,17 @@ class _MetaFilterSheetState extends State<_MetaFilterSheet> {
       },
     );
     if (picked == null || !mounted) return;
-    setState(() => _f = _f.copyWith(genres: picked, genreMatch: match));
+    setState(
+      () => _f = _f.copyWith(
+        genres: picked,
+        genreMatch: match,
+        // A genre cannot be asked for and dropped at once; the newer choice wins.
+        excludedGenres: [
+          for (final g in _f.excludedGenres)
+            if (!picked.contains(g)) g,
+        ],
+      ),
+    );
   }
 
   /// The sheet's current year range as one line, e.g. "2010 – 2019".
@@ -958,7 +968,15 @@ class _MetaFilterSheetState extends State<_MetaFilterSheet> {
       label: (g) => g,
     );
     if (picked == null || !mounted) return;
-    setState(() => _f = _f.copyWith(excludedGenres: picked));
+    setState(
+      () => _f = _f.copyWith(
+        excludedGenres: picked,
+        genres: [
+          for (final g in _f.genres)
+            if (!picked.contains(g)) g,
+        ],
+      ),
+    );
   }
 
   /// Streaming services with titles in the active region, fetched from TMDB.

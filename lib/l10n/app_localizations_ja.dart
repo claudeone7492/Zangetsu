@@ -5544,6 +5544,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get originalLanguage => '言語';
 
   @override
+  String get matchGenres => 'Genre match';
+
+  @override
   String get matchAllGenres => 'すべてのジャンル';
 
   @override

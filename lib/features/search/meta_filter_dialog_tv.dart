@@ -59,6 +59,7 @@ class _MetaFilterDialogTvState extends State<_MetaFilterDialogTv> {
   /// so counting it would say "1 filter" on an untouched dialog.
   int get _count =>
       (_f.genres.isNotEmpty ? 1 : 0) +
+      (_f.excludedGenres.isNotEmpty ? 1 : 0) +
       (_f.year != null ? 1 : 0) +
       (_f.season != null ? 1 : 0) +
       (_f.format != null ? 1 : 0) +
@@ -162,6 +163,38 @@ class _MetaFilterDialogTvState extends State<_MetaFilterDialogTv> {
                               : _f.genres.join(', '),
                           on: _f.genres.isNotEmpty,
                           onTap: _pickGenres,
+                        ),
+                        // Only worth asking once two genres are in play: with
+                        // none or one, any/all pick the same titles.
+                        if (_f.genres.length > 1)
+                          _row(
+                            key: const ValueKey('tv-meta-filter-genre-match'),
+                            title: l10n.matchGenres,
+                            value: _f.genreMatch == MetaGenreMatch.all
+                                ? l10n.matchAllGenres
+                                : l10n.matchAnyGenre,
+                            on: _f.genreMatch == MetaGenreMatch.all,
+                            onTap: () => _pick<MetaGenreMatch>(
+                              title: l10n.matchGenres,
+                              values: MetaGenreMatch.values,
+                              current: _f.genreMatch,
+                              label: (v) => v == MetaGenreMatch.all
+                                  ? l10n.matchAllGenres
+                                  : l10n.matchAnyGenre,
+                              allowClear: false,
+                              onPicked: (v) => setState(
+                                () => _f = _f.copyWith(genreMatch: v),
+                              ),
+                            ),
+                          ),
+                        _row(
+                          key: const ValueKey('tv-meta-filter-exclude-genres'),
+                          title: l10n.excludeGenres,
+                          value: _f.excludedGenres.isEmpty
+                              ? l10n.any
+                              : _f.excludedGenres.join(', '),
+                          on: _f.excludedGenres.isNotEmpty,
+                          onTap: _pickExcludedGenres,
                         ),
                         _row(
                           key: const ValueKey('tv-meta-filter-year'),
@@ -462,7 +495,41 @@ class _MetaFilterDialogTvState extends State<_MetaFilterDialogTv> {
       ),
     );
     if (picked == null || !mounted) return;
-    setState(() => _f = _f.copyWith(genres: picked));
+    setState(() {
+      // A genre cannot be asked for and dropped at once; the newer choice wins.
+      _f = _f.copyWith(
+        genres: picked,
+        excludedGenres: [
+          for (final g in _f.excludedGenres)
+            if (!picked.contains(g)) g,
+        ],
+      );
+    });
+  }
+
+  Future<void> _pickExcludedGenres() async {
+    final picked = await showDialog<List<String>>(
+      context: context,
+      useRootNavigator: true,
+      requestFocus: true,
+      barrierColor: Colors.black.withValues(alpha: 0.7),
+      traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop,
+      builder: (ctx) => _TvGenrePicker(
+        kind: widget.kind,
+        adult: _f.adult,
+        selected: _f.excludedGenres,
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _f = _f.copyWith(
+        excludedGenres: picked,
+        genres: [
+          for (final g in _f.genres)
+            if (!picked.contains(g)) g,
+        ],
+      );
+    });
   }
 }
 

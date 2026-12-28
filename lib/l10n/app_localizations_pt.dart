@@ -5734,6 +5734,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get originalLanguage => 'Idioma';
 
   @override
+  String get matchGenres => 'Genre match';
+
+  @override
   String get matchAllGenres => 'Todos os gêneros';
 
   @override

@@ -5698,6 +5698,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get originalLanguage => 'Dil';
 
   @override
+  String get matchGenres => 'Genre match';
+
+  @override
   String get matchAllGenres => 'Tüm türler eşleşsin';
 
   @override

@@ -3221,6 +3221,10 @@
   "certification": "Certification",
   "minimumVotes": "Min votes",
   "originalLanguage": "Language",
+  "matchGenres": "Genre match",
+  "@matchGenres": {
+    "description": "Row title in the filters sheet above the any/all genre choice."
+  },
   "matchAllGenres": "Match all genres",
   "matchAnyGenre": "Match any genre",
   "excludeGenres": "Exclude genres",

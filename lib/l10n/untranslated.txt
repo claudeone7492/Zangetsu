@@ -1,5 +1,6 @@
 {
   "ar": [
+    "matchGenres",
     "readElsewhere",
     "findOnOtherSites",
     "findOnOtherSitesHint",
@@ -15,6 +16,7 @@
   ],
 
   "de": [
+    "matchGenres",
     "readElsewhere",
     "findOnOtherSites",
     "findOnOtherSitesHint",
@@ -30,6 +32,7 @@
   ],
 
   "es": [
+    "matchGenres",
     "readElsewhere",
     "findOnOtherSites",
     "findOnOtherSitesHint",
@@ -45,6 +48,7 @@
   ],
 
   "fr": [
+    "matchGenres",
     "readElsewhere",
     "findOnOtherSites",
     "findOnOtherSitesHint",
@@ -60,6 +64,7 @@
   ],
 
   "id": [
+    "matchGenres",
     "readElsewhere",
     "findOnOtherSites",
     "findOnOtherSitesHint",
@@ -75,6 +80,7 @@
   ],
 
   "it": [
+    "matchGenres",
     "readElsewhere",
     "findOnOtherSites",
     "findOnOtherSitesHint",
@@ -90,6 +96,7 @@
   ],
 
   "ja": [
+    "matchGenres",
     "readElsewhere",
     "findOnOtherSites",
     "findOnOtherSitesHint",
@@ -105,6 +112,7 @@
   ],
 
   "pt": [
+    "matchGenres",
     "readElsewhere",
     "findOnOtherSites",
     "findOnOtherSitesHint",
@@ -120,6 +128,7 @@
   ],
 
   "tr": [
+    "matchGenres",
     "readElsewhere",
     "findOnOtherSites",
     "findOnOtherSitesHint",
@@ -135,6 +144,7 @@
   ],
 
   "zh": [
+    "matchGenres",
     "readElsewhere",
     "findOnOtherSites",
     "findOnOtherSitesHint",
@@ -150,6 +160,7 @@
   ],
 
   "zh_TW": [
+    "matchGenres",
     "readElsewhere",
     "findOnOtherSites",
     "findOnOtherSitesHint",

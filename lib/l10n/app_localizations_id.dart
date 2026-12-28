@@ -5705,6 +5705,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get originalLanguage => 'Bahasa';
 
   @override
+  String get matchGenres => 'Genre match';
+
+  @override
   String get matchAllGenres => 'Semua genre cocok';
 
   @override

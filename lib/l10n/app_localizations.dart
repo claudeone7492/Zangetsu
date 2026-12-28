@@ -9880,6 +9880,12 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get originalLanguage;
 
+  /// Row title in the filters sheet above the any/all genre choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Genre match'**
+  String get matchGenres;
+
   /// No description provided for @matchAllGenres.
   ///
   /// In en, this message translates to:

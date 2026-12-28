@@ -5501,6 +5501,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get originalLanguage => '语言';
 
   @override
+  String get matchGenres => 'Genre match';
+
+  @override
   String get matchAllGenres => '匹配所有类型';
 
   @override
