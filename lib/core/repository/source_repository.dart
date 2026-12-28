@@ -38,6 +38,7 @@ import '../provider/cf_solve_needed.dart';
 import '../provider/cloudstream_provider.dart';
 import '../hikari/hikari_manager.dart';
 import '../hikari/hikari_provider.dart';
+import '../universal/universal_config.dart';
 import '../universal/universal_manager.dart';
 import '../universal/universal_provider.dart';
 import '../youtube/youtube_provider.dart';
@@ -852,6 +853,32 @@ class SourceRepository implements CatalogueRepository {
   /// Every installed LNReader plugin, as the novel tab lists them.
   List<({String id, String name})> get novelSources =>
       _lnrManager?.installedSources ?? const [];
+
+  /// Sources that read manga: the Mihon extensions, the Mangayomi sources
+  /// typed as manga and the universal scrapers built for manga sites. Used
+  /// when looking for another site's copy of a title (see
+  /// `core/manga/manga_mirrors.dart`), where asking every installed source
+  /// would mostly ask film and anime sources.
+  List<({String id, String name})> get mangaReadableSources {
+    final ids = <String, String>{};
+    for (final p in _mihonManager.all) {
+      if (p.info.nsfw && !_prefs.nsfwSources) continue;
+      ids[p.sourceId] = p.displayName;
+    }
+    for (final p in _mangayomiManager?.all ?? const <MangayomiProvider>[]) {
+      if (p.source.isNsfw && !_prefs.nsfwSources) continue;
+      if (p.type != ProviderType.manga) continue;
+      ids[p.sourceId] = p.displayName;
+    }
+    for (final c in _universalManager?.all ?? const <UniversalConfig>[]) {
+      if (c.nsfw && !_prefs.nsfwSources) continue;
+      if (c.type != 'manga') continue;
+      ids['us:${c.id}'] = c.name;
+    }
+    return [
+      for (final e in ids.entries) (id: e.key, name: e.value),
+    ];
+  }
 
   /// A provider by source id, loading a JS pack if that is what it takes.
   Future<BaseProvider> providerFor(String? sourceId) => _providerReady(sourceId);

@@ -112,6 +112,9 @@ void _driftGuard() {
       'pinned_sources': 'source ids',
       'subscriptions': 'source ids',
       'zmode_matches': 'source ids',
+      // Every "also on <site>" link names a source the restoring device may
+      // not have installed; the sheet searches again when one is missing.
+      'manga_merged': 'source ids',
       // Installed sources — carried by the separate Sources bundle.
       'provider_settings': 'sources bundle',
       'provider_registry': 'sources bundle',

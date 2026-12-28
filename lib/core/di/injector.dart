@@ -20,6 +20,7 @@ import '../backup/backup_cloud.dart';
 import '../sync/sync_kind.dart';
 import '../bandwidth/bandwidth_share.dart';
 import '../logging/log_report_service.dart';
+import '../manga/cross_source_merge.dart';
 import '../mangayomi/mangayomi_defaults.dart';
 import '../mangayomi/mangayomi_manager.dart';
 import '../provider/js_pack_engine.dart';
@@ -343,6 +344,9 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
   // Opened at boot so SettingsBackup can read it: [SettingsBackup.build] skips
   // closed boxes, so a lazily-opened one would look backed up and save nothing.
   await openBoxSafely(RadioLibrary.boxName);
+  // Other sites each manga title is also on, read by the detail screen's
+  // "Read on another site" sheet (see core/manga/cross_source_merge.dart).
+  await openBoxSafely<dynamic>(MergedMangaLinks.boxName);
   // Ported music module: likes/playlists/history and the offline queue both
   // read disk at boot so the first screen never sees an empty library.
   try {
