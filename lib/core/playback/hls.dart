@@ -3,9 +3,28 @@ import 'package:flutter/foundation.dart';
 
 /// One selectable quality from an HLS master playlist.
 class HlsVariant {
-  HlsVariant({required this.quality, required this.url, this.bandwidth = 0});
+  HlsVariant({
+    required this.quality,
+    required this.url,
+    this.bandwidth = 0,
+    this.width = 0,
+    this.height = 0,
+    this.codecs = '',
+    this.frameRate = 0,
+  });
   final String quality; // e.g. '1080p'
   final String url;
+
+  /// The rung's `RESOLUTION` and `CODECS`, when the master names them. Read by
+  /// [DecodeCheck] to ask the device whether it can play the rung before it is
+  /// offered — a 4K HEVC rung is not the same question as 4K H.264.
+  final int width;
+  final int height;
+  final String codecs;
+
+  /// `FRAME-RATE`, 0 when the master leaves it out. Part of the decode
+  /// question: a 4K H.264 rung at 60 fps is where cheap decoders give up.
+  final double frameRate;
 
   /// The variant's `BANDWIDTH` (bits/s), 0 when the master omits it. Used to
   /// pin the quality via mpv's `hls-bitrate` while keeping the master open
@@ -39,7 +58,14 @@ List<HlsVariant> parseHlsMaster(String playlist, String masterUrl) {
     if (uri == null) continue;
     final res = RegExp(r'RESOLUTION=(\d+)x(\d+)').firstMatch(line);
     final bwMatch = RegExp(r'BANDWIDTH=(\d+)').firstMatch(line);
+    final codecsMatch = RegExp(r'CODECS="([^"]*)"').firstMatch(line);
+    final rateMatch = RegExp(r'FRAME-RATE=([\d.]+)').firstMatch(line);
     final bandwidth = bwMatch != null ? int.parse(bwMatch.group(1)!) : 0;
+    final width = res != null ? int.parse(res.group(1)!) : 0;
+    final height = res != null ? int.parse(res.group(2)!) : 0;
+    final frameRate = rateMatch != null
+        ? (double.tryParse(rateMatch.group(1)!) ?? 0)
+        : 0.0;
     final String quality;
     final int rank;
     if (res != null) {
@@ -57,6 +83,10 @@ List<HlsVariant> parseHlsMaster(String playlist, String masterUrl) {
         url: _resolve(uri, masterUrl),
         rank: rank,
         bandwidth: bandwidth,
+        width: width,
+        height: height,
+        codecs: codecsMatch != null ? codecsMatch.group(1)!.trim() : '',
+        frameRate: frameRate,
       ),
     );
   }
@@ -70,6 +100,10 @@ class _RankedVariant extends HlsVariant {
     required super.url,
     required this.rank,
     required super.bandwidth,
+    required super.width,
+    required super.height,
+    required super.codecs,
+    required super.frameRate,
   });
   final int rank;
 }

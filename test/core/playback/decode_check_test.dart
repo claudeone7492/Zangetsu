@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:watch_app/core/playback/decode_check.dart';
+import 'package:watch_app/core/playback/hls.dart';
 
 QualityAsk q(
   String url, {
@@ -83,5 +84,43 @@ void main() {
     expect(await DecodeCheck.hardwareAv1(), isFalse);
     expect(DecodeCheck.cachedHardwareAv1, isFalse);
     DecodeCheck.debugHardwareAv1 = null;
+  });
+
+  group('playableVariants', () {
+    const master =
+        '#EXTM3U\n'
+        '#EXT-X-STREAM-INF:BANDWIDTH=20000000,RESOLUTION=3840x2160,'
+        'CODECS="avc1.640033,mp4a.40.2",FRAME-RATE=60.000\n'
+        '2160/index.m3u8\n'
+        '#EXT-X-STREAM-INF:BANDWIDTH=8000000,RESOLUTION=1920x1080,'
+        'CODECS="hvc1.2.4.L123.B0"\n'
+        '1080/index.m3u8\n';
+
+    test('the master carries the size, codec and rate the question needs', () {
+      final vs = parseHlsMaster(master, 'https://cdn.test/hls/master.m3u8');
+      expect(vs.map((v) => v.quality), ['2160p', '1080p']);
+      expect((vs.first.width, vs.first.height), (3840, 2160));
+      expect(vs.first.codecs, 'avc1.640033,mp4a.40.2');
+      expect(vs.first.frameRate, 60.0);
+    });
+
+    test(
+      'a rung the device refuses is dropped, the rest keep their order',
+      () async {
+        final vs = parseHlsMaster(master, 'https://cdn.test/hls/master.m3u8');
+        DecodeCheck.debugAnswers = (asked) => [
+          for (final q in asked) q.codecs.startsWith('avc1') ? 'no' : 'yes',
+        ];
+        final kept = await playableVariants(vs);
+        expect(kept.map((v) => v.quality), ['1080p']);
+        expect(kept.single.url, 'https://cdn.test/hls/1080/index.m3u8');
+      },
+    );
+
+    test('nothing is dropped without an answer from the device', () async {
+      DecodeCheck.debugAnswers = (asked) => [for (final _ in asked) 'unknown'];
+      final vs = parseHlsMaster(master, 'https://cdn.test/hls/master.m3u8');
+      expect((await playableVariants(vs)).length, 2);
+    });
   });
 }

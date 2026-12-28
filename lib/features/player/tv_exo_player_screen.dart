@@ -18,6 +18,7 @@ import '../../core/models/episode_title.dart';
 import '../../core/models/provider_info.dart';
 import '../../core/models/video_source.dart';
 import '../../core/playback/filler_service.dart';
+import '../../core/playback/decode_check.dart';
 import '../../core/playback/hls.dart';
 import '../../core/playback/playback_prefs.dart';
 import '../../core/repository/source_repository.dart';
@@ -730,6 +731,7 @@ class _TvExoPlayerScreenState extends State<TvExoPlayerScreen> {
         );
       } catch (_) {}
     }
+    qs = await playableVariants(qs);
     if (!mounted) return;
     setState(() {
       _qualities = qs;

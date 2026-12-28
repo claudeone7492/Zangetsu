@@ -2,6 +2,8 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/services.dart';
 
+import 'hls.dart';
+
 /// One quality offered for a title, as far as the decoder question needs it.
 typedef QualityAsk = ({
   String url,
@@ -113,4 +115,25 @@ abstract final class DecodeCheck {
       q.width > 0 &&
       q.height > 0 &&
       (q.width > 2048 || q.height > 1088);
+}
+
+/// [variants] without the HLS rungs this device said it cannot decode, order
+/// and identity unchanged. The ladder the quality sheet shows and the one
+/// `hls-bitrate` can pin, so it is filtered once, here, rather than at each
+/// caller.
+Future<List<HlsVariant>> playableVariants(List<HlsVariant> variants) async {
+  if (variants.isEmpty) return variants;
+  final kept = await DecodeCheck.playable([
+    for (final v in variants)
+      (
+        url: v.url,
+        codecs: v.codecs,
+        width: v.width,
+        height: v.height,
+        frameRate: v.frameRate,
+      ),
+  ]);
+  if (kept.length == variants.length) return variants;
+  final byUrl = {for (final v in variants) v.url: v};
+  return [for (final k in kept) ?byUrl[k.url]];
 }

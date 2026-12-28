@@ -33,6 +33,7 @@ import '../../core/models/provider_info.dart';
 import '../../core/models/video_source.dart';
 import '../../core/parity/parity_native.dart';
 import '../../core/playback/audio_focus.dart';
+import '../../core/playback/decode_check.dart';
 import '../../core/playback/audio_fx.dart';
 import '../../core/playback/hls.dart';
 import '../../core/playback/hls_segment_proxy.dart';
@@ -3106,9 +3107,12 @@ class PlayerCubit extends Cubit<PlayerState> {
       'container=${candidate.container.name} sniff=$sniff',
     );
     fetchHlsVariants(candidate.url, candidate.headers, _dio, sniff: sniff).then(
-      (vs) {
+      (raw) async {
+        // A 4K rung this device's decoders refuse is not a quality to pick: it
+        // is a black screen. Asked before the ladder is offered, never after.
+        final vs = await playableVariants(raw);
         debugPrint(
-          '[quality] variants=${vs.length} '
+          '[quality] variants=${vs.length}/${raw.length} '
           '${vs.map((v) => v.quality).join(",")}',
         );
         if (gen == _gen && vs.length > 1) {
