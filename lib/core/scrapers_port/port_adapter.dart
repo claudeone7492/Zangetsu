@@ -103,6 +103,9 @@ String _quality(String raw, String url) {
 SourceContainer _container(String? type, String url) {
   final t = (type ?? '').toLowerCase();
   final u = url.toLowerCase();
+  if (t == 'torrent' || u.startsWith('magnet:')) {
+    return SourceContainer.torrent;
+  }
   if (t == 'hls' || t == 'm3u8' || u.contains('.m3u8')) {
     return SourceContainer.hls;
   }

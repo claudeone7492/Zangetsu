@@ -1,3 +1,4 @@
+import 'port_knaben.dart';
 import 'scrapers.dart';
 
 /// Where films and shows play from: one entry per vendored VyseTV scraper.
@@ -66,6 +67,10 @@ const verifiedSources = <String, String>{
 final List<FilmSource> portedFilmSources = [
   for (final s in portedSources)
     if (verifiedSources.containsKey(s.id)) s,
+  // Not a scraper: an index, asked by title rather than by site. Last in the
+  // list because its rows arrive as magnets, which resolve slower than a
+  // direct link — the picker should offer the quick ones first.
+  KnabenSource.entry,
 ];
 
 /// The whole vendored set, verified or not — for the audit that decides

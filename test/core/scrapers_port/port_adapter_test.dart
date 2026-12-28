@@ -3,6 +3,7 @@ import 'package:watch_app/core/models/video_source.dart';
 import 'package:watch_app/core/scrapers_port/common.dart';
 import 'package:watch_app/core/scrapers_port/port_adapter.dart';
 import 'package:watch_app/core/scrapers_port/port_film_source.dart';
+import 'package:watch_app/core/scrapers_port/port_knaben.dart';
 import 'package:watch_app/core/scrapers_port/port_subtitles.dart';
 
 /// A caption file as a source hands one back.
@@ -24,7 +25,9 @@ void main() {
 
   test('only verified sources are ever asked', () {
     expect(portedFilmSources, isNotEmpty);
-    for (final s in portedFilmSources) {
+    // The torrent index is not a scraper: nothing to verify against a site's
+    // markup, and its rows only exist where a magnet can be played.
+    for (final s in portedFilmSources.where((s) => s.id != KnabenSource.id)) {
       expect(verifiedSources.containsKey(s.id), isTrue, reason: s.id);
     }
     expect(
