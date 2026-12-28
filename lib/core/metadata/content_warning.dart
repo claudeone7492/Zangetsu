@@ -20,7 +20,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:get_it/get_it.dart';
 
-import '../metadata/tmdb.dart';
+import 'title_facts.dart';
 
 enum WarningLevel {
   mild,
@@ -316,27 +316,16 @@ class ContentWarning {
 
 /// TMDB details with the ratings blocks this file reads, cached per title.
 ///
-/// Kept separate from [ContentWarning] so the network shape is replaceable in
-/// tests without touching the rules above.
+/// Delegates to [TitleFacts], so the content warning and the player's
+/// language lookup share one request per title. Kept as its own name so the
+/// rules above stay testable without the network.
 abstract final class TitleFactsCache {
-  static final _cache = <String, Future<Map<String, dynamic>>>{};
-
   static Future<Map<String, dynamic>> details(
     String id, {
     required bool tv,
-  }) => _cache.putIfAbsent('${tv ? 'tv' : 'movie'}/$id', () async {
-    try {
-      final r = await GetIt.instance<Dio>().get<dynamic>(
-        '${Tmdb.base}/${tv ? 'tv' : 'movie'}/$id',
-        queryParameters: {
-          'append_to_response': tv ? 'content_ratings,external_ids' : 'release_dates',
-        },
-      );
-      final data = r.data;
-      return data is Map ? Map<String, dynamic>.from(data) : const {};
-    } catch (_) {
-      _cache.remove('${tv ? 'tv' : 'movie'}/$id');
-      return const {};
-    }
-  });
+  }) {
+    final tmdbId = int.tryParse(id);
+    if (tmdbId == null || tmdbId <= 0) return Future.value(const {});
+    return TitleFacts.of(tmdbId, tv: tv);
+  }
 }
