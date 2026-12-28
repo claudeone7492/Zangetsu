@@ -8131,4 +8131,42 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get contentWarningBody => '再生開始時に年齢区分と内容を表示します。';
+
+  @override
+  String get readElsewhere => 'Read on another site';
+
+  @override
+  String get findOnOtherSites => 'Find on other sites';
+
+  @override
+  String get findOnOtherSitesHint =>
+      'Look for this title on the other manga sites you have installed.';
+
+  @override
+  String get noOtherSites => 'None of your other sites has this title.';
+
+  @override
+  String get searchAgain => 'Search again';
+
+  @override
+  String get noChapters => 'That site has no chapters yet.';
+
+  @override
+  String get randomEpisode => 'Random episode';
+
+  @override
+  String get unreleasedTitles => 'Unreleased titles';
+
+  @override
+  String get unreleasedTitlesSubtitle =>
+      'Where titles that are not out yet may appear.';
+
+  @override
+  String get unreleasedBrowse => 'Keep them out of browsing';
+
+  @override
+  String get unreleasedEverywhere => 'Keep them out everywhere';
+
+  @override
+  String get unreleasedShow => 'Show them';
 }

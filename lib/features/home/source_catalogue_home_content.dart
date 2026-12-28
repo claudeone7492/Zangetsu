@@ -11,6 +11,7 @@ import '../../core/stremio/stremio_home_cache.dart';
 import '../../core/profiles/viewer_profile.dart';
 import '../../core/mode/content_mode.dart';
 import '../../core/mode/content_mode_cubit.dart';
+import '../../core/catalog/unreleased.dart';
 import '../../core/models/home_section.dart';
 import '../../core/metadata/home_dedupe.dart';
 import '../../core/metadata/title_quality.dart';
@@ -437,10 +438,12 @@ class SourceCatalogueHomeContentState
     final out = <HomeSection>[];
     for (final section in sections) {
       final items = HomeDedupe.dedupe(
-        NsfwGate.filter(
-          section.items,
-          title: (i) => i.title,
-          flagged: (i) => i.isAdult,
+        Unreleased.browsing(
+          NsfwGate.filter(
+            section.items,
+            title: (i) => i.title,
+            flagged: (i) => i.isAdult,
+          ),
         ),
         key: (i) => HomeDedupe.keyFor(
           id: i.id,

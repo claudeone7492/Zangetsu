@@ -8,6 +8,7 @@ import '../../../core/di/injector.dart';
 import '../../../core/mode/content_mode.dart';
 import '../../../core/mode/content_mode_cubit.dart';
 import '../../../core/models/home_section.dart';
+import '../../../core/catalog/unreleased.dart';
 import '../../../core/models/media_item.dart';
 import '../../../core/models/provider_info.dart';
 import '../../../core/playback/search_history.dart';
@@ -559,12 +560,15 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
             if (!responded && outcome != SourceOutcome.slow) {
               failed[s.id] = outcome;
             }
-            if (res.items.isNotEmpty) {
+            // Unreleased titles stay out of Search under the "everywhere"
+            // rule only; the default keeps them findable here.
+            final items = Unreleased.searching(res.items);
+            if (items.isNotEmpty) {
               acc.add(
                 SourceResultGroup(
                   sourceId: s.id,
                   sourceName: s.name,
-                  items: res.items,
+                  items: items,
                   arrivalIndex: arrived++,
                 ),
               );

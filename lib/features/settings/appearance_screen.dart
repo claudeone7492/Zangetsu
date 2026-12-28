@@ -18,6 +18,7 @@ import '../../core/di/injector.dart';
 import '../../core/profiles/viewer_profile.dart';
 import '../../l10n/l10n.dart';
 import '../../core/ui/animation_prefs.dart';
+import '../../core/catalog/unreleased.dart';
 import '../../core/ui/detail_prefs.dart';
 
 /// Theme and colour: accent as preview cards (+ a Custom colour picker), the
@@ -40,12 +41,28 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
   /// rather than showing a switch that couldn't do anything.
   bool _wallpaperSupported = false;
 
+  UnreleasedMode _unreleased = UnreleasedPrefs.mode;
+
   @override
   void initState() {
     super.initState();
     ThemeController.supported().then((ok) {
       if (mounted) setState(() => _wallpaperSupported = ok);
     });
+  }
+
+  String _unreleasedLabel(BuildContext context) => switch (_unreleased) {
+    UnreleasedMode.browse => context.l10n.unreleasedBrowse,
+    UnreleasedMode.everywhere => context.l10n.unreleasedEverywhere,
+    UnreleasedMode.show => context.l10n.unreleasedShow,
+  };
+
+  /// One tap cycles the three rules; the trailing label says which is on.
+  Future<void> _cycleUnreleased() async {
+    final next = UnreleasedMode
+        .values[(_unreleased.index + 1) % UnreleasedMode.values.length];
+    await UnreleasedPrefs.setMode(next);
+    if (mounted) setState(() => _unreleased = next);
   }
 
   bool get _accentIsCustom => !ThemeController.accentPresets.any(
@@ -508,6 +525,17 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
                 subtitle: context.l10n.trueBlackForOLED,
                 value: ThemeController.amoled,
                 onChanged: (value) => _updateProfileTheme(amoled: value),
+              ),
+              SettingsTile(
+                icon: Icons.event_busy_rounded,
+                title: context.l10n.unreleasedTitles,
+                subtitle: context.l10n.unreleasedTitlesSubtitle,
+                subtitleMaxLines: null,
+                trailing: Text(
+                  _unreleasedLabel(context),
+                  style: AppText.caption.copyWith(color: AppColors.accent),
+                ),
+                onTap: _cycleUnreleased,
               ),
               SettingsTile(
                 icon: Icons.format_color_fill_rounded,

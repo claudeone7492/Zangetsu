@@ -116,6 +116,11 @@ final settingsLeaves = <SettingsLeaf>[
     (l) => l.contentWarning,
     keywords: 'age rating spoiler gore nudity skip',
   ),
+  SettingsLeaf(
+    LeafParent.appearance,
+    (l) => l.unreleasedTitles,
+    keywords: 'upcoming not out yet future release announcements hide',
+  ),
   // TV native player's on-screen seek buttons (and how far each press jumps).
   SettingsLeaf(
     LeafParent.playback,

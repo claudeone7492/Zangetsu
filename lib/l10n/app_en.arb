@@ -4243,5 +4243,17 @@
   "syncMerged": "Merged {count} playback positions.",
   "@syncMerged": {"placeholders": {"count": {"type": "int"}}},
   "contentWarning": "Content warnings",
-  "contentWarningBody": "Show the age rating and what a title contains when playback starts."
+  "contentWarningBody": "Show the age rating and what a title contains when playback starts.",
+  "readElsewhere": "Read on another site",
+  "findOnOtherSites": "Find on other sites",
+  "findOnOtherSitesHint": "Look for this title on the other manga sites you have installed.",
+  "noOtherSites": "None of your other sites has this title.",
+  "searchAgain": "Search again",
+  "noChapters": "That site has no chapters yet.",
+  "randomEpisode": "Random episode",
+  "unreleasedTitles": "Unreleased titles",
+  "unreleasedTitlesSubtitle": "Where titles that are not out yet may appear.",
+  "unreleasedBrowse": "Keep them out of browsing",
+  "unreleasedEverywhere": "Keep them out everywhere",
+  "unreleasedShow": "Show them"
 }

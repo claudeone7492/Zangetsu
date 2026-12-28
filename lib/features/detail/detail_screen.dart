@@ -40,6 +40,7 @@ import 'open_related.dart';
 import '../../core/ui/episode_unavailable_dialog.dart';
 import '../../core/zmode/playback_resolver.dart';
 import 'episode_sources_sheet.dart';
+import 'merged_chapters_sheet.dart';
 import '../downloads/downloads_screen.dart';
 import '../downloads/episode_download_icon.dart';
 import '../downloads/episode_download_source_sheet.dart';
@@ -72,6 +73,7 @@ import '../../core/mode/content_mode.dart';
 import '../../core/models/episode.dart';
 import '../../core/models/episode_title.dart';
 import '../../core/metadata/rating_aggregator.dart';
+import '../../core/catalog/random_episode.dart';
 import '../../core/models/media_detail.dart';
 import 'chapter_meta.dart';
 import '../../core/tv/tv_episode_range_chips.dart';
@@ -2953,6 +2955,46 @@ class _DetailViewState extends State<_DetailView>
                             episodesBySeason: episodesBySeason,
                             initialSeason: currentSeason,
                           ),
+                  ),
+                ),
+              // Manga: the same title on the other sites you have, at the
+              // chapter you are on, for when a chapter is missing here.
+              if (detail.type == ProviderType.manga)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                  child: _DownloadButton(
+                    label: context.l10n.readElsewhere,
+                    icon: Icons.travel_explore_rounded,
+                    loading: state.episodesLoading,
+                    onPressed: () => showMergedChaptersSheet(
+                      context,
+                      item: item,
+                      title: detail.title,
+                      chapters: eps,
+                      currentIndex: resumeIdx,
+                      malId: detail.malId ?? item.malId,
+                    ),
+                  ),
+                ),
+              // A series with more than one episode: play one at random, out
+              // of the ones that have aired (see core/catalog/random_episode).
+              if (!isReading && !detail.isFilm && eps.length > 1)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                  child: _DownloadButton(
+                    label: context.l10n.randomEpisode,
+                    icon: Icons.shuffle_rounded,
+                    loading: state.episodesLoading,
+                    onPressed: () {
+                      final pick = randomEpisode(eps);
+                      if (pick == null) return;
+                      _openPlayer(
+                        eps,
+                        eps.indexOf(pick.$1),
+                        detail,
+                        category,
+                      );
+                    },
                   ),
                 ),
               if (!isReading)

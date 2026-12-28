@@ -1,1 +1,166 @@
-{}
+{
+  "ar": [
+    "readElsewhere",
+    "findOnOtherSites",
+    "findOnOtherSitesHint",
+    "noOtherSites",
+    "searchAgain",
+    "noChapters",
+    "randomEpisode",
+    "unreleasedTitles",
+    "unreleasedTitlesSubtitle",
+    "unreleasedBrowse",
+    "unreleasedEverywhere",
+    "unreleasedShow"
+  ],
+
+  "de": [
+    "readElsewhere",
+    "findOnOtherSites",
+    "findOnOtherSitesHint",
+    "noOtherSites",
+    "searchAgain",
+    "noChapters",
+    "randomEpisode",
+    "unreleasedTitles",
+    "unreleasedTitlesSubtitle",
+    "unreleasedBrowse",
+    "unreleasedEverywhere",
+    "unreleasedShow"
+  ],
+
+  "es": [
+    "readElsewhere",
+    "findOnOtherSites",
+    "findOnOtherSitesHint",
+    "noOtherSites",
+    "searchAgain",
+    "noChapters",
+    "randomEpisode",
+    "unreleasedTitles",
+    "unreleasedTitlesSubtitle",
+    "unreleasedBrowse",
+    "unreleasedEverywhere",
+    "unreleasedShow"
+  ],
+
+  "fr": [
+    "readElsewhere",
+    "findOnOtherSites",
+    "findOnOtherSitesHint",
+    "noOtherSites",
+    "searchAgain",
+    "noChapters",
+    "randomEpisode",
+    "unreleasedTitles",
+    "unreleasedTitlesSubtitle",
+    "unreleasedBrowse",
+    "unreleasedEverywhere",
+    "unreleasedShow"
+  ],
+
+  "id": [
+    "readElsewhere",
+    "findOnOtherSites",
+    "findOnOtherSitesHint",
+    "noOtherSites",
+    "searchAgain",
+    "noChapters",
+    "randomEpisode",
+    "unreleasedTitles",
+    "unreleasedTitlesSubtitle",
+    "unreleasedBrowse",
+    "unreleasedEverywhere",
+    "unreleasedShow"
+  ],
+
+  "it": [
+    "readElsewhere",
+    "findOnOtherSites",
+    "findOnOtherSitesHint",
+    "noOtherSites",
+    "searchAgain",
+    "noChapters",
+    "randomEpisode",
+    "unreleasedTitles",
+    "unreleasedTitlesSubtitle",
+    "unreleasedBrowse",
+    "unreleasedEverywhere",
+    "unreleasedShow"
+  ],
+
+  "ja": [
+    "readElsewhere",
+    "findOnOtherSites",
+    "findOnOtherSitesHint",
+    "noOtherSites",
+    "searchAgain",
+    "noChapters",
+    "randomEpisode",
+    "unreleasedTitles",
+    "unreleasedTitlesSubtitle",
+    "unreleasedBrowse",
+    "unreleasedEverywhere",
+    "unreleasedShow"
+  ],
+
+  "pt": [
+    "readElsewhere",
+    "findOnOtherSites",
+    "findOnOtherSitesHint",
+    "noOtherSites",
+    "searchAgain",
+    "noChapters",
+    "randomEpisode",
+    "unreleasedTitles",
+    "unreleasedTitlesSubtitle",
+    "unreleasedBrowse",
+    "unreleasedEverywhere",
+    "unreleasedShow"
+  ],
+
+  "tr": [
+    "readElsewhere",
+    "findOnOtherSites",
+    "findOnOtherSitesHint",
+    "noOtherSites",
+    "searchAgain",
+    "noChapters",
+    "randomEpisode",
+    "unreleasedTitles",
+    "unreleasedTitlesSubtitle",
+    "unreleasedBrowse",
+    "unreleasedEverywhere",
+    "unreleasedShow"
+  ],
+
+  "zh": [
+    "readElsewhere",
+    "findOnOtherSites",
+    "findOnOtherSitesHint",
+    "noOtherSites",
+    "searchAgain",
+    "noChapters",
+    "randomEpisode",
+    "unreleasedTitles",
+    "unreleasedTitlesSubtitle",
+    "unreleasedBrowse",
+    "unreleasedEverywhere",
+    "unreleasedShow"
+  ],
+
+  "zh_TW": [
+    "readElsewhere",
+    "findOnOtherSites",
+    "findOnOtherSitesHint",
+    "noOtherSites",
+    "searchAgain",
+    "noChapters",
+    "randomEpisode",
+    "unreleasedTitles",
+    "unreleasedTitlesSubtitle",
+    "unreleasedBrowse",
+    "unreleasedEverywhere",
+    "unreleasedShow"
+  ]
+}

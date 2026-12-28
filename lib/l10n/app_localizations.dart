@@ -14792,6 +14792,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show the age rating and what a title contains when playback starts.'**
   String get contentWarningBody;
+
+  /// No description provided for @readElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Read on another site'**
+  String get readElsewhere;
+
+  /// No description provided for @findOnOtherSites.
+  ///
+  /// In en, this message translates to:
+  /// **'Find on other sites'**
+  String get findOnOtherSites;
+
+  /// No description provided for @findOnOtherSitesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for this title on the other manga sites you have installed.'**
+  String get findOnOtherSitesHint;
+
+  /// No description provided for @noOtherSites.
+  ///
+  /// In en, this message translates to:
+  /// **'None of your other sites has this title.'**
+  String get noOtherSites;
+
+  /// No description provided for @searchAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Search again'**
+  String get searchAgain;
+
+  /// No description provided for @noChapters.
+  ///
+  /// In en, this message translates to:
+  /// **'That site has no chapters yet.'**
+  String get noChapters;
+
+  /// No description provided for @randomEpisode.
+  ///
+  /// In en, this message translates to:
+  /// **'Random episode'**
+  String get randomEpisode;
+
+  /// No description provided for @unreleasedTitles.
+  ///
+  /// In en, this message translates to:
+  /// **'Unreleased titles'**
+  String get unreleasedTitles;
+
+  /// No description provided for @unreleasedTitlesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where titles that are not out yet may appear.'**
+  String get unreleasedTitlesSubtitle;
+
+  /// No description provided for @unreleasedBrowse.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep them out of browsing'**
+  String get unreleasedBrowse;
+
+  /// No description provided for @unreleasedEverywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep them out everywhere'**
+  String get unreleasedEverywhere;
+
+  /// No description provided for @unreleasedShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show them'**
+  String get unreleasedShow;
 }
 
 class _AppLocalizationsDelegate

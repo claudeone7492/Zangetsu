@@ -677,8 +677,13 @@ class _DownloadButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.loading = false,
+    this.icon = Icons.file_download_outlined,
   });
   final String label;
+
+  /// Glyph ahead of the label; the reading and "random episode" actions reuse
+  /// this button's shape with their own.
+  final IconData icon;
 
   /// Null disables the button, dimmed the same way [_PlayButton] dims — the
   /// two sit stacked, so they have to read as disabled the same way.
@@ -703,11 +708,7 @@ class _DownloadButton extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(
-                  Icons.file_download_outlined,
-                  color: Colors.white,
-                  size: 24,
-                ),
+                Icon(icon, color: Colors.white, size: 24),
                 const SizedBox(width: 8),
                 Text(
                   label,
