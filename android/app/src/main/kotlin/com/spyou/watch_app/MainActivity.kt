@@ -1620,6 +1620,54 @@ class MainActivity : AppCompatActivity(), FlutterEngineConfigurator {
                             runOnUiThread { result.success(out) }
                         }
                     }
+                    // Hardware decoder questions, asked before a quality is
+                    // played (DecodeCheck in Dart). Software decoders are not
+                    // counted: Media3 will not pick one for a 4K stream, so
+                    // "OMX.google"-class support is not an answer to "will
+                    // this play". Both handlers run off the main thread — the
+                    // codec list is a slower call on cheap TVs.
+                    "hasHardwareDecoder" -> {
+                        val mime = call.argument<String>("mime")
+                        if (mime.isNullOrEmpty()) {
+                            result.success(null)
+                            return@setMethodCallHandler
+                        }
+                        executor.execute {
+                            val answer = try {
+                                videoDecoders().any { it.supportedTypes.any { t -> t.equals(mime, true) } }
+                            } catch (e: Exception) {
+                                null
+                            }
+                            runOnUiThread { result.success(answer) }
+                        }
+                    }
+                    "videoDecodable" -> {
+                        // Read defensively: the platform sends maps as Map<Object?,
+                        // Object?>, and a cast to Map<String, Any?> throws.
+                        val variants = ((call.arguments as? Map<*, *>)?.get("variants") as? List<*>)
+                            ?.filterIsInstance<Map<*, *>>()
+                            ?: emptyList<Map<*, *>>()
+                        executor.execute {
+                            val answers = try {
+                                variants.map { v ->
+                                    val mime = (v["mime"] as? String).orEmpty()
+                                    val width = (v["width"] as? Number)?.toInt() ?: 0
+                                    val height = (v["height"] as? Number)?.toInt() ?: 0
+                                    val frameRate = (v["frameRate"] as? Number)?.toDouble() ?: 0.0
+                                    if (mime.isEmpty() || width <= 0 || height <= 0) {
+                                        "unknown"
+                                    } else if (supportsSize(mime, width, height, frameRate)) {
+                                        "yes"
+                                    } else {
+                                        "no"
+                                    }
+                                }
+                            } catch (e: Exception) {
+                                emptyList<String>()
+                            }
+                            runOnUiThread { result.success(answers) }
+                        }
+                    }
                     else -> result.notImplemented()
                 }
             }
@@ -2272,6 +2320,50 @@ class MainActivity : AppCompatActivity(), FlutterEngineConfigurator {
         }
         prefs.edit().putString("subscriptions", merged.toString()).apply()
         scheduleSubscriptionWorker(merged.length() > 0)
+    }
+
+    // ── Video decoder questions (DecodeCheck in Dart) ─────────────────────────
+
+    /** Every non-encoder video decoder this device advertises, software ones left out. */
+    private fun videoDecoders(): List<android.media.MediaCodecInfo> {
+        val list = android.media.MediaCodecList(android.media.MediaCodecList.ALL_CODECS)
+        val out = ArrayList<android.media.MediaCodecInfo>()
+        for (i in 0 until list.codecCount) {
+            val info = list.getCodecInfoAt(i)
+            if (info.isEncoder) continue
+            if (!info.supportedTypes.any { it.startsWith("video/") }) continue
+            if (isSoftwareDecoder(info)) continue
+            out.add(info)
+        }
+        return out
+    }
+
+    /** A decoder that lives in libstagefright/google's software set, not in silicon. */
+    private fun isSoftwareDecoder(info: android.media.MediaCodecInfo): Boolean {
+        val name = info.name.lowercase()
+        return name.startsWith("omx.google.") ||
+            name.startsWith("c2.android.") ||
+            name.startsWith("c2.google.") ||
+            name.startsWith("omx.ffmpeg.")
+    }
+
+    /** Does any hardware decoder take [mime] at this size and frame rate? */
+    private fun supportsSize(mime: String, width: Int, height: Int, frameRate: Double = 30.0): Boolean {
+        for (info in videoDecoders()) {
+            if (!info.supportedTypes.any { it.equals(mime, true) }) continue
+            val caps = try {
+                info.getCapabilitiesForType(mime)
+            } catch (e: Exception) {
+                continue
+            }
+            val video = caps.videoCapabilities ?: continue
+            val rate = if (frameRate > 0) frameRate else 30.0
+            // A device that under-reports width/height alignment would otherwise
+            // answer no to everything; Media3 asks the same question and gets the
+            // same conservative answer, so this matches what would happen anyway.
+            if (video.isSizeSupported(width, height) && video.isSizeAndRateSupported(width, height, rate)) return true
+        }
+        return false
     }
 
     private fun scheduleSubscriptionWorker(hasSubs: Boolean) {
