@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/supabase/supabase_service.dart';
+import 'party_library.dart';
 import 'party_social.dart';
 
 /// The part of the lobby a screen drives: join, leave, and re-announce after a
@@ -12,6 +13,10 @@ abstract interface class PartyLobbyChannel {
   Future<void> join();
   Future<void> leave();
   Future<void> republish();
+
+  /// Asks [friendId] to share their list. The answer arrives on the pair
+  /// channel, which the profile screen is listening to.
+  Future<void> askLibrary(String friendId);
 }
 
 /// Who is in Party right now.
@@ -47,7 +52,8 @@ class PartyLobby implements PartyLobbyChannel {
     channel
       ..onPresenceSync((_) => _read())
       ..onPresenceJoin((_) => _read())
-      ..onPresenceLeave((_) => _read());
+      ..onPresenceLeave((_) => _read())
+      ..onBroadcast(event: PartyLibrary.askEvent, callback: _onLibraryAsk);
     final token = _sb.client.auth.currentSession?.accessToken;
     if (token != null && token.isNotEmpty) {
       unawaited(_sb.client.realtime.setAuth(token));
@@ -79,6 +85,35 @@ class PartyLobby implements PartyLobbyChannel {
     online.value = next;
     for (final profile in next.values) {
       unawaited(PartySocial.learnProfile(profile));
+    }
+  }
+
+  /// A friend is asking for the list. Only the addressee answers, and it
+  /// answers on the pair channel — the lobby only carries the question.
+  void _onLibraryAsk(Object? payload) {
+    if (payload is! Map) return;
+    final me = PartySocial.me.value;
+    final to = payload['to'];
+    final from = payload['from'];
+    if (me == null || to != me.id || from is! String || from.isEmpty) return;
+    if (PartySocial.isBlocked(PartySocial.codeFor(from))) return;
+    unawaited(PartyLibrary.answer(_sb, from));
+  }
+
+  /// Asks [friendId] for their list over the lobby channel.
+  @override
+  Future<void> askLibrary(String friendId) async {
+    final me = PartySocial.me.value;
+    final channel = _channel;
+    if (me == null || channel == null || friendId.isEmpty) return;
+    try {
+      await channel.sendBroadcastMessage(
+        event: PartyLibrary.askEvent,
+        payload: {'from': me.id, 'to': friendId},
+      );
+    } catch (_) {
+      // The profile screen keeps showing the cached list; asking again is a
+      // press away.
     }
   }
 

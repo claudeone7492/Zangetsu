@@ -16,6 +16,9 @@ class _QuietLobby implements PartyLobbyChannel {
 
   @override
   Future<void> republish() async {}
+
+  @override
+  Future<void> askLibrary(String friendId) async {}
 }
 
 void main() {

@@ -11,7 +11,9 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/ui/app_dialog.dart';
 import '../../l10n/l10n.dart';
+import '../../core/party/party_library.dart';
 import 'party_dm_screen.dart';
+import 'ui/friend_library_sheet.dart';
 import 'ui/watch_party_lobby_screen.dart';
 
 /// Party's people: your code, the friends you added, and who is online.
@@ -45,6 +47,7 @@ class _PartyFriendsScreenState extends State<PartyFriendsScreen> {
 
   Future<void> _open() async {
     await PartySocial.load();
+    await PartyLibrary.load();
     if (!mounted) return;
     setState(() {});
     if (widget.lobby != null) {
@@ -252,12 +255,23 @@ class _PartyFriendsScreenState extends State<PartyFriendsScreen> {
                               onSelected: (value) async {
                                 if (value == 'block') {
                                   await PartySocial.block(friend.code);
+                                } else if (value == 'library') {
+                                  await showFriendLibrarySheet(
+                                    context,
+                                    friend: friend,
+                                    lobby: _lobby,
+                                  );
+                                  return;
                                 } else {
                                   await PartySocial.removeFriend(friend.code);
                                 }
                                 if (context.mounted) setState(() {});
                               },
                               itemBuilder: (_) => [
+                                PopupMenuItem(
+                                  value: 'library',
+                                  child: const Text('Their list'),
+                                ),
                                 PopupMenuItem(
                                   value: 'remove',
                                   child: Text(l10n.remove),
