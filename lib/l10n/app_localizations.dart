@@ -4096,6 +4096,12 @@ abstract class AppLocalizations {
   /// **'Translate subtitles…'**
   String get translateSubtitles;
 
+  /// No description provided for @imdb.
+  ///
+  /// In en, this message translates to:
+  /// **'IMDb'**
+  String get imdb;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:

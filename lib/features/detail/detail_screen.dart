@@ -73,6 +73,7 @@ import '../../core/mode/content_mode.dart';
 import '../../core/models/episode.dart';
 import '../../core/models/episode_title.dart';
 import '../../core/metadata/rating_aggregator.dart';
+import 'detail_rows.dart';
 import '../../core/catalog/random_episode.dart';
 import '../../core/models/media_detail.dart';
 import 'chapter_meta.dart';
@@ -2988,12 +2989,7 @@ class _DetailViewState extends State<_DetailView>
                     onPressed: () {
                       final pick = randomEpisode(eps);
                       if (pick == null) return;
-                      _openPlayer(
-                        eps,
-                        eps.indexOf(pick.$1),
-                        detail,
-                        category,
-                      );
+                      _openPlayer(eps, eps.indexOf(pick.$1), detail, category);
                     },
                   ),
                 ),

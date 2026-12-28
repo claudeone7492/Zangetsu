@@ -84,13 +84,14 @@ class _TitleSearchDialog extends StatelessWidget {
                     overflowAlignment: OverflowBarAlignment.end,
                     children: [
                       TextButton(
-                        onPressed: () => Navigator.of(context)
-                            .pop(TitleSearchChoice.searchAll),
+                        onPressed: () => Navigator.of(
+                          context,
+                        ).pop(TitleSearchChoice.searchAll),
                         child: Text(context.l10n.searchAllSources),
                       ),
                       FilledButton(
-                        onPressed: () => Navigator.of(context)
-                            .pop(TitleSearchChoice.search),
+                        onPressed: () =>
+                            Navigator.of(context).pop(TitleSearchChoice.search),
                         child: Text(context.l10n.search),
                       ),
                     ],

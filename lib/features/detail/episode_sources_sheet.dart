@@ -153,7 +153,9 @@ class _EpisodeSourcesBodyState extends State<_EpisodeSourcesBody> {
           repo: (r.repo?.isNotEmpty ?? false) ? r.repo : null,
         );
       }
-    } catch (_) {/* tags are cosmetic */}
+    } catch (_) {
+      /* tags are cosmetic */
+    }
     _start();
   }
 
@@ -258,113 +260,104 @@ class _EpisodeSourcesBodyState extends State<_EpisodeSourcesBody> {
         maxHeight: MediaQuery.sizeOf(context).height * 0.62,
       ),
       child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 22, 22, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      n == null
-                          ? 'Where to watch'
-                          : 'Where to watch episode $n',
-                      style: AppText.title.copyWith(fontSize: 17),
-                    ),
-                  ),
-                  // A dialog with a running job in it needs a way out that
-                  // isn't guessing whether tapping outside will work.
-                  _tvAware(
-                    onTap: () => Navigator.pop(context),
-                    semanticLabel: 'Close',
-                    child: Padding(
-                      padding: const EdgeInsets.all(4),
-                      child: Icon(
-                        Icons.close_rounded,
-                        size: 20,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                _status,
-                style: AppText.caption,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 10),
-              if (!_done)
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(2),
-                  child: LinearProgressIndicator(
-                    minHeight: 3,
-                    backgroundColor: AppColors.hairline,
-                    color: AppColors.accent,
-                  ),
-                ),
-              if (_total == 0)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
+        padding: const EdgeInsets.fromLTRB(22, 22, 22, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
                   child: Text(
-                    'Install a source from the Sources tab and this will show '
-                    'which of them has each episode.',
-                    style: AppText.caption.copyWith(
-                      color: AppColors.textTertiary,
+                    n == null ? 'Where to watch' : 'Where to watch episode $n',
+                    style: AppText.title.copyWith(fontSize: 17),
+                  ),
+                ),
+                // A dialog with a running job in it needs a way out that
+                // isn't guessing whether tapping outside will work.
+                _tvAware(
+                  onTap: () => Navigator.pop(context),
+                  semanticLabel: 'Close',
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: Icon(
+                      Icons.close_rounded,
+                      size: 20,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ),
-              if (_found.isNotEmpty) ...[
-                const SizedBox(height: 6),
-                Flexible(
-                  child: ListView.builder(
-                    padding: EdgeInsets.zero,
-                    shrinkWrap: true,
-                    itemCount: _found.length,
-                    itemBuilder: (context, i) => _FoundRow(
-                      probe: _found[i],
-                      tag: _tags[_found[i].sourceId],
-                      onTap: () => Navigator.pop(context, _found[i]),
-                    ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              _status,
+              style: AppText.caption,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 10),
+            if (!_done)
+              ClipRRect(
+                borderRadius: BorderRadius.circular(2),
+                child: LinearProgressIndicator(
+                  minHeight: 3,
+                  backgroundColor: AppColors.hairline,
+                  color: AppColors.accent,
+                ),
+              ),
+            if (_total == 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  'Install a source from the Sources tab and this will show '
+                  'which of them has each episode.',
+                  style: AppText.caption.copyWith(
+                    color: AppColors.textTertiary,
                   ),
                 ),
-              ],
-              if (!_done) ...[
-                const SizedBox(height: 12),
-                _WideButton(
-                  label: context.l10n.stop,
-                  onTap: _stop,
+              ),
+            if (_found.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Flexible(
+                child: ListView.builder(
+                  padding: EdgeInsets.zero,
+                  shrinkWrap: true,
+                  itemCount: _found.length,
+                  itemBuilder: (context, i) => _FoundRow(
+                    probe: _found[i],
+                    tag: _tags[_found[i].sourceId],
+                    onTap: () => Navigator.pop(context, _found[i]),
+                  ),
                 ),
-              ] else if (more) ...[
-                const SizedBox(height: 12),
-                _WideButton(
-                  label: 'Check the remaining ${_total - _asked.length}',
-                  onTap: _start,
-                ),
-              ],
-              if (widget.showTitle != null) ...[
-                const SizedBox(height: 8),
-                _WideButton(
-                  label: context.l10n.usenetSearchReleases,
-                  onTap: _searchUsenet,
-                ),
-              ],
+              ),
             ],
-          ),
+            if (!_done) ...[
+              const SizedBox(height: 12),
+              _WideButton(label: context.l10n.stop, onTap: _stop),
+            ] else if (more) ...[
+              const SizedBox(height: 12),
+              _WideButton(
+                label: 'Check the remaining ${_total - _asked.length}',
+                onTap: _start,
+              ),
+            ],
+            if (widget.showTitle != null) ...[
+              const SizedBox(height: 8),
+              _WideButton(
+                label: context.l10n.usenetSearchReleases,
+                onTap: _searchUsenet,
+              ),
+            ],
+          ],
         ),
+      ),
     );
   }
 }
 
 class _FoundRow extends StatelessWidget {
-  const _FoundRow({
-    required this.probe,
-    required this.onTap,
-    this.tag,
-  });
+  const _FoundRow({required this.probe, required this.onTap, this.tag});
   final SourceProbe probe;
 
   /// The picker's own label (ecosystem-prefixed) and repo, when the registries
@@ -418,7 +411,6 @@ class _FoundRow extends StatelessWidget {
     ),
   );
 }
-
 
 /// D-pad focus with the app's own highlight on TV, a plain InkWell on a
 /// phone. A bare InkWell is reachable by remote but draws nothing, so on TV

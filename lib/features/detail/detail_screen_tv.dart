@@ -1138,8 +1138,7 @@ class _DetailScreenTvState extends State<DetailScreenTv> {
                                   _openPlayer(eps, i, detail, category),
                               onDownload: (ep) =>
                                   _pickSourceAndDownload(ep, detail, category),
-                              hasScheduledVideos:
-                                  detail.hasScheduledVideos,
+                              hasScheduledVideos: detail.hasScheduledVideos,
                             ),
                             // ── Cast ─────────────────────────────────────────
                             _CastTab(

@@ -2156,6 +2156,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get translateSubtitles => 'Untertitel übersetzen…';
 
   @override
+  String get imdb => 'IMDb';
+
+  @override
   String get language => 'Sprache:';
 
   @override

@@ -1,5 +1,6 @@
 {
   "ar": [
+    "imdb",
     "matchGenres",
     "readElsewhere",
     "findOnOtherSites",
@@ -16,6 +17,7 @@
   ],
 
   "de": [
+    "imdb",
     "matchGenres",
     "readElsewhere",
     "findOnOtherSites",
@@ -32,6 +34,7 @@
   ],
 
   "es": [
+    "imdb",
     "matchGenres",
     "readElsewhere",
     "findOnOtherSites",
@@ -48,6 +51,7 @@
   ],
 
   "fr": [
+    "imdb",
     "matchGenres",
     "readElsewhere",
     "findOnOtherSites",
@@ -64,6 +68,7 @@
   ],
 
   "id": [
+    "imdb",
     "matchGenres",
     "readElsewhere",
     "findOnOtherSites",
@@ -80,6 +85,7 @@
   ],
 
   "it": [
+    "imdb",
     "matchGenres",
     "readElsewhere",
     "findOnOtherSites",
@@ -96,6 +102,7 @@
   ],
 
   "ja": [
+    "imdb",
     "matchGenres",
     "readElsewhere",
     "findOnOtherSites",
@@ -112,6 +119,7 @@
   ],
 
   "pt": [
+    "imdb",
     "matchGenres",
     "readElsewhere",
     "findOnOtherSites",
@@ -128,6 +136,7 @@
   ],
 
   "tr": [
+    "imdb",
     "matchGenres",
     "readElsewhere",
     "findOnOtherSites",
@@ -144,6 +153,7 @@
   ],
 
   "zh": [
+    "imdb",
     "matchGenres",
     "readElsewhere",
     "findOnOtherSites",
@@ -160,6 +170,7 @@
   ],
 
   "zh_TW": [
+    "imdb",
     "matchGenres",
     "readElsewhere",
     "findOnOtherSites",

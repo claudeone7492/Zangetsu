@@ -225,6 +225,7 @@ class DetailCubit extends Cubit<DetailState> {
       abandoned: gone,
     );
   }
+
   final String _url;
   final TitlePrefsStore _prefs;
 
@@ -276,11 +277,13 @@ class DetailCubit extends Cubit<DetailState> {
             'load partial title="${partial.title}" eps=${partial.episodes.length} '
             '${sw.elapsedMilliseconds}ms',
           );
-          emit(state.copyWith(
-            status: DetailStatus.success,
-            detail: partial,
-            episodesLoading: !_zmVideoDetail,
-          ));
+          emit(
+            state.copyWith(
+              status: DetailStatus.success,
+              detail: partial,
+              episodesLoading: !_zmVideoDetail,
+            ),
+          );
           // Cast and Relations run off malId/tmdbId/title, all of which are
           // here already — they were waiting on the source match and episode
           // fetch below, which they never use, so they landed a beat after the
@@ -305,11 +308,13 @@ class DetailCubit extends Cubit<DetailState> {
       final latched = detail.title.isEmpty ? NovelCloudflare.pendingUrl : null;
       if (latched != null) {
         _log('load cloudflare latched ${sw.elapsedMilliseconds}ms', level: 'W');
-        emit(state.copyWith(
-          status: DetailStatus.error,
-          cloudflareUrl: latched,
-          episodesLoading: false,
-        ));
+        emit(
+          state.copyWith(
+            status: DetailStatus.error,
+            cloudflareUrl: latched,
+            episodesLoading: false,
+          ),
+        );
         return;
       }
       NovelCloudflare.clear();
@@ -325,23 +330,30 @@ class DetailCubit extends Cubit<DetailState> {
           detail.episodes,
         ),
       );
-      emit(state.copyWith(
-        status: DetailStatus.success,
-        detail: carried,
-        episodesLoading: false,
-      ));
+      emit(
+        state.copyWith(
+          status: DetailStatus.success,
+          detail: carried,
+          episodesLoading: false,
+        ),
+      );
       _enrich(carried);
     } on CloudflareRequiredException catch (e) {
       // The last emit in here without one: a catch is not covered by the
       // isClosed check in the try body, and the fetch that threw is exactly
       // the slow kind somebody backs out of.
       if (isClosed) return;
-      _log('load cloudflare required ${e.url} ${sw.elapsedMilliseconds}ms', level: 'W');
-      emit(state.copyWith(
-        status: DetailStatus.error,
-        cloudflareUrl: e.url,
-        episodesLoading: false,
-      ));
+      _log(
+        'load cloudflare required ${e.url} ${sw.elapsedMilliseconds}ms',
+        level: 'W',
+      );
+      emit(
+        state.copyWith(
+          status: DetailStatus.error,
+          cloudflareUrl: e.url,
+          episodesLoading: false,
+        ),
+      );
     } on ProviderCallAbandoned {
       // We asked for this: the screen closed while the call sat in the queue.
       // Returning here keeps it out of the log and skips the offline probe
@@ -361,13 +373,15 @@ class DetailCubit extends Cubit<DetailState> {
         level: 'E',
       );
       AppLogger.instance.logError(e, st);
-      emit(state.copyWith(
-        status: DetailStatus.error,
-        error: limited != null
-            ? 'rate_limited:${limited.seconds}'
-            : (offline ? 'offline' : 'load_failed'),
-        episodesLoading: false,
-      ));
+      emit(
+        state.copyWith(
+          status: DetailStatus.error,
+          error: limited != null
+              ? 'rate_limited:${limited.seconds}'
+              : (offline ? 'offline' : 'load_failed'),
+          episodesLoading: false,
+        ),
+      );
     }
   }
 
@@ -404,13 +418,15 @@ class DetailCubit extends Cubit<DetailState> {
             'refresh partial title="${partial.title}" eps=${partial.episodes.length} '
             '${sw.elapsedMilliseconds}ms',
           );
-          emit(state.copyWith(
-            detail: partial.copyWith(
-              malId: partial.malId ?? previous?.malId,
-              tmdbId: partial.tmdbId ?? previous?.tmdbId,
+          emit(
+            state.copyWith(
+              detail: partial.copyWith(
+                malId: partial.malId ?? previous?.malId,
+                tmdbId: partial.tmdbId ?? previous?.tmdbId,
+              ),
+              episodesLoading: !_zmVideoDetail,
             ),
-            episodesLoading: !_zmVideoDetail,
-          ));
+          );
         },
       );
       if (isClosed) return;
@@ -418,7 +434,10 @@ class DetailCubit extends Cubit<DetailState> {
       // surfaces as an empty detail, not an exception.
       final latched = fresh.title.isEmpty ? NovelCloudflare.pendingUrl : null;
       if (latched != null) {
-        _log('refresh cloudflare latched ${sw.elapsedMilliseconds}ms', level: 'W');
+        _log(
+          'refresh cloudflare latched ${sw.elapsedMilliseconds}ms',
+          level: 'W',
+        );
         emit(state.copyWith(cloudflareUrl: latched, episodesLoading: false));
         return;
       }
@@ -426,10 +445,7 @@ class DetailCubit extends Cubit<DetailState> {
       final merged = fresh.copyWith(
         malId: fresh.malId ?? previous?.malId,
         tmdbId: fresh.tmdbId ?? previous?.tmdbId,
-        episodes: carryEpisodeDisplayMeta(
-          previous?.episodes,
-          fresh.episodes,
-        ),
+        episodes: carryEpisodeDisplayMeta(previous?.episodes, fresh.episodes),
       );
       _log(
         'refresh success title="${merged.title}" eps=${merged.episodes.length} '
@@ -446,7 +462,10 @@ class DetailCubit extends Cubit<DetailState> {
       _enrich(merged, force: true);
     } on CloudflareRequiredException catch (e) {
       if (isClosed) return;
-      _log('refresh cloudflare required ${e.url} ${sw.elapsedMilliseconds}ms', level: 'W');
+      _log(
+        'refresh cloudflare required ${e.url} ${sw.elapsedMilliseconds}ms',
+        level: 'W',
+      );
       emit(state.copyWith(cloudflareUrl: e.url, episodesLoading: false));
     } catch (e, st) {
       _log('refresh failed ${sw.elapsedMilliseconds}ms: $e', level: 'E');
@@ -465,12 +484,14 @@ class DetailCubit extends Cubit<DetailState> {
       final limited = aniListRateLimitOf(e);
       final offline = limited == null && await isOfflineErrorConfirmed(e);
       if (isClosed) return;
-      emit(state.copyWith(
-        error: limited != null
-            ? 'rate_limited:${limited.seconds}'
-            : (offline ? 'offline' : 'load_failed'),
-        episodesLoading: false,
-      ));
+      emit(
+        state.copyWith(
+          error: limited != null
+              ? 'rate_limited:${limited.seconds}'
+              : (offline ? 'offline' : 'load_failed'),
+          episodesLoading: false,
+        ),
+      );
     }
   }
 
@@ -536,7 +557,9 @@ class DetailCubit extends Cubit<DetailState> {
           identical(onScreen, detail.episodes)) {
         _patchDetail((cur) => cur.copyWith(episodes: enriched));
       }
-    } catch (_) {/* keep episodes as-is */}
+    } catch (_) {
+      /* keep episodes as-is */
+    }
   }
 
   Future<void> _enrichOnce(MediaDetail detail, {required bool force}) async {
@@ -567,7 +590,9 @@ class DetailCubit extends Cubit<DetailState> {
           banner: art.banner ?? cur.banner,
         ),
       );
-    } catch (_) {/* art is a bonus, never a blocker */}
+    } catch (_) {
+      /* art is a bonus, never a blocker */
+    }
   }
 
   /// Applies one enrichment result to whatever detail is on screen RIGHT NOW.
@@ -616,7 +641,9 @@ class DetailCubit extends Cubit<DetailState> {
           d = d.copyWith(tmdbId: id);
           _patchDetail((cur) => cur.copyWith(tmdbId: id));
         }
-      } catch (_) {/* keep going with what we have */}
+      } catch (_) {
+        /* keep going with what we have */
+      }
     }
 
     // Id-less anime (Aniyomi, most CloudStream): resolve the MAL id from title
@@ -630,7 +657,9 @@ class DetailCubit extends Cubit<DetailState> {
           d = d.copyWith(malId: resolved);
           _patchDetail((cur) => cur.copyWith(malId: resolved));
         }
-      } catch (_) {/* keep going without it */}
+      } catch (_) {
+        /* keep going without it */
+      }
     }
 
     // A movie-typed title from an anime-capable (mixed) source might actually be
@@ -649,7 +678,9 @@ class DetailCubit extends Cubit<DetailState> {
             (cur) => cur.copyWith(malId: mal, type: ProviderType.anime),
           );
         }
-      } catch (_) {/* stays a movie */}
+      } catch (_) {
+        /* stays a movie */
+      }
     }
 
     // Fill in per-episode descriptions (AniZip for anime, TMDB season for a
@@ -676,7 +707,9 @@ class DetailCubit extends Cubit<DetailState> {
           d = d.copyWith(episodes: enriched);
           _patchDetail((cur) => cur.copyWith(episodes: enriched));
         }
-      } catch (_) {/* keep episodes as-is */}
+      } catch (_) {
+        /* keep episodes as-is */
+      }
     }
 
     // Prefer id-based enrichment (AniList/TMDB) — it's richer: actor photos,
@@ -702,7 +735,9 @@ class DetailCubit extends Cubit<DetailState> {
           unawaited(_loadStills(d));
           return;
         }
-      } catch (_) {/* fall through to source-supplied extras */}
+      } catch (_) {
+        /* fall through to source-supplied extras */
+      }
     }
     // Fall back to Cast/Relations the source supplied directly (e.g.
     // CloudStream's actors/recommendations) — so the tabs fill even without ids.
@@ -771,10 +806,12 @@ class DetailCubit extends Cubit<DetailState> {
       await _prefs.setCategory(_prefsSourceId, _url, cat);
     } catch (e) {
       final offline = await isOfflineErrorConfirmed(e);
-      emit(state.copyWith(
-        status: DetailStatus.error,
-        error: offline ? 'offline' : 'load_failed',
-      ));
+      emit(
+        state.copyWith(
+          status: DetailStatus.error,
+          error: offline ? 'offline' : 'load_failed',
+        ),
+      );
     }
   }
 

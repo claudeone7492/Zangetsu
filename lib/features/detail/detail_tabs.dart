@@ -450,18 +450,18 @@ class _DetailsTab extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 40),
       children: [
         if (sourceName.isNotEmpty)
-          _DetailRow(label: context.l10n.playerInfoSource, value: sourceName),
+          DetailRow(label: context.l10n.playerInfoSource, value: sourceName),
         if (statusStr.isNotEmpty)
-          _DetailRow(label: context.l10n.status, value: statusStr),
+          DetailRow(label: context.l10n.status, value: statusStr),
         if ((year ?? '').isNotEmpty)
-          _DetailRow(label: context.l10n.year, value: year!),
+          DetailRow(label: context.l10n.year, value: year!),
         if (!isMovie)
-          _DetailRow(
+          DetailRow(
             label: reading ? context.l10n.chapters : context.l10n.episodes,
             value: '$episodeCount',
           ),
         if (studios.isNotEmpty)
-          _DetailRow(label: context.l10n.studio, value: studios.join(', ')),
+          DetailRow(label: context.l10n.studio, value: studios.join(', ')),
         ..._providerRows(context),
         if (genres.isNotEmpty) ...[
           const SizedBox(height: 14),
@@ -535,27 +535,29 @@ class _DetailsTab extends StatelessWidget {
         ? '${blended.text}  (${l10n.score} + ${l10n.episodes})'
         : blended.text;
     return [
-      if (d.format != null) _DetailRow(label: l10n.format, value: d.format!),
+      if (d.format != null) DetailRow(label: l10n.format, value: d.format!),
       if (d.durationMins != null)
-        _DetailRow(label: l10n.duration, value: '${d.durationMins} min'),
-      if (rating != null) _DetailRow(label: l10n.score, value: rating),
+        DetailRow(label: l10n.duration, value: '${d.durationMins} min'),
+      if (rating != null) DetailRow(label: l10n.score, value: rating),
       if (d.popularity != null)
-        _DetailRow(label: l10n.popularity, value: _thousands(d.popularity!)),
+        DetailRow(label: l10n.popularity, value: _thousands(d.popularity!)),
       if (d.favourites != null)
-        _DetailRow(label: l10n.favourites, value: _thousands(d.favourites!)),
+        DetailRow(label: l10n.favourites, value: _thousands(d.favourites!)),
       if (d.sourceMaterial != null)
-        _DetailRow(label: l10n.sourceMaterial, value: d.sourceMaterial!),
+        DetailRow(label: l10n.sourceMaterial, value: d.sourceMaterial!),
       if (d.country != null)
-        _DetailRow(label: l10n.country, value: _countryName(d.country!)),
-      if (aired != null) _DetailRow(label: l10n.aired, value: aired),
+        DetailRow(label: l10n.country, value: _countryName(d.country!)),
+      if (aired != null) DetailRow(label: l10n.aired, value: aired),
       if ((d.nativeTitle ?? '').isNotEmpty)
-        _DetailRow(label: l10n.nativeTitle, value: d.nativeTitle!),
+        DetailRow(label: l10n.nativeTitle, value: d.nativeTitle!),
       if (d.synonyms.isNotEmpty)
-        _DetailRow(
+        DetailRow(
           label: l10n.alsoKnownAs,
           // Five is enough to recognise it by; some titles carry thirty.
           value: d.synonyms.take(5).join(' · '),
         ),
+      if (d.tmdbId != null && d.tmdbId! > 0)
+        DetailFactRows(tmdbId: d.tmdbId!, isTv: !isMovie),
     ];
   }
 
@@ -675,40 +677,6 @@ class _SpoilerTagsState extends State<_SpoilerTags> {
             ),
           ),
       ],
-    );
-  }
-}
-
-class _DetailRow extends StatelessWidget {
-  const _DetailRow({required this.label, required this.value});
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 96,
-            child: Text(
-              label,
-              style: AppText.caption.copyWith(color: AppColors.textTertiary),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: AppText.caption.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

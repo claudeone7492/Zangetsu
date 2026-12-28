@@ -2151,6 +2151,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get translateSubtitles => 'ترجمة إلى…';
 
   @override
+  String get imdb => 'IMDb';
+
+  @override
   String get language => 'اللغة:';
 
   @override

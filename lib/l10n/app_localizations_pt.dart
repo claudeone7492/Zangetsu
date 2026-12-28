@@ -2168,6 +2168,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get translateSubtitles => 'Traduzir legendas…';
 
   @override
+  String get imdb => 'IMDb';
+
+  @override
   String get language => 'Idioma:';
 
   @override

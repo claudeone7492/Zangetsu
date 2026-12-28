@@ -2075,6 +2075,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get translateSubtitles => '翻译字幕…';
 
   @override
+  String get imdb => 'IMDb';
+
+  @override
   String get language => '语言：';
 
   @override

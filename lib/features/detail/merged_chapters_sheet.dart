@@ -129,19 +129,16 @@ class _MergedChaptersSheetState extends State<_MergedChaptersSheet> {
       if (!mounted) return;
       if (list.isEmpty) {
         setState(() => _busyId = null);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.noChapters)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.noChapters)));
         return;
       }
       final index = MergedMangaLinks.linksFor(_key).isNotEmpty
           ? MangaMirrors.indexFor(
               list,
               current: _current,
-              fallback: widget.currentIndex.clamp(
-                0,
-                list.length - 1,
-              ),
+              fallback: widget.currentIndex.clamp(0, list.length - 1),
             )
           : MangaMirrors.indexFor(list, current: _current);
       final navigator = Navigator.of(context);
@@ -164,7 +161,9 @@ class _MergedChaptersSheetState extends State<_MergedChaptersSheet> {
       if (mounted) {
         setState(() => _busyId = null);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.sourceNotAnswering(mirror.title))),
+          SnackBar(
+            content: Text(context.l10n.sourceNotAnswering(mirror.title)),
+          ),
         );
       }
     }
@@ -231,7 +230,10 @@ class _MergedChaptersSheetState extends State<_MergedChaptersSheet> {
                         backgroundColor: AppColors.surface2,
                         backgroundImage: (mirror.cover ?? '').isEmpty
                             ? null
-                            : NetworkImage(mirror.cover!, headers: mirror.coverHeaders),
+                            : NetworkImage(
+                                mirror.cover!,
+                                headers: mirror.coverHeaders,
+                              ),
                         child: (mirror.cover ?? '').isEmpty
                             ? const Icon(Icons.menu_book_rounded, size: 18)
                             : null,

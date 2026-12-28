@@ -2087,6 +2087,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get translateSubtitles => '字幕を翻訳…';
 
   @override
+  String get imdb => 'IMDb';
+
+  @override
   String get language => '言語:';
 
   @override
