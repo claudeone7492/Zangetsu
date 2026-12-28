@@ -32,6 +32,7 @@ import '../../core/models/episode.dart';
 import '../../core/models/provider_info.dart';
 import '../../core/models/video_source.dart';
 import '../../core/parity/parity_native.dart';
+import '../../core/playback/audio_focus.dart';
 import '../../core/playback/audio_fx.dart';
 import '../../core/playback/hls.dart';
 import '../../core/playback/hls_segment_proxy.dart';
@@ -1408,6 +1409,9 @@ class PlayerCubit extends Cubit<PlayerState> {
         _maybeAutoSkip(p);
 
         if (p > Duration.zero) {
+          // Picture is on screen: take the sound away from whatever else was
+          // playing, so two players never decode at once.
+          AudioFocus.claim(this, _pauseForFocus);
           _startedThisSource = true; // source is playing
           _everStarted = true; // ...and something has played at least once
           _startTimer?.cancel();
@@ -1590,6 +1594,14 @@ class PlayerCubit extends Cubit<PlayerState> {
   /// host). When this is the case, local transport actions are suppressed so
   /// the viewer cannot desync from the host's authoritative playback state.
   bool get _isRoomViewer => roomRole == RoomRole.client;
+
+  /// Handing the sound over: whatever else claimed focus after this player,
+  /// this one stops on its own so the two do not talk over each other.
+  void _pauseForFocus() {
+    if (!player.state.playing) return;
+    if (roomRole == RoomRole.host) onLocalPlayback?.call('pause', _lastPos);
+    unawaited(player.pause().catchError((_) {}));
+  }
 
   void togglePlay() {
     if (_isRoomViewer) return;
@@ -5123,6 +5135,7 @@ class PlayerCubit extends Cubit<PlayerState> {
 
   @override
   Future<void> close() {
+    AudioFocus.release(this);
     _seekBurst.cancel();
     _simklPlayback?.stop();
     // Leaving supersedes anything still in flight. Every delayed continuation
