@@ -19,6 +19,7 @@ import '../../core/scrapers_port/port_film_source.dart';
 import '../../core/scrapers_port/ported_source_settings.dart';
 import '../../core/stremio/stremio_manager.dart';
 import '../../core/stremio/stremio_ref.dart';
+import '../../core/universal/universal_manager.dart';
 import '../../core/provider/provider_repo_registry.dart';
 import '../../core/state/active_source_cubit.dart';
 import '../../core/theme/app_colors.dart';
@@ -41,6 +42,7 @@ import '../audiobooks/audiobooks_screen.dart';
 import '../novels/novels_screen.dart';
 import '../radio/radio_screen.dart';
 import 'ported_sources_screen.dart';
+import 'site_sources_screen.dart';
 import 'zangetsu_sources_screen.dart';
 import '../../l10n/l10n.dart';
 
@@ -54,6 +56,15 @@ const Widget _kChevron = Icon(
 // keep small local tints here — same "@ ~15%" recipe as AppColors.accentSoft.
 const _csBlue = Color(0xFF4D9DFF);
 const _aniGreen = Color(0xFF4DD68C);
+
+/// How many universal sources are reading sites (the movie/API configs are
+/// listed under the film sources, not here).
+int get _siteCount {
+  if (!sl.isRegistered<UniversalManager>()) return 0;
+  return sl<UniversalManager>().all
+      .where((c) => c.type == 'manga' || c.type == 'novel')
+      .length;
+}
 
 /// Providers hub — lists the three provider ecosystems (Zangetsu always,
 /// CloudStream/Aniyomi on Android only), each row pushing its dedicated
@@ -105,6 +116,7 @@ class _HubPhoneView extends StatelessWidget {
         sl<MihonManager>(),
         ?mangayomi,
         if (sl.isRegistered<StremioManager>()) sl<StremioManager>(),
+        if (sl.isRegistered<UniversalManager>()) sl<UniversalManager>(),
       ]),
       builder: (context, _) => _body(context, mangayomi),
     );
@@ -136,6 +148,7 @@ class _HubPhoneView extends StatelessWidget {
         ? sl<LnReaderManager>().installedSources.length
         : 0;
     final mangayomiCount = mangayomi?.installed.length ?? 0;
+    final siteCount = _siteCount;
 
     // JS plugin-pack families wired in this build, with their installed counts.
     final packManagers = <JsPackEngine, JsPackManager>{
@@ -265,6 +278,16 @@ class _HubPhoneView extends StatelessWidget {
             active: false,
             updateCount: 0,
             onTap: () => open(const PortedSourcesScreen()),
+          ),
+          const SizedBox(height: 12),
+          _EcoRow(
+            icon: Icons.language_rounded,
+            title: 'Sites',
+            desc: 'Manga sites added from the theme they run on',
+            info: siteCount == 1 ? '1 site' : '$siteCount sites',
+            active: false,
+            updateCount: 0,
+            onTap: () => open(const SiteSourcesScreen()),
           ),
           const SizedBox(height: 12),
           _EcoRow(
@@ -702,6 +725,7 @@ class _HubTvViewState extends State<_HubTvView> {
         sl<MihonManager>(),
         ?mangayomi,
         if (sl.isRegistered<StremioManager>()) sl<StremioManager>(),
+        if (sl.isRegistered<UniversalManager>()) sl<UniversalManager>(),
       ]),
       builder: (context, _) => _body(context, mangayomi),
     );
@@ -712,6 +736,7 @@ class _HubTvViewState extends State<_HubTvView> {
     final showCs = Platform.isAndroid;
     final showAniyomi = Platform.isAndroid;
     final mangayomiCount = mangayomi?.installed.length ?? 0;
+    final siteCount = _siteCount;
     var autofocusAssigned = false;
 
     Widget row({
@@ -828,6 +853,13 @@ class _HubTvViewState extends State<_HubTvView> {
                           '${portedFilmSources.length} on',
                       tint: const Color(0xFF34D399),
                       onTap: () => _open(const PortedSourcesScreen()),
+                    ),
+                    row(
+                      icon: Icons.language_rounded,
+                      title: 'Sites',
+                      subtitle: siteCount == 1 ? '1 site' : '$siteCount sites',
+                      tint: const Color(0xFFA78BFA),
+                      onTap: () => _open(const SiteSourcesScreen()),
                     ),
                     row(
                       icon: Icons.radio_rounded,

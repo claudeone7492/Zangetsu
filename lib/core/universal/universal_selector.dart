@@ -7,6 +7,8 @@ import 'package:html/parser.dart' as html_parser;
 ///  * `".result-item"`     → the element's text, trimmed
 ///  * `"a@href"`           → the `href` attribute
 ///  * `"img@data-src"`     → any attribute
+///  * `"@href"`            → an attribute of the element the rule is read in
+///    (a list item that *is* the link, which is how a chapter list reads)
 ///
 /// A selector may be a CSS-ish chain (`".card .title"`) or a comma list of
 /// fallbacks (`"h1, .title"`), the first hit winning. Kept deliberately small —
@@ -21,16 +23,26 @@ class UniversalSelector {
   /// Split `"a@href"` into selector + attribute. Attribute is null for text.
   static (String, String?) _split(String rule) {
     final at = rule.lastIndexOf('@');
-    if (at <= 0) return (rule.trim(), null);
+    if (at < 0) return (rule.trim(), null);
+    // `@attr`: the scoped element itself, which is the item when the item is
+    // the link (a chapter list of plain anchors).
+    if (at == 0) return ('', rule.substring(1).trim());
     return (rule.substring(0, at).trim(), rule.substring(at + 1).trim());
   }
 
+  /// The comma-separated fallbacks of [rule], each already split into its
+  /// selector and attribute. Split before the attribute is read: a fallback
+  /// list like `".post-title a@href, h3 a@href"` puts an `@` in every part.
+  static List<(String, String?)> _parts(String rule) => [
+        for (final part in rule.split(','))
+          if (part.trim().isNotEmpty) _split(part),
+      ];
+
   /// The first element matching [rule]'s selector, or null.
   static dom.Element? firstElement(dom.Document doc, String rule) {
-    final (sel, _) = _split(rule);
-    if (sel.isEmpty) return null;
-    for (final part in sel.split(',')) {
-      final el = _firstFor(doc, part.trim());
+    for (final (sel, _) in _parts(rule)) {
+      if (sel.isEmpty) continue;
+      final el = _firstFor(doc, sel);
       if (el != null) return el;
     }
     return null;
@@ -38,26 +50,35 @@ class UniversalSelector {
 
   /// Every element matching [rule]'s selector, in document order.
   static List<dom.Element> elements(dom.Document doc, String rule) {
-    final (sel, _) = _split(rule);
-    if (sel.isEmpty) return const [];
     final out = <dom.Element>[];
-    for (final part in sel.split(',')) {
-      out.addAll(_allFor(doc, part.trim()));
+    for (final (sel, _) in _parts(rule)) {
+      if (sel.isEmpty) continue;
+      out.addAll(_allFor(doc, sel));
     }
     return out;
   }
 
   /// Read one field: text, or an attribute when the rule says `@attr`.
-  /// Returns null when nothing matches (callers drop empty fields).
+  /// Returns null when nothing matches (callers drop empty fields). The first
+  /// fallback that yields a value wins, so a page whose first selector is
+  /// absent still reads from its second.
   static String? read(dom.Document doc, String rule) {
-    final el = firstElement(doc, rule);
-    return _value(el, rule);
+    for (final (sel, attr) in _parts(rule)) {
+      final el = sel.isEmpty ? doc.documentElement : _firstFor(doc, sel);
+      final v = _value(el, attr == null ? rule : '@$attr');
+      if (v != null) return v;
+    }
+    return null;
   }
 
   /// Read a field from an already-scoped element (a list item).
   static String? readIn(dom.Element scope, String rule) {
-    final el = _firstFor(scope, _split(rule).$1.trim());
-    return _value(el, rule);
+    for (final (sel, attr) in _parts(rule)) {
+      final el = sel.isEmpty ? scope : _firstFor(scope, sel);
+      final v = _value(el, attr == null ? rule : '@$attr');
+      if (v != null) return v;
+    }
+    return null;
   }
 
   static String? _value(dom.Element? el, String rule) {

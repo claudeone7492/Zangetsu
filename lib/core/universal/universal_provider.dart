@@ -330,10 +330,20 @@ class UniversalProvider implements BaseProvider, ReadingProvider {
     final doc = UniversalSelector.parse(await _get(chapterUrl));
     final out = <PageImage>[];
     for (final el in UniversalSelector.elements(doc, rule.item)) {
+      // The configured attribute first, then `src`: a lazy-loading page keeps
+      // a placeholder in `src` and the picture in `data-src`, and a theme that
+      // doesn't lazy-load has nothing else to offer.
       final raw = UniversalSelector.readIn(el, 'img@${rule.attribute}') ??
-          UniversalSelector.readIn(el, '${rule.image}@${rule.attribute}');
+          UniversalSelector.readIn(el, '${rule.image}@${rule.attribute}') ??
+          (rule.attribute == 'src'
+              ? null
+              : UniversalSelector.readIn(el, 'img@src') ??
+                  UniversalSelector.readIn(el, '${rule.image}@src'));
       final abs = _absolute(raw, chapterUrl);
-      if (abs != null) out.add(PageImage(url: abs, headers: _headers));
+      // An inline placeholder is not a page.
+      if (abs != null && !abs.startsWith('data:')) {
+        out.add(PageImage(url: abs, headers: _headers));
+      }
     }
     return out;
   }
@@ -368,7 +378,12 @@ class UniversalProvider implements BaseProvider, ReadingProvider {
     final items = <MediaItem>[];
     for (final el in UniversalSelector.elements(doc, item)) {
       final t = title.isEmpty ? null : UniversalSelector.readIn(el, title);
-      final h = href.isEmpty ? null : UniversalSelector.readIn(el, href);
+      // A rule that is a path (`/`) means the page being read: the item is
+      // the page itself, which is how a one-series blog's home lists its one
+      // series.
+      final h = href.isEmpty
+          ? null
+          : (href.startsWith('/') ? href : UniversalSelector.readIn(el, href));
       final abs = _absolute(h, url);
       if (t == null || abs == null) continue;
       items.add(
