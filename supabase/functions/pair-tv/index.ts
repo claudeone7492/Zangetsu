@@ -1,7 +1,7 @@
 // TV<->phone device pairing. RLS lets clients insert ONLY a pending
 // tv_pairings row (the TV does that directly, with its own tv_secret) — every
 // read/update of that row goes through here via the service-role client.
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 const admin = createClient(
   Deno.env.get("SUPABASE_URL")!,

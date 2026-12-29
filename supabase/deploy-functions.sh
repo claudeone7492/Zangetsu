@@ -18,6 +18,15 @@
 #                                      zangetsu.online,edgesenterprise.com)
 #   KORA_ACTIVE_CURRENCIES            (optional comma list, see routing)
 #
+#   ANILIST_TV_CLIENT_SECRET          SIMKL_CLIENT_SECRET
+#     pair-tv's `exchange` action only — the web tracker-login page swaps an
+#     OAuth code for a token server-side. Without them `exchange` answers
+#     `anilist_token` / `simkl_token`; the in-app pairing flow never calls it.
+#
+# Every function here deploys with verify_jwt=false, and pair-tv needs that:
+# the TV registers and polls before anyone is signed in. Its `approve` action
+# checks the phone's JWT itself, so nothing is left open by the flag.
+#
 # The already-registered `FLUTTERWAVE_SECRETE_KEY` name is accepted as a live
 # alias, so the existing secret works unchanged. Hosted checkout needs only the
 # secret key; the public/encryption keys are not read because card data stays on
@@ -63,7 +72,7 @@ trap 'rm -rf "$OUT"' EXIT
 
 SLUGS=("$@")
 if [ ${#SLUGS[@]} -eq 0 ]; then
-  SLUGS=(stream-subscribe korapay-webhook flutterwave-webhook)
+  SLUGS=(stream-subscribe korapay-webhook flutterwave-webhook pair-tv)
 fi
 
 for slug in "${SLUGS[@]}"; do
