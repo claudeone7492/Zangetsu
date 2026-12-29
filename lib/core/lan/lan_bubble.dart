@@ -10,15 +10,74 @@ import 'lan_payload.dart';
 
 /// One other device on the Wi-Fi that answered the beacon.
 class LanPeer {
-  LanPeer({required this.id, required this.name, required this.base});
+  LanPeer({
+    required this.id,
+    required this.name,
+    required this.base,
+    this.manual = false,
+  });
 
   final String id;
   final String name;
   final Uri base;
+
+  /// Added by address rather than heard on the beacon.
+  final bool manual;
+
   DateTime seen = DateTime.now();
+  DateTime? lastSynced;
+
+  bool online({
+    required DateTime now,
+    Duration ttl = const Duration(seconds: 25),
+  }) => now.difference(seen).abs() <= ttl;
 
   @override
   String toString() => '$name ($id)';
+}
+
+/// A device as a screen sees it: who it is, where it answers, and how recent
+/// the last proof of life was. Immutable, so the value can sit in a
+/// [ValueNotifier] without the bubble's own bookkeeping leaking into the UI.
+@immutable
+class LanDevice {
+  const LanDevice({
+    required this.id,
+    required this.name,
+    required this.host,
+    required this.port,
+    required this.online,
+    this.lastSynced,
+    this.manual = false,
+  });
+
+  final String id;
+  final String name;
+  final String host;
+  final int port;
+  final bool online;
+  final DateTime? lastSynced;
+  final bool manual;
+
+  String get endpoint => '$host:$port';
+
+  @override
+  bool operator ==(Object other) =>
+      other is LanDevice &&
+      other.id == id &&
+      other.name == name &&
+      other.host == host &&
+      other.port == port &&
+      other.online == online &&
+      other.lastSynced == lastSynced &&
+      other.manual == manual;
+
+  @override
+  int get hashCode =>
+      Object.hash(id, name, host, port, online, lastSynced, manual);
+
+  @override
+  String toString() => '$name ($endpoint${online ? '' : ', offline'})';
 }
 
 /// Two devices on the same Wi-Fi keeping each other's progress in step.
@@ -105,7 +164,11 @@ class LanBubble {
     await _server?.close(force: true);
     _server = null;
     _peers.clear();
-    state.value = state.value.copyWith(running: false, peers: 0);
+    state.value = state.value.copyWith(
+      running: false,
+      peers: 0,
+      devices: const [],
+    );
   }
 
   /// Answers every device heard from, at once. Safe to call from a pause.
@@ -122,15 +185,49 @@ class LanBubble {
   }
 
   /// Adds a peer by address, for a device whose beacon was missed (or a test).
-  LanPeer addPeer(Uri base, {String id = '', String name = 'Device'}) {
+  ///
+  /// [manual] marks a device a viewer typed in: it is the only kind worth
+  /// forgetting, since a heard one comes back on the next beacon.
+  LanPeer addPeer(
+    Uri base, {
+    String id = '',
+    String name = 'Device',
+    bool manual = false,
+  }) {
     final peer = LanPeer(
       id: id.isEmpty ? base.toString() : id,
       name: name,
       base: base,
+      manual: manual,
     );
     _peers[peer.id] = peer;
-    state.value = state.value.copyWith(peers: _peers.length);
+    _publish();
     return peer;
+  }
+
+  /// Forgets a peer by id (a manual one the viewer removed, or one that moved).
+  void removePeer(String id) {
+    if (_peers.remove(id) != null) _publish();
+  }
+
+  /// Pushes the roster into [state], which is what a screen draws.
+  void _publish() {
+    final now = DateTime.now();
+    state.value = state.value.copyWith(
+      peers: _peers.length,
+      devices: [
+        for (final p in _peers.values)
+          LanDevice(
+            id: p.id,
+            name: p.name,
+            host: p.base.host,
+            port: p.base.port,
+            online: p.online(now: now),
+            lastSynced: p.lastSynced,
+            manual: p.manual,
+          ),
+      ],
+    );
   }
 
   Future<void> _exchange(LanPeer peer) async {
@@ -152,7 +249,10 @@ class LanBubble {
       final theirs = jsonDecode(utf8.decode(response.bodyBytes));
       if (theirs is! Map) return;
       await payload.apply(Map<String, dynamic>.from(theirs));
-      peer.seen = DateTime.now();
+      peer
+        ..seen = DateTime.now()
+        ..lastSynced = DateTime.now();
+      _publish();
       state.value = state.value.copyWith(synced: DateTime.now());
     } catch (_) {
       // A device that went to sleep is not an error: the ticker will try again.
@@ -186,6 +286,7 @@ class LanBubble {
       if (device.isNotEmpty && device != deviceId) {
         _noteSeen(device, request);
       }
+      _publish();
       final theirs = jsonDecode(utf8.decode(body));
       final merged = theirs is Map
           ? await payload.apply(Map<String, dynamic>.from(theirs))
@@ -279,7 +380,7 @@ class LanBubble {
       base: Uri(scheme: 'http', host: datagram.address.address, port: at),
     );
     _peers[id] = peer;
-    state.value = state.value.copyWith(peers: _peers.length);
+    _publish();
   }
 }
 
@@ -291,6 +392,7 @@ class LanBubbleState {
     this.peers = 0,
     this.port = 0,
     this.synced,
+    this.devices = const [],
   });
 
   final bool running;
@@ -298,15 +400,20 @@ class LanBubbleState {
   final int port;
   final DateTime? synced;
 
+  /// Every device this one knows about, heard or added by hand.
+  final List<LanDevice> devices;
+
   LanBubbleState copyWith({
     bool? running,
     int? peers,
     int? port,
     DateTime? synced,
+    List<LanDevice>? devices,
   }) => LanBubbleState(
     running: running ?? this.running,
     peers: peers ?? this.peers,
     port: port ?? this.port,
     synced: synced ?? this.synced,
+    devices: devices ?? this.devices,
   );
 }

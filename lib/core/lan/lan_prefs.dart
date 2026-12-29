@@ -58,4 +58,40 @@ class LanPrefs {
   /// My List and the rest of the library.
   static bool get library => _flag('library');
   static Future<void> setLibrary(bool v) => _setFlag('library', v);
+
+  // ── Devices that were added by hand ──────────────────────────────────────
+
+  static const _manualPeersKey = 'manualPeers';
+
+  /// Devices added by `host:port` instead of being heard on the beacon — a
+  /// network that drops broadcast (guest Wi-Fi, most mesh setups), or a peer on
+  /// another subnet. Kept so the pair survives a restart, like VyseTV's
+  /// `manualPeers`.
+  static List<String> get manualPeers {
+    final saved = _box?.get(_manualPeersKey);
+    if (saved is! List) return const [];
+    return [
+      for (final p in saved)
+        if ('$p'.trim().isNotEmpty) '$p'.trim(),
+    ];
+  }
+
+  static Future<void> setManualPeers(List<String> peers) async {
+    if (_box == null) await openBoxSafely(boxName);
+    await _box?.put(_manualPeersKey, peers);
+  }
+
+  /// Adds [endpoint] (`host:port`) to the saved list, ignoring duplicates.
+  static Future<void> addManualPeer(String endpoint) async {
+    final e = endpoint.trim();
+    if (e.isEmpty) return;
+    final peers = manualPeers;
+    if (peers.contains(e)) return;
+    await setManualPeers([...peers, e]);
+  }
+
+  static Future<void> removeManualPeer(String endpoint) async {
+    final peers = manualPeers.where((p) => p != endpoint.trim()).toList();
+    await setManualPeers(peers);
+  }
 }

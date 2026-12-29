@@ -843,37 +843,44 @@ class _SettingsScreenState extends State<SettingsScreen> {
         builder: (ctx, setLocal) => AlertDialog(
           backgroundColor: AppColors.surface,
           title: Text('What the Wi-Fi shares', style: AppText.title),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _LanContentSwitch(
-                title: 'Where you stopped',
-                subtitle: 'Positions, and the ones you removed',
-                value: LanPrefs.positions,
-                onChanged: (v) async {
-                  await LanPrefs.setPositions(v);
-                  setLocal(() {});
-                },
+          content: SizedBox(
+            width: 360,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _LanContentSwitch(
+                    title: 'Where you stopped',
+                    subtitle: 'Positions, and the ones you removed',
+                    value: LanPrefs.positions,
+                    onChanged: (v) async {
+                      await LanPrefs.setPositions(v);
+                      setLocal(() {});
+                    },
+                  ),
+                  _LanContentSwitch(
+                    title: 'Preferences',
+                    subtitle: 'Filled in, never overwritten',
+                    value: LanPrefs.settings,
+                    onChanged: (v) async {
+                      await LanPrefs.setSettings(v);
+                      setLocal(() {});
+                    },
+                  ),
+                  _LanContentSwitch(
+                    title: 'Library',
+                    subtitle: 'My List and what you follow',
+                    value: LanPrefs.library,
+                    onChanged: (v) async {
+                      await LanPrefs.setLibrary(v);
+                      setLocal(() {});
+                    },
+                  ),
+                  const Divider(height: 24),
+                  const _LanDevices(),
+                ],
               ),
-              _LanContentSwitch(
-                title: 'Preferences',
-                subtitle: 'Filled in, never overwritten',
-                value: LanPrefs.settings,
-                onChanged: (v) async {
-                  await LanPrefs.setSettings(v);
-                  setLocal(() {});
-                },
-              ),
-              _LanContentSwitch(
-                title: 'Library',
-                subtitle: 'My List and what you follow',
-                value: LanPrefs.library,
-                onChanged: (v) async {
-                  await LanPrefs.setLibrary(v);
-                  setLocal(() {});
-                },
-              ),
-            ],
+            ),
           ),
           actions: [
             TextButton(
@@ -2056,6 +2063,164 @@ class _LanSyncSwitchState extends State<_LanSyncSwitch> {
   @override
   Widget build(BuildContext context) {
     return Switch(value: _on, onChanged: _toggle);
+  }
+}
+
+/// Who this device is talking to, and the way to add one it cannot hear.
+///
+/// The beacon covers most homes, but not all of them: guest Wi-Fi, most mesh
+/// setups and anything on another subnet drop broadcast. A device added here
+/// answers anyway, because the address travels in the request and nothing has
+/// to be discovered first.
+class _LanDevices extends StatefulWidget {
+  const _LanDevices();
+
+  @override
+  State<_LanDevices> createState() => _LanDevicesState();
+}
+
+class _LanDevicesState extends State<_LanDevices> {
+  final _ctrl = TextEditingController();
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _add() async {
+    final sync = LanSync.instance;
+    if (sync == null) return;
+    setState(() => _busy = true);
+    final added = await sync.addDevice(_ctrl.text);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (added == null) {
+      ScaffoldMessenger.maybeOf(
+        context,
+      )?.showSnackBar(const SnackBar(content: Text('That is not an address.')));
+      return;
+    }
+    _ctrl.clear();
+    FocusScope.of(context).unfocus();
+    setState(() {});
+  }
+
+  String _when(DateTime? at) {
+    if (at == null) return 'not yet';
+    final d = DateTime.now().difference(at);
+    if (d.inSeconds < 60) return 'just now';
+    if (d.inMinutes < 60) return '${d.inMinutes}m ago';
+    return '${d.inHours}h ago';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final sync = LanSync.instance;
+    if (sync == null) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: Text('Turn this on to see the devices.', style: AppText.caption),
+      );
+    }
+    return ValueListenableBuilder(
+      valueListenable: sync.state,
+      builder: (context, lanState, _) {
+        final devices = lanState.devices;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Text('Devices', style: AppText.body),
+                const Spacer(),
+                TextButton(
+                  onPressed: sync.running ? () => sync.nudge() : null,
+                  child: const Text('Sync now'),
+                ),
+              ],
+            ),
+            if (devices.isEmpty)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text('No other device yet.', style: AppText.caption),
+              )
+            else
+              for (final d in devices)
+                ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    d.online ? Icons.circle : Icons.radio_button_unchecked,
+                    size: d.online ? 10 : 14,
+                    color: d.online
+                        ? const Color(0xFF4ADE80)
+                        : AppColors.textTertiary,
+                  ),
+                  title: Text(
+                    d.online ? d.name : '${d.name} · offline',
+                    style: AppText.body,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: Text(
+                    '${d.endpoint} · synced ${_when(d.lastSynced)}',
+                    style: AppText.caption,
+                  ),
+                  trailing: d.manual
+                      ? IconButton(
+                          tooltip: 'Forget this device',
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            size: 18,
+                            color: AppColors.textTertiary,
+                          ),
+                          onPressed: () async {
+                            await sync.forgetDevice(d);
+                            if (mounted) setState(() {});
+                          },
+                        )
+                      : null,
+                ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _ctrl,
+                    enabled: !_busy,
+                    style: AppText.body,
+                    cursorColor: AppColors.accent,
+                    keyboardType: TextInputType.url,
+                    onSubmitted: (_) => _add(),
+                    decoration: const InputDecoration(
+                      isDense: true,
+                      hintText: '192.168.1.20:46080',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                TextButton(
+                  onPressed: _busy ? null : _add,
+                  child: const Text('Add'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 2),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'For a device the Wi-Fi does not let this one hear.',
+                style: AppText.caption,
+              ),
+            ),
+          ],
+        );
+      },
+    );
   }
 }
 
