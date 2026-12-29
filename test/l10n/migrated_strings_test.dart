@@ -959,7 +959,6 @@ String _value(AppLocalizations l, String key) => switch (key) {
   'reportMember' => l.reportMember,
   'reportMemberBody' => l.reportMemberBody,
   'reportSent' => l.reportSent,
-  'telegramSignOut' => l.telegramSignOut,
   _ => throw ArgumentError('key $key is registered but not mapped in _value'),
 };
 
