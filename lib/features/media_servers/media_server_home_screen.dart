@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/media_server/library_events.dart';
 import '../../core/media_server/media_server_api.dart';
 import '../../core/media_server/media_server_models.dart';
 import '../../core/media_server/media_server_store.dart';
@@ -52,15 +53,26 @@ class _MediaServerHomeScreenState extends State<MediaServerHomeScreen> {
 
   static const _debounceFor = Duration(milliseconds: 300);
 
+  /// The server's own push channel: a scan that lands while this screen is
+  /// open re-reads the rows instead of leaving them stale until a pull.
+  StreamSubscription<LibraryChange>? _changes;
+
   @override
   void initState() {
     super.initState();
     _load();
+    _changes = LibraryEvents.of(widget.server).listen((change) {
+      if (!mounted) return;
+      // A change to one library still means this page is out of date, and a
+      // change elsewhere on the server is rare enough not to matter.
+      unawaited(_refresh());
+    });
   }
 
   @override
   void dispose() {
     _debounce?.cancel();
+    _changes?.cancel();
     _search.dispose();
     super.dispose();
   }

@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
+import '../../core/media_server/library_events.dart';
 import '../../core/media_server/media_server_api.dart';
 import '../../core/media_server/media_server_models.dart';
 import '../../core/media_server/media_server_store.dart';
@@ -40,6 +43,29 @@ class _MediaServerLibraryScreenState extends State<MediaServerLibraryScreen> {
   late final _client =
       widget.client ?? MediaServerStore.clientFor(widget.server);
   late Future<List<MediaItem>> _items = _load();
+
+  /// The server's push channel: a scan that lands while this library is open
+  /// re-reads it, which is the moment a newly added title should appear.
+  StreamSubscription<LibraryChange>? _changes;
+
+  @override
+  void initState() {
+    super.initState();
+    _changes = LibraryEvents.of(widget.server).listen((change) {
+      if (!mounted) return;
+      // A change to another library still re-reads this one: the ids in the
+      // event are the server's, and a cheap re-read beats tracking them.
+      setState(() {
+        _items = _load();
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _changes?.cancel();
+    super.dispose();
+  }
 
   Future<List<MediaItem>> _load() {
     final kinds = widget.library.kind == LibraryKind.shows
