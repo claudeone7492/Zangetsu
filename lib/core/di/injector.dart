@@ -41,6 +41,7 @@ import '../performance/perf_mode.dart';
 import '../playback/net_tuning.dart';
 import '../dub/dub_engine.dart';
 import '../media_server/media_server_store.dart';
+import '../media_server/seerr_store.dart';
 import '../vendored/usenet/usenet.dart';
 import '../vendored/usenet/usenet_settings.dart';
 import '../music/music_downloads.dart';
@@ -382,6 +383,9 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
   } catch (_) {
     // No keychain (tests, headless): the list stays empty and marked unread.
   }
+  // The Seerr connection rides the same keychain; it reads as "not connected"
+  // whenever there is none, so it needs no guard of its own.
+  await SeerrStore.load();
   await openBoxSafely(PortedSourceSettings.boxName);
   await ProviderDownloader.init();
 

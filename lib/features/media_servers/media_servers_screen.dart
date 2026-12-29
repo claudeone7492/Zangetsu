@@ -6,7 +6,9 @@ import '../../core/media_server/media_server_models.dart';
 import '../../core/media_server/media_server_store.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
+import '../../core/media_server/seerr_store.dart';
 import '../../core/ui/settings_widgets.dart';
+import '../settings/seerr_requests_screen.dart';
 import '../../l10n/l10n.dart';
 import 'media_server_home_screen.dart';
 import 'plex_sign_in.dart';
@@ -187,6 +189,31 @@ class _MediaServersScreenState extends State<MediaServersScreen> {
                   ],
                 ),
               ),
+            SettingsSectionLabel('Requests', first: false),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text(
+                'Ask an Overseerr or Jellyseerr instance for something and '
+                'follow what you asked for.',
+                style: AppText.caption,
+              ),
+            ),
+            ValueListenableBuilder<String>(
+              valueListenable: SeerrStore.address,
+              builder: (context, addr, _) => SettingsCard(
+                children: [
+                  SettingsTile(
+                    icon: Icons.playlist_add_check_rounded,
+                    iconAccent: true,
+                    title: 'Overseerr / Jellyseerr',
+                    subtitle: addr.isEmpty ? 'Not connected' : addr,
+                    subtitleMaxLines: 1,
+                    onTap: () =>
+                        Navigator.push(context, SeerrRequestsScreen.route()),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
