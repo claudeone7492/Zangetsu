@@ -8565,4 +8565,49 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get telegramProxy => 'Proxy';
+
+  @override
+  String get memberOptions => 'Options du membre';
+
+  @override
+  String get muteForYou => 'Couper pour vous';
+
+  @override
+  String get unmuteForYou => 'Rétablir pour vous';
+
+  @override
+  String get inTheCall => 'Dans l’appel';
+
+  @override
+  String get notInTheCall => 'Pas dans l’appel';
+
+  @override
+  String get mutedForEveryone => 'Coupé pour tout le monde';
+
+  @override
+  String get muteForEveryone => 'Couper pour tout le monde';
+
+  @override
+  String get letThemTalk => 'Le laisser parler';
+
+  @override
+  String get letThemPlayPause => 'L’autoriser à lire et mettre en pause';
+
+  @override
+  String get takeBackPlayPause => 'Reprendre la lecture et la pause';
+
+  @override
+  String get makeHost => 'Nommer hôte';
+
+  @override
+  String get removeFromRoom => 'Retirer de la salle';
+
+  @override
+  String get removeMemberBody => 'Cette personne quitte la salle maintenant.';
+
+  @override
+  String get reportMember => 'Signaler';
+
+  @override
+  String get reportMemberBody => 'Prévenez l’hôte de la salle.';
 }

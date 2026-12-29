@@ -3940,5 +3940,20 @@
   "telegramAppKeyBody": "my.telegram.org 的 api_id 與 api_hash 標示的是應用程式，而不是你。",
   "telegramAppKeyAdd": "新增金鑰",
   "telegramAppKeyInvalid": "api_id 是數字，api_hash 是 32 個十六進位字元",
-  "telegramProxy": "代理"
+  "telegramProxy": "代理",
+  "memberOptions": "成員選項",
+  "muteForYou": "對你靜音",
+  "unmuteForYou": "取消對你靜音",
+  "inTheCall": "在通話中",
+  "notInTheCall": "未在通話中",
+  "mutedForEveryone": "已對所有人靜音",
+  "muteForEveryone": "對所有人靜音",
+  "letThemTalk": "允許發言",
+  "letThemPlayPause": "允許播放與暫停",
+  "takeBackPlayPause": "收回播放與暫停",
+  "makeHost": "設為主持人",
+  "removeFromRoom": "移出房間",
+  "removeMemberBody": "此人現在離開房間。",
+  "reportMember": "檢舉",
+  "reportMemberBody": "告知房間的主持人。"
 }

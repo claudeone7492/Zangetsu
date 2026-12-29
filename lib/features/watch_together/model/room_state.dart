@@ -162,10 +162,20 @@ class RoomParticipant extends Equatable {
     required this.joinedAt,
     required this.lastSeenAt,
     this.wantsControl = false,
+    this.silenced = false,
+    this.controls = false,
   });
   final String userId, name, avatar, state;
   final int joinedAt, lastSeenAt;
   final bool wantsControl;
+
+  /// The host muted them for everyone: their mic is not played to the room.
+  final bool silenced;
+
+  /// The host lets them play, pause and seek the party. The host stays the one
+  /// that anchors the room; their controls reach it as a request.
+  final bool controls;
+
   Map<String, dynamic> toMap() => {
     'userId': userId,
     'name': name,
@@ -174,6 +184,8 @@ class RoomParticipant extends Equatable {
     'joinedAt': joinedAt,
     'lastSeenAt': lastSeenAt,
     'wantsControl': wantsControl,
+    'silenced': silenced,
+    'controls': controls,
   };
   static RoomParticipant fromMap(Map m) => RoomParticipant(
     userId: '${m['userId'] ?? ''}',
@@ -183,11 +195,15 @@ class RoomParticipant extends Equatable {
     joinedAt: (m['joinedAt'] as num?)?.toInt() ?? 0,
     lastSeenAt: (m['lastSeenAt'] as num?)?.toInt() ?? 0,
     wantsControl: m['wantsControl'] == true,
+    silenced: m['silenced'] == true,
+    controls: m['controls'] == true,
   );
   RoomParticipant copyWith({
     String? state,
     int? lastSeenAt,
     bool? wantsControl,
+    bool? silenced,
+    bool? controls,
   }) => RoomParticipant(
     userId: userId,
     name: name,
@@ -196,6 +212,8 @@ class RoomParticipant extends Equatable {
     joinedAt: joinedAt,
     lastSeenAt: lastSeenAt ?? this.lastSeenAt,
     wantsControl: wantsControl ?? this.wantsControl,
+    silenced: silenced ?? this.silenced,
+    controls: controls ?? this.controls,
   );
   @override
   List<Object?> get props => [
@@ -206,6 +224,8 @@ class RoomParticipant extends Equatable {
     joinedAt,
     lastSeenAt,
     wantsControl,
+    silenced,
+    controls,
   ];
 }
 

@@ -87,8 +87,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -96,9 +95,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -14996,6 +14993,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Proxy'**
   String get telegramProxy;
+
+  /// No description provided for @memberOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Member options'**
+  String get memberOptions;
+
+  /// No description provided for @muteForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute for you'**
+  String get muteForYou;
+
+  /// No description provided for @unmuteForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute for you'**
+  String get unmuteForYou;
+
+  /// No description provided for @inTheCall.
+  ///
+  /// In en, this message translates to:
+  /// **'In the call'**
+  String get inTheCall;
+
+  /// No description provided for @notInTheCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in the call'**
+  String get notInTheCall;
+
+  /// No description provided for @mutedForEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted for everyone'**
+  String get mutedForEveryone;
+
+  /// No description provided for @muteForEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute for everyone'**
+  String get muteForEveryone;
+
+  /// No description provided for @letThemTalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Let them talk'**
+  String get letThemTalk;
+
+  /// No description provided for @letThemPlayPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Let them play/pause'**
+  String get letThemPlayPause;
+
+  /// No description provided for @takeBackPlayPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Take back play/pause'**
+  String get takeBackPlayPause;
+
+  /// No description provided for @makeHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Make host'**
+  String get makeHost;
+
+  /// No description provided for @removeFromRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from room'**
+  String get removeFromRoom;
+
+  /// No description provided for @removeMemberBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They leave the room now.'**
+  String get removeMemberBody;
+
+  /// No description provided for @reportMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get reportMember;
+
+  /// No description provided for @reportMemberBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell the room’s host about this person.'**
+  String get reportMemberBody;
 }
 
 class _AppLocalizationsDelegate

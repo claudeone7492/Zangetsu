@@ -70,6 +70,11 @@ class PartyVoice {
   /// Per-person volume you chose (user id → 0..2), kept across calls.
   static final volumes = <String, double>{};
 
+  /// People the room's host silenced (user ids). Their audio is played at zero
+  /// for everyone and a silenced member stops sending, so the mute is the
+  /// room's and not one listener's.
+  static final silenced = ValueNotifier<Set<String>>(const {});
+
   static final noiseSuppression = ValueNotifier<bool>(true);
   static final echoCancellation = ValueNotifier<bool>(true);
   static final autoGain = ValueNotifier<bool>(true);
@@ -110,8 +115,9 @@ class PartyVoice {
     required bool pushToTalk,
     required bool talking,
     required bool micOn,
+    bool silenced = false,
   }) {
-    if (!canTalk || noMic || deafened) return false;
+    if (!canTalk || noMic || deafened || silenced) return false;
     return pushToTalk ? talking : micOn;
   }
 
@@ -122,7 +128,31 @@ class PartyVoice {
     pushToTalk: pushToTalk.value,
     talking: talking.value,
     micOn: micOn.value,
+    silenced: _iAmSilenced,
   );
+
+  static bool get _iAmSilenced {
+    final id = me;
+    return id != null && silenced.value.contains(id);
+  }
+
+  /// Applies the room's silenced set: the named members stop sending, and
+  /// their audio is played at zero here.
+  static Future<void> setSilenced(Set<String> ids) async {
+    if (setEquals(silenced.value, ids)) return;
+    silenced.value = Set<String>.unmodifiable(ids);
+    await _applyMic();
+    final room = _room;
+    if (room == null) return;
+    for (final id in ids) {
+      final p = room.remoteParticipants[id];
+      if (p == null) continue;
+      for (final pub in p.audioTrackPublications) {
+        final t = pub.track;
+        if (t != null) await _applyListening(id, t);
+      }
+    }
+  }
 
   static Future<void> _applyMic() async {
     if (!noMic.value) {
@@ -441,7 +471,7 @@ class PartyVoice {
       return;
     }
     await t.enable();
-    final v = volumes[user];
+    final v = silenced.value.contains(user) ? 0.0 : volumes[user];
     if (v != null && !kIsWeb) await Helper.setVolume(v, t.mediaStreamTrack);
   }
 

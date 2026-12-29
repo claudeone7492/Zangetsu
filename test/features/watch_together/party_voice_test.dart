@@ -35,6 +35,22 @@ void main() {
       expect(send(canTalk: false), isFalse);
     });
 
+    test('a silence from the room owner stops the mic', () {
+      expect(
+        PartyVoice.shouldSend(
+          canTalk: true,
+          noMic: false,
+          deafened: false,
+          pushToTalk: false,
+          talking: false,
+          micOn: true,
+          silenced: true,
+        ),
+        isFalse,
+        reason: 'muting someone for everyone has to hold even with the mic on',
+      );
+    });
+
     test('push to talk sends only while held', () {
       expect(send(ptt: true), isFalse);
       expect(send(ptt: true, talking: true), isTrue);

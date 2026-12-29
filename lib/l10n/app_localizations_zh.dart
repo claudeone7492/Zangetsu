@@ -8176,6 +8176,51 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get telegramProxy => '代理';
+
+  @override
+  String get memberOptions => '成员选项';
+
+  @override
+  String get muteForYou => '对你静音';
+
+  @override
+  String get unmuteForYou => '取消对你静音';
+
+  @override
+  String get inTheCall => '在通话中';
+
+  @override
+  String get notInTheCall => '未在通话中';
+
+  @override
+  String get mutedForEveryone => '已对所有人静音';
+
+  @override
+  String get muteForEveryone => '对所有人静音';
+
+  @override
+  String get letThemTalk => '允许发言';
+
+  @override
+  String get letThemPlayPause => '允许播放与暂停';
+
+  @override
+  String get takeBackPlayPause => '收回播放与暂停';
+
+  @override
+  String get makeHost => '设为主持人';
+
+  @override
+  String get removeFromRoom => '移出房间';
+
+  @override
+  String get removeMemberBody => '此人现在离开房间。';
+
+  @override
+  String get reportMember => '举报';
+
+  @override
+  String get reportMemberBody => '告知房间的主持人。';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -16306,4 +16351,49 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get telegramProxy => '代理';
+
+  @override
+  String get memberOptions => '成員選項';
+
+  @override
+  String get muteForYou => '對你靜音';
+
+  @override
+  String get unmuteForYou => '取消對你靜音';
+
+  @override
+  String get inTheCall => '在通話中';
+
+  @override
+  String get notInTheCall => '未在通話中';
+
+  @override
+  String get mutedForEveryone => '已對所有人靜音';
+
+  @override
+  String get muteForEveryone => '對所有人靜音';
+
+  @override
+  String get letThemTalk => '允許發言';
+
+  @override
+  String get letThemPlayPause => '允許播放與暫停';
+
+  @override
+  String get takeBackPlayPause => '收回播放與暫停';
+
+  @override
+  String get makeHost => '設為主持人';
+
+  @override
+  String get removeFromRoom => '移出房間';
+
+  @override
+  String get removeMemberBody => '此人現在離開房間。';
+
+  @override
+  String get reportMember => '檢舉';
+
+  @override
+  String get reportMemberBody => '告知房間的主持人。';
 }

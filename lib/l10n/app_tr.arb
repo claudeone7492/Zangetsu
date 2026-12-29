@@ -3978,5 +3978,20 @@
   "telegramAppKeyBody": "my.telegram.org'daki api_id ve api_hash sizi değil uygulamayı tanımlar.",
   "telegramAppKeyAdd": "Anahtar ekle",
   "telegramAppKeyInvalid": "api_id bir sayıdır ve api_hash 32 onaltılık karakterdir",
-  "telegramProxy": "Proxy"
+  "telegramProxy": "Proxy",
+  "memberOptions": "Üye seçenekleri",
+  "muteForYou": "Senin için sessize al",
+  "unmuteForYou": "Senin için sesi aç",
+  "inTheCall": "Aramada",
+  "notInTheCall": "Aramada değil",
+  "mutedForEveryone": "Herkes için sessiz",
+  "muteForEveryone": "Herkes için sessize al",
+  "letThemTalk": "Konuşmasına izin ver",
+  "letThemPlayPause": "Oynatma ve duraklatmaya izin ver",
+  "takeBackPlayPause": "Oynatma ve duraklatmayı geri al",
+  "makeHost": "Sunucu yap",
+  "removeFromRoom": "Odadan çıkar",
+  "removeMemberBody": "Kişi şimdi odadan ayrılır.",
+  "reportMember": "Bildir",
+  "reportMemberBody": "Odadaki sunucuya bildir."
 }

@@ -27,6 +27,38 @@ void main() {
     expect(RoomMessage.fromMap(m.toMap()), equals(m));
   });
 
+  test('a participant keeps the room owner’s mutes and control grant', () {
+    const p = RoomParticipant(
+      userId: 'u2',
+      name: 'Kr',
+      avatar: '',
+      state: 'watching',
+      joinedAt: 10,
+      lastSeenAt: 20,
+      silenced: true,
+      controls: true,
+    );
+    final back = RoomParticipant.fromMap(p.toMap());
+    expect(back.silenced, isTrue);
+    expect(back.controls, isTrue);
+    expect(back, equals(p));
+
+    // A roster entry written before those fields existed reads as neither.
+    final legacy = RoomParticipant.fromMap({
+      'userId': 'u3',
+      'name': 'Old',
+      'state': 'watching',
+      'joinedAt': 1,
+      'lastSeenAt': 2,
+    });
+    expect(legacy.silenced, isFalse);
+    expect(legacy.controls, isFalse);
+
+    final changed = p.copyWith(silenced: false);
+    expect(changed.silenced, isFalse);
+    expect(changed.controls, isTrue, reason: 'one flag does not clear the other');
+  });
+
   test('RoomState.mode round-trips and defaults to lobby', () {
     final base = RoomState.fromMap({'code': 'X'}); // missing mode
     expect(base.mode, 'lobby');

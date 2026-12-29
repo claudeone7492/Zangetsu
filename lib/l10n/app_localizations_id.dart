@@ -8509,4 +8509,49 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get telegramProxy => 'Proksi';
+
+  @override
+  String get memberOptions => 'Opsi anggota';
+
+  @override
+  String get muteForYou => 'Bisukan untuk Anda';
+
+  @override
+  String get unmuteForYou => 'Nyalakan untuk Anda';
+
+  @override
+  String get inTheCall => 'Dalam panggilan';
+
+  @override
+  String get notInTheCall => 'Tidak dalam panggilan';
+
+  @override
+  String get mutedForEveryone => 'Dibisukan untuk semua';
+
+  @override
+  String get muteForEveryone => 'Bisukan untuk semua';
+
+  @override
+  String get letThemTalk => 'Biarkan bicara';
+
+  @override
+  String get letThemPlayPause => 'Izinkan putar dan jeda';
+
+  @override
+  String get takeBackPlayPause => 'Ambil kembali putar dan jeda';
+
+  @override
+  String get makeHost => 'Jadikan tuan rumah';
+
+  @override
+  String get removeFromRoom => 'Keluarkan dari ruang';
+
+  @override
+  String get removeMemberBody => 'Orang itu keluar dari ruang sekarang.';
+
+  @override
+  String get reportMember => 'Laporkan';
+
+  @override
+  String get reportMemberBody => 'Beri tahu tuan rumah ruang.';
 }

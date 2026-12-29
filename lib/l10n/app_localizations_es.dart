@@ -8557,4 +8557,49 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get telegramProxy => 'Proxy';
+
+  @override
+  String get memberOptions => 'Opciones del miembro';
+
+  @override
+  String get muteForYou => 'Silenciar para ti';
+
+  @override
+  String get unmuteForYou => 'Activar sonido para ti';
+
+  @override
+  String get inTheCall => 'En la llamada';
+
+  @override
+  String get notInTheCall => 'No está en la llamada';
+
+  @override
+  String get mutedForEveryone => 'Silenciado para todos';
+
+  @override
+  String get muteForEveryone => 'Silenciar para todos';
+
+  @override
+  String get letThemTalk => 'Dejar que hable';
+
+  @override
+  String get letThemPlayPause => 'Permitir reproducir y pausar';
+
+  @override
+  String get takeBackPlayPause => 'Recuperar reproducir y pausar';
+
+  @override
+  String get makeHost => 'Hacer anfitrión';
+
+  @override
+  String get removeFromRoom => 'Quitar de la sala';
+
+  @override
+  String get removeMemberBody => 'La persona sale de la sala ahora.';
+
+  @override
+  String get reportMember => 'Denunciar';
+
+  @override
+  String get reportMemberBody => 'Avisa al anfitrión de la sala.';
 }

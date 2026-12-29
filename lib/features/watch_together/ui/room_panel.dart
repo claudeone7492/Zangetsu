@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../model/room_state.dart';
 import '../watch_together_controller.dart';
 import '../../../l10n/l10n.dart';
+import 'member_menu.dart';
 
 /// Opens a bottom sheet listing room participants. The host sees a "Give
 /// control" action per other participant; viewers see a read-only list.
@@ -146,32 +147,23 @@ class _RoomParticipantsSheet extends StatelessWidget {
                                   ],
                                 ],
                               ),
-                              trailing: (canControl && !isThisHost)
-                                  ? TextButton(
-                                      onPressed: () async {
-                                        Navigator.of(context).pop();
-                                        await controller.grantControl(p.userId);
-                                        if (context.mounted) {
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                'Control given to ${p.name.isEmpty ? context.l10n.guest : p.name}',
-                                              ),
-                                            ),
-                                          );
-                                        }
-                                      },
-                                      child: Text(
-                                        context.l10n.giveControl,
-                                        style: TextStyle(
-                                          color: Colors.greenAccent,
-                                          fontSize: 12,
-                                        ),
+                              // The menu is where a person is dealt with:
+                              // their volume for you, and (as host) muting,
+                              // control and removal for the room.
+                              trailing: p.userId == controller.me?.userId
+                                  ? null
+                                  : IconButton(
+                                      tooltip: context.l10n.memberOptions,
+                                      icon: const Icon(
+                                        Icons.more_horiz_rounded,
+                                        color: Colors.white54,
+                                        size: 20,
                                       ),
-                                    )
-                                  : null,
+                                      onPressed: () =>
+                                          showMemberMenu(context, controller, p),
+                                    ),
+                              onTap: () =>
+                                  showMemberMenu(context, controller, p),
                             );
                           },
                         ),

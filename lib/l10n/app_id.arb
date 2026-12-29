@@ -3979,5 +3979,20 @@
   "telegramAppKeyBody": "api_id dan api_hash dari my.telegram.org mengidentifikasi aplikasi, bukan Anda.",
   "telegramAppKeyAdd": "Tambah kunci",
   "telegramAppKeyInvalid": "api_id adalah angka dan api_hash adalah 32 karakter heksadesimal",
-  "telegramProxy": "Proksi"
+  "telegramProxy": "Proksi",
+  "memberOptions": "Opsi anggota",
+  "muteForYou": "Bisukan untuk Anda",
+  "unmuteForYou": "Nyalakan untuk Anda",
+  "inTheCall": "Dalam panggilan",
+  "notInTheCall": "Tidak dalam panggilan",
+  "mutedForEveryone": "Dibisukan untuk semua",
+  "muteForEveryone": "Bisukan untuk semua",
+  "letThemTalk": "Biarkan bicara",
+  "letThemPlayPause": "Izinkan putar dan jeda",
+  "takeBackPlayPause": "Ambil kembali putar dan jeda",
+  "makeHost": "Jadikan tuan rumah",
+  "removeFromRoom": "Keluarkan dari ruang",
+  "removeMemberBody": "Orang itu keluar dari ruang sekarang.",
+  "reportMember": "Laporkan",
+  "reportMemberBody": "Beri tahu tuan rumah ruang."
 }

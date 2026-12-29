@@ -8238,4 +8238,49 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get telegramProxy => 'プロキシ';
+
+  @override
+  String get memberOptions => 'メンバーのオプション';
+
+  @override
+  String get muteForYou => '自分のみミュート';
+
+  @override
+  String get unmuteForYou => '自分のミュート解除';
+
+  @override
+  String get inTheCall => '通話に参加中';
+
+  @override
+  String get notInTheCall => '通話に不参加';
+
+  @override
+  String get mutedForEveryone => '全員に対してミュート中';
+
+  @override
+  String get muteForEveryone => '全員に対してミュート';
+
+  @override
+  String get letThemTalk => '発言を許可';
+
+  @override
+  String get letThemPlayPause => '再生と一時停止を許可';
+
+  @override
+  String get takeBackPlayPause => '再生と一時停止を取り戻す';
+
+  @override
+  String get makeHost => 'ホストにする';
+
+  @override
+  String get removeFromRoom => 'ルームから外す';
+
+  @override
+  String get removeMemberBody => 'その人は今すぐルームを出ます。';
+
+  @override
+  String get reportMember => '報告';
+
+  @override
+  String get reportMemberBody => 'ルームのホストに知らせます。';
 }

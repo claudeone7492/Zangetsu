@@ -8502,4 +8502,49 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get telegramProxy => 'Proxy';
+
+  @override
+  String get memberOptions => 'Üye seçenekleri';
+
+  @override
+  String get muteForYou => 'Senin için sessize al';
+
+  @override
+  String get unmuteForYou => 'Senin için sesi aç';
+
+  @override
+  String get inTheCall => 'Aramada';
+
+  @override
+  String get notInTheCall => 'Aramada değil';
+
+  @override
+  String get mutedForEveryone => 'Herkes için sessiz';
+
+  @override
+  String get muteForEveryone => 'Herkes için sessize al';
+
+  @override
+  String get letThemTalk => 'Konuşmasına izin ver';
+
+  @override
+  String get letThemPlayPause => 'Oynatma ve duraklatmaya izin ver';
+
+  @override
+  String get takeBackPlayPause => 'Oynatma ve duraklatmayı geri al';
+
+  @override
+  String get makeHost => 'Sunucu yap';
+
+  @override
+  String get removeFromRoom => 'Odadan çıkar';
+
+  @override
+  String get removeMemberBody => 'Kişi şimdi odadan ayrılır.';
+
+  @override
+  String get reportMember => 'Bildir';
+
+  @override
+  String get reportMemberBody => 'Odadaki sunucuya bildir.';
 }

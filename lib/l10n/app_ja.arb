@@ -3939,5 +3939,20 @@
   "telegramAppKeyBody": "my.telegram.orgのapi_idとapi_hashはアプリを識別するもので、あなたを識別するものではありません。",
   "telegramAppKeyAdd": "キーを追加",
   "telegramAppKeyInvalid": "api_idは数字、api_hashは32桁の16進数です",
-  "telegramProxy": "プロキシ"
+  "telegramProxy": "プロキシ",
+  "memberOptions": "メンバーのオプション",
+  "muteForYou": "自分のみミュート",
+  "unmuteForYou": "自分のミュート解除",
+  "inTheCall": "通話に参加中",
+  "notInTheCall": "通話に不参加",
+  "mutedForEveryone": "全員に対してミュート中",
+  "muteForEveryone": "全員に対してミュート",
+  "letThemTalk": "発言を許可",
+  "letThemPlayPause": "再生と一時停止を許可",
+  "takeBackPlayPause": "再生と一時停止を取り戻す",
+  "makeHost": "ホストにする",
+  "removeFromRoom": "ルームから外す",
+  "removeMemberBody": "その人は今すぐルームを出ます。",
+  "reportMember": "報告",
+  "reportMemberBody": "ルームのホストに知らせます。"
 }

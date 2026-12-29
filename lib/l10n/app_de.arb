@@ -3939,5 +3939,20 @@
   "telegramAppKeyBody": "Die api_id und api_hash von my.telegram.org kennzeichnen die App, nicht dich.",
   "telegramAppKeyAdd": "Schlüssel hinzufügen",
   "telegramAppKeyInvalid": "Eine api_id ist eine Zahl und ein api_hash besteht aus 32 Hex-Zeichen",
-  "telegramProxy": "Proxy"
+  "telegramProxy": "Proxy",
+  "memberOptions": "Optionen für das Mitglied",
+  "muteForYou": "Für dich stummschalten",
+  "unmuteForYou": "Für dich laut schalten",
+  "inTheCall": "Im Anruf",
+  "notInTheCall": "Nicht im Anruf",
+  "mutedForEveryone": "Für alle stummgeschaltet",
+  "muteForEveryone": "Für alle stummschalten",
+  "letThemTalk": "Wieder sprechen lassen",
+  "letThemPlayPause": "Darf abspielen und pausieren",
+  "takeBackPlayPause": "Abspielen und Pausieren zurücknehmen",
+  "makeHost": "Zum Host machen",
+  "removeFromRoom": "Aus dem Raum entfernen",
+  "removeMemberBody": "Die Person verlässt den Raum jetzt.",
+  "reportMember": "Melden",
+  "reportMemberBody": "Erzähl dem Host des Raums davon."
 }

@@ -3979,5 +3979,20 @@
   "telegramAppKeyBody": "يحدد api_id وapi_hash من my.telegram.org التطبيق لا أنت.",
   "telegramAppKeyAdd": "إضافة مفتاح",
   "telegramAppKeyInvalid": "api_id رقم وapi_hash مكوّن من 32 حرفًا سادس عشريًا",
-  "telegramProxy": "وكيل"
+  "telegramProxy": "وكيل",
+  "memberOptions": "خيارات العضو",
+  "muteForYou": "اكتم الصوت لك",
+  "unmuteForYou": "أعد الصوت لك",
+  "inTheCall": "في المكالمة",
+  "notInTheCall": "ليس في المكالمة",
+  "mutedForEveryone": "مكتوم للجميع",
+  "muteForEveryone": "اكتم الصوت للجميع",
+  "letThemTalk": "اسمح له بالتحدث",
+  "letThemPlayPause": "اسمح بالتشغيل والإيقاف",
+  "takeBackPlayPause": "استعد التشغيل والإيقاف",
+  "makeHost": "اجعله المضيف",
+  "removeFromRoom": "أزل من الغرفة",
+  "removeMemberBody": "يغادر الشخص الغرفة الآن.",
+  "reportMember": "إبلاغ",
+  "reportMemberBody": "أبلغ مضيف الغرفة."
 }

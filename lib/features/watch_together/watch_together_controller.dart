@@ -75,6 +75,7 @@ class WatchTogetherController extends ChangeNotifier {
   StreamSubscription<RoomState>? _roomSub;
   StreamSubscription<void>? _partSub;
   StreamSubscription<RoomMessage>? _msgSub;
+  StreamSubscription<(String, Map<String, dynamic>)>? _modSub;
   Timer? _hostBeat;
   String? _lastEpisodeId;
   int? _joinedAt;
@@ -88,7 +89,16 @@ class WatchTogetherController extends ChangeNotifier {
   String get _uid => sl<AuthCubit>().state.user?.id ?? '';
   String get _uname => sl<AuthCubit>().state.user?.name ?? 'Guest';
   bool get isHost => role == RoomRole.host;
-  bool get canControl => isHost;
+  /// The local user's own roster entry, or null before presence arrives.
+  RoomParticipant? get me {
+    for (final p in participants) {
+      if (p.userId == _uid) return p;
+    }
+    return null;
+  }
+
+  /// The host controls playback; so does anyone the host let play and pause.
+  bool get canControl => isHost || (me?.controls ?? false);
   int get _now => DateTime.now().millisecondsSinceEpoch;
 
   Future<void> host(RoomState initial) async {
@@ -168,6 +178,9 @@ class WatchTogetherController extends ChangeNotifier {
         wantsControl: _wantsControl));
     _subscribeRoom(code);
     _partSub = _svc.watchParticipants(code).listen((_) => _refreshParticipants(code));
+    _modSub = _svc
+        .watchPartyEvents(code, events: const ['party_control', 'kick', 'party_report'])
+        .listen(_onPartyEvent);
     if (isHost) _startHostBeat();
     await _refreshParticipants(code);
     messages = await _svc.recentMessages(code);
@@ -180,6 +193,12 @@ class WatchTogetherController extends ChangeNotifier {
 
   Future<void> _refreshParticipants(String code) async {
     participants = await _svc.listParticipants(code);
+    // The roster is where the room's mutes live, so it is also what the call's
+    // audio follows: a silenced member is played at zero for everyone here.
+    await PartyVoice.setSilenced({
+      for (final p in participants)
+        if (p.silenced) p.userId,
+    });
     _maybePromoteSelf(); // crash-failover check — driven by presence ticks now
     notifyListeners();
   }
@@ -217,9 +236,43 @@ class WatchTogetherController extends ChangeNotifier {
   }
 
   // ---- host broadcast ----
-  void broadcastPlay(Duration p) { if (isHost) _writeHost(playing: true, positionMs: p.inMilliseconds); }
-  void broadcastPause(Duration p) { if (isHost) _writeHost(playing: false, positionMs: p.inMilliseconds); }
-  void broadcastSeek(Duration p) { if (isHost) _writeHost(positionMs: p.inMilliseconds); }
+  //
+  // A member the host let play and pause sends the same three calls; theirs
+  // travel as a request to the host ([_sendControl]) rather than as an anchor
+  // write, so the room keeps one writer and a stale beat cannot undo them.
+  void broadcastPlay(Duration p) {
+    if (isHost) {
+      _writeHost(playing: true, positionMs: p.inMilliseconds);
+    } else if (canControl) {
+      _sendControl('play', p);
+    }
+  }
+
+  void broadcastPause(Duration p) {
+    if (isHost) {
+      _writeHost(playing: false, positionMs: p.inMilliseconds);
+    } else if (canControl) {
+      _sendControl('pause', p);
+    }
+  }
+
+  void broadcastSeek(Duration p) {
+    if (isHost) {
+      _writeHost(positionMs: p.inMilliseconds);
+    } else if (canControl) {
+      _sendControl('seek', p);
+    }
+  }
+
+  void _sendControl(String action, Duration pos) {
+    final code = room?.code;
+    if (code == null) return;
+    _svc.sendPartyEvent(code, 'party_control', {
+      'by': _uid,
+      'action': action,
+      'pos': pos.inMilliseconds,
+    });
+  }
   void broadcastEpisode({required String episodeId, required double? number,
       required String episodeUrl}) {
     if (!isHost) return;
@@ -319,6 +372,95 @@ class WatchTogetherController extends ChangeNotifier {
         wantsControl: false, lastSeenAt: _now));
   }
 
+  // ---- moderation ----
+
+  /// Host only: mute [uid] for everyone, or let them talk again.
+  Future<void> setSilenced(String uid, bool on) => _hostPatch(
+    uid,
+    (p) => p.copyWith(silenced: on),
+  );
+
+  /// Host only: let [uid] play, pause and seek the party, or take it back.
+  Future<void> setControls(String uid, bool on) =>
+      _hostPatch(uid, (p) => p.copyWith(controls: on));
+
+  Future<void> _hostPatch(
+    String uid,
+    RoomParticipant Function(RoomParticipant) change,
+  ) async {
+    final code = room?.code;
+    if (!isHost || code == null) return;
+    RoomParticipant? target;
+    for (final p in participants) {
+      if (p.userId == uid) target = p;
+    }
+    if (target == null) return;
+    await _svc.upsertParticipant(
+      code,
+      change(target).copyWith(lastSeenAt: _now),
+    );
+    await _refreshParticipants(code);
+  }
+
+  /// Host only: remove [uid] from the room.
+  ///
+  /// Presence is not owner-controlled on this transport — a client tracks its
+  /// own entry — so the removal is a message to the client it names, which
+  /// leaves. The host's roster drops them when they go.
+  Future<void> kick(String uid) async {
+    final code = room?.code;
+    if (!isHost || code == null || uid == _uid) return;
+    await _svc.sendPartyEvent(code, 'kick', {'uid': uid, 'by': _uid});
+  }
+
+  /// Reports [uid] to the room's host, which is who can act on it here: this
+  /// app has no moderation service to file the report with.
+  Future<void> report(String uid, {String? reason}) async {
+    final code = room?.code;
+    if (code == null) return;
+    await _svc.sendPartyEvent(code, 'party_report', {
+      'uid': uid,
+      'by': _uid,
+      'byName': _uname,
+      'reason': reason ?? '',
+    });
+  }
+
+  void _onPartyEvent((String, Map<String, dynamic>) e) {
+    final (event, m) = e;
+    switch (event) {
+      case 'party_control':
+        if (!isHost) return;
+        final by = '${m['by'] ?? ''}';
+        if (by.isEmpty || by == _uid) return;
+        var allowed = false;
+        for (final p in participants) {
+          if (p.userId == by) allowed = p.controls;
+        }
+        if (!allowed) return;
+        final pos = Duration(milliseconds: (m['pos'] as num?)?.toInt() ?? 0);
+        final playing = m['action'] != 'pause';
+        final r = room;
+        if (r == null) return;
+        onApplyRemote?.call(playing, pos, r.rate);
+        _writeHost(playing: playing, positionMs: pos.inMilliseconds);
+      case 'kick':
+        if ('${m['uid'] ?? ''}' == _uid) {
+          showGlobalSnack('The host removed you from the room');
+          leave();
+        }
+      case 'party_report':
+        if (!isHost) return;
+        final who = '${m['byName'] ?? 'Someone'}';
+        final target = '${m['uid'] ?? ''}';
+        var name = target;
+        for (final p in participants) {
+          if (p.userId == target) name = p.name;
+        }
+        showGlobalSnack('$who reported $name');
+    }
+  }
+
   Future<void> sendChat(String text) async {
     final code = room?.code;
     final t = text.trim();
@@ -404,7 +546,7 @@ class WatchTogetherController extends ChangeNotifier {
   }
 
   void _teardown() {
-    _roomSub?.cancel(); _partSub?.cancel(); _msgSub?.cancel();
+    _roomSub?.cancel(); _partSub?.cancel(); _msgSub?.cancel(); _modSub?.cancel();
     _roomSub = _partSub = _msgSub = null;
     _hostBeat?.cancel();
     _hostBeat = null;
