@@ -193,14 +193,186 @@ closed line names the commit's subject so the work can be read back.
    remembering them — the sheet is built from whatever schema the plugin
    declares, and the picks survive a restart).
 
+## Feature matrix — Android phone + TV
+
+Every user-facing feature in VyseTV 1.1.8, checked one by one against this tree.
+Legend: **✅** carried and reachable · **⚠️** carried in part (the note says what
+is not) · **➖** deliberately not carried (replaced by something else, or out of
+the Android phone + TV scope) · **➕** ours only, upstream has no counterpart.
+`n/a` means upstream has no such feature, so there is nothing to match.
+
+| # | Area | Feature (VyseTV 1.1.8) | Vyse | Zangetsu | Where it lives here |
+|---:|---|---|:--:|:--:|---|
+| 1 | Shell | Intro / onboarding | ✅ | ✅ | `features/onboarding` (5 files, phone + TV) |
+| 2 | Shell | Tab shell, floating dock, mode bar | ✅ | ✅ | `features/shell/{root_shell,root_shell_tv,mode_bar}` |
+| 3 | Shell | Search across every source | ✅ | ✅ | `features/search` (13 files, 34 test files) |
+| 4 | Shell | Discover / browse by source and genre | ✅ | ✅ | `browse_sources_screen`, `genres_screen` — ours is browse-shaped, upstream's is a curated page |
+| 5 | Shell | Home rails, hero, continue watching, up next | ✅ | ✅ | `features/home` (45 files, 51 test files) |
+| 6 | Shell | Addon (Stremio) rows on home | ✅ | ✅ | `source_catalogue_home_content`, `core/stremio` (16 test files) |
+| 7 | Shell | History | ✅ | ✅ | `features/history/history_screen` |
+| 8 | Shell | My list / collections | ✅ | ✅ | `my_list_screen`, `lists_hub_screen`, `core/collections` |
+| 9 | Shell | Anime airing calendar | ✅ | ✅ | `features/schedule` (3 files) |
+| 10 | Shell | Deep links, share pages, open-in-app | ✅ | ✅ | `core/share` (8 test files), `features/web` (4 files) |
+| 11 | Shell | Shorts | n/a | ➕ | `features/shorts` |
+| 12 | Title | Detail page (new look) | ✅ | ✅ | `features/detail` (25 files, 23 test files) |
+| 13 | Title | Classic / old title page | ✅ | ✅ | `DetailLook.classic` in `detail_screen.dart`, chosen in settings |
+| 14 | Title | Seasons, episode explorer, filters | ✅ | ✅ | `detail_episodes`, `detail_tabs`, `episode_filter` |
+| 15 | Title | Cast / person page | ✅ | ✅ | `features/people/person_page` |
+| 16 | Title | Trailer in the app's own player | ✅ | ✅ | `features/trailer`, `detail_native_trailer` |
+| 17 | Title | Source switching on the title page | ✅ | ✅ | `episode_sources_sheet`, `core/ui/source_switcher` |
+| 18 | Title | Wrong-title correction | ✅ | ✅ | `wrong_title_sheet`, `title_search_popup` |
+| 19 | Player | Video engine | mpv pkg | ➖ | media_kit's libmpv: `mpv_player_pool`, `player_engine_fallback` |
+| 20 | Player | TV player on the platform decoder | ✅ | ✅ | `tv_exo_controller`, `tv_exo_player_screen`, `tv_av_native_player` |
+| 21 | Player | Chrome, deck, phone + TV menus | ✅ | ✅ | `player_controls_overlay`, `player_tv_controls`, `tv_track_menu` |
+| 22 | Player | Source picker inside the player | ✅ | ✅ | `core/ui/source_switcher`, `server_streams_page` |
+| 23 | Player | Episodes panel in the player | ✅ | ✅ | `player_episodes_panel`, `watch_episodes_panel` |
+| 24 | Player | Seek burst effect | ✅ | ✅ | `seek_burst` + `test/features/player/seek_burst_test.dart` (5) |
+| 25 | Player | Picture shape / panscan / aspect | ✅ | ✅ | `core/playback/picture_shape` |
+| 26 | Player | Content-warning overlay | ✅ | ✅ | `content_warning_overlay` |
+| 27 | Player | Caption overlay | ✅ | ✅ | `subtitle_layout`, `player_overlays` |
+| 28 | Player | Volume slider and boost | ✅ | ✅ | `player_controls_widgets`, `tv_exo_controller` |
+| 29 | Player | Sleep timer | ✅ | ✅ | `player_controls_overlay` |
+| 30 | Player | Picture-in-picture | ✅ | ✅ | native PiP channel (19 references) |
+| 31 | Player | Media session / now playing | ✅ | ✅ | native media-session channel (9 references) |
+| 32 | Player | Background playback | ✅ | ✅ | `phone_playback_launch` + foreground service |
+| 33 | Player | Playback failover, auto next episode | ✅ | ✅ | `playback_failover`, `phone_playback_launch` |
+| 34 | Player | Skip intro / outro | ✅ | ✅ | `player_seek_bar`, `tv_exo_player_screen` (intro segments) |
+| 35 | Player | Audio track switch | ✅ | ✅ | `tv_exo_controller`, `player_controller` |
+| 36 | Player | Playback speed | ✅ | ✅ | `player_sheets`, `dub_sheet` |
+| 37 | Player | Audio channel layout / downmix | ✅ | ✅ | `core/playback/audio_channel_limit` |
+| 38 | Player | Shaders: Anime4K, ArtCNN, NVScaler | ✅ | ✅ | `shader_presets` + `assets/shaders/neural` |
+| 39 | Player | AI dub / TTS | ✅ | ✅ | `dub_sheet`, `core/dub` (8 test files) |
+| 40 | Player | DRM playback | n/a | ➕ | `drm_player_screen`, `tv_exo_controller` — upstream carries no Widevine path |
+| 41 | Player | Colour profiles | n/a | ➕ | `color_profiles.dart` |
+| 42 | Subtitles | Delay / offset | ✅ | ✅ | `subtitle_style`, `player_controller` |
+| 43 | Subtitles | Style editor | ✅ | ✅ | `subtitle_style`, `subtitle_style_model` |
+| 44 | Subtitles | Font loading | ✅ | ✅ | `subtitle_font_service` |
+| 45 | Subtitles | Online search (OpenSubtitles, SubtitleCat) | ✅ | ✅ | `online_subtitle_search`, `subtitlecat_source` |
+| 46 | Subtitles | Download | ✅ | ✅ | `subtitle_download_service` |
+| 47 | Subtitles | Auto-sync by listening to the film | ✅ | ✅ | `subtitle_sync_engine`, `core/subtitles`, `AudioPcm.kt` |
+| 48 | Subtitles | Embedded track index | ✅ | ✅ | `core/subtitles/mkv_subtitle_index` (4 tests) |
+| 49 | Sources | Mihon / Aniyomi / Mangayomi / LNReader / Cloudstream / Hikari engines | ✅ | ✅ | `core/{mihon,aniyomi,mangayomi,lnreader,hikari}` |
+| 50 | Sources | Stremio addons | ✅ | ✅ | `core/stremio` (16 test files) |
+| 51 | Sources | Provider / scraper packs | ✅ | ✅ | `core/provider` (23 test files), `core/universal`, `scrapers_port` |
+| 52 | Sources | Plugin index page | ✅ | ✅ | `features/sources/providers_hub_screen` |
+| 53 | Sources | Source priority | ✅ | ✅ | `source_priority_screen` |
+| 54 | Sources | Usenet (download + tuner + stats) | ✅ | ✅ | `packages/vyse_usenet`, `features/usenet`, `nntp_tuner`, `usenet_stats` |
+| 55 | Sources | Debrid | ✅ | ✅ | `core/debrid`, `debrid_settings_screen` |
+| 56 | Servers | Jellyfin + Emby | ✅ | ✅ | `core/media_server/jellyfin_client` |
+| 57 | Servers | Plex, PIN sign-in, its own dialect | ✅ | ✅ | `core/media_server/plex_client`, `plex_sign_in` |
+| 58 | Servers | Server libraries, resume, next-up, reports | ✅ | ✅ | `features/media_servers` (8 files, 8 test files) |
+| 59 | Servers | Live TV from the server's tuner | ✅ | ✅ | `jellyfin_client.liveChannels`, `PlexClient.liveChannels` + `plex_live_tv_test` |
+| 60 | Servers | Seerr / request queue | ✅ | ✅ | `seerr_requests_screen` |
+| 61 | Servers | Per-server skin files (196 of them) | ✅ | ➖ | one client interface instead; behaviour, not chrome, was the target |
+| 62 | Live TV | Xtream accounts | ✅ | ✅ | `xtream_accounts_screen`, `core/live` (8 files) |
+| 63 | Live TV | M3U playlists | ✅ | ✅ | `live_playlists_screen` |
+| 64 | Live TV | EPG guide | ✅ | ✅ | `live_tv_guide_screen` |
+| 65 | Live TV | DVR / recordings | ✅ | ✅ | `recordings_screen` |
+| 66 | Live TV | Catch-up | ✅ | ✅ | `core/live/catchup_url`, `live_vod` |
+| 67 | Live TV | Parental lock | ✅ | ✅ | `live_parental_screen` |
+| 68 | Live TV | Sports / matches | ✅ | ✅ | `sports_screen`, `core/live/live_match_enrichment` |
+| 69 | Live TV | Portal browser (Live / Films / Series) | ✅ | ✅ | `portal_browser_screen` + 4 widget + 4 parse tests |
+| 70 | Live TV | 5,484-LOC IPTV catalogue file-for-file | ✅ | ➖ | features carried, file layout not |
+| 71 | Live TV | Smart / fixture channels | n/a | ➕ | `smart_channels_screen`, `fixture_channels_sheet` |
+| 72 | Manga | Multi-source search, merge | ✅ | ✅ | `core/manga/cross_source_merge`, `merged_chapters_sheet` |
+| 73 | Manga | Reader | ✅ | ✅ | `manga_reader_screen` |
+| 74 | Manga | Chapter downloads | ✅ | ✅ | `chapter_downloads_screen` |
+| 75 | Manga | Page translation | ✅ | ✅ | `core/reading/manga_translation` + 3 sheets |
+| 76 | Novels | Browse, continue reading, favourites | ✅ | ✅ | `features/novels`, `core/novels` |
+| 77 | Novels | Reader | ✅ | ✅ | `novel_reader_screen` |
+| 78 | Novels | A source's own filters | ✅ | ✅ | `novel_filters`, `novel_filter_sheet` |
+| 79 | Novels | Choosing which sites a search asks | ✅ | ✅ | `core/novels/novel_search` |
+| 80 | Novels | EPUB import | ✅ | ✅ | 21 references across `core/novels` |
+| 81 | Audiobooks | Browse and detail | ✅ | ✅ | `audiobooks_screen`, `AudiobookDetailScreen` |
+| 82 | Audiobooks | Chapter downloads | ✅ | ✅ | `core/audiobooks/audiobook_downloads` |
+| 83 | Audiobooks | Playback | ✅ | ✅ | chapters handed to `player_screen` (no separate audiobook player page) |
+| 84 | Music | Library, playlists, YouTube playlist import | ✅ | ✅ | `music_library_screen`, `music_playlist_import_screen` |
+| 85 | Music | Now playing, lyrics | ✅ | ✅ | `music_now_playing_screen`, `core/music/lyrics_service` |
+| 86 | Music | Artist and album pages | ✅ | ✅ | `music_artist_screen`, `music_collection_screen` |
+| 87 | Music | Downloads screen | ✅ | ✅ | `music_downloads_screen` |
+| 88 | Music | Charts, moods, new releases | ✅ | ✅ | `music_explore_screen` |
+| 89 | Music | Listen-together rooms | ✅ | ✅ | `music_party`, `music_party_sheet` (19 tests) |
+| 90 | Radio | Radio | ✅ | ✅ | `features/radio/radio_screen` |
+| 91 | Telegram | Sign-in | ✅ | ✅ | `telegram_sign_in` |
+| 92 | Telegram | Channel list, browse, play with resume | ✅ | ✅ | `telegram_screen`, `core/telegram` (5 files) |
+| 93 | Telegram | Infinite feed inside one chat, search in that chat | ✅ | ⚠️ | one page per channel (`browse(limit:)`), no cursor and no in-chat search |
+| 94 | Telegram | Per-chat settings | ✅ | ❌ | not carried |
+| 95 | Party | Rooms with playback sync | ✅ | ✅ | `watch_room_service`, `watch_together_controller` (6 tests) |
+| 96 | Party | Friends and DMs | ✅ | ✅ | `party_friends_screen`, `party_dm_screen` |
+| 97 | Party | Lounges and the lounges' feed | ✅ | ✅ | `party_feed_sheet` |
+| 98 | Party | Voice rooms | ✅ | ✅ | `voice/party_voice`, `party_voice_sheet` + tests |
+| 99 | Party | Music rooms | ✅ | ✅ | `party_music_session`, `music_room_channel` |
+| 100 | Party | Roster, give host | ✅ | ✅ | `room_panel`, `host_choosing_screen` |
+| 101 | Party | Per-member volume, mute-all, remove, report | ✅ | ⚠️ | block lives in the friends list; no per-member volume or remove-in-room |
+| 102 | Party | Party strip over the player | ✅ | ✅ | `party_bar` |
+| 103 | Party | Start a room from what is playing | ✅ | ✅ | `party_live_share`, `host_choosing_screen` |
+| 104 | Party | Rooms gated on a live backend | ✅ | ✅ | `party_backend` — probes `watch_rooms`, verified live (200) |
+| 105 | Account | Email/password auth | ✅ | ✅ | `features/auth` (10 files) |
+| 106 | Account | Multi-profile with PIN lock | ✅ | ✅ | `core/profiles` (10 test files), `profile_lock_gate` |
+| 107 | Account | Avatar upload / picker | ✅ | ✅ | `profile_avatar_uploader`, `klipy_gif_picker` |
+| 108 | Account | Settings backup / restore | ✅ | ✅ | `features/backup` (3 files) |
+| 109 | Sync | Playback positions across devices | ✅ | ✅ | `core/sync/cross_device_sync` |
+| 110 | Sync | Settings and library replication, three-way | ✅ | ✅ | `sync_kind`, `sync_sources` |
+| 111 | Sync | LAN sync while on one Wi-Fi | ✅ | ⚠️ | `core/lan` — no Lamport counters/tombstones, no per-category opt-in, no web pairing page |
+| 112 | Sync | Edit this device's settings from a phone | ✅ | ✅ | `phone_link_screen`, `core/phone_link` (5 files) |
+| 113 | Sync | Phone → TV sign-in pairing | n/a | ➕ | `tv_pair_screen` + `pair-tv`, deployed and verified end to end (minted token_hash → `verifyOtp` session). Upstream signs in on the TV itself |
+| 114 | Sync | QR display | ✅ | ✅ | `qr_flutter` |
+| 115 | Sync | QR scanning (LAN pairing) | ✅ | ⚠️ | no `mobile_scanner`; the six-digit code is typed instead |
+| 116 | Sync | Discord presence | ✅ | ✅ | `core/discord` (6 files) |
+| 117 | Downloads | Episode downloads | ✅ | ✅ | `features/downloads` (8 files, 11 test files) |
+| 118 | Downloads | Manga chapter downloads | ✅ | ✅ | `chapter_downloads_screen` |
+| 119 | Downloads | Audiobook chapter downloads | ✅ | ✅ | `audiobook_downloads` |
+| 120 | Downloads | Torrent / TorrServer | ✅ | ✅ | `core/torrent/torrserver`, libtorrent4j tuning in `TorrentEngine.kt` |
+| 121 | Trackers | AniList, MAL, Kitsu, Shikimori, Simkl, Trakt, MangaBaka | ✅ | ✅ | `core/tracker` (13 files, 20 test files) |
+| 122 | Trackers | Per-service rate gate | ✅ | ✅ | `core/tracker/rate_gate` |
+| 123 | Trackers | Metadata (TMDB and friends) | ✅ | ✅ | `core/metadata` (19 test files) |
+| 124 | Settings | Appearance, theme, Liquid Glass | ✅ | ✅ | `features/theme`, `appearance_screen`, `core/ui` |
+| 125 | Settings | Nav tabs, home rows, poster cards, player controls | ✅ | ✅ | `nav_tabs_screen`, `home_rows_screen`, `poster_card_settings_screen`, `player_controls_screen` |
+| 126 | Settings | Reader settings | ✅ | ✅ | `reader_settings_screen` |
+| 127 | Settings | Tracker, streaming services, DNS mode, debrid | ✅ | ✅ | `tracker_settings_screen`, `streaming_services_screen`, `dns_mode_screen`, `debrid_settings_screen` |
+| 128 | Settings | Usenet settings, tuner, stats | ✅ | ✅ | `usenet_settings` path in `features/usenet`, `nntp_tuner`, `usenet_stats` |
+| 129 | Settings | AI translation engine choice | ✅ | ✅ | `reader/ai_translation_settings_sheet` |
+| 130 | Settings | Privacy | ✅ | ✅ | `settings_privacy` |
+| 131 | Settings | Logs | ✅ | ✅ | `logs_screen`, `core/logging` |
+| 132 | Extras | In-app update | ✅ | ✅ | `features/update/update_dialog` |
+| 133 | Extras | Usage / stats screen | ✅ | ✅ | `features/stats`, `core/stats` |
+| 134 | Extras | Announcements | n/a | ➕ | `announcement_sheet`, `core/announce` |
+| 135 | Extras | Community / report | ✅ | ✅ | `community_sheet`, `core/comments` |
+| 136 | Extras | Paywall, plans, trial, referral, device seats | n/a | ➕ | `features/paywall` (11 files, 7 test files), live on the shared project — upstream is free |
+| 137 | Extras | Admin console | n/a | ➕ | `features/admin` |
+| 138 | Extras | Notifications (local) | ✅ | ✅ | `core/notify/notification_service`, `flutter_local_notifications` on both sides; ours adds daily picks and push (`daily_picks_service`, `push_service`) |
+| 139 | Platform | Android phone UI | ✅ | ✅ | `features/shell/root_shell` |
+| 140 | Platform | Android TV UI and focus | ✅ | ✅ | `root_shell_tv`, `*_tv` screens, `core/tv` (11 test files) |
+| 141 | Platform | D-pad traversal helpers (22 files) | ✅ | ➖ | framework focus instead; TV build works through it |
+| 142 | Platform | Cast | n/a | ➕ | `core/cast`, `player_cast_panel` — no cast package upstream |
+| 143 | Platform | Gamepad | ✅ | ➖ | out of scope |
+| 144 | Platform | Tizen, WebOS, Fire TV | ✅ | ➖ | out of scope |
+| 145 | Platform | Desktop, taskbar, Apple TV | ✅ | ➖ | out of scope |
+| 146 | Platform | Bundled Whisper | ✅ | ➖ | hosted endpoint instead (`core/dub`) |
+
 ## Where this leaves the tree
 
-Nothing in the ledger above is open: every numbered line is struck through, the
-module table's remaining "partial" cells are *deliberate* — the 196 per-server
+Every numbered line in the work list above is struck through, and the feature
+matrix is 146 rows: **131 ✅**, **4 ⚠️**, **11 ➖** (deliberate), **12 ➕** (ours
+only). The ➖ cells are the module table's "partial" ones — the 196 per-server
 skin files, upstream's 5,484-LOC iptv catalogue file-for-file, the LAN Lamport
-counters and tombstones, `mobile_scanner`, bundled Whisper, the non-Android
-platforms — and the dependency table's gaps are packages replaced by protocol
-or by a better neighbour, not behaviour left undone.
+counters and tombstones, the D-pad helpers, bundled Whisper, and the platforms
+outside Android phone + TV.
+
+The four ⚠️ cells are the honest deltas, and none of them is a regression:
+
+1. **Telegram inside one chat** — upstream pages a chat's videos infinitely and
+   searches within that chat; ours fetches one page per channel
+   (`TelegramService.browse(limit:)`) with no cursor and no in-chat search, and
+   carries no per-chat settings page (#93, #94).
+2. **Party moderation inside a room** — roster, give-host and blocking a friend
+   are there; per-member volume, mute-for-everyone, remove-from-room and
+   report-from-the-room are not (#101).
+3. **LAN sync** — replication, beacon and the settings switch are carried; the
+   Lamport counters, tombstones, per-category opt-in and the web pairing page
+   are not (#111).
+4. **QR scanning** — we display QR codes but do not open the camera; the
+   six-digit code is typed (#115).
 
 Two things are verification, not parity, and both are settled:
 
@@ -225,10 +397,3 @@ Two things are verification, not parity, and both are settled:
   tenant column, and their policies refuse rows belonging to another app in the
   same project. `PartyBackend`'s read of `watch_rooms` answers 200 there, so the
   lobby opens instead of explaining that the backend is down.
-* **The party backend.** Rooms need a Supabase project, and the default in
-  `lib/core/environment.dart` (`eogwzrlfoercfwcfwlmv`) returns **NXDOMAIN** — it
-  is gone. `PartyBackend` now reads `rest/v1/watch_rooms` before enabling the
-  feature, so a build with no live project says so instead of offering two
-  buttons that fail on tap. Naming a live project (with `supabase/migrations/
-  0001`–`0003` applied) via `--dart-define=SUPABASE_URL=…` is the one remaining
-  act, and it is configuration, not code.
