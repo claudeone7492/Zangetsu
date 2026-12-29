@@ -10,6 +10,7 @@ import '../../core/media_server/seerr_store.dart';
 import '../../core/ui/settings_widgets.dart';
 import '../settings/seerr_requests_screen.dart';
 import '../../l10n/l10n.dart';
+import 'media_server_all_screen.dart';
 import 'media_server_home_screen.dart';
 import 'plex_sign_in.dart';
 
@@ -165,6 +166,24 @@ class _MediaServersScreenState extends State<MediaServersScreen> {
                         onPressed: () => _remove(server),
                       ),
                     ),
+                ],
+              ),
+            if (servers.length > 1)
+              SettingsCard(
+                children: [
+                  SettingsTile(
+                    icon: Icons.apps_rounded,
+                    iconAccent: true,
+                    title: 'All servers',
+                    subtitle:
+                        'Continue watching and search across all '
+                        '${servers.length}',
+                    subtitleMaxLines: 1,
+                    onTap: () => Navigator.push(
+                      context,
+                      MediaServerAllScreen.route(servers: servers),
+                    ),
+                  ),
                 ],
               ),
             if (_busy)
