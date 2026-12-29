@@ -10,14 +10,20 @@ class Environment {
   // Supabase project URL + anon (public) key — safe to embed, same as the
   // Appwrite project id/endpoint above. Override with --dart-define if a
   // build needs a different project (e.g. staging).
+  //
+  // This is the *shared* project, the same one [subscriptionUrl] points at:
+  // one Supabase project, one `public` schema, an `app` column keeping the
+  // tenants apart (see the *_shared_project migration). Zangetsu's own
+  // project (eogwzrlfoercfwcfwlmv) is gone — NXDOMAIN — and every table the
+  // app still reaches for lives in the shared one.
   static const String supabaseUrl = String.fromEnvironment(
     'SUPABASE_URL',
-    defaultValue: 'https://eogwzrlfoercfwcfwlmv.supabase.co',
+    defaultValue: 'https://lmjeickcvynwqsvustwq.supabase.co',
   );
   static const String supabaseAnonKey = String.fromEnvironment(
     'SUPABASE_ANON_KEY',
     defaultValue:
-        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVvZ3d6cmxmb2VyY2Z3Y2Z3bG12Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNjgzODIsImV4cCI6MjA5OTk0NDM4Mn0.qr-nHnB9vb7BodP55XJ9-6Rwp__eOGCS6txhLiuWVZw',
+        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxtamVpY2tjdnlud3FzdnVzdHdxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ1OTE2MTksImV4cCI6MjExMDE2NzYxOX0.jlXh4KYsmMRHIKIPhBvkEgu1mtHGeZHNCvFwrMtaNCI',
   );
 
   // Subscription backend. The paywall, promo catalogue and admin console live

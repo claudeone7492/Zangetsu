@@ -9,11 +9,11 @@ import 'watch_together_controller.dart';
 /// Whether this install's Supabase project can actually host a party room.
 ///
 /// "The SDK is initialised" is not the same question: that stays true when the
-/// project URL no longer resolves (the default in `Environment` pointed at a
-/// project that returns NXDOMAIN) or when the `watch_rooms` migration was never
-/// applied. One read of the table answers the real one — the host is up, the
-/// table exists, and this user's token may select from it — so the lobby can
-/// offer two buttons that work instead of two that fail on tap.
+/// project URL no longer resolves (the project this app used to ship answered
+/// NXDOMAIN for months) or when the `watch_rooms` migration was never applied.
+/// One read of the table answers the real one — the host is up, the table
+/// exists, and this user's token may select from it — so the lobby can offer
+/// two buttons that work instead of two that fail on tap.
 class PartyBackend {
   const PartyBackend();
 

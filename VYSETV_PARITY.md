@@ -216,6 +216,15 @@ Two things are verification, not parity, and both are settled:
   `flutter test`, which never compile Kotlin. The APK is 133.8 MB for arm64 and
   `apksigner` reports the release digest the notes expect
   (`805c450a…b800b344`).
+* **The backend.** There is no project of Zangetsu's own to point at any more:
+  `supabaseUrl` and `subscriptionUrl` now name the same shared project, which
+  is where the paywall already lived and where `public.apps` has a `zangetsu`
+  row. Party rooms and TV pairing were the only tables this app still needed
+  from it; they are created by
+  `supabase/migrations/20261230_party_rooms_shared_project.sql`, tagged with a
+  tenant column, and their policies refuse rows belonging to another app in the
+  same project. `PartyBackend`'s read of `watch_rooms` answers 200 there, so the
+  lobby opens instead of explaining that the backend is down.
 * **The party backend.** Rooms need a Supabase project, and the default in
   `lib/core/environment.dart` (`eogwzrlfoercfwcfwlmv`) returns **NXDOMAIN** — it
   is gone. `PartyBackend` now reads `rest/v1/watch_rooms` before enabling the
