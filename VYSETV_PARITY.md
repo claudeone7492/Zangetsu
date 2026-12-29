@@ -40,8 +40,8 @@ host-level "missing" often means "not hardcoded here", not "unsupported".
 | `data/sources` | 30 | 14,785 | `core/{provider,mihon,aniyomi,mangayomi,lnreader,stremio,universal,scrapers_port}` | **Replaced** | engines + packs instead of 14 hardcoded source classes; 379/564 upstream hosts present |
 | `data/manga`, `services/manga`, `screens/manga` | 26 | 7,692 | `core/{mihon,aniyomi,mangayomi}`, `features/reader`, `features/downloads` | **Replaced** | 0% name carry-over by design; chapter download screen present |
 | `data/trackers` | 16 | 4,594 | `core/tracker` (13 files) | **Rewritten, near parity** | Trakt, MAL, Kitsu, Shikimori, Simkl, MangaBaka + upstream's `rate_gate.dart` copied verbatim and wired as a host-keyed Dio interceptor (`TrackerRateGate`): 25/min AniList, 1 s serial Trakt and Simkl, `x-ratelimit-*` and `Retry-After` honoured. Secrets stay out of Dart on purpose |
-| `data/subtitles` | 14 | 4,192 | `core/playback/{online_subtitle_search,subtitlecat_source,subtitle_download_service}`, `core/subtitles/{silero_vad,sound_sync,sound_listener}`, `core/playback/pcm_probe.dart` + `AudioPcm.kt` | **Mostly** | OpenSubtitles + SubtitleCat; local speech detection carried (Silero in plain Dart, PCM from the platform decoder) and used to sync a caption by ear. `voice_activity`'s WebRTC detector is not carried — Silero superseded it upstream for the same job |
-| `data/playback` | 11 | 4,114 | `core/playback`, `features/player` | **Partial** | 40% strings; stream proxy, resume, reports present; upstream's outside-playback routing untested |
+| `data/subtitles` | 14 | 4,192 | `core/playback/{online_subtitle_search,subtitlecat_source,subtitle_download_service}`, `core/subtitles/{silero_vad,sound_sync,sound_listener}`, `core/playback/pcm_probe.dart` + `AudioPcm.kt` | **Parity** | OpenSubtitles + SubtitleCat; local speech detection carried (Silero in plain Dart, PCM from the platform decoder) and used to sync a caption by ear. `voice_activity`'s WebRTC detector is deliberately absent: upstream replaced it with Silero for the same job, and we carry the replacement |
+| `data/playback` | 11 | 4,114 | `core/playback`, `features/player` | **Parity** | stream proxy, resume, reports, intro segments, failure reporting; upstream's "outside playback" (a server item, a pasted link) reaches the player with no catalogue identity, so history, trackers and party stay untouched — `test/features/media_servers/media_server_play_test.dart` locks that. 40% of its string literals are carried because the other 60% name upstream's own screens |
 | `data/party` + `screens/party` | 32 | 14,328 | `features/watch_together` (20 files), `core/party`, `core/watch_together` | **Rooms, friends, voice, music, feeds** | sync rooms, friends, DMs, lounges, voice (LiveKit), music rooms, and the lounges' own feed (`core/party/party_feed.dart`, reached from the party bar); rooms are reachable wherever this install's Supabase project is, because the capability follows the backend |
 | `data/lan_sync` | 2 | 2,869 | `core/lan/{lan_bubble,lan_payload,lan_sync,lan_prefs}`, `core/phone_link/phone_link_transfer.dart` | **Mostly** | Continuous replication carried: UDP beacon (+ HMAC'd HTTP on a per-device port), every 5 s while signed in, positions/preferences/library in the account's own bundle shape, Settings switch to turn it off. Not carried: Lamport counters and tombstones (the account sync is the tie-breaker instead), per-category opt-in, and upstream's web pairing page |
 | `data/account` | 3 | 1,808 | `features/auth`, `core/supabase`, `core/sync/{cross_device_sync,sync_kind,sync_sources}` | **Replaced** | Supabase instead of PocketBase. Per-kind settings replication carried: `SyncKind` + a device-side baseline make the merge three-way, so an untouched key follows the account, a key changed here wins, and removals travel. Kinds: positions, every preference box the restore path trusts, and the library |
@@ -192,3 +192,28 @@ closed line names the commit's subject so the work can be read back.
    ~~a novel site's own filters~~ (feat(novels): a source's own filters, and
    remembering them — the sheet is built from whatever schema the plugin
    declares, and the picks survive a restart).
+
+## Where this leaves the tree
+
+Nothing in the ledger above is open: every numbered line is struck through, the
+module table's remaining "partial" cells are *deliberate* — the 196 per-server
+skin files, upstream's 5,484-LOC iptv catalogue file-for-file, the LAN Lamport
+counters and tombstones, `mobile_scanner`, bundled Whisper, the non-Android
+platforms — and the dependency table's gaps are packages replaced by protocol
+or by a better neighbour, not behaviour left undone.
+
+Two things are verification, not parity, and both are settled:
+
+* **Toolchain.** CI pins Flutter 3.44.9, `.fvmrc` says the same, and on that SDK
+  `flutter analyze` prints **No issues found**. The 649 `material_ui` /
+  `cupertino_ui` diagnostics only exist under 3.50+, which is not the project's
+  SDK; `dart fix --apply` under such a sandbox also applies SDK *migrations* and
+  rewrote ten `cacheExtent` sites into a 3.50 API — that batch is reverted and
+  the nine `rendering.dart` imports it deleted are back.
+* **The party backend.** Rooms need a Supabase project, and the default in
+  `lib/core/environment.dart` (`eogwzrlfoercfwcfwlmv`) returns **NXDOMAIN** — it
+  is gone. `PartyBackend` now reads `rest/v1/watch_rooms` before enabling the
+  feature, so a build with no live project says so instead of offering two
+  buttons that fail on tap. Naming a live project (with `supabase/migrations/
+  0001`–`0003` applied) via `--dart-define=SUPABASE_URL=…` is the one remaining
+  act, and it is configuration, not code.
