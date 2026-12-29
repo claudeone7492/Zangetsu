@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:watch_app/core/music/music_service.dart';
 import 'package:watch_app/core/music/music_track.dart';
 import 'package:watch_app/features/music/music_screen.dart';
 import 'package:watch_app/l10n/app_localizations.dart';

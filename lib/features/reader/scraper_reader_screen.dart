@@ -45,8 +45,9 @@ class _ScraperReaderScreenState extends State<ScraperReaderScreen> {
     final load = widget.onLoadMore;
     if (load == null || _loading) return;
     if (_controller.position.pixels <
-        _controller.position.maxScrollExtent - 600)
+        _controller.position.maxScrollExtent - 600) {
       return;
+    }
     _loading = true;
     final more = await load();
     if (mounted) setState(() => _pages = [..._pages, ...more]);

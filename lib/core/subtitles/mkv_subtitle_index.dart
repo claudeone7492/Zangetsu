@@ -89,8 +89,9 @@ abstract final class MkvSubtitleIndex {
     http.Client? client,
   }) async {
     final uri = Uri.tryParse(url);
-    if (uri == null || !(uri.isScheme('http') || uri.isScheme('https')))
+    if (uri == null || !(uri.isScheme('http') || uri.isScheme('https'))) {
       return null;
+    }
     final reader = _HttpReader(uri, headers, client ?? _client);
     try {
       final found = await _sections(
@@ -172,8 +173,9 @@ abstract final class MkvSubtitleIndex {
       final e = _Element.at(head, at);
       if (e == null || e.id == 0x1F43B675) break; // a Cluster: the film starts
       if (e.end > head.length) {
-        if (e.id == 0x1654AE6B || e.id == 0x1C53BB6B)
+        if (e.id == 0x1654AE6B || e.id == 0x1C53BB6B) {
           seeks.putIfAbsent(e.id, () => at - base);
+        }
         if (e.size == null) break;
         at = e.end;
         continue;
@@ -184,10 +186,12 @@ abstract final class MkvSubtitleIndex {
           if (f.id == 0x2AD7B1) scale = f.uint(head);
         }
       }
-      if (e.id == 0x1654AE6B)
+      if (e.id == 0x1654AE6B) {
         tracks = Uint8List.sublistView(head, e.data, e.end);
-      if (e.id == 0x1C53BB6B)
+      }
+      if (e.id == 0x1C53BB6B) {
         index = Uint8List.sublistView(head, e.data, e.end);
+      }
       if (e.size == null) break;
       at = e.end;
     }
@@ -278,8 +282,9 @@ abstract final class MkvSubtitleIndex {
       if (time == null) continue;
       if (first < 0 || time < first) first = time;
       for (final (track, duration) in where) {
-        if (subs.containsKey(track))
+        if (subs.containsKey(track)) {
           (times[track] ??= {})[time] = duration ?? times[track]?[time];
+        }
       }
     }
     // (mpv counts the film from its first moment, like the downloaded file does)
@@ -419,10 +424,12 @@ class _HttpReader implements _Reader {
       ..headers['Range'] = 'bytes=$start-${start + length - 1}';
     final r = await client.send(q).timeout(const Duration(seconds: 15));
     // a host that ignores the range sends the whole file: only its start is any use
-    if (r.statusCode == 200 && start > 0)
+    if (r.statusCode == 200 && start > 0) {
       throw const HttpException('no ranges');
-    if (r.statusCode != 206 && r.statusCode != 200)
+    }
+    if (r.statusCode != 206 && r.statusCode != 200) {
       throw HttpException('HTTP ${r.statusCode}');
+    }
     final out = BytesBuilder(copy: false);
     final done = Completer<void>();
     late final StreamSubscription<List<int>> sub;

@@ -32,7 +32,7 @@ MusicArtistDetails _details({
         title: 'Record $i',
         artistName: 'Unknown Artist',
         coverUrl: '',
-        releaseDate: '202${i}-05-01',
+        releaseDate: '202$i-05-01',
       ),
   ],
   relatedArtists: [

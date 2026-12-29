@@ -7,7 +7,7 @@ import 'package:watch_app/core/tracker/rate_gate.dart';
 import 'package:watch_app/core/tracker/tracker_rate_gate.dart';
 
 class _Adapter implements HttpClientAdapter {
-  _Adapter({this.delay = const Duration(milliseconds: 40), this.status = 200});
+  _Adapter() : status = 200, delay = const Duration(milliseconds: 40);
 
   final Duration delay;
   int status;

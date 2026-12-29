@@ -36,8 +36,9 @@ class MusicPlayer extends ChangeNotifier {
       position.value = p;
       // half a minute of the song playing well since it was mended: it gets its two tries back
       // (Metrolist's rule: a failure that far on is a new one, not the same one again)
-      if (_retries > 0 && p - _mendedAt > const Duration(seconds: 30))
+      if (_retries > 0 && p - _mendedAt > const Duration(seconds: 30)) {
         _retries = 0;
+      }
       // a while into a song: the next one is looked up now, so it starts at once
       if (_started &&
           p > const Duration(seconds: 15) &&
@@ -385,8 +386,9 @@ class MusicPlayer extends ChangeNotifier {
     if (!force &&
         (!AppSettings.musicAutoplay.value ||
             repeat != LoopMode.off ||
-            index < queue.length - 2))
+            index < queue.length - 2)) {
       return;
+    }
     _extending = true;
     try {
       final have = {for (final t in queue) t.id};
@@ -600,8 +602,9 @@ class MusicPlayer extends ChangeNotifier {
           } on YtBotCheck {
             return null; // (not asked again: see [_lookup])
           } catch (_) {}
-          if (attempt == 1)
+          if (attempt == 1) {
             await Future<void>.delayed(const Duration(seconds: 2));
+          }
         }
         return null;
       }();
@@ -739,13 +742,16 @@ class MusicPlayer extends ChangeNotifier {
         MusicLog.line(
           '  lookup  ${_logClock.elapsedMilliseconds}ms  ${stream == null ? 'NOTHING came back' : MusicLog.url(stream.url)}',
         );
-        if (stream == null)
+        if (stream == null) {
           MusicLog.line('  preview ${MusicLog.url(t.previewUrl)}');
-        if (stream?.userAgent != null)
+        }
+        if (stream?.userAgent != null) {
           MusicLog.line('  agent   ${MusicLog.clip(stream?.userAgent, 120)}');
+        }
       }
-      if (url == null || url.isEmpty)
+      if (url == null || url.isEmpty) {
         throw StateError('No stream for ${t.title}');
+      }
       final ua = stream?.userAgent;
       _expires = _expiryOf(url);
       _openCalled = true;

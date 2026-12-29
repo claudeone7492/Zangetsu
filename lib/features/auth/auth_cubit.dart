@@ -433,7 +433,7 @@ class AuthCubit extends Cubit<AuthState> {
   Future<bool> _loginViaMigration(String email, String password) async {
     try {
       final migrated = await _bridge.tryPasswordMigration(email, password);
-      if (migrated) return _emitFromCurrentUser();
+      if (migrated) return await _emitFromCurrentUser();
       emit(
         state.copyWith(busy: false, error: () => 'Invalid email or password'),
       );

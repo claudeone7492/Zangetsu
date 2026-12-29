@@ -13,7 +13,6 @@ import '../../core/reading/reader_image_budget.dart';
 import '../../core/reading/crop_borders.dart';
 import '../../core/reading/reader_page_queue.dart';
 import '../../core/reading/reader_page_image.dart';
-import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:visibility_detector/visibility_detector.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:gal/gal.dart';

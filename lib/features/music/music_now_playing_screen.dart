@@ -198,7 +198,7 @@ class _Art extends StatelessWidget {
             : Image.network(
                 track.coverUrl,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const ColoredBox(
+                errorBuilder: (_, _, _) => const ColoredBox(
                   color: AppColors.defaultSurface,
                   child: Icon(Icons.music_note_rounded, size: 72),
                 ),
@@ -217,7 +217,7 @@ class _Seek extends StatelessWidget {
     valueListenable: player.position,
     builder: (context, position, _) => ValueListenableBuilder<Duration>(
       valueListenable: player.duration,
-      builder: (context, duration, __) {
+      builder: (context, duration, _) {
         final total = duration.inMilliseconds;
         final at = position.inMilliseconds.clamp(0, total == 0 ? 1 : total);
         return Column(

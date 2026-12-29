@@ -185,7 +185,7 @@ class HikariExtensionService {
         }
       }
 
-      return installFile(
+      return await installFile(
         path,
         fallbackName: entry.name,
         manager: manager,

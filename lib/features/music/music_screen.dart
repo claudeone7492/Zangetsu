@@ -201,7 +201,7 @@ class _MusicScreenState extends State<MusicScreen> {
                             width: 44,
                             height: 44,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) =>
+                            errorBuilder: (_, _, _) =>
                                 const Icon(Icons.music_note_rounded),
                           ),
                     title: Text(track.title, style: AppText.body),
@@ -293,7 +293,7 @@ class _Card extends StatelessWidget {
                     width: 84,
                     height: 84,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => const SizedBox(
+                    errorBuilder: (_, _, _) => const SizedBox(
                       width: 84,
                       height: 84,
                       child: Icon(Icons.music_note_rounded),

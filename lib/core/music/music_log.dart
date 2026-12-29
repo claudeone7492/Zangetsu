@@ -17,8 +17,9 @@ class MusicLog {
         '${Directory.systemTemp.path}${Platform.pathSeparator}vyse_music',
       )..createSync(recursive: true);
       final f = File('${dir.path}${Platform.pathSeparator}music-log.txt');
-      if (f.existsSync() && f.lengthSync() > 3 * 1024 * 1024)
+      if (f.existsSync() && f.lengthSync() > 3 * 1024 * 1024) {
         f.writeAsStringSync('');
+      }
       return _file = f;
     } catch (_) {
       _failed = true;

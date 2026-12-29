@@ -912,28 +912,28 @@ class SourceRepository implements CatalogueRepository {
       final p = await _providerReady(more.sourceId);
       switch (more.kind) {
         case 'ani_popular':
-          return p.popular(page: page);
+          return await p.popular(page: page);
         case 'ani_latest':
-          return p is AniyomiProvider ? p.latest(page: page) : const [];
+          return p is AniyomiProvider ? await p.latest(page: page) : const [];
         case 'mihon_popular':
-          return p.popular(page: page);
+          return await p.popular(page: page);
         case 'mihon_latest':
-          return p is MihonProvider ? p.latest(page: page) : const [];
+          return p is MihonProvider ? await p.latest(page: page) : const [];
         case 'lnr_popular':
-          return p.popular(page: page);
+          return await p.popular(page: page);
         case 'lnr_latest':
-          return p is LnReaderProvider ? p.latest(page: page) : const [];
+          return p is LnReaderProvider ? await p.latest(page: page) : const [];
         case 'mg_popular':
-          return p.popular(page: page);
+          return await p.popular(page: page);
         case 'mg_latest':
-          return p is MangayomiProvider ? p.latest(page: page) : const [];
+          return p is MangayomiProvider ? await p.latest(page: page) : const [];
         case 'cs_mainpage':
           return (p is CloudStreamProvider && more.categoryId != null)
-              ? p.browseMainPage(more.categoryId!, page)
+              ? await p.browseMainPage(more.categoryId!, page)
               : const [];
         case 'hiki_catalog':
           return (p is HikariProviderAdapter && more.categoryId != null)
-              ? p.catalogPage(more.categoryId!, page)
+              ? await p.catalogPage(more.categoryId!, page)
               : const [];
         default:
           return const [];

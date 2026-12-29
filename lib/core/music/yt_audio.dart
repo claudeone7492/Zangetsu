@@ -217,10 +217,12 @@ class YtAudio {
   Future<String?> visitor() {
     final now = DateTime.now();
     if (_visitor != null &&
-        now.difference(_visitorAt) < const Duration(hours: 12))
+        now.difference(_visitorAt) < const Duration(hours: 12)) {
       return Future.value(_visitor);
-    if (now.difference(_visitorFailedAt) < const Duration(seconds: 30))
+    }
+    if (now.difference(_visitorFailedAt) < const Duration(seconds: 30)) {
       return Future.value(_visitor);
+    }
     return _visitorAsk ??= () async {
       try {
         final v = await _fetchVisitor().timeout(const Duration(seconds: 15));
@@ -312,8 +314,9 @@ class YtAudio {
         (kept.expires == null ||
             DateTime.now().isBefore(
               kept.expires!.subtract(const Duration(seconds: 10)),
-            )))
+            ))) {
       return kept;
+    }
     _found.remove(key);
     String? id;
     var idAsked = false;
@@ -411,8 +414,9 @@ class YtAudio {
     final details = j['videoDetails'];
     if (details is Map &&
         details['videoId'] != null &&
-        details['videoId'] != videoId)
+        details['videoId'] != videoId) {
       return null;
+    }
     if (_drm.hasMatch(text)) return null;
     final streaming = j['streamingData'];
     if (streaming is! Map) return null;
@@ -512,13 +516,15 @@ class YtAudio {
     for (final f in formats is List ? formats : const []) {
       if (f is! Map<String, dynamic> ||
           f['width'] == null ||
-          f['audioSampleRate'] == null)
+          f['audioSampleRate'] == null) {
         continue;
+      }
       final url = f['url'];
       if (url is! String || !playableAddress(url)) continue;
       if (top == null ||
-          ((f['bitrate'] as num?) ?? 0) > ((top['bitrate'] as num?) ?? 0))
+          ((f['bitrate'] as num?) ?? 0) > ((top['bitrate'] as num?) ?? 0)) {
         top = f;
+      }
     }
     return top;
   }
@@ -528,11 +534,13 @@ class YtAudio {
   @visibleForTesting
   static bool playableAddress(String url) {
     final u = Uri.tryParse(url);
-    if (u == null || u.scheme != 'https' || (u.hasPort && u.port != 443))
+    if (u == null || u.scheme != 'https' || (u.hasPort && u.port != 443)) {
       return false;
+    }
     if (!(u.host.endsWith('.googlevideo.com') ||
-        u.host.endsWith('.youtube.com')))
+        u.host.endsWith('.youtube.com'))) {
       return false;
+    }
     if (u.path != '/videoplayback') return false;
     return !RegExp(r'[?&]n=[^&]+').hasMatch(url);
   }
@@ -551,8 +559,9 @@ class YtAudio {
     final s = inSeconds is num
         ? inSeconds.toInt()
         : int.tryParse('${inSeconds ?? ''}');
-    if (s != null && s > 0)
+    if (s != null && s > 0) {
       times.add((now ?? DateTime.now()).add(Duration(seconds: s)));
+    }
     if (times.isEmpty) return null;
     times.sort();
     return times.first;

@@ -16,7 +16,7 @@ String _pasteBlob({
   bool legacyEvp = false,
 }) {
   final salt = Uint8List.fromList(List<int>.generate(8, (i) => i + 1));
-  final password = utf8.encode('${id}${serverKey}${clientKey}https://paste.sh');
+  final password = utf8.encode('$id$serverKey${clientKey}https://paste.sh');
   final Uint8List key;
   final Uint8List iv;
   if (legacyEvp) {

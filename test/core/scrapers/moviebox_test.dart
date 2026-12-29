@@ -6,7 +6,7 @@ Map<String, dynamic> item(String title, {String? releaseDate}) => {
   'title': title,
   'subjectId': title.hashCode,
   'detailPath': title.toLowerCase().replaceAll(' ', '-'),
-  if (releaseDate != null) 'releaseDate': releaseDate,
+  'releaseDate': ?releaseDate,
 };
 
 Map<String, dynamic> stream(
@@ -17,8 +17,8 @@ Map<String, dynamic> stream(
 }) => {
   'url': url,
   'resolutions': resolution,
-  if (duration != null) 'duration': duration,
-  if (size != null) 'size': size,
+  'duration': ?duration,
+  'size': ?size,
 };
 
 void main() {

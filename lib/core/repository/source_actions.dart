@@ -53,7 +53,7 @@ Future<bool> hasSourceSettings(String id) async {
           .timeout(const Duration(seconds: 3));
       if (!loaded) return false;
       final provider = sl<ProviderManager>().get(id);
-      return provider?.hasSettings() ?? false;
+      return await provider?.hasSettings() ?? false;
     } catch (_) {
       return false;
     }

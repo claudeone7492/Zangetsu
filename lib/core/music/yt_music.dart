@@ -97,8 +97,9 @@ class YtMusic {
     Duration keep = const Duration(minutes: 10),
   }) async {
     final hit = _cache[key];
-    if (hit != null && DateTime.now().difference(hit.$1) < keep)
+    if (hit != null && DateTime.now().difference(hit.$1) < keep) {
       return hit.$2 as T;
+    }
     final v = await load();
     _cache[key] = (DateTime.now(), v);
     if (_cache.length > 120) _cache.remove(_cache.keys.first);
@@ -187,7 +188,7 @@ class YtMusic {
       final chip = c['chipCloudChipRenderer'];
       final title = _text(_dig(chip, ['text']));
       final ep = _dig(chip, ['navigationEndpoint', 'browseEndpoint']);
-      if (title != null && ep is Map && ep['params'] != null)
+      if (title != null && ep is Map && ep['params'] != null) {
         moods.add(
           YtMood(
             title: title,
@@ -195,6 +196,7 @@ class YtMusic {
             params: _s(ep['params']),
           ),
         );
+      }
     }
     var token = _s(
       _dig(list, ['continuations', 0, 'nextContinuationData', 'continuation']),
@@ -244,7 +246,7 @@ class YtMusic {
               for (final c in _list(grid['items']))
                 ?_twoRow(_dig(c, ['musicTwoRowItemRenderer'])),
             ];
-            if (items.isNotEmpty)
+            if (items.isNotEmpty) {
               out.add(
                 YtShelf(
                   title:
@@ -256,6 +258,7 @@ class YtMusic {
                   grid: true,
                 ),
               );
+            }
           }
         }
         return out;
@@ -386,8 +389,9 @@ class YtMusic {
         continue;
       }
       final about = s['musicDescriptionShelfRenderer'];
-      if (about is Map && description.isEmpty)
+      if (about is Map && description.isEmpty) {
         description = _text(about['description']) ?? '';
+      }
       final c = s['musicCarouselShelfRenderer'];
       if (c is Map) {
         final sh = _carousel(c);
@@ -440,11 +444,12 @@ class YtMusic {
       for (final r in _runs(_dig(h, ['straplineTextOne'])))
         if (r.artistId != null) YtRef(r.artistId!, r.text),
     ];
-    if (artists.isEmpty)
+    if (artists.isEmpty) {
       artists = [
         for (final r in sub)
           if (r.artistId != null) YtRef(r.artistId!, r.text),
       ];
+    }
     final thumb = _thumb(_dig(h, ['thumbnail']));
     final second = _text(_dig(h, ['secondSubtitle'])) ?? '';
     final description =
@@ -814,8 +819,9 @@ class YtMusic {
           for (final x in _list(shelf['contents']))
             ?_responsive(_dig(x, ['musicResponsiveListItemRenderer'])),
         ];
-        if (items.isNotEmpty)
+        if (items.isNotEmpty) {
           out.add(YtShelf(title: _text(shelf['title']) ?? '', items: items));
+        }
       }
     }
     return out;
@@ -1434,8 +1440,9 @@ class YtListLink {
     if (uri == null) return null;
     final host = uri.host.toLowerCase();
     bool on(String domain) => host == domain || host.endsWith('.$domain');
-    if (!on('youtube.com') && !on('youtu.be') && !on('youtube-nocookie.com'))
+    if (!on('youtube.com') && !on('youtu.be') && !on('youtube-nocookie.com')) {
       return null;
+    }
     String? id;
     try {
       id = uri.queryParameters['list'];
@@ -1446,8 +1453,9 @@ class YtListLink {
       // music.youtube.com/browse/VLPL…
       final segs = uri.pathSegments;
       final at = segs.indexOf('browse');
-      if (at >= 0 && at + 1 < segs.length && segs[at + 1].startsWith('VL'))
+      if (at >= 0 && at + 1 < segs.length && segs[at + 1].startsWith('VL')) {
         id = segs[at + 1];
+      }
     }
     if (id == null) return null;
     if (id.startsWith('VL') && id.length > 4) id = id.substring(2);
@@ -1492,8 +1500,9 @@ String? _text(Object? v) {
   if (v is! Map) return null;
   if (v['simpleText'] is String) return v['simpleText'] as String;
   final runs = v['runs'];
-  if (runs is List)
+  if (runs is List) {
     return runs.map((r) => r is Map ? '${r['text'] ?? ''}' : '').join();
+  }
   return null;
 }
 
