@@ -42,7 +42,7 @@ host-level "missing" often means "not hardcoded here", not "unsupported".
 | `data/trackers` | 16 | 4,594 | `core/tracker` (13 files) | **Rewritten, near parity** | Trakt, MAL, Kitsu, Shikimori, Simkl, MangaBaka + upstream's `rate_gate.dart` copied verbatim and wired as a host-keyed Dio interceptor (`TrackerRateGate`): 25/min AniList, 1 s serial Trakt and Simkl, `x-ratelimit-*` and `Retry-After` honoured. Secrets stay out of Dart on purpose |
 | `data/subtitles` | 14 | 4,192 | `core/playback/{online_subtitle_search,subtitlecat_source,subtitle_download_service}`, `core/subtitles/{silero_vad,sound_sync,sound_listener}`, `core/playback/pcm_probe.dart` + `AudioPcm.kt` | **Mostly** | OpenSubtitles + SubtitleCat; local speech detection carried (Silero in plain Dart, PCM from the platform decoder) and used to sync a caption by ear. `voice_activity`'s WebRTC detector is not carried — Silero superseded it upstream for the same job |
 | `data/playback` | 11 | 4,114 | `core/playback`, `features/player` | **Partial** | 40% strings; stream proxy, resume, reports present; upstream's outside-playback routing untested |
-| `data/party` + `screens/party` | 32 | 14,328 | `features/watch_together` (16 files) | **Partial — rooms, friends, voice, music** | sync rooms, friends, DMs, lounges, voice (LiveKit), music rooms; lounges' own social feed not carried |
+| `data/party` + `screens/party` | 32 | 14,328 | `features/watch_together` (20 files), `core/party`, `core/watch_together` | **Rooms, friends, voice, music, feeds** | sync rooms, friends, DMs, lounges, voice (LiveKit), music rooms, and the lounges' own feed (`core/party/party_feed.dart`, reached from the party bar); rooms are reachable wherever this install's Supabase project is, because the capability follows the backend |
 | `data/lan_sync` | 2 | 2,869 | `core/lan/{lan_bubble,lan_payload,lan_sync,lan_prefs}`, `core/phone_link/phone_link_transfer.dart` | **Mostly** | Continuous replication carried: UDP beacon (+ HMAC'd HTTP on a per-device port), every 5 s while signed in, positions/preferences/library in the account's own bundle shape, Settings switch to turn it off. Not carried: Lamport counters and tombstones (the account sync is the tie-breaker instead), per-category opt-in, and upstream's web pairing page |
 | `data/account` | 3 | 1,808 | `features/auth`, `core/supabase`, `core/sync/{cross_device_sync,sync_kind,sync_sources}` | **Replaced** | Supabase instead of PocketBase. Per-kind settings replication carried: `SyncKind` + a device-side baseline make the merge three-way, so an untouched key follows the account, a key changed here wins, and removals travel. Kinds: positions, every preference box the restore path trusts, and the library |
 | `data/discord` | 4 | 1,324 | `core/discord` (6 files) | **Parity** | OAuth PKCE, gateway, presence |
@@ -102,9 +102,9 @@ host-level "missing" often means "not hardcoded here", not "unsupported".
 
 | Upstream only | Consequence |
 |---|---|
-| `flutter_webrtc` (we run `livekit_client` 2.13.2 + `flutter_webrtc` 1.6.3) | party video rooms; voice is ported |
+| `flutter_webrtc` (we run `livekit_client` 2.13.2 + `flutter_webrtc` 1.6.3) | party voice is ported; upstream registers no camera or screen share of its own, so there is no video track to carry — the "video party" is playback sync, not a call |
 | `pocketbase` | account backbone (we use `supabase_flutter`) |
-| `torrserver_flutter` | TorrServer bridge absent; its engine tuning is ported onto our own libtorrent4j channel (`TorrentService.applyTuning`) |
+| `torrserver_flutter` | the package is out, the protocol is in: `core/torrent/torrserver.dart` speaks `/torrents` + `/stream` to a box the user points at in Settings › Torrents, and its engine tuning sits on our own libtorrent4j channel (`TorrentService.applyTuning`) |
 | `mobile_scanner` | QR pairing uses manual entry instead |
 | `vyse_whisper` | local Whisper; we call a hosted endpoint |
 | `audioplayers`, `flutter_foreground_task` | our player is media_kit |
@@ -124,7 +124,7 @@ We additionally carry 54 packages upstream does not: `media_kit*`, `supabase_flu
 | `vyse/files`, `vyse/folders`, `vyse/fonts` | `file_picker`, `path_provider` |
 | `vyse/pip`, `vyse/now_playing`, `vyse/display` | Flutter equivalents, 19/9/30 hits |
 | `vyse/gamepad`, `vyse/taskbar`, `vyse/apple_tv` | absent (Android phone + TV scope) |
-| `torrserver_flutter`, `vyse/process` | absent (no TorrServer, no FFmpeg process) |
+| `torrserver_flutter`, `vyse/process` | no native plugin: TorrServer is spoken to over HTTP (`core/torrent/torrserver.dart`), and there is no FFmpeg process |
 | — | `zangetsu/{mihon,aniyomi,cloudstream,hikari,usenet,dub_tts,cast,media_export,ime,app_icon}` |
 
 ## What "finished" would take
