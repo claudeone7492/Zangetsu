@@ -210,6 +210,12 @@ Two things are verification, not parity, and both are settled:
   SDK; `dart fix --apply` under such a sandbox also applies SDK *migrations* and
   rewrote ten `cacheExtent` sites into a 3.50 API — that batch is reverted and
   the nine `rendering.dart` imports it deleted are back.
+* **The build.** `flutter build apk --release` on that toolchain now compiles
+  and signs: fifteen Kotlin errors had been sitting in the tree since the
+  TorrServer-parity and DecodeCheck work, invisible to `flutter analyze` and
+  `flutter test`, which never compile Kotlin. The APK is 133.8 MB for arm64 and
+  `apksigner` reports the release digest the notes expect
+  (`805c450a…b800b344`).
 * **The party backend.** Rooms need a Supabase project, and the default in
   `lib/core/environment.dart` (`eogwzrlfoercfwcfwlmv`) returns **NXDOMAIN** — it
   is gone. `PartyBackend` now reads `rest/v1/watch_rooms` before enabling the
