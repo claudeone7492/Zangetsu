@@ -462,7 +462,7 @@ object TelegramTd {
     /** One page of chat history, older than [before] (0: the newest page). */
     private suspend fun historyPage(chatId: Long, before: Long, limit: Int): List<TdApi.Message> {
         val page = query(TdApi.GetChatHistory(chatId, before, 0, limit, false)) as? TdApi.Messages
-        return page?.messages ?: emptyList()
+        return page?.messages?.toList() ?: emptyList()
     }
 
     /**
@@ -480,7 +480,7 @@ object TelegramTd {
         val page = query(
             TdApi.SearchChatMessages(chatId, null, query, null, before, 0, limit, null),
         ) as? TdApi.Messages
-        return page?.messages ?: emptyList()
+        return page?.messages?.toList() ?: emptyList()
     }
 
     private fun videoOf(channel: String, chatId: Long, message: TdApi.Message): ChannelVideo? {
