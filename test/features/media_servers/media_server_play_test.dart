@@ -114,6 +114,33 @@ void main() {
     expect(player.initialSource?.url, play.source.url);
   });
 
+  test('a server item reaches the player with no catalogue identity', () async {
+    // Upstream calls this "outside playback": something the catalogue never
+    // heard of still plays, but it must not reach history, trackers or a party
+    // room. The player records each of those off identity it is handed, so the
+    // proof is that it is handed none: no WatchHistory, no tracker ids, and a
+    // stand-in source id rather than a real one.
+    routes['/Items/m1/PlaybackInfo'] = {
+      'MediaSources': [
+        {'Id': 'ms1', 'Container': 'mp4', 'SupportsDirectPlay': true},
+      ],
+    };
+
+    final play = await prepareMediaServerPlay(
+      server: home(),
+      item: const MediaItem(id: 'm1', name: 'Arrival', type: 'Movie'),
+      client: api(),
+    );
+    final player = mediaServerPlayer(play, resume: ResumeStore());
+
+    expect(player.history, isNull, reason: 'Continue Watching stays untouched');
+    expect(player.malId, isNull);
+    expect(player.tmdbId, isNull);
+    expect(player.imdbId, isNull);
+    expect(player.sourceId, 'media_server');
+    expect(player.showTitle, 'Arrival');
+  });
+
   test('the queue becomes the episodes the player pages through', () async {
     routes['/Items/e1/PlaybackInfo'] = {
       'MediaSources': [
