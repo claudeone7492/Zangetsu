@@ -85,6 +85,7 @@ import '../../core/theme/app_text.dart';
 import '../../core/update/update_service.dart';
 import '../update/update_dialog.dart';
 import '../../core/ui/app_dialog.dart';
+import '../../core/ui/qr_scan.dart';
 import '../../core/ui/settings_widgets.dart';
 import '../../core/tv/tv_list_focusable.dart';
 import '../../core/ui/dock_visibility.dart';
@@ -2107,6 +2108,27 @@ class _LanDevicesState extends State<_LanDevices> {
     setState(() {});
   }
 
+  /// A device can show the address it answers on as a code; reading it beats
+  /// typing a number on a TV remote.
+  Future<void> _scan() async {
+    final raw = await scanQr(
+      context,
+      title: 'Scan a device',
+      hint: 'Point the camera at the address shown on the other device.',
+    );
+    if (raw == null || !mounted) return;
+    final scanned = ScannedCode.parse(raw);
+    final endpoint = scanned.endpoint;
+    if (endpoint == null) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        const SnackBar(content: Text('That code has no address in it.')),
+      );
+      return;
+    }
+    _ctrl.text = endpoint;
+    await _add();
+  }
+
   String _when(DateTime? at) {
     if (at == null) return 'not yet';
     final d = DateTime.now().difference(at);
@@ -2202,7 +2224,14 @@ class _LanDevicesState extends State<_LanDevices> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                IconButton(
+                  tooltip: 'Scan a code',
+                  onPressed: _busy ? null : _scan,
+                  icon: const Icon(
+                    Icons.qr_code_scanner_rounded,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
                 TextButton(
                   onPressed: _busy ? null : _add,
                   child: const Text('Add'),

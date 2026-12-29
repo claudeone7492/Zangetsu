@@ -171,6 +171,9 @@ dependencies:
   app_links: ^6.3.2
   # Render the QR on the TV device-pairing screen (pure Dart).
   qr_flutter: ^4.1.0
+  # Read one: a phone camera turns a pairing code or a LAN address into a tap,
+  # which is the half the QR screens were missing.
+  mobile_scanner: ^7.5.0
   floating: ^6.0.0
   # In-app updates: read the running version + check GitHub Releases, then hand
   # the downloaded APK to the system installer.

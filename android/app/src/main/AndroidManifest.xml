@@ -4,6 +4,9 @@
          declared here or release builds have no network at all (streaming,
          providers, downloads). -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Reading a pairing code or a LAN address off another device's screen. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <!-- Requested only when the user starts custom phone voice search. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>

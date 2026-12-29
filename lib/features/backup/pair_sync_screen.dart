@@ -11,6 +11,7 @@ import '../../core/pair/pair_protocol.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/ui/settings_widgets.dart';
+import '../../core/ui/qr_scan.dart';
 import '../../l10n/l10n.dart';
 
 /// Send or receive a backup over the local Wi-Fi, with no cloud account.
@@ -47,6 +48,32 @@ class _PairSyncScreenState extends State<PairSyncScreen> {
     _listener?.stop();
     _codeCtrl.dispose();
     super.dispose();
+  }
+
+  /// Reads the sender's QR and fills both fields it carries: the code, and the
+  /// sender it belongs to (matched on the beacon port the code names).
+  Future<void> _scanCode() async {
+    final raw = await scanQr(
+      context,
+      title: 'Scan the code',
+      hint: 'Point the camera at the code on the other device.',
+    );
+    if (raw == null || !mounted) return;
+    final scanned = ScannedCode.parse(raw);
+    if (scanned.pairCode == null) {
+      setState(() => _error = 'That is not a pairing code.');
+      return;
+    }
+    final port = int.tryParse(scanned.raw.split(':').last);
+    PairPeer? match;
+    for (final p in _peers) {
+      if (port != null && p.beacon.port == port) match = p;
+    }
+    setState(() {
+      _codeCtrl.text = scanned.pairCode!;
+      _chosen = match ?? _chosen;
+      _error = null;
+    });
   }
 
   Future<void> _startSending() async {
@@ -330,7 +357,21 @@ class _PairSyncScreenState extends State<PairSyncScreen> {
                         border: const OutlineInputBorder(),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 8),
+                    // The QR next door carries this code; a phone can read it
+                    // instead of typing six digits.
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton.icon(
+                        onPressed: _busy ? null : _scanCode,
+                        icon: const Icon(
+                          Icons.qr_code_scanner_rounded,
+                          size: 18,
+                        ),
+                        label: const Text('Scan the code'),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
                     FilledButton(
                       onPressed: _busy || _chosen == null ? null : _receive,
                       child: Text(context.l10n.pairRestoreFromThisDevice),
