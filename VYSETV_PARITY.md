@@ -353,8 +353,8 @@ the Android phone + TV scope) · **➕** ours only, upstream has no counterpart.
 ## Where this leaves the tree
 
 Every numbered line in the work list above is struck through, and the feature
-matrix is 146 rows: **131 ✅**, **4 ⚠️**, **11 ➖** (deliberate), **12 ➕** (ours
-only). The ➖ cells are the module table's "partial" ones — the 196 per-server
+matrix is 146 rows: **124 ✅**, **4 ⚠️**, **8 ➖** (deliberate), **9 ➕** (ours
+only) and **1 ❌**. The ➖ cells are the module table's "partial" ones — the 196 per-server
 skin files, upstream's 5,484-LOC iptv catalogue file-for-file, the LAN Lamport
 counters and tombstones, the D-pad helpers, bundled Whisper, and the platforms
 outside Android phone + TV.
