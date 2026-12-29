@@ -148,11 +148,15 @@ closed line names the commit's subject so the work can be read back.
 3. Party social — ~~friends, DMs, lounges~~ (feat(party): friends, direct
    messages and saved lounges), ~~voice~~ (feat(party): voice rooms),
    ~~music rooms~~ (feat(music): listen together in a room, one song at one
-   second). Video party itself ships switched off (`WatchTogetherController
-   .isEnabled` is false); the listening room does not depend on that flag, so it
-   works in this build. The lobby now says so instead of offering two buttons
-   that could not start a room, and the switch no longer hides Debrid beside it:
-   it had been gating the neighbouring settings tile by mistake.
+   second), ~~video party~~ (feat(party): rooms are as reachable as the backend
+   they run on). The controller carried `isEnabled = false` as a constant, which
+   compiled the rooms, the party bar and the player's room wiring out of reach;
+   everything underneath — broadcast, presence and chat on one Supabase channel,
+   one `watch_rooms` row per room, that table's schema and realtime publication —
+   was already in `supabase/migrations`. The switch is now a capability that
+   follows the backend, set at boot and again if a launch that started offline
+   later connects, and the lobby's explanation names what is missing instead of
+   calling the feature switched off.
 4. ~~Choosing the engine that translates a chapter~~ (feat(reader): the chapter
    translation engine is the reader's to choose). The engine had seven
    providers and a sheet to pick one; nothing in the app reached either, so every
