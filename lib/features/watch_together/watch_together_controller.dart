@@ -11,7 +11,21 @@ import 'ui/party_player_route.dart';
 import 'watch_room_service.dart';
 
 class WatchTogetherController extends ChangeNotifier {
-  static const bool isEnabled = false;
+  /// Whether this install can run a party at all.
+  ///
+  /// A room lives on the app's own Supabase project — broadcast, presence and
+  /// chat on `party:<code>`, one `watch_rooms` row per room — so the feature is
+  /// reachable exactly when that backend is up. [configure] sets this once at
+  /// boot (and again if a boot that probed offline later connects), so a build
+  /// with no backend keeps the explanation instead of offering buttons that
+  /// cannot work.
+  static final enabled = ValueNotifier<bool>(false);
+
+  static bool get isEnabled => enabled.value;
+
+  static void configure({required bool backend}) {
+    if (enabled.value != backend) enabled.value = backend;
+  }
 
   WatchTogetherController(this._svc);
   final WatchRoomService _svc;

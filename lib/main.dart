@@ -185,6 +185,9 @@ Future<void> main() async {
       // Boot init failed (dead/slow network) → keep retrying in the background so
       // login + cloud sync self-heal when the network returns, no restart needed.
       if (!supabaseOk) unawaited(_retrySupabaseInit());
+      // Party rooms live on that project, so this is also where the party
+      // surfaces learn whether they can work.
+      _configurePartyBackend();
       // media_kit (libmpv) has no tvOS libs — Apple TV plays via AVPlayer instead.
       // Calling ensureInitialized here prints + throws and used to derail boot.
       // On old Android 8 / Fire TV the native libs can also fail to load; guard
@@ -232,6 +235,12 @@ Future<void> main() async {
   );
 }
 
+/// A party room lives on this app's own Supabase project, so rooms are
+/// reachable exactly when that backend is up. Called at boot and again after a
+/// late connect, so a launch that probed offline grows the feature in place.
+void _configurePartyBackend() =>
+    WatchTogetherController.configure(backend: _supabaseReady());
+
 /// True once Supabase.initialize has set up its singleton. Accessing
 /// Supabase.instance asserts when init never ran, so probe it via try/catch.
 bool _supabaseReady() {
@@ -267,6 +276,7 @@ Future<void> _retrySupabaseInit() async {
   // Client is up now → refresh auth so the UI reflects the restored session.
   // A boot that probed offline also skipped the profile cloud merge — run it
   // now that the network is back.
+  _configurePartyBackend();
   if (_supabaseReady() && sl.isRegistered<AuthCubit>()) {
     try {
       await sl<AuthCubit>().restore();
@@ -448,6 +458,11 @@ class _WatchAppState extends State<WatchApp> with WidgetsBindingObserver {
     if (mounted) setState(() {});
   }
 
+  /// The party backend came up (or never did): the bar follows the capability.
+  void _onPartyCapability() {
+    if (mounted) setState(() {});
+  }
+
   void _onLocaleChanged() {
     if (mounted) {
       setState(() {}); // language changed → rebuild MaterialApp.locale
@@ -503,6 +518,7 @@ class _WatchAppState extends State<WatchApp> with WidgetsBindingObserver {
     // The interface scale is applied around the whole app, so a change has to
     // rebuild MaterialApp — same contract as an accent change.
     UiScale.revision.addListener(_onUiScaleChanged);
+    WatchTogetherController.enabled.addListener(_onPartyCapability);
     _watchBoot(_boot);
   }
 
@@ -515,6 +531,7 @@ class _WatchAppState extends State<WatchApp> with WidgetsBindingObserver {
     MetadataProviderPrefs.revision.removeListener(_onMetadataProviderChanged);
     HomeRowsPrefs.revision.removeListener(_onHomeRowsChanged);
     UiScale.revision.removeListener(_onUiScaleChanged);
+    WatchTogetherController.enabled.removeListener(_onPartyCapability);
     WidgetsBinding.instance.removeObserver(this);
     _tvShellGate.dispose();
     super.dispose();

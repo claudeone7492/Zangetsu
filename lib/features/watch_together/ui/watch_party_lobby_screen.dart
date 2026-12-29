@@ -325,8 +325,9 @@ class _RoomsOffNotice extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
       ),
       child: Text(
-        'Video parties are switched off in this build. Friends, messages and '
-        'saved lounges still work.',
+        'Party rooms need this app\'s cloud backend, which is not reachable '
+        'right now — they appear as soon as it is. Friends, messages and saved '
+        'lounges work either way.',
         style: TextStyle(color: Colors.white70, fontSize: 13, height: 1.5),
         textAlign: TextAlign.center,
       ),
