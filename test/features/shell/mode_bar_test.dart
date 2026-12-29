@@ -12,6 +12,7 @@ void main() {
       body: ModeBar(
         open: true,
         current: (ContentMode.anime, StreamKind.anime),
+        onMusic: () {},
         onLiveTv: () {},
         onPicked: (m, k) { mode = m; kind = k; },
       ),
@@ -37,6 +38,7 @@ void main() {
       body: ModeBar(
         open: true,
         current: (ContentMode.anime, StreamKind.anime),
+        onMusic: () {},
         onLiveTv: () => opened++,
         onPicked: (_, _) {},
       ),
@@ -55,6 +57,7 @@ void main() {
       body: ModeBar(
         open: false,
         current: (ContentMode.anime, StreamKind.anime),
+        onMusic: () {},
         onLiveTv: () {},
         onPicked: (_, _) => picked++,
       ),
@@ -63,16 +66,23 @@ void main() {
     expect(picked, 0);
   });
 
-  testWidgets('offers no Music entry', (t) async {
+  testWidgets('Music sits beside the modes, ahead of Live TV', (t) async {
+    var music = 0;
+    var live = 0;
     await t.pumpWidget(MaterialApp(home: Scaffold(
       body: ModeBar(
         open: true,
         current: (ContentMode.anime, StreamKind.anime),
-        onLiveTv: () {},
+        onMusic: () => music++,
+        onLiveTv: () => live++,
         onPicked: (_, _) {},
       ),
     )));
-    expect(find.text('Music'), findsNothing);
+    expect(find.text('Music'), findsOneWidget);
+    expect(
+      t.getCenter(find.text('Music')).dx,
+      lessThan(t.getCenter(find.text('Live TV')).dx),
+    );
     expect(
       modeChoices.map((c) => c.mode).toSet(),
       {
@@ -82,5 +92,8 @@ void main() {
         ContentMode.shorts,
       },
     );
+    await t.tap(find.text('Music'));
+    expect(music, 1);
+    expect(live, 0);
   });
 }

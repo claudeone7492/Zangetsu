@@ -12,6 +12,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../shorts/shorts_screen.dart';
 import '../live/live_tv_screen.dart';
+import '../music/music_screen.dart';
 import '../home/home_catalogue_prefs.dart';
 import '../../core/app_mode.dart';
 import '../../core/bandwidth/bandwidth_consent_sheet.dart';
@@ -526,6 +527,10 @@ class _RootShellState extends State<RootShell>
                         builder: (_, mode) => ModeBar(
                           open: _modeBarOpen,
                           current: (mode, ZModePrefs.streamKind),
+                          onMusic: () {
+                            setState(() => _modeBarOpen = false);
+                            Navigator.of(context).push(MusicScreen.route());
+                          },
                           onLiveTv: () {
                             setState(() => _modeBarOpen = false);
                             Navigator.of(context).push(
@@ -860,6 +865,19 @@ class _LiquidNavDock extends StatelessWidget {
                                 onModeSelected(choice.mode, choice.kind),
                           ),
                       const GlassMenuDivider(),
+                      GlassMenuItem(
+                        title: context.l10n.music,
+                        icon: const Icon(Icons.music_note_rounded),
+                        iconColor: AppColors.textPrimary,
+                        titleStyle: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        height: 48,
+                        onTap: () => Navigator.of(context).push(
+                          MusicScreen.route(),
+                        ),
+                      ),
                       GlassMenuItem(
                         title: context.l10n.liveTv,
                         icon: const Icon(Icons.live_tv_rounded),

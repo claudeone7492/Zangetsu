@@ -65,6 +65,7 @@ class ModeBar extends StatelessWidget {
     required this.open,
     required this.current,
     required this.onPicked,
+    required this.onMusic,
     required this.onLiveTv,
   });
 
@@ -73,10 +74,15 @@ class ModeBar extends StatelessWidget {
 
   final void Function(ContentMode mode, StreamKind kind) onPicked;
 
+  /// Opens Music. Like Live TV it is a screen rather than a content mode, so it
+  /// carries no [ContentMode] and is never "selected". It sits ahead of Live TV
+  /// because that is the order of the content list the bar mirrors.
+  final VoidCallback onMusic;
+
   /// Opens the Live TV destination. It is a screen, not a content mode, so it
   /// carries no [ContentMode] and is never "selected" — but the user's content
-  /// list reads Anime / Movie / Manga / Novel / Shorts / Live TV, so the bar
-  /// offers it beside the modes just as the liquid dock's menu does.
+  /// list reads Anime / Movie / Manga / Novel / Shorts / Music / Live TV, so the
+  /// bar offers it beside the modes just as the liquid dock's menu does.
   final VoidCallback onLiveTv;
 
   @override
@@ -113,6 +119,14 @@ class ModeBar extends StatelessWidget {
                         onTap: () => onPicked(c.mode, c.kind),
                       ),
                     ),
+                  Expanded(
+                    child: _Choice(
+                      label: context.l10n.music,
+                      icon: Icons.music_note_outlined,
+                      selected: false,
+                      onTap: onMusic,
+                    ),
+                  ),
                   Expanded(
                     child: _Choice(
                       label: context.l10n.liveTv,
