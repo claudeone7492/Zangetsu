@@ -2328,8 +2328,10 @@ class MainActivity : AppCompatActivity(), FlutterEngineConfigurator {
     private fun videoDecoders(): List<android.media.MediaCodecInfo> {
         val list = android.media.MediaCodecList(android.media.MediaCodecList.ALL_CODECS)
         val out = ArrayList<android.media.MediaCodecInfo>()
-        for (i in 0 until list.codecCount) {
-            val info = list.getCodecInfoAt(i)
+        // codecInfos, not the static getCodecCount()/getCodecInfoAt() pair: those
+        // are class-level and deprecated, and the instance list is what API 21+
+        // advertises.
+        for (info in list.codecInfos) {
             if (info.isEncoder) continue
             if (!info.supportedTypes.any { it.startsWith("video/") }) continue
             if (isSoftwareDecoder(info)) continue
@@ -2361,7 +2363,7 @@ class MainActivity : AppCompatActivity(), FlutterEngineConfigurator {
             // A device that under-reports width/height alignment would otherwise
             // answer no to everything; Media3 asks the same question and gets the
             // same conservative answer, so this matches what would happen anyway.
-            if (video.isSizeSupported(width, height) && video.isSizeAndRateSupported(width, height, rate)) return true
+            if (video.isSizeSupported(width, height) && video.areSizeAndRateSupported(width, height, rate)) return true
         }
         return false
     }

@@ -13,6 +13,7 @@ import org.libtorrent4j.SessionManager
 import org.libtorrent4j.TorrentFlags
 import org.libtorrent4j.TorrentHandle
 import org.libtorrent4j.TorrentInfo
+import org.libtorrent4j.swig.settings_pack
 import java.io.File
 import java.io.InputStream
 import java.io.RandomAccessFile
@@ -107,20 +108,38 @@ class TorrentEngine(
     /// can't take streaming down with it.
     private fun tune(s: SessionManager) {
         val prefs = context.getSharedPreferences(TUNING, Context.MODE_PRIVATE)
-        val pack: SettingsPack = runCatching { s.getSettings() }.getOrNull() ?: return
-        runCatching { pack.setBoolean("enable_dht", true) }
-        runCatching { pack.setBoolean("enable_lsd", true) }
-        runCatching { pack.setBoolean("enable_upnp", true) }
-        runCatching { pack.setBoolean("enable_natpmp", true) }
+        val pack: SettingsPack = runCatching { s.settings() }.getOrNull() ?: return
+        // 2.x keys are the swig enum's int, not the string names the .conf files use.
+        runCatching { pack.setBoolean(settings_pack.bool_types.enable_dht.swigValue(), true) }
+        runCatching { pack.setBoolean(settings_pack.bool_types.enable_lsd.swigValue(), true) }
+        runCatching { pack.setBoolean(settings_pack.bool_types.enable_upnp.swigValue(), true) }
+        runCatching { pack.setBoolean(settings_pack.bool_types.enable_natpmp.swigValue(), true) }
         // Uploading on: peers give more to those who give (TorrServer's default
         // too); off stops seeding the moment the last piece arrives.
         runCatching {
-            pack.setInteger("upload_rate_limit", if (prefs.getBoolean("upload", true)) 0 else 1)
+            pack.setInteger(
+                settings_pack.int_types.upload_rate_limit.swigValue(),
+                if (prefs.getBoolean("upload", true)) 0 else 1,
+            )
         }
-        runCatching { pack.setInteger("connections_limit", prefs.getInt("connections", 150)) }
-        runCatching { pack.setInteger("download_rate_limit", prefs.getInt("downloadLimitKb", 0) * 1024) }
+        runCatching {
+            pack.setInteger(
+                settings_pack.int_types.connections_limit.swigValue(),
+                prefs.getInt("connections", 150),
+            )
+        }
+        runCatching {
+            pack.setInteger(
+                settings_pack.int_types.download_rate_limit.swigValue(),
+                prefs.getInt("downloadLimitKb", 0) * 1024,
+            )
+        }
         val upKb = prefs.getInt("uploadLimitKb", 0)
-        if (upKb > 0) runCatching { pack.setInteger("upload_rate_limit", upKb * 1024) }
+        if (upKb > 0) {
+            runCatching {
+                pack.setInteger(settings_pack.int_types.upload_rate_limit.swigValue(), upKb * 1024)
+            }
+        }
         runCatching { s.applySettings(pack) }
     }
 
