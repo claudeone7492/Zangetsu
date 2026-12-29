@@ -161,9 +161,7 @@ void main() {
     final progress = seam(item: film(runTime: null));
     await progress.started();
 
-    final watched = await progress.stopped(
-      position: const Duration(hours: 10),
-    );
+    final watched = await progress.stopped(position: const Duration(hours: 10));
 
     expect(watched, isFalse);
     expect(calls(), isNot(contains('POST /Users/u1/PlayedItems/m1')));
@@ -216,13 +214,16 @@ void main() {
     expect(progress.lastError, contains("Couldn't reach"));
   });
 
-  test('a refused report keeps playing and says what the server said', () async {
-    failing.add('/Sessions/Playing');
-    final progress = seam();
+  test(
+    'a refused report keeps playing and says what the server said',
+    () async {
+      failing.add('/Sessions/Playing');
+      final progress = seam();
 
-    await progress.started();
+      await progress.started();
 
-    expect(progress.lastError, contains('answered 500'));
-    expect(seen.single.uri.path, '/Sessions/Playing');
-  });
+      expect(progress.lastError, contains('answered 500'));
+      expect(seen.single.uri.path, '/Sessions/Playing');
+    },
+  );
 }

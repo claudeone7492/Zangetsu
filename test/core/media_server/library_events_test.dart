@@ -151,20 +151,23 @@ void main() {
     s.dispose();
   });
 
-  test('a change with no folders is the whole server, and stays that way', () async {
-    final s = socket();
-    final got = <LibraryChange>[];
-    s.changes.listen(got.add);
-    await connected(s);
+  test(
+    'a change with no folders is the whole server, and stays that way',
+    () async {
+      final s = socket();
+      final got = <LibraryChange>[];
+      s.changes.listen(got.add);
+      await connected(s);
 
-    fake.send(libraryChanged(folders: ['lib1'], added: ['a1']));
-    fake.send(libraryChanged(added: ['a2']));
-    await Future<void>.delayed(const Duration(milliseconds: 300));
+      fake.send(libraryChanged(folders: ['lib1'], added: ['a1']));
+      fake.send(libraryChanged(added: ['a2']));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
 
-    expect(got.single.targetsWholeServer, isTrue);
-    expect(got.single.libraryIds, isEmpty);
-    s.dispose();
-  });
+      expect(got.single.targetsWholeServer, isTrue);
+      expect(got.single.libraryIds, isEmpty);
+      s.dispose();
+    },
+  );
 
   test('keep-alives and other message types are ignored', () async {
     final s = socket();

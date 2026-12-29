@@ -31,7 +31,11 @@ MediaItem episode(String series, int season, int ep) => MediaItem(
 
 /// A server that answers what the test says, or throws.
 class FakeApi implements MediaServerApi {
-  FakeApi({this.resumeItems = const [], this.searchItems = const [], this.broken = false});
+  FakeApi({
+    this.resumeItems = const [],
+    this.searchItems = const [],
+    this.broken = false,
+  });
 
   List<MediaItem> resumeItems;
   List<MediaItem> searchItems;
@@ -61,7 +65,8 @@ class FakeApi implements MediaServerApi {
   }
 
   @override
-  dynamic noSuchMethod(Invocation i) => throw UnimplementedError('${i.memberName}');
+  dynamic noSuchMethod(Invocation i) =>
+      throw UnimplementedError('${i.memberName}');
 }
 
 void main() {
@@ -79,17 +84,20 @@ void main() {
     );
     final page = await lib.resume();
     expect(page.items.map((e) => e.item.name), ['A', 'C', 'B', 'D']);
-    expect(page.items.map((e) => e.server.id), ['home', 'attic', 'home', 'attic']);
+    expect(page.items.map((e) => e.server.id), [
+      'home',
+      'attic',
+      'home',
+      'attic',
+    ]);
     expect(page.failed, isEmpty);
   });
 
   test('a server that fails is named, and the others still answer', () async {
     final lib = MultiServerLibrary(
       servers: [home, attic],
-      apiFor: (s) => FakeApi(
-        broken: s.id == 'attic',
-        resumeItems: [movie('A')],
-      ),
+      apiFor: (s) =>
+          FakeApi(broken: s.id == 'attic', resumeItems: [movie('A')]),
     );
     final page = await lib.resume();
     expect(page.items.map((e) => e.item.name), ['A']);
@@ -106,31 +114,42 @@ void main() {
     expect(page.failed, ['Home', 'Attic']);
   });
 
-  test('the same film on two servers is one row, from the first server', () async {
-    final lib = MultiServerLibrary(
-      servers: [home, attic],
-      apiFor: (_) => FakeApi(resumeItems: [movie('Dune', year: 2021)]),
-    );
-    final page = await lib.resume();
-    expect(page.items, hasLength(1));
-    expect(page.items.single.server.id, 'home');
-  });
+  test(
+    'the same film on two servers is one row, from the first server',
+    () async {
+      final lib = MultiServerLibrary(
+        servers: [home, attic],
+        apiFor: (_) => FakeApi(resumeItems: [movie('Dune', year: 2021)]),
+      );
+      final page = await lib.resume();
+      expect(page.items, hasLength(1));
+      expect(page.items.single.server.id, 'home');
+    },
+  );
 
-  test('the same episode of the same show is one row, whatever its id', () async {
-    final lib = MultiServerLibrary(
-      servers: [home, attic],
-      apiFor: (s) => FakeApi(
-        resumeItems: [episode('Severance', 1, 3), if (s.id == 'attic') episode('severance', 1, 3)],
-      ),
-    );
-    final page = await lib.resume();
-    expect(page.items, hasLength(1));
-  });
+  test(
+    'the same episode of the same show is one row, whatever its id',
+    () async {
+      final lib = MultiServerLibrary(
+        servers: [home, attic],
+        apiFor: (s) => FakeApi(
+          resumeItems: [
+            episode('Severance', 1, 3),
+            if (s.id == 'attic') episode('severance', 1, 3),
+          ],
+        ),
+      );
+      final page = await lib.resume();
+      expect(page.items, hasLength(1));
+    },
+  );
 
   test('different episodes of one show are different rows', () async {
     final lib = MultiServerLibrary(
       servers: [home],
-      apiFor: (_) => FakeApi(resumeItems: [episode('Severance', 1, 3), episode('Severance', 1, 4)]),
+      apiFor: (_) => FakeApi(
+        resumeItems: [episode('Severance', 1, 3), episode('Severance', 1, 4)],
+      ),
     );
     expect((await lib.resume()).items, hasLength(2));
   });
@@ -139,7 +158,9 @@ void main() {
     final lib = MultiServerLibrary(
       servers: [home, attic],
       apiFor: (s) => FakeApi(
-        resumeItems: [for (final n in ['A', 'B', 'C']) movie('${s.id}-$n')],
+        resumeItems: [
+          for (final n in ['A', 'B', 'C']) movie('${s.id}-$n'),
+        ],
       ),
     );
     expect((await lib.resume(limit: 4)).items, hasLength(4));

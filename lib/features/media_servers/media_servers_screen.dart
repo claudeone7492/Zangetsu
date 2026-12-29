@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/media_server/media_server_models.dart';
+import '../../core/media_server/server_brand.dart';
 import '../../core/media_server/media_server_store.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
@@ -150,11 +151,13 @@ class _MediaServersScreenState extends State<MediaServersScreen> {
                   for (final server in servers)
                     SettingsTile(
                       icon: Icons.dns_rounded,
-                      iconAccent: true,
+                      leading: ServerBrandMark(server.kind, size: 30),
                       title: server.name.isEmpty ? server.host : server.name,
-                      subtitle: server.version.isEmpty
-                          ? '${server.userName} · ${server.url}'
-                          : '${server.userName} · ${server.host} · ${server.version}',
+                      subtitle: [
+                        ServerBrand.of(server.kind).name,
+                        server.userName,
+                        if (server.version.isNotEmpty) server.version,
+                      ].join(' · '),
                       subtitleMaxLines: 1,
                       onTap: () => Navigator.push(
                         context,
@@ -309,10 +312,7 @@ class _AddServerDialogState extends State<_AddServerDialog> {
       setState(() => _problem = context.l10n.mediaServerAddress);
       return;
     }
-    Navigator.pop(
-      context,
-      _NewServer(url, _user.text.trim(), _pass.text),
-    );
+    Navigator.pop(context, _NewServer(url, _user.text.trim(), _pass.text));
   }
 
   @override

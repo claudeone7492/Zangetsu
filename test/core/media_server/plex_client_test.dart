@@ -20,8 +20,12 @@ void main() {
   );
 
   PlexClient client(Future<http.Response> Function(http.Request) handler) =>
-      PlexClient(deviceId: 'dev-1', serverUrl: server.url, token: server.token,
-          httpClient: MockClient(handler));
+      PlexClient(
+        deviceId: 'dev-1',
+        serverUrl: server.url,
+        token: server.token,
+        httpClient: MockClient(handler),
+      );
 
   http.Response json(Object body, [int code = 200]) => http.Response(
     jsonEncode(body),
@@ -96,34 +100,37 @@ void main() {
     expect(withEpisodes.map((i) => i.type), ['Movie', 'Episode']);
   });
 
-  test('a direct play is the part key with the token, not a transcode', () async {
-    final c = client((req) async {
-      expect(req.url.path, '/library/metadata/42');
-      return json({
-        'MediaContainer': {
-          'Metadata': [
-            {
-              'ratingKey': '42',
-              'Media': [
-                {
-                  'Part': [
-                    {'key': '/library/parts/9/file.mkv', 'protocol': 'http'},
-                  ],
-                },
-              ],
-            },
-          ],
-        },
+  test(
+    'a direct play is the part key with the token, not a transcode',
+    () async {
+      final c = client((req) async {
+        expect(req.url.path, '/library/metadata/42');
+        return json({
+          'MediaContainer': {
+            'Metadata': [
+              {
+                'ratingKey': '42',
+                'Media': [
+                  {
+                    'Part': [
+                      {'key': '/library/parts/9/file.mkv', 'protocol': 'http'},
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        });
       });
-    });
 
-    final target = await c.playbackTarget(server, '42');
+      final target = await c.playbackTarget(server, '42');
 
-    expect(target.hls, isFalse);
-    expect(target.url, contains('/library/parts/9/file.mkv'));
-    expect(target.url, contains('X-Plex-Token=tok-123'));
-    expect(target.headers['X-Plex-Token'], 'tok-123');
-  });
+      expect(target.hls, isFalse);
+      expect(target.url, contains('/library/parts/9/file.mkv'));
+      expect(target.url, contains('X-Plex-Token=tok-123'));
+      expect(target.headers['X-Plex-Token'], 'tok-123');
+    },
+  );
 
   test('marking watched calls scrobble with the library identifier', () async {
     late Uri asked;

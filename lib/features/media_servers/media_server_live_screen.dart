@@ -112,9 +112,7 @@ class _MediaServerLiveScreenState extends State<MediaServerLiveScreen> {
                   child: channel.imageTag == null
                       ? const Icon(Icons.live_tv_rounded)
                       : Image.network(
-                          _client
-                              .imageUrl(channel.id, width: 128)
-                              .toString(),
+                          _client.imageUrl(channel.id, width: 128).toString(),
                           headers: _client.imageHeaders(widget.server),
                           fit: BoxFit.contain,
                           errorBuilder: (_, _, _) =>

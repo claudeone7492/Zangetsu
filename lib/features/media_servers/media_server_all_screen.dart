@@ -27,9 +27,8 @@ class MediaServerAllScreen extends StatefulWidget {
   /// own.
   final MultiServerLibrary? library;
 
-  static Route<void> route({List<MediaServer>? servers}) => MaterialPageRoute(
-    builder: (_) => MediaServerAllScreen(servers: servers),
-  );
+  static Route<void> route({List<MediaServer>? servers}) =>
+      MaterialPageRoute(builder: (_) => MediaServerAllScreen(servers: servers));
 
   @override
   State<MediaServerAllScreen> createState() => _MediaServerAllScreenState();
@@ -40,10 +39,7 @@ class _MediaServerAllScreenState extends State<MediaServerAllScreen> {
       widget.servers ?? MediaServerStore.servers.value;
   late final MultiServerLibrary _library =
       widget.library ??
-      MultiServerLibrary(
-        servers: _servers,
-        apiFor: MediaServerStore.clientFor,
-      );
+      MultiServerLibrary(servers: _servers, apiFor: MediaServerStore.clientFor);
 
   final _search = TextEditingController();
   Timer? _debounce;
@@ -342,10 +338,7 @@ class _ErrorLine extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              'A server didn’t answer.',
-              style: AppText.caption,
-            ),
+            child: Text('A server didn’t answer.', style: AppText.caption),
           ),
           TextButton(onPressed: onRetry, child: Text(l10n.retry)),
         ],

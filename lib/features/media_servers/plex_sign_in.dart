@@ -76,8 +76,9 @@ class _PlexSignInDialogState extends State<PlexSignInDialog> {
 
   Future<void> _start() async {
     try {
-      final pin = await (widget.requestPin ??
-          () => PlexClient.requestPin(deviceId: widget.deviceId))();
+      final pin =
+          await (widget.requestPin ??
+              () => PlexClient.requestPin(deviceId: widget.deviceId))();
       if (!mounted) return;
       setState(() => _pin = pin);
       var waited = Duration.zero;
@@ -88,11 +89,12 @@ class _PlexSignInDialogState extends State<PlexSignInDialog> {
           if (mounted) setState(() => _problem = context.l10n.plexExpired);
           return;
         }
-        final token = await (widget.poll ??
-            () => PlexClient.pollPin(
-              id: pin.id,
-              deviceId: widget.deviceId,
-            ))(pin.id);
+        final token =
+            await (widget.poll ??
+                () => PlexClient.pollPin(
+                  id: pin.id,
+                  deviceId: widget.deviceId,
+                ))(pin.id);
         if (token == null || !mounted) return;
         timer.cancel();
         await _found(token);
@@ -105,11 +107,12 @@ class _PlexSignInDialogState extends State<PlexSignInDialog> {
 
   Future<void> _found(String token) async {
     try {
-      final servers = await (widget.listServers ??
-          () => PlexClient.servers(
-            token: token,
-            deviceId: widget.deviceId,
-          ))(token);
+      final servers =
+          await (widget.listServers ??
+              () => PlexClient.servers(
+                token: token,
+                deviceId: widget.deviceId,
+              ))(token);
       if (!mounted) return;
       if (servers.isEmpty) {
         setState(() => _problem = context.l10n.plexNoServers);
@@ -173,17 +176,12 @@ class _PlexSignInDialogState extends State<PlexSignInDialog> {
               const SizedBox(height: 6),
               SelectableText(
                 pin.code,
-                style: AppText.title.copyWith(
-                  fontSize: 28,
-                  letterSpacing: 6,
-                ),
+                style: AppText.title.copyWith(fontSize: 28, letterSpacing: 6),
               ),
               const SizedBox(height: 10),
               TextButton.icon(
-                onPressed: () => launchUrl(
-                  pin.link,
-                  mode: LaunchMode.externalApplication,
-                ),
+                onPressed: () =>
+                    launchUrl(pin.link, mode: LaunchMode.externalApplication),
                 icon: const Icon(Icons.open_in_new_rounded, size: 18),
                 label: Text(l10n.plexOpen),
               ),

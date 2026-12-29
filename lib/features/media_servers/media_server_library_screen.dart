@@ -109,7 +109,9 @@ class _MediaServerLibraryScreenState extends State<MediaServerLibraryScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           if (items.isEmpty) {
-            return Center(child: Text(l10n.mediaServerEmpty, style: AppText.caption));
+            return Center(
+              child: Text(l10n.mediaServerEmpty, style: AppText.caption),
+            );
           }
           return GridView.builder(
             padding: const EdgeInsets.all(16),

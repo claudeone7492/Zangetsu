@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/media_server/library_events.dart';
 import '../../core/media_server/media_server_api.dart';
 import '../../core/media_server/media_server_models.dart';
+import '../../core/media_server/server_brand.dart';
 import '../../core/media_server/media_server_store.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
@@ -90,12 +91,7 @@ class _MediaServerHomeScreenState extends State<MediaServerHomeScreen> {
         _results = _client.search(widget.server, _term);
       });
     }
-    await Future.wait([
-      _libraries!,
-      _resume!,
-      _nextUp!,
-      ?_results,
-    ]);
+    await Future.wait([_libraries!, _resume!, _nextUp!, ?_results]);
   }
 
   /// Typing asks the server, but only once the typing stops: every keystroke
@@ -133,14 +129,20 @@ class _MediaServerHomeScreenState extends State<MediaServerHomeScreen> {
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.server.name),
+        title: Row(
+          children: [
+            ServerBrandMark(widget.server.kind, size: 22),
+            const SizedBox(width: 10),
+            Flexible(child: Text(widget.server.name)),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: context.l10n.mediaServerLiveTv,
             icon: const Icon(Icons.live_tv_rounded),
-            onPressed: () => Navigator.of(context).push(
-              MediaServerLiveScreen.route(widget.server, client: _client),
-            ),
+            onPressed: () => Navigator.of(
+              context,
+            ).push(MediaServerLiveScreen.route(widget.server, client: _client)),
           ),
         ],
       ),
@@ -208,7 +210,10 @@ class _MediaServerHomeScreenState extends State<MediaServerHomeScreen> {
                   if (libraries.isEmpty) {
                     return Padding(
                       padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
-                      child: Text(l10n.mediaServerEmpty, style: AppText.caption),
+                      child: Text(
+                        l10n.mediaServerEmpty,
+                        style: AppText.caption,
+                      ),
                     );
                   }
                   return Padding(
@@ -290,10 +295,8 @@ class _Row extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   itemCount: items.length,
                   separatorBuilder: (_, _) => const SizedBox(width: 10),
-                  itemBuilder: (context, i) => _Card(
-                    server: server,
-                    item: items[i],
-                  ),
+                  itemBuilder: (context, i) =>
+                      _Card(server: server, item: items[i]),
                 ),
               ),
           ],
@@ -340,8 +343,7 @@ class _Results extends StatelessWidget {
         }
         return Column(
           children: [
-            for (final item in items)
-              _ResultTile(server: server, item: item),
+            for (final item in items) _ResultTile(server: server, item: item),
           ],
         );
       },
@@ -359,10 +361,7 @@ class _ResultTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final subtitle = [
-      ?item.year?.toString(),
-      ?item.episodeCode,
-    ].join(' · ');
+    final subtitle = [?item.year?.toString(), ?item.episodeCode].join(' · ');
     return ListTile(
       onTap: () => Navigator.push(
         context,
@@ -375,7 +374,9 @@ class _ResultTile extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
-      subtitle: subtitle.isEmpty ? null : Text(subtitle, style: AppText.caption),
+      subtitle: subtitle.isEmpty
+          ? null
+          : Text(subtitle, style: AppText.caption),
     );
   }
 }

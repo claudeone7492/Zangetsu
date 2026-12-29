@@ -63,14 +63,29 @@ class Fake {
         case '/api/v1/request':
           if (status != 200) return answer(refusal, status);
           return answer({
-            'pageInfo': {'pages': 1, 'pageSize': 20, 'results': requests.length},
+            'pageInfo': {
+              'pages': 1,
+              'pageSize': 20,
+              'results': requests.length,
+            },
             'results': requests,
           });
         case '/api/v1/search':
           return answer({
             'results': [
-              {'mediaType': 'movie', 'id': 603, 'title': 'The Matrix', 'releaseDate': '1999-03-31', 'posterPath': '/matrix.jpg'},
-              {'mediaType': 'tv', 'id': 1399, 'name': 'Game of Thrones', 'firstAirDate': '2011-04-17'},
+              {
+                'mediaType': 'movie',
+                'id': 603,
+                'title': 'The Matrix',
+                'releaseDate': '1999-03-31',
+                'posterPath': '/matrix.jpg',
+              },
+              {
+                'mediaType': 'tv',
+                'id': 1399,
+                'name': 'Game of Thrones',
+                'firstAirDate': '2011-04-17',
+              },
               {'mediaType': 'person', 'id': 287, 'name': 'Keanu Reeves'},
             ],
           });
@@ -100,34 +115,41 @@ void main() {
 
   group('address', () {
     test('a bare host gets https and loses its trailing slash', () {
-      expect(SeerrClient.normalize('requests.example.com'), 'https://requests.example.com');
+      expect(
+        SeerrClient.normalize('requests.example.com'),
+        'https://requests.example.com',
+      );
       expect(SeerrClient.normalize(' http://box:5055/ '), 'http://box:5055');
       expect(SeerrClient.normalize(''), '');
     });
 
     test('a poster is fetched through the instance proxy', () {
-      expect(client().posterUrl('/matrix.jpg'), '${fake.base}/image/tmdb/matrix.jpg');
+      expect(
+        client().posterUrl('/matrix.jpg'),
+        '${fake.base}/image/tmdb/matrix.jpg',
+      );
       expect(client().posterUrl(null), isNull);
     });
   });
 
   group('requests', () {
-    test('each row is named by its title endpoint and carries the key', () async {
-      final list = await client().requests();
-      expect(list.map((r) => r.title), ['The Matrix', 'Game of Thrones']);
-      expect(list.map((r) => r.mediaType), ['movie', 'tv']);
-      expect(list.first.posterPath, '/matrix.jpg');
-      expect(list.first.statusLabel, 'Approved');
-      expect(list.last.statusLabel, 'Pending approval');
-      expect(list.last.isOpen, isTrue);
-      expect(fake.keys, everyElement('k-123'));
-      expect(fake.seen.first, contains('/api/v1/request?take=20'));
-    });
+    test(
+      'each row is named by its title endpoint and carries the key',
+      () async {
+        final list = await client().requests();
+        expect(list.map((r) => r.title), ['The Matrix', 'Game of Thrones']);
+        expect(list.map((r) => r.mediaType), ['movie', 'tv']);
+        expect(list.first.posterPath, '/matrix.jpg');
+        expect(list.first.statusLabel, 'Approved');
+        expect(list.last.statusLabel, 'Pending approval');
+        expect(list.last.isOpen, isTrue);
+        expect(fake.keys, everyElement('k-123'));
+        expect(fake.seen.first, contains('/api/v1/request?take=20'));
+      },
+    );
 
     test('a title the instance will not name keeps its row', () async {
-      fake.requests = [
-        requestJson(id: 3, tmdbId: 555),
-      ];
+      fake.requests = [requestJson(id: 3, tmdbId: 555)];
       final list = await client().requests();
       expect(list.single.title, 'TMDB #555');
       expect(list.single.posterPath, isNull);
@@ -135,7 +157,11 @@ void main() {
 
     test('a row without a media id is dropped, not shown as a blank', () async {
       fake.requests = [
-        {'id': 9, 'status': 2, 'media': {'tmdbId': 0, 'mediaType': 'movie'}},
+        {
+          'id': 9,
+          'status': 2,
+          'media': {'tmdbId': 0, 'mediaType': 'movie'},
+        },
         requestJson(id: 4, tmdbId: 603),
       ];
       final list = await client().requests();
@@ -147,7 +173,11 @@ void main() {
       await expectLater(
         client().requests(),
         throwsA(
-          isA<SeerrException>().having((e) => e.message, 'message', 'The API key was refused.'),
+          isA<SeerrException>().having(
+            (e) => e.message,
+            'message',
+            'The API key was refused.',
+          ),
         ),
       );
     });
@@ -157,7 +187,10 @@ void main() {
     test('a film is asked for by its TMDB id', () async {
       final id = await client().request(mediaId: 603, mediaType: 'movie');
       expect(id, 42);
-      expect(jsonDecode(fake.sent.last), {'mediaType': 'movie', 'mediaId': 603});
+      expect(jsonDecode(fake.sent.last), {
+        'mediaType': 'movie',
+        'mediaId': 603,
+      });
     });
 
     test('a show asks for every season by default', () async {

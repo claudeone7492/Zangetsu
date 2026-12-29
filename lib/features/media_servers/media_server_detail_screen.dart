@@ -36,7 +36,8 @@ class MediaServerDetailScreen extends StatefulWidget {
   );
 
   @override
-  State<MediaServerDetailScreen> createState() => _MediaServerDetailScreenState();
+  State<MediaServerDetailScreen> createState() =>
+      _MediaServerDetailScreenState();
 }
 
 class _MediaServerDetailScreenState extends State<MediaServerDetailScreen> {
@@ -192,10 +193,7 @@ class _MediaServerDetailScreenState extends State<MediaServerDetailScreen> {
                     children: [
                       Text(item.name, style: AppText.headline),
                       const SizedBox(height: 4),
-                      Text(
-                        _subtitle(item),
-                        style: AppText.caption,
-                      ),
+                      Text(_subtitle(item), style: AppText.caption),
                       const SizedBox(height: 12),
                       if (item.isPlayable)
                         FilledButton.icon(
@@ -226,7 +224,10 @@ class _MediaServerDetailScreenState extends State<MediaServerDetailScreen> {
                                 color: AppColors.accent,
                               ),
                               const SizedBox(width: 6),
-                              Text(l10n.mediaServerWatched, style: AppText.caption),
+                              Text(
+                                l10n.mediaServerWatched,
+                                style: AppText.caption,
+                              ),
                             ],
                           ),
                         ),
@@ -236,7 +237,8 @@ class _MediaServerDetailScreenState extends State<MediaServerDetailScreen> {
               ],
             ),
           ),
-          if (item.overview case final overview? when overview.trim().isNotEmpty)
+          if (item.overview case final overview?
+              when overview.trim().isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
               child: Text(overview, style: AppText.body),
@@ -247,10 +249,7 @@ class _MediaServerDetailScreenState extends State<MediaServerDetailScreen> {
               child: Text(l10n.mediaServerEpisodes, style: AppText.headline),
             ),
             if (_seasonsProblem case final problem?)
-              _SeasonsProblem(
-                message: problem,
-                onRetry: _loadSeasons,
-              )
+              _SeasonsProblem(message: problem, onRetry: _loadSeasons)
             else if (_loadingSeasons)
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20),
@@ -324,10 +323,7 @@ class _EpisodeList extends StatelessWidget {
                     style: AppText.caption.copyWith(color: AppColors.danger),
                   ),
                 ),
-                TextButton(
-                  onPressed: onRetry,
-                  child: Text(context.l10n.retry),
-                ),
+                TextButton(onPressed: onRetry, child: Text(context.l10n.retry)),
               ],
             ),
           );
@@ -440,13 +436,9 @@ class _SeasonsProblem extends StatelessWidget {
               style: AppText.caption.copyWith(color: AppColors.danger),
             ),
           ),
-          TextButton(
-            onPressed: onRetry,
-            child: Text(context.l10n.retry),
-          ),
+          TextButton(onPressed: onRetry, child: Text(context.l10n.retry)),
         ],
       ),
     );
   }
 }
-
