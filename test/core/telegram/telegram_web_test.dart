@@ -54,6 +54,9 @@ void main() {
       expect(streams.last.thumbnailUrl, 'https://cdn.example/thumb1.jpg');
       expect(streams.last.pageUrl, 'https://t.me/films/101');
       expect(streams.last.publishedAt, isNotNull);
+      // The post number is the cursor the feed pages by.
+      expect(streams.last.messageId, 101);
+      expect(streams.first.messageId, 102);
     });
 
     test('honours a limit', () {
@@ -138,6 +141,45 @@ void main() {
 
       expect(seen!.uri.toString(), 'https://t.me/s/films');
       expect(streams, hasLength(2));
+    });
+
+    test('asks for older posts with ?before', () async {
+      RequestOptions? seen;
+      final client = TelegramWebClient(
+        dio: _dioAnswering((options) {
+          seen = options;
+          return Response<String>(
+            requestOptions: options,
+            statusCode: 200,
+            data: _page,
+          );
+        }),
+      );
+
+      await client.browse(
+        const TelegramTarget(channel: 'films'),
+        before: 101,
+      );
+
+      expect(seen!.uri.toString(), 'https://t.me/s/films?before=101');
+    });
+
+    test('a before of zero means the newest page', () async {
+      RequestOptions? seen;
+      final client = TelegramWebClient(
+        dio: _dioAnswering((options) {
+          seen = options;
+          return Response<String>(
+            requestOptions: options,
+            statusCode: 200,
+            data: '',
+          );
+        }),
+      );
+
+      await client.browse(const TelegramTarget(channel: 'films'), before: 0);
+
+      expect(seen!.uri.toString(), 'https://t.me/s/films');
     });
 
     test('maps 404 onto a private-or-missing message', () async {

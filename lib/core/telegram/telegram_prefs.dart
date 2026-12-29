@@ -53,6 +53,15 @@ class TelegramPrefs extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The proxy Telegram is reached through, as the link it was parsed from.
+  /// Empty when there is none.
+  String get proxyLink => _box.get('proxyLink', defaultValue: '') as String;
+
+  Future<void> saveProxy(String? link) async {
+    await _box.put('proxyLink', link?.trim() ?? '');
+    notifyListeners();
+  }
+
   /// Adds [raw] if it parses. Returns the normalised `@name`, or null.
   Future<String?> addChannel(String raw) async {
     final target = TelegramTarget.parse(raw);

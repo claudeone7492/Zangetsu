@@ -8485,4 +8485,72 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get unreleasedShow => 'Show them';
+
+  @override
+  String get telegramSearchEmpty => 'Nessun video corrisponde a quella ricerca';
+
+  @override
+  String get telegramSearchEmptyBody =>
+      'Prova un\'altra parola o svuota la ricerca per scorrere la chat.';
+
+  @override
+  String get telegramOptions => 'Opzioni';
+
+  @override
+  String get telegramNotSignedIn => 'Accesso non effettuato';
+
+  @override
+  String get telegramSignInOnThisDevice =>
+      'Il tuo accesso resta su questo dispositivo.';
+
+  @override
+  String get telegramSignInHint => 'Accedi con il tuo numero di telefono.';
+
+  @override
+  String get telegramAppKeyRequired =>
+      'Telegram richiede prima una chiave dell\'app.';
+
+  @override
+  String get telegramProxyNone => 'Nessun proxy';
+
+  @override
+  String get telegramProxyNoneBody =>
+      'Telegram è bloccato da te? Raggiungilo tramite un MTProxy o un proxy SOCKS5.';
+
+  @override
+  String get telegramProxyActive => 'Telegram passa da questo proxy.';
+
+  @override
+  String get telegramProxyAdd => 'Aggiungi proxy';
+
+  @override
+  String get telegramProxyHint =>
+      'tg://proxy?server=…&port=…&secret=…\nsocks5://host:port';
+
+  @override
+  String get telegramProxyInvalid => 'Non è un link proxy.';
+
+  @override
+  String get telegramAppKey => 'Chiave dell\'app';
+
+  @override
+  String get telegramAppKeyOwn => 'La tua chiave dell\'app';
+
+  @override
+  String get telegramAppKeyOwnBody =>
+      'Il client usa l\'api_id e l\'api_hash inseriti.';
+
+  @override
+  String get telegramAppKeyBody =>
+      'L\'api_id e l\'api_hash di my.telegram.org identificano l\'app, non te.';
+
+  @override
+  String get telegramAppKeyAdd => 'Aggiungi chiave';
+
+  @override
+  String get telegramAppKeyInvalid =>
+      'Un api_id è un numero e un api_hash è di 32 caratteri esadecimali';
+
+  @override
+  String get telegramProxy => 'Proxy';
 }

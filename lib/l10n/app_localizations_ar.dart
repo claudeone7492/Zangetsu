@@ -8457,4 +8457,70 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get unreleasedShow => 'Show them';
+
+  @override
+  String get telegramSearchEmpty => 'لا توجد مقاطع فيديو تطابق هذا البحث';
+
+  @override
+  String get telegramSearchEmptyBody =>
+      'جرّب كلمة أخرى، أو امسح البحث للتمرير في المحادثة.';
+
+  @override
+  String get telegramOptions => 'خيارات';
+
+  @override
+  String get telegramNotSignedIn => 'لم يتم تسجيل الدخول';
+
+  @override
+  String get telegramSignInOnThisDevice => 'يبقى تسجيل دخولك على هذا الجهاز.';
+
+  @override
+  String get telegramSignInHint => 'سجّل الدخول برقم هاتفك.';
+
+  @override
+  String get telegramAppKeyRequired => 'يحتاج تيليجرام إلى مفتاح تطبيق أولاً.';
+
+  @override
+  String get telegramProxyNone => 'بدون وكيل';
+
+  @override
+  String get telegramProxyNoneBody =>
+      'هل تيليجرام محجوب في مكانك؟ استخدم MTProxy أو وكيل SOCKS5.';
+
+  @override
+  String get telegramProxyActive => 'يتم الوصول إلى تيليجرام عبر هذا الوكيل.';
+
+  @override
+  String get telegramProxyAdd => 'إضافة وكيل';
+
+  @override
+  String get telegramProxyHint =>
+      'tg://proxy?server=…&port=…&secret=…\nsocks5://host:port';
+
+  @override
+  String get telegramProxyInvalid => 'هذا ليس رابط وكيل.';
+
+  @override
+  String get telegramAppKey => 'مفتاح التطبيق';
+
+  @override
+  String get telegramAppKeyOwn => 'مفتاح التطبيق الخاص بك';
+
+  @override
+  String get telegramAppKeyOwnBody =>
+      'يُستخدم api_id وapi_hash اللذان أدخلتهما للعميل.';
+
+  @override
+  String get telegramAppKeyBody =>
+      'يحدد api_id وapi_hash من my.telegram.org التطبيق لا أنت.';
+
+  @override
+  String get telegramAppKeyAdd => 'إضافة مفتاح';
+
+  @override
+  String get telegramAppKeyInvalid =>
+      'api_id رقم وapi_hash مكوّن من 32 حرفًا سادس عشريًا';
+
+  @override
+  String get telegramProxy => 'وكيل';
 }

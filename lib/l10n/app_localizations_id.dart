@@ -8440,4 +8440,73 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get unreleasedShow => 'Show them';
+
+  @override
+  String get telegramSearchEmpty =>
+      'Tidak ada video yang cocok dengan pencarian itu';
+
+  @override
+  String get telegramSearchEmptyBody =>
+      'Coba kata lain, atau kosongkan pencarian untuk menggulir obrolan.';
+
+  @override
+  String get telegramOptions => 'Opsi';
+
+  @override
+  String get telegramNotSignedIn => 'Belum masuk';
+
+  @override
+  String get telegramSignInOnThisDevice =>
+      'Sesi masuk Anda tetap di perangkat ini.';
+
+  @override
+  String get telegramSignInHint => 'Masuk dengan nomor telepon Anda.';
+
+  @override
+  String get telegramAppKeyRequired =>
+      'Telegram memerlukan kunci aplikasi dulu.';
+
+  @override
+  String get telegramProxyNone => 'Tanpa proksi';
+
+  @override
+  String get telegramProxyNoneBody =>
+      'Telegram diblokir di tempat Anda? Akses melalui MTProxy atau proksi SOCKS5.';
+
+  @override
+  String get telegramProxyActive => 'Telegram diakses melalui proksi ini.';
+
+  @override
+  String get telegramProxyAdd => 'Tambah proksi';
+
+  @override
+  String get telegramProxyHint =>
+      'tg://proxy?server=…&port=…&secret=…\nsocks5://host:port';
+
+  @override
+  String get telegramProxyInvalid => 'Itu bukan tautan proksi.';
+
+  @override
+  String get telegramAppKey => 'Kunci aplikasi';
+
+  @override
+  String get telegramAppKeyOwn => 'Kunci aplikasi Anda sendiri';
+
+  @override
+  String get telegramAppKeyOwnBody =>
+      'api_id dan api_hash yang Anda masukkan dipakai klien.';
+
+  @override
+  String get telegramAppKeyBody =>
+      'api_id dan api_hash dari my.telegram.org mengidentifikasi aplikasi, bukan Anda.';
+
+  @override
+  String get telegramAppKeyAdd => 'Tambah kunci';
+
+  @override
+  String get telegramAppKeyInvalid =>
+      'api_id adalah angka dan api_hash adalah 32 karakter heksadesimal';
+
+  @override
+  String get telegramProxy => 'Proksi';
 }

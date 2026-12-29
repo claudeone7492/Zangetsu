@@ -8493,4 +8493,72 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get unreleasedShow => 'Show them';
+
+  @override
+  String get telegramSearchEmpty => 'Keine Videos passen zu dieser Suche';
+
+  @override
+  String get telegramSearchEmptyBody =>
+      'Versuche ein anderes Wort oder leere die Suche, um im Chat zu scrollen.';
+
+  @override
+  String get telegramOptions => 'Optionen';
+
+  @override
+  String get telegramNotSignedIn => 'Nicht angemeldet';
+
+  @override
+  String get telegramSignInOnThisDevice =>
+      'Deine Anmeldung bleibt auf diesem Gerät.';
+
+  @override
+  String get telegramSignInHint => 'Melde dich mit deiner Telefonnummer an.';
+
+  @override
+  String get telegramAppKeyRequired =>
+      'Telegram braucht zuerst einen App-Schlüssel.';
+
+  @override
+  String get telegramProxyNone => 'Kein Proxy';
+
+  @override
+  String get telegramProxyNoneBody =>
+      'Telegram bei dir blockiert? Erreiche es über einen MTProxy oder einen SOCKS5-Proxy.';
+
+  @override
+  String get telegramProxyActive => 'Telegram wird über diesen Proxy erreicht.';
+
+  @override
+  String get telegramProxyAdd => 'Proxy hinzufügen';
+
+  @override
+  String get telegramProxyHint =>
+      'tg://proxy?server=…&port=…&secret=…\nsocks5://host:port';
+
+  @override
+  String get telegramProxyInvalid => 'Das ist kein Proxy-Link.';
+
+  @override
+  String get telegramAppKey => 'App-Schlüssel';
+
+  @override
+  String get telegramAppKeyOwn => 'Eigener App-Schlüssel';
+
+  @override
+  String get telegramAppKeyOwnBody =>
+      'Der eingegebene api_id und api_hash werden für den Client verwendet.';
+
+  @override
+  String get telegramAppKeyBody =>
+      'Die api_id und api_hash von my.telegram.org kennzeichnen die App, nicht dich.';
+
+  @override
+  String get telegramAppKeyAdd => 'Schlüssel hinzufügen';
+
+  @override
+  String get telegramAppKeyInvalid =>
+      'Eine api_id ist eine Zahl und ein api_hash besteht aus 32 Hex-Zeichen';
+
+  @override
+  String get telegramProxy => 'Proxy';
 }

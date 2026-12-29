@@ -349,6 +349,39 @@ object TelegramTd {
         }
     }
 
+    // ---- proxy -----------------------------------------------------------
+
+    /**
+     * Points the client at a proxy, or clears every proxy when [kind] is blank.
+     *
+     * TDLib keeps proxies in its own database, so the old ones are removed
+     * before the new one is added: leaving them behind would leave a disabled
+     * proxy on the account's list and, worse, keep connecting through the last
+     * enabled one after the viewer removed it.
+     */
+    suspend fun applyProxy(
+        kind: String,
+        host: String,
+        port: Int,
+        secret: String,
+        user: String,
+        pass: String,
+    ): Boolean {
+        val added = query(TdApi.GetProxies()) as? TdApi.AddedProxies
+        for (proxy in added?.proxies ?: emptyArray()) {
+            runCatching { query(TdApi.RemoveProxy(proxy.id)) }
+        }
+        if (kind.isBlank()) return true
+        if (host.isBlank() || port <= 0) return false
+        val type = if (kind == "mtproto") {
+            TdApi.ProxyTypeMtproto(secret)
+        } else {
+            TdApi.ProxyTypeSocks5(user, pass)
+        }
+        val result = query(TdApi.AddProxy(TdApi.Proxy(host, port, type), true, "Zangetsu"))
+        return result is TdApi.AddedProxy
+    }
+
     // ---- channels --------------------------------------------------------
 
     /** `"@name"`, `"name"`, a `t.me` link or a post link → the bare name. */
@@ -368,13 +401,20 @@ object TelegramTd {
      * A channel's videos, newest first.
      *
      * [messageId] narrows the answer to one post, which is what a `t.me/x/123`
-     * link means. Without it the newest [limit] messages are walked: TDLib
-     * returns a history page newest-first, which is what the tab lists.
+     * link means. Without it one page of videos is read: [before] asks for the
+     * posts older than that id, which is how the chat page keeps scrolling, and
+     * [query] asks TDLib to search inside the chat instead of walking history.
+     *
+     * A page of messages can hold no video at all (a chat of chatter, a channel
+     * of PDFs), so the read goes on for a few pages rather than handing the
+     * screen a short answer it would read as "that was all".
      */
     suspend fun channelVideos(
         username: String,
         limit: Int,
         messageId: Long = 0,
+        before: Long = 0,
+        query: String = "",
     ): List<ChannelVideo> {
         val name = handleOf(username) ?: return emptyList()
         val chat = query(TdApi.SearchPublicChat(name)) as? TdApi.Chat ?: return emptyList()
@@ -383,17 +423,64 @@ object TelegramTd {
                 ?: return emptyList()
             return listOfNotNull(videoOf(name, chat.id, message))
         }
-        val history = query(
-            TdApi.GetChatHistory(chat.id, 0, 0, limit.coerceIn(1, HISTORY_PAGE), false),
-        ) as? TdApi.Messages ?: return emptyList()
 
+        val wanted = limit.coerceIn(1, HISTORY_PAGE)
+        val search = query.trim()
         val seen = HashSet<Long>()
         val out = ArrayList<ChannelVideo>()
-        for (message in history.messages) {
-            val video = videoOf(name, chat.id, message) ?: continue
-            if (seen.add(video.messageId)) out.add(video)
+        var cursor = before
+        var exhausted = false
+
+        for (pages in 0 until 4) {
+            if (out.size >= wanted || exhausted) break
+            val messages = if (search.isEmpty()) {
+                historyPage(chat.id, cursor, wanted)
+            } else {
+                searchPage(chat.id, search, cursor, wanted)
+            }
+            if (messages.isEmpty()) {
+                exhausted = true
+                break
+            }
+            for (message in messages) {
+                // The cursor post itself is not "older than the cursor".
+                if (cursor > 0 && message.id >= cursor) continue
+                val video = videoOf(name, chat.id, message) ?: continue
+                if (seen.add(video.messageId)) out.add(video)
+            }
+            val oldest = messages.minOfOrNull { it.id } ?: cursor
+            if (oldest >= cursor && cursor > 0) {
+                // No progress: asking again would return the same page.
+                exhausted = true
+            } else {
+                cursor = oldest
+            }
         }
         return out.sortedByDescending { it.messageId }
+    }
+
+    /** One page of chat history, older than [before] (0: the newest page). */
+    private suspend fun historyPage(chatId: Long, before: Long, limit: Int): List<TdApi.Message> {
+        val page = query(TdApi.GetChatHistory(chatId, before, 0, limit, false)) as? TdApi.Messages
+        return page?.messages ?: emptyList()
+    }
+
+    /**
+     * One page of TDLib's own in-chat search, older than [before].
+     *
+     * No filter is passed: a chat's videos arrive as video, animation and
+     * document messages, and filtering here keeps one call instead of three.
+     */
+    private suspend fun searchPage(
+        chatId: Long,
+        query: String,
+        before: Long,
+        limit: Int,
+    ): List<TdApi.Message> {
+        val page = query(
+            TdApi.SearchChatMessages(chatId, null, query, null, before, 0, limit, null),
+        ) as? TdApi.Messages
+        return page?.messages ?: emptyList()
     }
 
     private fun videoOf(channel: String, chatId: Long, message: TdApi.Message): ChannelVideo? {

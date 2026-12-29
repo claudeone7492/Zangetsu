@@ -14876,6 +14876,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show them'**
   String get unreleasedShow;
+
+  /// No description provided for @telegramSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No videos match that search'**
+  String get telegramSearchEmpty;
+
+  /// No description provided for @telegramSearchEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another word, or clear the search to scroll the chat.'**
+  String get telegramSearchEmptyBody;
+
+  /// No description provided for @telegramOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get telegramOptions;
+
+  /// No description provided for @telegramNotSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Not signed in'**
+  String get telegramNotSignedIn;
+
+  /// No description provided for @telegramSignInOnThisDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sign-in stays on this device.'**
+  String get telegramSignInOnThisDevice;
+
+  /// No description provided for @telegramSignInHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your phone number.'**
+  String get telegramSignInHint;
+
+  /// No description provided for @telegramAppKeyRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram needs an app key first.'**
+  String get telegramAppKeyRequired;
+
+  /// No description provided for @telegramProxyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No proxy'**
+  String get telegramProxyNone;
+
+  /// No description provided for @telegramProxyNoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram blocked where you are? Reach it through an MTProxy or a SOCKS5 proxy.'**
+  String get telegramProxyNoneBody;
+
+  /// No description provided for @telegramProxyActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram is reached through this proxy.'**
+  String get telegramProxyActive;
+
+  /// No description provided for @telegramProxyAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add proxy'**
+  String get telegramProxyAdd;
+
+  /// No description provided for @telegramProxyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'tg://proxy?server=…&port=…&secret=…\nsocks5://host:port'**
+  String get telegramProxyHint;
+
+  /// No description provided for @telegramProxyInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a proxy link.'**
+  String get telegramProxyInvalid;
+
+  /// No description provided for @telegramAppKey.
+  ///
+  /// In en, this message translates to:
+  /// **'App key'**
+  String get telegramAppKey;
+
+  /// No description provided for @telegramAppKeyOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own app key'**
+  String get telegramAppKeyOwn;
+
+  /// No description provided for @telegramAppKeyOwnBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The api_id and api_hash you entered are used for the client.'**
+  String get telegramAppKeyOwnBody;
+
+  /// No description provided for @telegramAppKeyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The api_id and api_hash from my.telegram.org identify the app, not you.'**
+  String get telegramAppKeyBody;
+
+  /// No description provided for @telegramAppKeyAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add key'**
+  String get telegramAppKeyAdd;
+
+  /// No description provided for @telegramAppKeyInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'An api_id is a number and an api_hash is 32 hex characters'**
+  String get telegramAppKeyInvalid;
+
+  /// No description provided for @telegramProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy'**
+  String get telegramProxy;
 }
 
 class _AppLocalizationsDelegate

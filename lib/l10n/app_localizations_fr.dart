@@ -8495,4 +8495,74 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get unreleasedShow => 'Show them';
+
+  @override
+  String get telegramSearchEmpty =>
+      'Aucune vidéo ne correspond à cette recherche';
+
+  @override
+  String get telegramSearchEmptyBody =>
+      'Essayez un autre mot, ou effacez la recherche pour parcourir la discussion.';
+
+  @override
+  String get telegramOptions => 'Options';
+
+  @override
+  String get telegramNotSignedIn => 'Non connecté';
+
+  @override
+  String get telegramSignInOnThisDevice =>
+      'Votre connexion reste sur cet appareil.';
+
+  @override
+  String get telegramSignInHint =>
+      'Connectez-vous avec votre numéro de téléphone.';
+
+  @override
+  String get telegramAppKeyRequired =>
+      'Telegram a d\'abord besoin d\'une clé d\'application.';
+
+  @override
+  String get telegramProxyNone => 'Aucun proxy';
+
+  @override
+  String get telegramProxyNoneBody =>
+      'Telegram est bloqué chez vous ? Passez par un MTProxy ou un proxy SOCKS5.';
+
+  @override
+  String get telegramProxyActive => 'Telegram passe par ce proxy.';
+
+  @override
+  String get telegramProxyAdd => 'Ajouter un proxy';
+
+  @override
+  String get telegramProxyHint =>
+      'tg://proxy?server=…&port=…&secret=…\nsocks5://host:port';
+
+  @override
+  String get telegramProxyInvalid => 'Ce n\'est pas un lien de proxy.';
+
+  @override
+  String get telegramAppKey => 'Clé d\'application';
+
+  @override
+  String get telegramAppKeyOwn => 'Votre propre clé d\'application';
+
+  @override
+  String get telegramAppKeyOwnBody =>
+      'L\'api_id et l\'api_hash saisis sont utilisés pour le client.';
+
+  @override
+  String get telegramAppKeyBody =>
+      'L\'api_id et l\'api_hash de my.telegram.org identifient l\'application, pas vous.';
+
+  @override
+  String get telegramAppKeyAdd => 'Ajouter une clé';
+
+  @override
+  String get telegramAppKeyInvalid =>
+      'Un api_id est un nombre et un api_hash fait 32 caractères hexadécimaux';
+
+  @override
+  String get telegramProxy => 'Proxy';
 }

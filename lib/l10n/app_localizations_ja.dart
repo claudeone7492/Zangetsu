@@ -8175,4 +8175,67 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get unreleasedShow => 'Show them';
+
+  @override
+  String get telegramSearchEmpty => 'その検索に一致する動画はありません';
+
+  @override
+  String get telegramSearchEmptyBody => '別の言葉を試すか、検索を消してチャットをスクロールしてください。';
+
+  @override
+  String get telegramOptions => 'オプション';
+
+  @override
+  String get telegramNotSignedIn => 'サインインしていません';
+
+  @override
+  String get telegramSignInOnThisDevice => 'サインインはこの端末にのみ保存されます。';
+
+  @override
+  String get telegramSignInHint => '電話番号でサインインします。';
+
+  @override
+  String get telegramAppKeyRequired => '先にアプリキーが必要です。';
+
+  @override
+  String get telegramProxyNone => 'プロキシなし';
+
+  @override
+  String get telegramProxyNoneBody =>
+      'お住まいの地域でTelegramがブロックされていますか？MTProxyまたはSOCKS5プロキシ経由で接続できます。';
+
+  @override
+  String get telegramProxyActive => 'このプロキシ経由でTelegramに接続します。';
+
+  @override
+  String get telegramProxyAdd => 'プロキシを追加';
+
+  @override
+  String get telegramProxyHint =>
+      'tg://proxy?server=…&port=…&secret=…\nsocks5://host:port';
+
+  @override
+  String get telegramProxyInvalid => 'プロキシのリンクではありません。';
+
+  @override
+  String get telegramAppKey => 'アプリキー';
+
+  @override
+  String get telegramAppKeyOwn => '自分のアプリキー';
+
+  @override
+  String get telegramAppKeyOwnBody => '入力したapi_idとapi_hashをクライアントが使います。';
+
+  @override
+  String get telegramAppKeyBody =>
+      'my.telegram.orgのapi_idとapi_hashはアプリを識別するもので、あなたを識別するものではありません。';
+
+  @override
+  String get telegramAppKeyAdd => 'キーを追加';
+
+  @override
+  String get telegramAppKeyInvalid => 'api_idは数字、api_hashは32桁の16進数です';
+
+  @override
+  String get telegramProxy => 'プロキシ';
 }

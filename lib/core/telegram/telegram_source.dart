@@ -127,6 +127,7 @@ class TelegramStream {
     this.pageUrl,
     this.publishedAt,
     this.container = SourceContainer.unknown,
+    this.messageId,
   });
 
   /// The post's first line, or empty when the post has no text. The UI supplies
@@ -138,8 +139,17 @@ class TelegramStream {
   final DateTime? publishedAt;
   final SourceContainer container;
 
+  /// The post's id inside the channel, when the source knows it.
+  ///
+  /// Both backends page by "everything older than this post", so the oldest id
+  /// on a page is the cursor for the next one. Null when a URL came from the
+  /// preview without a post number.
+  final int? messageId;
+
   factory TelegramStream.fromMap(Map<dynamic, dynamic> map) {
     final url = '${map['url'] ?? ''}'.trim();
+    final rawId = map['messageId'];
+    final id = rawId is num ? rawId.toInt() : int.tryParse('${rawId ?? ''}');
     return TelegramStream(
       title: '${map['title'] ?? ''}'.trim(),
       url: url,
@@ -147,7 +157,16 @@ class TelegramStream {
       pageUrl: _optional(map['pageUrl']),
       publishedAt: DateTime.tryParse('${map['publishedAt'] ?? ''}'),
       container: containerForUrl(url),
+      messageId: id,
     );
+  }
+
+  /// The post number in a `t.me/<channel>/<id>` page URL, when that is what
+  /// [pageUrl] holds.
+  static int? idFromPageUrl(String? pageUrl) {
+    final segments = Uri.tryParse(pageUrl ?? '')?.pathSegments ?? const [];
+    if (segments.length < 2) return null;
+    return int.tryParse(segments.last);
   }
 
   static String? _optional(Object? value) {

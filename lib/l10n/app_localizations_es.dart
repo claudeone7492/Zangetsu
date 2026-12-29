@@ -8488,4 +8488,73 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get unreleasedShow => 'Show them';
+
+  @override
+  String get telegramSearchEmpty => 'Ningún vídeo coincide con esa búsqueda';
+
+  @override
+  String get telegramSearchEmptyBody =>
+      'Prueba otra palabra o borra la búsqueda para desplazarte por el chat.';
+
+  @override
+  String get telegramOptions => 'Opciones';
+
+  @override
+  String get telegramNotSignedIn => 'Sesión no iniciada';
+
+  @override
+  String get telegramSignInOnThisDevice =>
+      'Tu sesión se queda en este dispositivo.';
+
+  @override
+  String get telegramSignInHint => 'Inicia sesión con tu número de teléfono.';
+
+  @override
+  String get telegramAppKeyRequired =>
+      'Telegram necesita primero una clave de aplicación.';
+
+  @override
+  String get telegramProxyNone => 'Sin proxy';
+
+  @override
+  String get telegramProxyNoneBody =>
+      '¿Telegram está bloqueado donde estás? Accede a él mediante un MTProxy o un proxy SOCKS5.';
+
+  @override
+  String get telegramProxyActive =>
+      'Se accede a Telegram a través de este proxy.';
+
+  @override
+  String get telegramProxyAdd => 'Añadir proxy';
+
+  @override
+  String get telegramProxyHint =>
+      'tg://proxy?server=…&port=…&secret=…\nsocks5://host:port';
+
+  @override
+  String get telegramProxyInvalid => 'Ese no es un enlace de proxy.';
+
+  @override
+  String get telegramAppKey => 'Clave de aplicación';
+
+  @override
+  String get telegramAppKeyOwn => 'Tu propia clave de aplicación';
+
+  @override
+  String get telegramAppKeyOwnBody =>
+      'Se usan el api_id y el api_hash que introdujiste.';
+
+  @override
+  String get telegramAppKeyBody =>
+      'El api_id y el api_hash de my.telegram.org identifican la aplicación, no a ti.';
+
+  @override
+  String get telegramAppKeyAdd => 'Añadir clave';
+
+  @override
+  String get telegramAppKeyInvalid =>
+      'Un api_id es un número y un api_hash son 32 caracteres hexadecimales';
+
+  @override
+  String get telegramProxy => 'Proxy';
 }

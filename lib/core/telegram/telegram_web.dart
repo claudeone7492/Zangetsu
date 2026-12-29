@@ -18,14 +18,22 @@ class TelegramWebClient {
   final Dio _dio;
   final Duration timeout;
 
+  /// Reads one page of a channel's preview.
+  ///
+  /// [before] asks for the posts older than that id: the preview paginates on
+  /// `?before=<post id>`, which is the same cursor the native path uses.
   Future<List<TelegramStream>> browse(
     TelegramTarget target, {
     int? limit,
+    int? before,
   }) async {
+    final url = before == null || before <= 0
+        ? target.webUrl
+        : '${target.webUrl}?before=$before';
     final Response<String> response;
     try {
       response = await _dio.get<String>(
-        target.webUrl,
+        url,
         options: Options(
           responseType: ResponseType.plain,
           validateStatus: (_) => true,
@@ -106,6 +114,7 @@ class TelegramWebClient {
     String channel,
   ) {
     final post = message.attributes['data-post'];
+    final messageId = _postId(post);
     final text = message.querySelector('.tgme_widget_message_text')?.text.trim();
     final publishedAt = DateTime.tryParse(
       message.querySelector('time')?.attributes['datetime'] ?? '',
@@ -139,8 +148,15 @@ class TelegramWebClient {
           pageUrl: pageUrl,
           publishedAt: publishedAt,
           container: containerForUrl(url),
+          messageId: messageId,
         ),
     ];
+  }
+
+  /// `data-post` reads `channel/123`; the number is the paging cursor.
+  static int? _postId(String? post) {
+    if (post == null || post.isEmpty) return null;
+    return int.tryParse(post.split('/').last);
   }
 
   static List<TelegramStream> _mediaOnPage(dom.Document document, String channel) {

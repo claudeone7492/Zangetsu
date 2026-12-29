@@ -8400,4 +8400,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unreleasedShow => 'Show them';
+
+  @override
+  String get telegramSearchEmpty => 'No videos match that search';
+
+  @override
+  String get telegramSearchEmptyBody =>
+      'Try another word, or clear the search to scroll the chat.';
+
+  @override
+  String get telegramOptions => 'Options';
+
+  @override
+  String get telegramNotSignedIn => 'Not signed in';
+
+  @override
+  String get telegramSignInOnThisDevice => 'Your sign-in stays on this device.';
+
+  @override
+  String get telegramSignInHint => 'Sign in with your phone number.';
+
+  @override
+  String get telegramAppKeyRequired => 'Telegram needs an app key first.';
+
+  @override
+  String get telegramProxyNone => 'No proxy';
+
+  @override
+  String get telegramProxyNoneBody =>
+      'Telegram blocked where you are? Reach it through an MTProxy or a SOCKS5 proxy.';
+
+  @override
+  String get telegramProxyActive => 'Telegram is reached through this proxy.';
+
+  @override
+  String get telegramProxyAdd => 'Add proxy';
+
+  @override
+  String get telegramProxyHint =>
+      'tg://proxy?server=…&port=…&secret=…\nsocks5://host:port';
+
+  @override
+  String get telegramProxyInvalid => 'That is not a proxy link.';
+
+  @override
+  String get telegramAppKey => 'App key';
+
+  @override
+  String get telegramAppKeyOwn => 'Your own app key';
+
+  @override
+  String get telegramAppKeyOwnBody =>
+      'The api_id and api_hash you entered are used for the client.';
+
+  @override
+  String get telegramAppKeyBody =>
+      'The api_id and api_hash from my.telegram.org identify the app, not you.';
+
+  @override
+  String get telegramAppKeyAdd => 'Add key';
+
+  @override
+  String get telegramAppKeyInvalid =>
+      'An api_id is a number and an api_hash is 32 hex characters';
+
+  @override
+  String get telegramProxy => 'Proxy';
 }

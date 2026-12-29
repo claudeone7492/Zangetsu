@@ -8495,4 +8495,73 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get unreleasedShow => 'Show them';
+
+  @override
+  String get telegramSearchEmpty => 'Nenhum vídeo corresponde a essa pesquisa';
+
+  @override
+  String get telegramSearchEmptyBody =>
+      'Tente outra palavra ou limpe a pesquisa para rolar a conversa.';
+
+  @override
+  String get telegramOptions => 'Opções';
+
+  @override
+  String get telegramNotSignedIn => 'Sessão não iniciada';
+
+  @override
+  String get telegramSignInOnThisDevice =>
+      'A sua sessão fica neste dispositivo.';
+
+  @override
+  String get telegramSignInHint =>
+      'Inicie sessão com o seu número de telefone.';
+
+  @override
+  String get telegramAppKeyRequired =>
+      'O Telegram precisa primeiro de uma chave de aplicação.';
+
+  @override
+  String get telegramProxyNone => 'Sem proxy';
+
+  @override
+  String get telegramProxyNoneBody =>
+      'O Telegram está bloqueado onde está? Chegue lá através de um MTProxy ou de um proxy SOCKS5.';
+
+  @override
+  String get telegramProxyActive => 'O Telegram é acedido através deste proxy.';
+
+  @override
+  String get telegramProxyAdd => 'Adicionar proxy';
+
+  @override
+  String get telegramProxyHint =>
+      'tg://proxy?server=…&port=…&secret=…\nsocks5://host:port';
+
+  @override
+  String get telegramProxyInvalid => 'Esse não é um link de proxy.';
+
+  @override
+  String get telegramAppKey => 'Chave de aplicação';
+
+  @override
+  String get telegramAppKeyOwn => 'A sua própria chave de aplicação';
+
+  @override
+  String get telegramAppKeyOwnBody =>
+      'O cliente usa o api_id e o api_hash que introduziu.';
+
+  @override
+  String get telegramAppKeyBody =>
+      'O api_id e o api_hash de my.telegram.org identificam a aplicação, não você.';
+
+  @override
+  String get telegramAppKeyAdd => 'Adicionar chave';
+
+  @override
+  String get telegramAppKeyInvalid =>
+      'Um api_id é um número e um api_hash tem 32 caracteres hexadecimais';
+
+  @override
+  String get telegramProxy => 'Proxy';
 }

@@ -8113,6 +8113,69 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get unreleasedShow => 'Show them';
+
+  @override
+  String get telegramSearchEmpty => '没有视频与该搜索匹配';
+
+  @override
+  String get telegramSearchEmptyBody => '换一个词试试，或清除搜索以滚动聊天。';
+
+  @override
+  String get telegramOptions => '选项';
+
+  @override
+  String get telegramNotSignedIn => '未登录';
+
+  @override
+  String get telegramSignInOnThisDevice => '你的登录信息只留在此设备上。';
+
+  @override
+  String get telegramSignInHint => '用你的手机号登录。';
+
+  @override
+  String get telegramAppKeyRequired => 'Telegram 需要先设置应用密钥。';
+
+  @override
+  String get telegramProxyNone => '无代理';
+
+  @override
+  String get telegramProxyNoneBody =>
+      '所在地区无法访问 Telegram？可通过 MTProxy 或 SOCKS5 代理连接。';
+
+  @override
+  String get telegramProxyActive => '通过此代理访问 Telegram。';
+
+  @override
+  String get telegramProxyAdd => '添加代理';
+
+  @override
+  String get telegramProxyHint =>
+      'tg://proxy?server=…&port=…&secret=…\nsocks5://host:port';
+
+  @override
+  String get telegramProxyInvalid => '这不是代理链接。';
+
+  @override
+  String get telegramAppKey => '应用密钥';
+
+  @override
+  String get telegramAppKeyOwn => '你自己的应用密钥';
+
+  @override
+  String get telegramAppKeyOwnBody => '客户端使用你填写的 api_id 和 api_hash。';
+
+  @override
+  String get telegramAppKeyBody =>
+      'my.telegram.org 的 api_id 和 api_hash 标识的是应用，而不是你。';
+
+  @override
+  String get telegramAppKeyAdd => '添加密钥';
+
+  @override
+  String get telegramAppKeyInvalid => 'api_id 是数字，api_hash 是 32 个十六进制字符';
+
+  @override
+  String get telegramProxy => '代理';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -16180,4 +16243,67 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get contentWarningBody => '播放開始時顯示年齡分級和內容說明。';
+
+  @override
+  String get telegramSearchEmpty => '沒有影片符合該搜尋';
+
+  @override
+  String get telegramSearchEmptyBody => '換一個詞試試，或清除搜尋以捲動聊天。';
+
+  @override
+  String get telegramOptions => '選項';
+
+  @override
+  String get telegramNotSignedIn => '未登入';
+
+  @override
+  String get telegramSignInOnThisDevice => '你的登入資訊只留在此裝置上。';
+
+  @override
+  String get telegramSignInHint => '用手機號碼登入。';
+
+  @override
+  String get telegramAppKeyRequired => 'Telegram 需要先設定應用程式金鑰。';
+
+  @override
+  String get telegramProxyNone => '無代理';
+
+  @override
+  String get telegramProxyNoneBody =>
+      '所在區域無法使用 Telegram？可透過 MTProxy 或 SOCKS5 代理連線。';
+
+  @override
+  String get telegramProxyActive => '透過此代理存取 Telegram。';
+
+  @override
+  String get telegramProxyAdd => '新增代理';
+
+  @override
+  String get telegramProxyHint =>
+      'tg://proxy?server=…&port=…&secret=…\nsocks5://host:port';
+
+  @override
+  String get telegramProxyInvalid => '這不是代理連結。';
+
+  @override
+  String get telegramAppKey => '應用程式金鑰';
+
+  @override
+  String get telegramAppKeyOwn => '你自己的應用程式金鑰';
+
+  @override
+  String get telegramAppKeyOwnBody => '用戶端使用你填寫的 api_id 與 api_hash。';
+
+  @override
+  String get telegramAppKeyBody =>
+      'my.telegram.org 的 api_id 與 api_hash 標示的是應用程式，而不是你。';
+
+  @override
+  String get telegramAppKeyAdd => '新增金鑰';
+
+  @override
+  String get telegramAppKeyInvalid => 'api_id 是數字，api_hash 是 32 個十六進位字元';
+
+  @override
+  String get telegramProxy => '代理';
 }

@@ -409,12 +409,35 @@ const _strings = <String, String>{
   'noSongsFound': 'No songs found',
   'albums': 'Albums',
   'artists': 'Artists',
+  'telegramProxy': 'Proxy',
+  'telegramSearchEmpty': "No videos match that search",
+  'telegramSearchEmptyBody': "Try another word, or clear the search to scroll the chat.",
+  'telegramOptions': "Options",
+  'telegramSignedIn': "Signed in",
+  'telegramNotSignedIn': "Not signed in",
+  'telegramSignInOnThisDevice': "Your sign-in stays on this device.",
+  'telegramSignInHint': "Sign in with your phone number.",
+  'telegramAppKeyRequired': "Telegram needs an app key first.",
+  'telegramProxyNone': "No proxy",
+  'telegramProxyNoneBody': "Telegram blocked where you are? Reach it through an MTProxy or a SOCKS5 proxy.",
+  'telegramProxyActive': "Telegram is reached through this proxy.",
+  'telegramProxyAdd': "Add proxy",
+  'telegramProxyHint': "tg://proxy?server=…&port=…&secret=…\nsocks5://host:port",
+  'telegramProxyInvalid': "That is not a proxy link.",
+  'telegramAppKey': "App key",
+  'telegramAppKeyOwn': "Your own app key",
+  'telegramAppKeyOwnBody': "The api_id and api_hash you entered are used for the client.",
+  'telegramAppKeyBody': "The api_id and api_hash from my.telegram.org identify the app, not you.",
+  'telegramAppKeyAdd': "Add key",
+  'telegramAppKeyInvalid': "An api_id is a number and an api_hash is 32 hex characters",
+  'telegramSignOut': "Sign out",
 };
 
 /// Words that are genuinely spelled the same in the target language, so the
 /// "differs from English" check would flag a correct translation.
 const _legitCognates = <String, Set<String>>{
   'de': {
+    'telegramProxy', // "Proxy" is the word here too
     'adminTitle', // German UIs say "Admin", not "Administrator"
     'websites', // German uses "Websites"
     'settingsGroupLayout', // "Layout" is the standard German UI word
@@ -427,12 +450,15 @@ const _legitCognates = <String, Set<String>>{
     'youtubeComedy', // German listings use "Comedy", not "Komödie"
   },
   'es': {
+    'telegramProxy', // "Proxy" is the word here too
     'paywallPlan', // Spanish uses "Plan"
     'paywallTotal', // Spanish uses "Total"
     'usenet', // The product name, kept in Spanish
     'usenetHost', // "Host" is the Spanish field name
   },
   'fr': {
+    'telegramOptions', // French uses "Options" as well
+    'telegramProxy', // "Proxy" is the word here too
     'posterLayoutPortrait', // French "Portrait" is correct French
     'albums', // "Albums" is the French word
     'adminTitle', // French UIs say "Admin" too
@@ -454,6 +480,7 @@ const _legitCognates = <String, Set<String>>{
     'youtubeGaming', // Indonesian YouTube keeps the loanword "Gaming"
   },
   'it': {
+    'telegramProxy', // "Proxy" is the word here too
     'profileAccount', // Italian "Account" is correct Italian
     'settingsGroupLayout', // Italian borrows "Layout" for this
     'profileBio', // Italian uses "Bio"
@@ -462,6 +489,7 @@ const _legitCognates = <String, Set<String>>{
     'usenetHost', // "Host" is the Italian field name
   },
   'pt': {
+    'telegramProxy', // "Proxy" is the word here too
     'settingsGroupLayout', // Portuguese borrows "Layout" too
     'paywallTotal', // Portuguese uses "Total"
     'profileBio', // Portuguese uses "Bio"
@@ -469,6 +497,7 @@ const _legitCognates = <String, Set<String>>{
     'usenetHost', // "Host" is the Portuguese field name
   },
   'tr': {
+    'telegramProxy', // "Proxy" is the word here too
     'paywallPlan', // Turkish uses "Plan"
     'usenet', // The product name, kept in Turkish
   },
@@ -492,6 +521,7 @@ const _universalTokens = <String>{
   'websitesUrlHint', // A URL example, identical in every language
   'usenetTls', // TLS is the word in every one of these languages
   'mediaServerAddressHint', // A URL example, identical in every language
+  'telegramProxyHint', // Two URL shapes, identical in every language
 };
 
 /// Pulls one key's value out of a catalogue.
@@ -875,6 +905,28 @@ String _value(AppLocalizations l, String key) => switch (key) {
   'noSongsFound' => l.noSongsFound,
   'albums' => l.albums,
   'artists' => l.artists,
+  'telegramProxy' => l.telegramProxy,
+  'telegramSearchEmpty' => l.telegramSearchEmpty,
+  'telegramSearchEmptyBody' => l.telegramSearchEmptyBody,
+  'telegramOptions' => l.telegramOptions,
+  'telegramSignedIn' => l.telegramSignedIn,
+  'telegramNotSignedIn' => l.telegramNotSignedIn,
+  'telegramSignInOnThisDevice' => l.telegramSignInOnThisDevice,
+  'telegramSignInHint' => l.telegramSignInHint,
+  'telegramAppKeyRequired' => l.telegramAppKeyRequired,
+  'telegramProxyNone' => l.telegramProxyNone,
+  'telegramProxyNoneBody' => l.telegramProxyNoneBody,
+  'telegramProxyActive' => l.telegramProxyActive,
+  'telegramProxyAdd' => l.telegramProxyAdd,
+  'telegramProxyHint' => l.telegramProxyHint,
+  'telegramProxyInvalid' => l.telegramProxyInvalid,
+  'telegramAppKey' => l.telegramAppKey,
+  'telegramAppKeyOwn' => l.telegramAppKeyOwn,
+  'telegramAppKeyOwnBody' => l.telegramAppKeyOwnBody,
+  'telegramAppKeyBody' => l.telegramAppKeyBody,
+  'telegramAppKeyAdd' => l.telegramAppKeyAdd,
+  'telegramAppKeyInvalid' => l.telegramAppKeyInvalid,
+  'telegramSignOut' => l.telegramSignOut,
   _ => throw ArgumentError('key $key is registered but not mapped in _value'),
 };
 

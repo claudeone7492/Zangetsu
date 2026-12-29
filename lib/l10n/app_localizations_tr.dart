@@ -8435,4 +8435,71 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get unreleasedShow => 'Show them';
+
+  @override
+  String get telegramSearchEmpty => 'Bu aramayla eşleşen video yok';
+
+  @override
+  String get telegramSearchEmptyBody =>
+      'Başka bir kelime deneyin veya sohbeti kaydırmak için aramayı temizleyin.';
+
+  @override
+  String get telegramOptions => 'Seçenekler';
+
+  @override
+  String get telegramNotSignedIn => 'Oturum açık değil';
+
+  @override
+  String get telegramSignInOnThisDevice => 'Oturumunuz bu cihazda kalır.';
+
+  @override
+  String get telegramSignInHint => 'Telefon numaranızla oturum açın.';
+
+  @override
+  String get telegramAppKeyRequired =>
+      'Telegram önce bir uygulama anahtarı gerektirir.';
+
+  @override
+  String get telegramProxyNone => 'Proxy yok';
+
+  @override
+  String get telegramProxyNoneBody =>
+      'Bulunduğunuz yerde Telegram engelli mi? Bir MTProxy veya SOCKS5 proxy üzerinden bağlanın.';
+
+  @override
+  String get telegramProxyActive => 'Telegram\'a bu proxy üzerinden ulaşılır.';
+
+  @override
+  String get telegramProxyAdd => 'Proxy ekle';
+
+  @override
+  String get telegramProxyHint =>
+      'tg://proxy?server=…&port=…&secret=…\nsocks5://host:port';
+
+  @override
+  String get telegramProxyInvalid => 'Bu bir proxy bağlantısı değil.';
+
+  @override
+  String get telegramAppKey => 'Uygulama anahtarı';
+
+  @override
+  String get telegramAppKeyOwn => 'Kendi uygulama anahtarınız';
+
+  @override
+  String get telegramAppKeyOwnBody =>
+      'Girdiğiniz api_id ve api_hash istemci için kullanılır.';
+
+  @override
+  String get telegramAppKeyBody =>
+      'my.telegram.org\'daki api_id ve api_hash sizi değil uygulamayı tanımlar.';
+
+  @override
+  String get telegramAppKeyAdd => 'Anahtar ekle';
+
+  @override
+  String get telegramAppKeyInvalid =>
+      'api_id bir sayıdır ve api_hash 32 onaltılık karakterdir';
+
+  @override
+  String get telegramProxy => 'Proxy';
 }

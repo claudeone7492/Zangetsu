@@ -68,13 +68,38 @@ class TelegramBridge(messenger: BinaryMessenger, context: Context) {
                     TelegramTd.signOut()
                     result.success(true)
                 }
+                "setProxy" -> {
+                    val kind = call.argument<String>("kind").orEmpty()
+                    val host = call.argument<String>("host").orEmpty()
+                    val port = call.argument<Int>("port") ?: 0
+                    val secret = call.argument<String>("secret").orEmpty()
+                    val user = call.argument<String>("user").orEmpty()
+                    val pass = call.argument<String>("pass").orEmpty()
+                    scope.launch {
+                        try {
+                            result.success(
+                                TelegramTd.applyProxy(kind, host, port, secret, user, pass),
+                            )
+                        } catch (e: Exception) {
+                            result.error("proxy", e.message ?: "Telegram refused that proxy", null)
+                        }
+                    }
+                }
                 "resolveChannel" -> {
                     val name = call.argument<String>("channel").orEmpty()
                     val limit = call.argument<Int>("limit") ?: 60
                     val messageId = (call.argument<Number>("messageId") ?: 0).toLong()
+                    val before = (call.argument<Number>("before") ?: 0).toLong()
+                    val query = call.argument<String>("query").orEmpty()
                     scope.launch {
                         try {
-                            val videos = TelegramTd.channelVideos(name, limit, messageId)
+                            val videos = TelegramTd.channelVideos(
+                                name,
+                                limit,
+                                messageId,
+                                before,
+                                query,
+                            )
                             result.success(
                                 videos.map { video ->
                                     mapOf(
@@ -94,6 +119,7 @@ class TelegramBridge(messenger: BinaryMessenger, context: Context) {
                                         ).toString(),
                                         "duration" to video.duration,
                                         "size" to video.size,
+                                        "messageId" to video.messageId,
                                     )
                                 },
                             )
