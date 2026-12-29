@@ -74,6 +74,7 @@ import 'features/privacy/app_lock_gate.dart';
 import 'features/profiles/profile_launch_gate.dart';
 import 'features/shell/root_shell.dart';
 import 'core/scrapers_port/febbox_account.dart';
+import 'features/watch_together/party_backend.dart';
 import 'features/watch_together/ui/party_bar.dart';
 import 'features/watch_together/watch_together_controller.dart';
 
@@ -187,7 +188,7 @@ Future<void> main() async {
       if (!supabaseOk) unawaited(_retrySupabaseInit());
       // Party rooms live on that project, so this is also where the party
       // surfaces learn whether they can work.
-      _configurePartyBackend();
+      unawaited(_probePartyBackend());
       // media_kit (libmpv) has no tvOS libs — Apple TV plays via AVPlayer instead.
       // Calling ensureInitialized here prints + throws and used to derail boot.
       // On old Android 8 / Fire TV the native libs can also fail to load; guard
@@ -236,10 +237,12 @@ Future<void> main() async {
 }
 
 /// A party room lives on this app's own Supabase project, so rooms are
-/// reachable exactly when that backend is up. Called at boot and again after a
-/// late connect, so a launch that probed offline grows the feature in place.
-void _configurePartyBackend() =>
-    WatchTogetherController.configure(backend: _supabaseReady());
+/// reachable exactly when that backend answers — a question only the backend
+/// can settle (an initialised SDK says nothing about whether the project still
+/// resolves or the `watch_rooms` migration ever ran). Called at boot and again
+/// after a late connect, so a launch that started offline grows the feature in
+/// place instead of hiding it until the next one.
+Future<void> _probePartyBackend() => PartyBackend.probeInstalledProject();
 
 /// True once Supabase.initialize has set up its singleton. Accessing
 /// Supabase.instance asserts when init never ran, so probe it via try/catch.
@@ -276,7 +279,7 @@ Future<void> _retrySupabaseInit() async {
   // Client is up now → refresh auth so the UI reflects the restored session.
   // A boot that probed offline also skipped the profile cloud merge — run it
   // now that the network is back.
-  _configurePartyBackend();
+  unawaited(_probePartyBackend());
   if (_supabaseReady() && sl.isRegistered<AuthCubit>()) {
     try {
       await sl<AuthCubit>().restore();

@@ -1,11 +1,13 @@
 // lib/features/watch_together/ui/watch_party_lobby_screen.dart
-import 'package:flutter/material.dart';
+import 'dart:async';
 
-import '../party_friends_screen.dart';
+import 'package:flutter/material.dart';
 
 import '../../../core/di/injector.dart';
 import '../../auth/auth_cubit.dart';
 import '../model/room_state.dart';
+import '../party_friends_screen.dart';
+import '../party_backend.dart';
 import '../watch_together_controller.dart';
 import 'host_choosing_screen.dart';
 import '../../../l10n/l10n.dart';
@@ -32,6 +34,20 @@ class _WatchPartyLobbyScreenState extends State<WatchPartyLobbyScreen> {
   // True while a create/join request is in flight — drives the button spinner
   // ("Creating…") and blocks double-taps so the user knows it's working.
   bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // A party needs an account, and boot usually happens signed out: asking the
+    // backend again on the way in is what makes a session that started after
+    // boot find its rooms without a restart.
+    if (!WatchTogetherController.isEnabled) unawaited(_reprobeBackend());
+  }
+
+  Future<void> _reprobeBackend() async {
+    final ok = await PartyBackend.probeInstalledProject();
+    if (mounted && ok) setState(() {});
+  }
 
   // ── helpers ──────────────────────────────────────────────────────────────
 
