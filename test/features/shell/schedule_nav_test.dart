@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
+import 'package:watch_app/features/radio/radio_screen.dart';
 import 'package:watch_app/features/schedule/schedule_screen.dart';
 import 'package:watch_app/features/home/search_screen.dart';
 import 'package:watch_app/core/ui/dock_visibility.dart';
@@ -172,6 +173,14 @@ class _FakeSearchPrefs extends ChangeNotifier implements SearchPrefs {
 /// the dock on purpose — they assert its tap targets, blur and semantics — so
 /// they need a NavPrefs that reports the dock style rather than the default.
 class _DockStyleNavPrefs extends NavPrefs {
+  /// A dock to render instead of the stored one. [NavPrefs] writes through a
+  /// Hive box these tests never open, so a setTabs here would be a no-op and
+  /// the shell would silently fall back to the default four.
+  List<DockTab>? dock;
+
+  @override
+  List<DockTab> get tabs => dock ?? super.tabs;
+
   @override
   NavBarStyle get style => NavBarStyle.dock;
 }
@@ -717,6 +726,37 @@ void main() {
 
     expect(find.text('Downloads'), findsOneWidget);
     expect(find.text('Schedule'), findsOneWidget);
+  });
+
+  testWidgets('the TV rail carries the listening destinations', (tester) async {
+    sl.registerSingleton<AppMode>(const AppMode(isTv: true));
+    await tester.pumpWidget(wrap(const RootShellTv()));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pumpAndSettle();
+
+    // Music / Audiobooks / Radio / Live TV, in that order, so the rail reads
+    // the way the phone pill does instead of hiding two of them in Settings.
+    final ys = [
+      for (final label in ['Music', 'Audiobooks', 'Radio', 'Live TV'])
+        tester.getCenter(find.text(label)).dy,
+    ];
+    expect(ys, orderedEquals([...ys]..sort()));
+  });
+
+  testWidgets('Audiobooks and Radio open from the dock', (tester) async {
+    sl.registerSingleton<AppMode>(const AppMode(isTv: false));
+    final prefs = sl<NavPrefs>() as _DockStyleNavPrefs
+      ..dock = [DockTab.audiobooks, DockTab.radio, DockTab.profile];
+    await tester.pumpWidget(wrap(const RootShell()));
+    await tester.pumpAndSettle();
+
+    expect(prefs.tabs.first, DockTab.audiobooks);
+    expect(find.text('Audiobooks'), findsWidgets);
+
+    await tester.tap(dockLabel('Radio'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RadioScreen), findsOneWidget);
   });
 
   // Liquid navigation keeps animating, so advance transitions without waiting for idle.

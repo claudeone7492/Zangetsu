@@ -8330,6 +8330,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get music => 'Música';
 
   @override
+  String get audiobooks => 'Audiobooks';
+
+  @override
+  String get radio => 'Radio';
+
+  @override
+  String get discover => 'Discover';
+
+  @override
   String get musicBlurb => 'Pesquise músicas, reproduza álbuns';
 
   @override

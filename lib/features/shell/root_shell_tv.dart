@@ -23,8 +23,10 @@ import '../../core/tv/tv_shell_tab_scope.dart';
 import '../../core/ui/dock_visibility.dart';
 import '../auth/auth_cubit.dart';
 import '../downloads/downloads_screen.dart';
+import '../audiobooks/audiobooks_screen.dart';
 import '../live/live_tv_screen.dart';
 import '../music/music_screen.dart';
+import '../radio/radio_screen.dart';
 import '../../l10n/l10n.dart';
 import '../home/cubit/home_cubit.dart';
 import '../schedule/schedule_screen.dart';
@@ -67,7 +69,7 @@ class _RailItem {
   final String iconAsset;
 }
 
-const int _kRailItemCount = 8;
+const int _kRailItemCount = 10;
 const int _kMyListRailItem = 2;
 
 List<_RailItem> _railItems(BuildContext context) {
@@ -79,6 +81,8 @@ List<_RailItem> _railItems(BuildContext context) {
     _RailItem(label: l.downloads, iconAsset: 'download'),
     _RailItem(label: l.schedule, iconAsset: 'calendar-days'),
     _RailItem(label: l.music, iconAsset: 'music'),
+    _RailItem(label: l.audiobooks, iconAsset: 'headphones'),
+    _RailItem(label: l.radio, iconAsset: 'radio'),
     _RailItem(label: l.liveTv, iconAsset: 'tv'),
     _RailItem(label: l.settingsTitle, iconAsset: 'settings'),
   ];
@@ -456,6 +460,8 @@ class _RootShellTvState extends State<RootShellTv> with WidgetsBindingObserver {
       const DownloadsScreen(),
       const ScheduleScreen(),
       const MusicScreen(),
+      const AudiobooksScreen(),
+      const RadioScreen(),
       const LiveTvScreen(showBack: false),
       shared[3], // Settings; the phone Profile tab uses the same destination.
     ];
@@ -487,7 +493,7 @@ class _RootShellTvState extends State<RootShellTv> with WidgetsBindingObserver {
             ? Duration.zero
             : const Duration(milliseconds: 160),
         curve: Curves.easeOutCubic,
-        height: 58,
+        height: _railItemHeight(context),
         decoration: BoxDecoration(
           border: Border(
             left: BorderSide(
@@ -625,6 +631,20 @@ class _RootShellTvState extends State<RootShellTv> with WidgetsBindingObserver {
       );
     },
   );
+
+  /// Height one rail row gets. The rail has to hold every destination and the
+  /// profile row without scrolling on a 720p set, so the rows give way before
+  /// the list does: 58 is the comfortable size, and only a rail that would
+  /// overflow shrinks them. Below 40 they read as smudges, so past that point
+  /// the list scrolls instead.
+  double _railItemHeight(BuildContext context) {
+    final height = MediaQuery.sizeOf(context).height - MediaQuery.paddingOf(
+      context,
+    ).vertical;
+    const chrome = 60; // the 42-high profile row plus its 18 gap
+    final fit = (height - chrome - 1) / _kRailItemCount;
+    return fit.clamp(40.0, 58.0);
+  }
 
   /// TV navigation stays laid out while hidden so LEFT can restore focus.
   Widget _railColumn() => SafeArea(

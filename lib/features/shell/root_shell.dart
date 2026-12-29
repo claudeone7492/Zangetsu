@@ -11,8 +11,14 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../shorts/shorts_screen.dart';
+import '../audiobooks/audiobooks_screen.dart';
+import '../home/lists_hub_screen.dart';
+import '../home/tmdb_browse_screen.dart';
 import '../live/live_tv_screen.dart';
+import '../media_servers/media_servers_screen.dart';
 import '../music/music_screen.dart';
+import '../radio/radio_screen.dart';
+import '../watch_together/ui/watch_party_lobby_screen.dart';
 import '../home/home_catalogue_prefs.dart';
 import '../../core/app_mode.dart';
 import '../../core/bandwidth/bandwidth_consent_sheet.dart';
@@ -429,6 +435,17 @@ class _RootShellState extends State<RootShell>
               // tab is actually in the dock; a build that hides it does no work.
               prewarm: _visibleTabs().contains(DockTab.shorts),
             ),
+            // The destinations below are pushed with a back button everywhere
+            // else; as tabs they own the screen, so each one's own back
+            // affordance is suppressed where it has one.
+            DockTab.music => const MusicScreen(),
+            DockTab.audiobooks => const AudiobooksScreen(),
+            DockTab.radio => const RadioScreen(),
+            DockTab.liveTv => const LiveTvScreen(showBack: false),
+            DockTab.servers => const MediaServersScreen(),
+            DockTab.party => const WatchPartyLobbyScreen(),
+            DockTab.lists => const ListsHubScreen(),
+            DockTab.discover => const TmdbBrowseScreen(),
           },
         ),
     ];
@@ -530,6 +547,22 @@ class _RootShellState extends State<RootShell>
                           onMusic: () {
                             setState(() => _modeBarOpen = false);
                             Navigator.of(context).push(MusicScreen.route());
+                          },
+                          onAudiobooks: () {
+                            setState(() => _modeBarOpen = false);
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const AudiobooksScreen(),
+                              ),
+                            );
+                          },
+                          onRadio: () {
+                            setState(() => _modeBarOpen = false);
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const RadioScreen(),
+                              ),
+                            );
                           },
                           onLiveTv: () {
                             setState(() => _modeBarOpen = false);
@@ -879,6 +912,36 @@ class _LiquidNavDock extends StatelessWidget {
                         ),
                       ),
                       GlassMenuItem(
+                        title: context.l10n.audiobooks,
+                        icon: const Icon(Icons.headphones_rounded),
+                        iconColor: AppColors.textPrimary,
+                        titleStyle: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        height: 48,
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const AudiobooksScreen(),
+                          ),
+                        ),
+                      ),
+                      GlassMenuItem(
+                        title: context.l10n.radio,
+                        icon: const Icon(Icons.radio_rounded),
+                        iconColor: AppColors.textPrimary,
+                        titleStyle: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        height: 48,
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const RadioScreen(),
+                          ),
+                        ),
+                      ),
+                      GlassMenuItem(
                         title: context.l10n.liveTv,
                         icon: const Icon(Icons.live_tv_rounded),
                         iconColor: AppColors.textPrimary,
@@ -1180,6 +1243,14 @@ class _FloatingDock extends StatelessWidget {
   DockTab.downloads => (Icons.download_outlined, Icons.download_rounded),
   DockTab.history => (Icons.history_outlined, Icons.history_rounded),
   DockTab.shorts => (Icons.bolt_outlined, Icons.bolt_rounded),
+  DockTab.music => (Icons.music_note_outlined, Icons.music_note_rounded),
+  DockTab.audiobooks => (Icons.headphones_outlined, Icons.headphones_rounded),
+  DockTab.radio => (Icons.radio_outlined, Icons.radio_rounded),
+  DockTab.liveTv => (Icons.live_tv_outlined, Icons.live_tv_rounded),
+  DockTab.servers => (Icons.dns_outlined, Icons.dns_rounded),
+  DockTab.party => (Icons.celebration_outlined, Icons.celebration_rounded),
+  DockTab.lists => (Icons.event_note_outlined, Icons.event_note_rounded),
+  DockTab.discover => (Icons.explore_outlined, Icons.explore_rounded),
   _ => null,
 };
 

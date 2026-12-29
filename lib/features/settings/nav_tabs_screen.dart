@@ -783,6 +783,16 @@ class _NavTabsScreenState extends State<NavTabsScreen> {
     DockTab.downloads =>
       active ? Icons.download_rounded : Icons.download_outlined,
     DockTab.history => active ? Icons.history_rounded : Icons.history_outlined,
+    DockTab.music =>
+      active ? Icons.music_note_rounded : Icons.music_note_outlined,
+    DockTab.audiobooks =>
+      active ? Icons.headphones_rounded : Icons.headphones_outlined,
+    DockTab.radio => active ? Icons.radio_rounded : Icons.radio_outlined,
+    DockTab.liveTv => active ? Icons.live_tv_rounded : Icons.live_tv_outlined,
+    DockTab.servers => active ? Icons.dns_rounded : Icons.dns_outlined,
+    DockTab.party => active ? Icons.celebration_rounded : Icons.celebration_outlined,
+    DockTab.lists => active ? Icons.event_note_rounded : Icons.event_note_outlined,
+    DockTab.discover => active ? Icons.explore_rounded : Icons.explore_outlined,
     _ => active ? Icons.person_rounded : Icons.person_outline_rounded,
   };
 

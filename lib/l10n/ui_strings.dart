@@ -17,6 +17,14 @@ extension DockTabL10n on DockTab {
         DockTab.history => context.l10n.history,
         DockTab.shorts => context.l10n.reels,
         DockTab.search => context.l10n.search,
+        DockTab.music => context.l10n.music,
+        DockTab.audiobooks => context.l10n.audiobooks,
+        DockTab.radio => context.l10n.radio,
+        DockTab.liveTv => context.l10n.liveTv,
+        DockTab.servers => context.l10n.mediaServers,
+        DockTab.party => context.l10n.watchTogether,
+        DockTab.lists => context.l10n.scheduleAndLists,
+        DockTab.discover => context.l10n.discover,
         DockTab.profile => context.l10n.profile,
       };
 }

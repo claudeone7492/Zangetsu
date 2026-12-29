@@ -8296,6 +8296,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get music => 'الموسيقى';
 
   @override
+  String get audiobooks => 'Audiobooks';
+
+  @override
+  String get radio => 'Radio';
+
+  @override
+  String get discover => 'Discover';
+
+  @override
   String get musicBlurb => 'ابحث عن الأغاني وشغّل الألبومات';
 
   @override

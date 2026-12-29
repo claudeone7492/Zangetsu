@@ -268,5 +268,36 @@ void main() {
       expect(DockTab.values.map((t) => t.name), contains('search'));
       expect(NavPrefs.defaultTabs, isNot(contains(DockTab.search)));
     });
+
+    // Every screen the port shipped can be a tab. The bar still shows four;
+    // what changed is that the other destinations are one choice away instead
+    // of being reachable only through Settings or not at all.
+    test('the ported destinations are offered as tabs', () {
+      final destinations = [
+        DockTab.music,
+        DockTab.audiobooks,
+        DockTab.radio,
+        DockTab.liveTv,
+        DockTab.servers,
+        DockTab.party,
+        DockTab.lists,
+        DockTab.discover,
+      ];
+      expect(DockTab.values, containsAll(destinations));
+      for (final t in destinations) {
+        expect(
+          NavPrefs.defaultTabs,
+          isNot(contains(t)),
+          reason: '${t.name} must not change the shipped dock',
+        );
+      }
+    });
+
+    test('a dock of destination tabs is accepted unchanged', () {
+      expect(
+        sanitized([DockTab.audiobooks, DockTab.radio, DockTab.profile]),
+        [DockTab.audiobooks, DockTab.radio, DockTab.profile],
+      );
+    });
   });
 }

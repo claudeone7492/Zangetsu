@@ -7955,6 +7955,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get music => '音乐';
 
   @override
+  String get audiobooks => 'Audiobooks';
+
+  @override
+  String get radio => 'Radio';
+
+  @override
+  String get discover => 'Discover';
+
+  @override
   String get musicBlurb => '搜索歌曲，播放专辑';
 
   @override

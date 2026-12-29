@@ -14565,6 +14565,24 @@ abstract class AppLocalizations {
   /// **'Music'**
   String get music;
 
+  /// No description provided for @audiobooks.
+  ///
+  /// In en, this message translates to:
+  /// **'Audiobooks'**
+  String get audiobooks;
+
+  /// No description provided for @radio.
+  ///
+  /// In en, this message translates to:
+  /// **'Radio'**
+  String get radio;
+
+  /// No description provided for @discover.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover'**
+  String get discover;
+
   /// No description provided for @musicBlurb.
   ///
   /// In en, this message translates to:

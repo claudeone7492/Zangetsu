@@ -8016,6 +8016,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get music => '音楽';
 
   @override
+  String get audiobooks => 'Audiobooks';
+
+  @override
+  String get radio => 'Radio';
+
+  @override
+  String get discover => 'Discover';
+
+  @override
   String get musicBlurb => '曲を検索してアルバムを再生';
 
   @override

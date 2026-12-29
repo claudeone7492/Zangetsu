@@ -8275,6 +8275,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get music => 'Musik';
 
   @override
+  String get audiobooks => 'Audiobooks';
+
+  @override
+  String get radio => 'Radio';
+
+  @override
+  String get discover => 'Discover';
+
+  @override
   String get musicBlurb => 'Cari lagu, putar album';
 
   @override

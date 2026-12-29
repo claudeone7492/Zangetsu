@@ -66,6 +66,8 @@ class ModeBar extends StatelessWidget {
     required this.current,
     required this.onPicked,
     required this.onMusic,
+    required this.onAudiobooks,
+    required this.onRadio,
     required this.onLiveTv,
   });
 
@@ -79,11 +81,37 @@ class ModeBar extends StatelessWidget {
   /// because that is the order of the content list the bar mirrors.
   final VoidCallback onMusic;
 
+  /// Opens Audiobooks and Radio — the two other listening destinations, in the
+  /// order the media list keeps them: Music, Audiobooks, Radio, Live TV.
+  final VoidCallback onAudiobooks;
+  final VoidCallback onRadio;
+
   /// Opens the Live TV destination. It is a screen, not a content mode, so it
   /// carries no [ContentMode] and is never "selected" — but the user's content
   /// list reads Anime / Movie / Manga / Novel / Shorts / Music / Live TV, so the
   /// bar offers it beside the modes just as the liquid dock's menu does.
   final VoidCallback onLiveTv;
+
+  /// The screen destinations, in the order the media list keeps them. Live TV
+  /// closes the row: it is the one the user asked to find last.
+  List<_Destination> _destinations(BuildContext context) => [
+    (
+      label: context.l10n.music,
+      icon: Icons.music_note_outlined,
+      onTap: onMusic,
+    ),
+    (
+      label: context.l10n.audiobooks,
+      icon: Icons.headphones_outlined,
+      onTap: onAudiobooks,
+    ),
+    (label: context.l10n.radio, icon: Icons.radio_outlined, onTap: onRadio),
+    (
+      label: context.l10n.liveTv,
+      icon: Icons.live_tv_outlined,
+      onTap: onLiveTv,
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -105,35 +133,41 @@ class ModeBar extends StatelessWidget {
               blur: true,
               blurSigma: 14,
               padding: const EdgeInsets.all(6),
-              child: Row(
+              // Two rows: the content modes it switches between, then the
+              // destinations that are screens. One row of nine would have
+              // ellipsised every label on a phone.
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  for (final c in modeChoices)
-                    Expanded(
-                      child: _Choice(
-                        label: c.label(context),
-                        icon: c.icon,
-                        selected:
-                            c.mode == current.$1 &&
-                            (c.mode != ContentMode.anime ||
-                                c.kind == current.$2),
-                        onTap: () => onPicked(c.mode, c.kind),
-                      ),
-                    ),
-                  Expanded(
-                    child: _Choice(
-                      label: context.l10n.music,
-                      icon: Icons.music_note_outlined,
-                      selected: false,
-                      onTap: onMusic,
-                    ),
+                  Row(
+                    children: [
+                      for (final c in modeChoices)
+                        Expanded(
+                          child: _Choice(
+                            label: c.label(context),
+                            icon: c.icon,
+                            selected:
+                                c.mode == current.$1 &&
+                                (c.mode != ContentMode.anime ||
+                                    c.kind == current.$2),
+                            onTap: () => onPicked(c.mode, c.kind),
+                          ),
+                        ),
+                    ],
                   ),
-                  Expanded(
-                    child: _Choice(
-                      label: context.l10n.liveTv,
-                      icon: Icons.live_tv_outlined,
-                      selected: false,
-                      onTap: onLiveTv,
-                    ),
+                  const _RowRule(),
+                  Row(
+                    children: [
+                      for (final d in _destinations(context))
+                        Expanded(
+                          child: _Choice(
+                            label: d.label,
+                            icon: d.icon,
+                            selected: false,
+                            onTap: d.onTap,
+                          ),
+                        ),
+                    ],
                   ),
                 ],
               ),
@@ -143,6 +177,23 @@ class ModeBar extends StatelessWidget {
       ),
     );
   }
+}
+
+typedef _Destination = ({String label, IconData icon, VoidCallback onTap});
+
+/// The hairline between the two rows — the bar's own glass, so the rule is the
+/// only thing that reads as chrome.
+class _RowRule extends StatelessWidget {
+  const _RowRule();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 3),
+    child: Container(
+      height: 1,
+      color: AppColors.textSecondary.withValues(alpha: 0.15),
+    ),
+  );
 }
 
 class _Choice extends StatelessWidget {

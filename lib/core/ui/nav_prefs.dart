@@ -16,6 +16,20 @@ enum DockTab {
   history('History'),
   shorts('Shorts'),
   search('Search'),
+
+  // Destinations the shell can reach but the dock shipped without. They are
+  // here so the bar is the user's to arrange (Settings › Navigation) instead of
+  // a fixed five: every ported screen that owns a whole screen is one choice
+  // away from being a tab. The bar still shows at most [NavPrefs.maxTabs].
+  music('Music'),
+  audiobooks('Audiobooks'),
+  radio('Radio'),
+  liveTv('Live TV'),
+  servers('Servers'),
+  party('Party'),
+  lists('Schedule & Lists'),
+  discover('Discover'),
+
   profile('Profile');
 
   const DockTab(this.label);
