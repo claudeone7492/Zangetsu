@@ -65,9 +65,7 @@ class ModeBar extends StatelessWidget {
     required this.open,
     required this.current,
     required this.onPicked,
-    required this.onMusic,
     required this.onAudiobooks,
-    required this.onRadio,
     required this.onLiveTv,
   });
 
@@ -76,15 +74,9 @@ class ModeBar extends StatelessWidget {
 
   final void Function(ContentMode mode, StreamKind kind) onPicked;
 
-  /// Opens Music. Like Live TV it is a screen rather than a content mode, so it
-  /// carries no [ContentMode] and is never "selected". It sits ahead of Live TV
-  /// because that is the order of the content list the bar mirrors.
-  final VoidCallback onMusic;
-
-  /// Opens Audiobooks and Radio — the two other listening destinations, in the
-  /// order the media list keeps them: Music, Audiobooks, Radio, Live TV.
+  /// Opens Audiobooks. Like Live TV it is a screen rather than a content mode,
+  /// so it carries no [ContentMode] and is never "selected".
   final VoidCallback onAudiobooks;
-  final VoidCallback onRadio;
 
   /// Opens the Live TV destination. It is a screen, not a content mode, so it
   /// carries no [ContentMode] and is never "selected" — but the user's content
@@ -92,20 +84,13 @@ class ModeBar extends StatelessWidget {
   /// bar offers it beside the modes just as the liquid dock's menu does.
   final VoidCallback onLiveTv;
 
-  /// The screen destinations, in the order the media list keeps them. Live TV
-  /// closes the row: it is the one the user asked to find last.
+  /// The screen destinations. Live TV closes the row.
   List<_Destination> _destinations(BuildContext context) => [
-    (
-      label: context.l10n.music,
-      icon: Icons.music_note_outlined,
-      onTap: onMusic,
-    ),
     (
       label: context.l10n.audiobooks,
       icon: Icons.headphones_outlined,
       onTap: onAudiobooks,
     ),
-    (label: context.l10n.radio, icon: Icons.radio_outlined, onTap: onRadio),
     (
       label: context.l10n.liveTv,
       icon: Icons.live_tv_outlined,

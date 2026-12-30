@@ -44,9 +44,6 @@ import '../media_server/media_server_store.dart';
 import '../media_server/seerr_store.dart';
 import '../vendored/usenet/usenet.dart';
 import '../vendored/usenet/usenet_settings.dart';
-import '../music/music_downloads.dart';
-import '../music/music_library.dart';
-import '../music/music_prefs.dart';
 import '../dub/dub_prefs.dart';
 import '../dub/switching_dub_engine.dart';
 import '../telegram/telegram_prefs.dart';
@@ -208,7 +205,6 @@ import '../ui/detail_look.dart';
 import '../ui/header_prefs.dart';
 import '../net/doh_dns.dart';
 import '../net/dns_providers.dart';
-import '../radio/radio_library.dart';
 import '../scrapers_port/ported_source_settings.dart';
 import '../../features/player/ads/ad_placements.dart';
 
@@ -345,23 +341,12 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
   await AdPlacementPolicy.load();
   // Opened at boot so SettingsBackup can read it: [SettingsBackup.build] skips
   // closed boxes, so a lazily-opened one would look backed up and save nothing.
-  await openBoxSafely(RadioLibrary.boxName);
   // Other sites each manga title is also on, read by the detail screen's
   // "Read on another site" sheet (see core/manga/cross_source_merge.dart).
   await openBoxSafely<dynamic>(MergedMangaLinks.boxName);
   // The stream each title was last played from, read when playback picks a
   // source (see core/playback/last_source.dart).
   await openBoxSafely<dynamic>(LastSource.boxName);
-  // Ported music module: likes/playlists/history and the offline queue both
-  // read disk at boot so the first screen never sees an empty library.
-  try {
-    await AppSettings.load();
-    await MusicLibrary.initialize();
-    MusicDownloads.ensureWired();
-  } catch (_) {
-    // No preferences plugin (tests, headless) → the music module keeps its
-    // in-memory defaults.
-  }
   // Ported Usenet module: the engine's profile, read-ahead and cache choices
   // are read from prefs, so they must be in memory before the first search.
   try {

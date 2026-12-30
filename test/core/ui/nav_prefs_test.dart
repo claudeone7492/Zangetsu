@@ -274,9 +274,7 @@ void main() {
     // of being reachable only through Settings or not at all.
     test('the ported destinations are offered as tabs', () {
       final destinations = [
-        DockTab.music,
         DockTab.audiobooks,
-        DockTab.radio,
         DockTab.liveTv,
         DockTab.servers,
         DockTab.party,
@@ -295,8 +293,8 @@ void main() {
 
     test('a dock of destination tabs is accepted unchanged', () {
       expect(
-        sanitized([DockTab.audiobooks, DockTab.radio, DockTab.profile]),
-        [DockTab.audiobooks, DockTab.radio, DockTab.profile],
+        sanitized([DockTab.audiobooks, DockTab.liveTv, DockTab.profile]),
+        [DockTab.audiobooks, DockTab.liveTv, DockTab.profile],
       );
     });
   });

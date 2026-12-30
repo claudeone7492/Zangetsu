@@ -12,9 +12,7 @@ void main() {
       body: ModeBar(
         open: true,
         current: (ContentMode.anime, StreamKind.anime),
-        onMusic: () {},
         onAudiobooks: () {},
-        onRadio: () {},
         onLiveTv: () {},
         onPicked: (m, k) { mode = m; kind = k; },
       ),
@@ -40,9 +38,7 @@ void main() {
       body: ModeBar(
         open: true,
         current: (ContentMode.anime, StreamKind.anime),
-        onMusic: () {},
         onAudiobooks: () {},
-        onRadio: () {},
         onLiveTv: () => opened++,
         onPicked: (_, _) {},
       ),
@@ -61,9 +57,7 @@ void main() {
       body: ModeBar(
         open: false,
         current: (ContentMode.anime, StreamKind.anime),
-        onMusic: () {},
         onAudiobooks: () {},
-        onRadio: () {},
         onLiveTv: () {},
         onPicked: (_, _) => picked++,
       ),
@@ -72,48 +66,31 @@ void main() {
     expect(picked, 0);
   });
 
-  testWidgets('the listening destinations sit in one row, Live TV last', (
+  testWidgets('Audiobooks sits beside Live TV and both report the tap', (
     t,
   ) async {
-    var music = 0;
     var books = 0;
-    var radio = 0;
     var live = 0;
     await t.pumpWidget(MaterialApp(home: Scaffold(
       body: ModeBar(
         open: true,
         current: (ContentMode.anime, StreamKind.anime),
-        onMusic: () => music++,
         onAudiobooks: () => books++,
-        onRadio: () => radio++,
         onLiveTv: () => live++,
         onPicked: (_, _) {},
       ),
     )));
-    // Music, Audiobooks, Radio, Live TV — the media list's order, and the pill
-    // carries all four rather than only the two that existed when it was drawn.
-    for (final label in ['Music', 'Audiobooks', 'Radio', 'Live TV']) {
+    for (final label in ['Audiobooks', 'Live TV']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
-    final xs = [for (final l in ['Music', 'Audiobooks', 'Radio', 'Live TV'])
+    expect(find.text('Music'), findsNothing);
+    expect(find.text('Radio'), findsNothing);
+    final xs = [for (final l in ['Audiobooks', 'Live TV'])
       t.getCenter(find.text(l)).dx];
     expect(xs, orderedEquals([...xs]..sort()));
-    expect(
-      modeChoices.map((c) => c.mode).toSet(),
-      {
-        ContentMode.anime,
-        ContentMode.manga,
-        ContentMode.novel,
-        ContentMode.shorts,
-      },
-    );
-    await t.tap(find.text('Music'));
-    expect((music, books, radio, live), (1, 0, 0, 0));
     await t.tap(find.text('Audiobooks'));
-    expect((music, books, radio, live), (1, 1, 0, 0));
-    await t.tap(find.text('Radio'));
-    expect((music, books, radio, live), (1, 1, 1, 0));
+    expect((books, live), (1, 0));
     await t.tap(find.text('Live TV'));
-    expect((music, books, radio, live), (1, 1, 1, 1));
+    expect((books, live), (1, 1));
   });
 }

@@ -25,9 +25,6 @@ import '../auth/auth_cubit.dart';
 import '../downloads/downloads_screen.dart';
 import '../audiobooks/audiobooks_screen.dart';
 import '../live/live_tv_screen.dart';
-import '../music/music_bar.dart';
-import '../music/music_home_screen.dart';
-import '../radio/radio_screen.dart';
 import '../../l10n/l10n.dart';
 import '../home/cubit/home_cubit.dart';
 import '../schedule/schedule_screen.dart';
@@ -81,9 +78,7 @@ List<_RailItem> _railItems(BuildContext context) {
     _RailItem(label: l.myList, iconAsset: 'bookmark'),
     _RailItem(label: l.downloads, iconAsset: 'download'),
     _RailItem(label: l.schedule, iconAsset: 'calendar-days'),
-    _RailItem(label: l.music, iconAsset: 'music'),
     _RailItem(label: l.audiobooks, iconAsset: 'headphones'),
-    _RailItem(label: l.radio, iconAsset: 'radio'),
     _RailItem(label: l.liveTv, iconAsset: 'tv'),
     _RailItem(label: l.settingsTitle, iconAsset: 'settings'),
   ];
@@ -460,9 +455,7 @@ class _RootShellTvState extends State<RootShellTv> with WidgetsBindingObserver {
       ...shared.sublist(0, 3), // Home, Search, My List
       const DownloadsScreen(),
       const ScheduleScreen(),
-      const MusicHomeScreen(),
       const AudiobooksScreen(),
-      const RadioScreen(),
       const LiveTvScreen(showBack: false),
       shared[3], // Settings; the phone Profile tab uses the same destination.
     ];
@@ -696,7 +689,6 @@ class _RootShellTvState extends State<RootShellTv> with WidgetsBindingObserver {
           },
           child: Scaffold(
             backgroundColor: AppColors.bg,
-            bottomNavigationBar: const SafeArea(top: false, child: MusicBar()),
             body: Stack(
               children: [
                 // ── Page area (fills the width; inset left by the collapsed rail

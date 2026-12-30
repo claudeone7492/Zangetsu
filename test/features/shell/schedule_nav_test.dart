@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
-import 'package:watch_app/features/radio/radio_screen.dart';
 import 'package:watch_app/features/schedule/schedule_screen.dart';
 import 'package:watch_app/features/home/search_screen.dart';
 import 'package:watch_app/core/ui/dock_visibility.dart';
@@ -728,35 +727,27 @@ void main() {
     expect(find.text('Schedule'), findsOneWidget);
   });
 
-  testWidgets('the TV rail carries the listening destinations', (tester) async {
+  testWidgets('the TV rail carries Audiobooks', (tester) async {
     sl.registerSingleton<AppMode>(const AppMode(isTv: true));
     await tester.pumpWidget(wrap(const RootShellTv()));
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     await tester.pumpAndSettle();
 
-    // Music / Audiobooks / Radio / Live TV, in that order, so the rail reads
-    // the way the phone pill does instead of hiding two of them in Settings.
-    final ys = [
-      for (final label in ['Music', 'Audiobooks', 'Radio', 'Live TV'])
-        tester.getCenter(find.text(label)).dy,
-    ];
-    expect(ys, orderedEquals([...ys]..sort()));
+    expect(find.text('Audiobooks'), findsOneWidget);
+    expect(find.text('Music'), findsNothing);
+    expect(find.text('Radio'), findsNothing);
   });
 
-  testWidgets('Audiobooks and Radio open from the dock', (tester) async {
+  testWidgets('Audiobooks opens from the dock', (tester) async {
     sl.registerSingleton<AppMode>(const AppMode(isTv: false));
     final prefs = sl<NavPrefs>() as _DockStyleNavPrefs
-      ..dock = [DockTab.audiobooks, DockTab.radio, DockTab.profile];
+      ..dock = [DockTab.audiobooks, DockTab.liveTv, DockTab.profile];
     await tester.pumpWidget(wrap(const RootShell()));
     await tester.pumpAndSettle();
 
     expect(prefs.tabs.first, DockTab.audiobooks);
     expect(find.text('Audiobooks'), findsWidgets);
-
-    await tester.tap(dockLabel('Radio'));
-    await tester.pumpAndSettle();
-    expect(find.byType(RadioScreen), findsOneWidget);
   });
 
   // Liquid navigation keeps animating, so advance transitions without waiting for idle.
