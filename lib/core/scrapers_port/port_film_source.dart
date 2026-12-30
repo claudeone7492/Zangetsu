@@ -45,18 +45,20 @@ class FilmSource {
 /// timeout, and a list of dead switches is noise. Re-check and re-add the day
 /// its endpoint is fixed.
 const verifiedSources = <String, String>{
-  'cinejoy': '2026-12-10',
-  '111477': '2026-12-10',
-  'vidlink': '2026-12-10',
-  'meowtv': '2026-12-10',
-  'vidzee': '2026-12-10',
-  'yastream': '2026-12-10',
-  'watchout': '2026-12-10',
-  'streamrip': '2026-12-10',
-  'vidrock': '2026-12-10',
-  '4movies': '2026-12-10',
-  'cinezo': '2026-12-10',
-  'xpass': '2026-12-10',
+  '111477': '2026-12-30',
+  'cyneva': '2026-12-30',
+  'hexa': '2026-12-30',
+  'torrentio': '2026-12-30',
+  'vidlink': '2026-12-30',
+  'meowtv': '2026-12-30',
+  'vidzee': '2026-12-30',
+  'yastream': '2026-12-30',
+  'watchout': '2026-12-30',
+  'streamrip': '2026-12-30',
+  'vidrock': '2026-12-30',
+  '4movies': '2026-12-30',
+  'cinezo': '2026-12-30',
+  'xpass': '2026-12-30',
 };
 
 /// Every ported source that is known to work, in VyseTV's default order.
