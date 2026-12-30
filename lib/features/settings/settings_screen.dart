@@ -105,6 +105,7 @@ import '../sources/source_health_screen.dart';
 import '../sources/sources_screen.dart';
 import '../media_servers/media_servers_screen.dart';
 import '../usenet/usenet_screen.dart';
+import '../audiobooks/audiobooks_home_screen.dart';
 
 import 'source_priority_screen.dart';
 import 'parity_tools_screen.dart';
@@ -1091,6 +1092,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
       keywords:
           'jellyfin emby plex server streaming library posters continue watching',
       onTap: () => _push(const MediaServersScreen()),
+    ),
+    _SettingsEntry(
+      section: SettingsSection.sources,
+      icon: Icons.headphones_rounded,
+      id: LeafParent.audiobooks,
+      title: l10n.audiobooks,
+      subtitle: 'Search eight sources, listen chapter by chapter',
+      keywords: 'audiobooks books chapters listen audio narrate library',
+      onTap: () => _push(const AudiobooksHomeScreen()),
     ),
     _SettingsEntry(
       section: SettingsSection.sources,

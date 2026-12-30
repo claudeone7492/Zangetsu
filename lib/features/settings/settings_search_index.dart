@@ -30,6 +30,7 @@ abstract final class LeafParent {
   static const privacy = 'privacy';
   static const storage = 'storage';
   static const downloads = 'downloads';
+  static const audiobooks = 'audiobooks';
   static const usenet = 'usenet';
   static const mediaServers = 'mediaServers';
 }

@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/audiobooks/audiobook_downloads.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
-import '../audiobooks/audiobooks_screen.dart';
+import '../audiobooks/audiobook_details_screen.dart';
 
 /// The books whose chapters are on this device, in Downloads beside episodes.
 ///
@@ -100,7 +100,7 @@ class _SavedBooksTabState extends State<SavedBooksTab> {
               ? null
               : () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => AudiobookDetailScreen(book),
+                    builder: (_) => AudiobookDetailsScreen(book),
                   ),
                 ),
         );

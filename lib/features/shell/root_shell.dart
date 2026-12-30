@@ -11,7 +11,8 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../shorts/shorts_screen.dart';
-import '../audiobooks/audiobooks_screen.dart';
+import '../audiobooks/audiobook_bar.dart';
+import '../audiobooks/audiobooks_home_screen.dart';
 import '../home/lists_hub_screen.dart';
 import '../home/tmdb_browse_screen.dart';
 import '../live/live_tv_screen.dart';
@@ -436,7 +437,7 @@ class _RootShellState extends State<RootShell>
             // The destinations below are pushed with a back button everywhere
             // else; as tabs they own the screen, so each one's own back
             // affordance is suppressed where it has one.
-            DockTab.audiobooks => const AudiobooksScreen(),
+            DockTab.audiobooks => const AudiobooksHomeScreen(),
             DockTab.liveTv => const LiveTvScreen(showBack: false),
             DockTab.servers => const MediaServersScreen(),
             DockTab.party => const WatchPartyLobbyScreen(),
@@ -532,6 +533,7 @@ class _RootShellState extends State<RootShell>
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  const AudiobookBar(),
                   if (ZModePrefs.enabled && _navPrefs.style == NavBarStyle.dock)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
@@ -544,7 +546,7 @@ class _RootShellState extends State<RootShell>
                             setState(() => _modeBarOpen = false);
                             Navigator.of(context).push(
                               MaterialPageRoute<void>(
-                                builder: (_) => const AudiobooksScreen(),
+                                builder: (_) => const AudiobooksHomeScreen(),
                               ),
                             );
                           },
@@ -893,7 +895,7 @@ class _LiquidNavDock extends StatelessWidget {
                         height: 48,
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
-                            builder: (_) => const AudiobooksScreen(),
+                            builder: (_) => const AudiobooksHomeScreen(),
                           ),
                         ),
                       ),

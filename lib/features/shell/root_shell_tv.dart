@@ -23,7 +23,8 @@ import '../../core/tv/tv_shell_tab_scope.dart';
 import '../../core/ui/dock_visibility.dart';
 import '../auth/auth_cubit.dart';
 import '../downloads/downloads_screen.dart';
-import '../audiobooks/audiobooks_screen.dart';
+import '../audiobooks/audiobook_bar.dart';
+import '../audiobooks/audiobooks_home_screen.dart';
 import '../live/live_tv_screen.dart';
 import '../../l10n/l10n.dart';
 import '../home/cubit/home_cubit.dart';
@@ -67,7 +68,9 @@ class _RailItem {
   final String iconAsset;
 }
 
-const int _kRailItemCount = 10;
+/// Destinations the rail can show. The rail reads its own list, so this only
+/// sizes the focus-node pool: keep it at or above [_railItems].
+const int _kRailItemCount = 16;
 const int _kMyListRailItem = 2;
 
 List<_RailItem> _railItems(BuildContext context) {
@@ -455,7 +458,7 @@ class _RootShellTvState extends State<RootShellTv> with WidgetsBindingObserver {
       ...shared.sublist(0, 3), // Home, Search, My List
       const DownloadsScreen(),
       const ScheduleScreen(),
-      const AudiobooksScreen(),
+      const AudiobooksHomeScreen(),
       const LiveTvScreen(showBack: false),
       shared[3], // Settings; the phone Profile tab uses the same destination.
     ];
@@ -636,7 +639,7 @@ class _RootShellTvState extends State<RootShellTv> with WidgetsBindingObserver {
       context,
     ).vertical;
     const chrome = 60; // the 42-high profile row plus its 18 gap
-    final fit = (height - chrome - 1) / _kRailItemCount;
+    final fit = (height - chrome - 1) / _railItems(context).length;
     return fit.clamp(40.0, 58.0);
   }
 
@@ -654,8 +657,8 @@ class _RootShellTvState extends State<RootShellTv> with WidgetsBindingObserver {
               child: _avatarBlock(),
             ),
             const SizedBox(height: 18),
-            for (var i = 0; i < _kRailItemCount; i++)
-              _navItem(i, _railItems(context)[i]),
+            for (final (i, item) in _railItems(context).indexed)
+              _navItem(i, item),
           ],
         ),
       ),
@@ -689,6 +692,10 @@ class _RootShellTvState extends State<RootShellTv> with WidgetsBindingObserver {
           },
           child: Scaffold(
             backgroundColor: AppColors.bg,
+            bottomNavigationBar: const SafeArea(
+              top: false,
+              child: AudiobookBar(),
+            ),
             body: Stack(
               children: [
                 // ── Page area (fills the width; inset left by the collapsed rail

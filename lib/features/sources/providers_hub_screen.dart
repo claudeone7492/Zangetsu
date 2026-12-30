@@ -38,7 +38,7 @@ import 'js_pack_sources_screen.dart';
 import 'mangayomi_sources_screen.dart';
 import 'mihon_sources_screen.dart';
 import '../../core/audiobooks/audiobook_scraper.dart';
-import '../audiobooks/audiobooks_screen.dart';
+import '../audiobooks/audiobooks_home_screen.dart';
 import '../novels/novels_screen.dart';
 import 'ported_sources_screen.dart';
 import 'site_sources_screen.dart';
@@ -306,7 +306,7 @@ class _HubPhoneView extends StatelessWidget {
             info: '${AudiobookSource.values.length} sources',
             active: false,
             updateCount: 0,
-            onTap: () => open(const AudiobooksScreen()),
+            onTap: () => open(const AudiobooksHomeScreen()),
           ),
           if (sl.isRegistered<StremioManager>()) ...[
             const SizedBox(height: 12),
@@ -862,7 +862,7 @@ class _HubTvViewState extends State<_HubTvView> {
                       title: 'Audiobooks',
                       subtitle: 'Eight sources, chapter by chapter',
                       tint: const Color(0xFFFBBF24),
-                      onTap: () => _open(const AudiobooksScreen()),
+                      onTap: () => _open(const AudiobooksHomeScreen()),
                     ),
                     if (sl.isRegistered<StremioManager>())
                       row(
