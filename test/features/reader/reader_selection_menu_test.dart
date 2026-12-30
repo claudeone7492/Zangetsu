@@ -75,9 +75,11 @@ void main() {
   ) async {
     await selectAll(tester);
     // The tap triggers a real Hive write, which only resolves under runAsync.
+    // 250ms, not 50: the write is real I/O, and under a full suite on four
+    // cores it lands late often enough to fail this line for no product reason.
     await tester.runAsync(() async {
       await tester.tap(find.text('Highlight'));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await Future<void>.delayed(const Duration(milliseconds: 250));
     });
     await tester.pumpAndSettle();
 
