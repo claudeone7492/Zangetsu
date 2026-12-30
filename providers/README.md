@@ -14,8 +14,8 @@ under `js_harness/`. A source that does not resolve fully is not added.
 | id | site | kind | notes |
 |---|---|---|---|
 | `iptv` | iptv-org | live TV | per-category M3U playlists (JsDelivr / GitHub Pages mirrors) |
-| `moviebox` | themoviebox.xyz | movie / shorts / live sports | `getLive` reads the `live:` match list; `getShorts` the short-drama subjects. `/subject/play` sits behind two header gates — `x-fetc-url: h5sec\u00A0` **and** `x-fetch-thief: everyday\u00A0` (both values end in a non-breaking space); without the second the edge still answers 200, but with one 23-second 800 KB MP4 for every title |
-| `nollywood` | themoviebox.xyz | African movies / series | Nollywood/Yoruba/Naija/Nigerian/African rails and paged search; free full episodes via the MovieBox play API |
+| `moviebox` | themoviebox.xyz | movie / shorts / live sports | `getLive` reads the `live:` match list; `getShorts` the short-drama subjects. `/subject/play` sits behind three header gates — `x-fetc-url: h5sec\u00A0`, `x-fetch-thief: everyday\u00A0` and, on play only, `x-fetch-thief1: everyday1\u00A0` (every value ends in a non-breaking space); drop any one of them and the edge still answers 200, but with one 23-second 824 KB MP4 for every title. Sub-minute entries are filtered out of the source list, so the stub is never offered for playback |
+| `nollywood` | themoviebox.xyz | African movies / series | Nollywood/Yoruba/Naija/Nigerian/African rails and paged search; free full episodes via the MovieBox play API, with the same three header gates and the same stub filter |
 | `nuvio_vod` | themoviedb.org + Nuvio plugins | movies / series (global, up to 2160p) | TMDB catalogue, playback from the Nuvio plugin pack (VidRock / VidNest / VidLink / VixSrc) via a CommonJS host; see below |
 | `pinedrama` | pinedrama.com | TikTok short dramas / AI dramas | genre rails + keyword search; every episode resolves to a full signed MP4 via `/api/episode/getEpisodePlayUrl` |
 | `ziztv` | ziztv.com | African AI dramas | public `/api/*` catalogue, 32 titles; free episodes resolve to Cloudflare Stream signed HLS, locked episodes are filtered out |
@@ -76,6 +76,11 @@ same URL 404s once the match ends — the fixture, not a VOD, is the stream.
 | `wuxiaworld` | wuxiaworld.site | novel | text |
 | `tapas` | tapas.io | novel | text |
 | `gutenberg` | gutenberg.org | novel | text |
+| `inkitt` | inkitt.com | novel | text (JSON API) — search, detail and reading; its homepage endpoints are gone, so the source contributes no Home rail |
+| `novelfire` | novelphoenix.com | novel | text |
+| `novelhi` | novelhi.com | novel | text (JSON API); book pages sit under a genre segment the search API does not return, so the slug is resolved from the homepage's genre list before opening |
+| `novelight` | novelight.net | novel | text |
+| `readnovelfull` | readnovelfull.com | novel | text |
 | `mangakakalot` | mangakakalot.fun | manga | page images |
 | `mangakatana` | mangakatana.com | manga | page images |
 | `mangapill` | mangapill.com | manga | page images |
@@ -90,6 +95,9 @@ same URL 404s once the match ends — the fixture, not a VOD, is the stream.
 | `mangabats` | mangabats.com | manga | page images |
 | `asurascans` | asurascans.com | manga | page images |
 | `tapas-comics` | tapas.io | manga | page images |
+| `mangafox` | mangafox.la | manga | page images |
+| `mangahere` | mangahere.cc | manga | page images |
+| `mangapanda` | mangapanda.onl | manga | page images |
 
 `tapas` and `tapas-comics` are one file (`providers/tapas.js`) registered twice:
 the provider reads its own runtime id (`__SOURCE_ID`) and serves novels or

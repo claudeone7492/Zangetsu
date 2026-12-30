@@ -106,7 +106,51 @@ function _chapterObj(c, base) {
   };
 }
 
+// Book pages live under a genre segment (`/novel/fantasy/<slug>`), and the
+// search API does not say which one a hit belongs to — it returns
+// `primaryGenreId`, not the slug. A wrong segment 404s, so a hit opens on a
+// "Page Not Found" shell unless the slug is corrected. The homepage lists the
+// live genre segments, which is both cheap and self-maintaining.
+var _genres = null;
+function _genreSlugs() {
+  if (_genres) return Promise.resolve(_genres);
+  return fetch(SITE + '/', { headers: { 'Referer': REFERER } }).then(function(r) {
+    var out = [], seen = {}, m;
+    var re = /\/novel\/([a-z0-9-]+)\//g;
+    while ((m = re.exec(r.body || '')) !== null) {
+      if (!seen[m[1]]) { seen[m[1]] = 1; out.push(m[1]); }
+    }
+    _genres = out;
+    return out;
+  }).catch(function() { _genres = []; return _genres; });
+}
+
+function _tryGenres(slug, genres, i) {
+  if (i >= genres.length) return Promise.resolve(null);
+  var url = SITE + '/novel/' + genres[i] + '/' + slug;
+  return fetch(url, { headers: { 'Referer': REFERER } }).then(function(r) {
+    if (/id="bookId"/i.test(r.body || '')) return url;
+    return _tryGenres(slug, genres, i + 1);
+  });
+}
+
+function _resolveBook(url) {
+  return fetch(url, { headers: { 'Referer': REFERER } }).then(function(r) {
+    if (/id="bookId"/i.test(r.body || '')) return url;
+    var slug = _slug(url);
+    return _genreSlugs().then(function(genres) {
+      return _tryGenres(slug, genres, 0);
+    }).then(function(found) { return found || url; });
+  });
+}
+
 function getDetail(url) {
+  return _resolveBook(url).then(function(resolved) {
+    return _detailFrom(resolved);
+  });
+}
+
+function _detailFrom(url) {
   return fetch(url, { headers: { 'Referer': REFERER } }).then(function(r) {
     var html = r.body || '';
     var titleM = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);

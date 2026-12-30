@@ -26,9 +26,15 @@
 //     catalogue (`.../other/2026/10/10/80da52722ee7de7a4303290af6783424.mp4`).
 //     The player opens it, shows one frame, and stalls out at the end of the
 //     clip. With the header the same call returns the real 1080p/480p entries
-//     with real durations and sizes. Both headers, plus
-//     `x-no-high-risk-restrict: 0`, are applied by the web client to `detail`,
-//     `subject/play` and `subject/play/v2` alike (see its `xS` table);
+//     with real durations and sizes;
+//   * `x-fetch-thief1: "everyday1\u00A0"` — the third gate, and it only applies
+//     to `subject/play` (and `subject/play/v2`), not to `detail`. The web
+//     client's header table has two rows: `{x-fetc-url, x-fetch-thief}` for
+//     `detail` and `{x-fetc-url, x-fetch-thief, x-fetch-thief1}` for play. Send
+//     play with the two-header row and the edge answers 200 with the same
+//     23-second / 824 KB stub for every title in the catalogue, which is the
+//     ad the player used to open. `x-no-high-risk-restrict: 0` is applied to
+//     all of them;
 //   * the request needs the PLAYER-PATH referer
 //     (`…/spa/videoPlayPage/movies/<slug>…`) or the site's title page — a
 //     bare origin referer or none returns an empty `streams` array with
@@ -58,7 +64,7 @@ var MOVIE_TYPES = { 1: 1, 2: 1, 7: 1 };
 function getInfo() {
   return {
     name: 'MovieBox', lang: 'en', baseUrl: SITE,
-    logo: SITE + '/favicon.ico', type: 'movie', version: '1.0.0'
+    logo: SITE + '/favicon.ico', type: 'movie', version: '1.3.0'
   };
 }
 
@@ -77,7 +83,7 @@ function _referer(slug) {
 // front end (sportsnow.top); they expect its own referer/origin.
 var SPORTS = 'https://sportsnow.top';
 
-function _headers(slug, extra, referer, origin) {
+function _headers(slug, extra, referer, origin, deep) {
   var h = {
     'User-Agent': UA,
     'Accept': 'application/json, text/plain, */*',
@@ -91,6 +97,9 @@ function _headers(slug, extra, referer, origin) {
     'X-Fetch-Thief': 'everyday\u00A0',
     'X-No-High-Risk-Restrict': '0'
   };
+  // `subject/play` carries one gate more than `detail` does; without it the
+  // edge hands back the 23-second stub instead of the stream.
+  if (deep) h['X-Fetch-Thief1'] = 'everyday1\u00A0';
   if (extra) { for (var k in extra) { if (extra.hasOwnProperty(k)) h[k] = extra[k]; } }
   return h;
 }
@@ -130,9 +139,9 @@ function _ensureToken() {
 // (it answers 400 "invalid token" rather than 401). A retry is safe because
 // every endpoint here is idempotent. [ref]/[org] override the referer/origin
 // for the sports endpoints, which want sportsnow.top's.
-function _request(method, path, slug, body, retried, ref, org, noAuth) {
+function _request(method, path, slug, body, retried, ref, org, noAuth, deep) {
   return _ensureToken().then(function () {
-    var h = _headers(slug, body != null ? { 'Content-Type': 'application/json' } : null, ref, org);
+    var h = _headers(slug, body != null ? { 'Content-Type': 'application/json' } : null, ref, org, deep);
     if (_token && !noAuth) h['Authorization'] = 'Bearer ' + _token;
     return fetch(API + path, {
       method: method, headers: h,
@@ -148,7 +157,7 @@ function _request(method, path, slug, body, retried, ref, org, noAuth) {
       var msg = String(j.message || ('code ' + j.code));
       if (!retried && !noAuth && /token/i.test(msg)) {
         _token = null;
-        return _request(method, path, slug, body, true, ref, org, noAuth);
+        return _request(method, path, slug, body, true, ref, org, noAuth, deep);
       }
       throw new Error('MovieBox: ' + msg);
     }
@@ -157,6 +166,10 @@ function _request(method, path, slug, body, retried, ref, org, noAuth) {
 }
 
 function _get(path, slug) { return _request('GET', path, slug, null, false); }
+// The play endpoint needs the third gate; everything else is fine without it.
+function _playGet(path, slug) {
+  return _request('GET', path, slug, null, false, null, null, false, true);
+}
 function _post(path, slug, body) { return _request('POST', path, slug, body, false); }
 // The sports endpoints sit behind the same host but reject the catalogue's
 // guest token ("Fail to parse JWT token"), so they go out anonymous with
@@ -487,15 +500,16 @@ function _container(url) {
   return 'unknown';
 }
 
-// A teaser is a real, playable MP4 that is far too short and far too small to
-// be the requested title. Short dramas run 1-3 minutes, so the bar is well
-// under that: 30 seconds AND under 2MB. Anything matching is a stub the edge
-// hands out when it does not consider the caller unlocked.
+// A teaser is a real, playable MP4 that is far too short to be the requested
+// title. Short dramas run 1-3 minutes, so nothing legitimate is under a minute:
+// the stub the edge serves for every title is 23 seconds / 824 KB, and a
+// re-encode of it can weigh more than the old 2 MB bar. Judge by duration
+// first, and by weight only when the payload carries no duration at all.
 function _looksTeaser(s) {
   var dur = Number(s && s.duration);
   var size = Number(String((s && s.size) || '').replace(/[^0-9]/g, ''));
-  if (!dur || !size) return false;
-  return dur <= 30 && size < 2000000;
+  if (dur) return dur <= 45;
+  return size > 0 && size < 2000000;
 }
 
 function _allTeasers(streams) {
@@ -508,8 +522,8 @@ function _allTeasers(streams) {
 function _play(p, attempt) {
   var path = '/wefeed-h5api-bff/subject/play?subjectId=' + encodeURIComponent(p.subjectId) +
     '&se=' + encodeURIComponent(p.se) + '&ep=' + encodeURIComponent(p.ep) +
-    '&detailPath=' + encodeURIComponent(p.slug) + '&streamSignType=1';
-  return _get(path, p.slug).then(function (d) {
+    '&seep=all&detailPath=' + encodeURIComponent(p.slug) + '&streamSignType=1';
+  return _playGet(path, p.slug).then(function (d) {
     var streams = (d.streams || []).concat(d.hls || []).concat(d.dash || [])
       .concat(d.mp4 || []);
     if (!streams.length && attempt < 4) {
@@ -646,16 +660,18 @@ function getVideoSources(episodeUrl) {
       }
       var quality = _qualityLabel(s.resolutions || s.resolution || s.quality || '');
       var format = String(s.format || '').toUpperCase();
+      var teaser = _looksTeaser(s);
       out.push({
         url: url,
         quality: quality,
-        label: [quality, format, s.codecName].filter(Boolean).join(' \u00B7 ') +
-          (_looksTeaser(s) ? ' \u00B7 Preview' : ''),
+        label: [quality, format, s.codecName].filter(Boolean).join(' \u00B7 '),
         container: _formatOf(s, url),
         headers: headers,
         kind: 'unknown',
         audioLang: s.language || s.lanName || null,
-        subtitles: []
+        subtitles: [],
+        // Internal only: stripped before the list leaves this function.
+        _teaser: teaser
       });
       owners.push(s);
     }
@@ -670,15 +686,23 @@ function getVideoSources(episodeUrl) {
           return s;
         });
     })).then(function () {
+      // The stub is never a viewing option: playing it is what made the app
+      // open a 22-second advert instead of the film. When the edge answers
+      // with the stub alone, this resolves to no sources at all — the player
+      // then says so and the viewer can retry — rather than to a clip that
+      // ends after twenty seconds.
+      var real = out.filter(function (s) { return !s._teaser; });
+      if (!real.length) return [];
       // The play endpoint lists 360p first; the picker must not lead with it.
       // Higher quality first, and MP4 before DASH at the same height.
-      out.sort(function (a, b) {
+      real.sort(function (a, b) {
         var d = _height(b.quality) - _height(a.quality);
         if (d !== 0) return d;
         if (a.container === b.container) return 0;
         return a.container === 'mp4' ? -1 : 1;
       });
-      return out;
+      for (var i = 0; i < real.length; i++) delete real[i]._teaser;
+      return real;
     });
   }).catch(function () { return []; });
 }

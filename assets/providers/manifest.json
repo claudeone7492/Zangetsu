@@ -255,7 +255,7 @@
     {
       "id": "moviebox",
       "name": "MovieBox",
-      "version": "1.1.0",
+      "version": "1.3.0",
       "type": "movie",
       "lang": "en",
       "file": "moviebox.js",
@@ -520,6 +520,86 @@
       "lang": "en",
       "file": "nuvio_vod.js",
       "logo": "https://www.themoviedb.org/favicon.ico",
+      "nsfw": false
+    },
+    {
+      "id": "mangafox",
+      "name": "MangaFox",
+      "version": "1.0.0",
+      "type": "manga",
+      "lang": "en",
+      "file": "mangafox.js",
+      "logo": "https://mangafox.la/favicon.ico",
+      "nsfw": false
+    },
+    {
+      "id": "mangahere",
+      "name": "MangaHere",
+      "version": "1.0.0",
+      "type": "manga",
+      "lang": "en",
+      "file": "mangahere.js",
+      "logo": "https://www.mangahere.cc/favicon.ico",
+      "nsfw": false
+    },
+    {
+      "id": "mangapanda",
+      "name": "MangaPanda",
+      "version": "1.0.0",
+      "type": "manga",
+      "lang": "en",
+      "file": "mangapanda.js",
+      "logo": "https://mangapanda.onl/favicon.ico",
+      "nsfw": false
+    },
+    {
+      "id": "inkitt",
+      "name": "Inkitt",
+      "version": "1.0.0",
+      "type": "novel",
+      "lang": "en",
+      "file": "inkitt.js",
+      "logo": "https://www.inkitt.com/favicon.ico",
+      "nsfw": false
+    },
+    {
+      "id": "novelfire",
+      "name": "NovelFire",
+      "version": "1.0.0",
+      "type": "novel",
+      "lang": "en",
+      "file": "novelfire.js",
+      "logo": "https://novelphoenix.com/logo.png",
+      "nsfw": false
+    },
+    {
+      "id": "novelhi",
+      "name": "NovelHi",
+      "version": "1.0.0",
+      "type": "novel",
+      "lang": "en",
+      "file": "novelhi.js",
+      "logo": "https://novelhi.com/favicon.ico",
+      "nsfw": false
+    },
+    {
+      "id": "novelight",
+      "name": "Novelight",
+      "version": "1.0.0",
+      "type": "novel",
+      "lang": "en",
+      "file": "novelight.js",
+      "logo": "https://novelight.net/static/core/img/favicon.ico",
+      "nsfw": false
+    },
+    {
+      "id": "readnovelfull",
+      "name": "ReadNovelFull",
+      "version": "1.0.0",
+      "type": "novel",
+      "lang": "en",
+      "file": "readnovelfull.js",
+      "logo": "https://readnovelfull.com/favicon.ico",
       "nsfw": false
     }
   ]

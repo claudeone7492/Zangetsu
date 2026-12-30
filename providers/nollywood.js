@@ -42,7 +42,7 @@ var AFRICAN_COUNTRIES = {
 function getInfo() {
   return {
     name: 'Nollywood', lang: 'en', baseUrl: SITE,
-    logo: SITE + '/favicon.ico', type: 'movie', version: '1.0.0'
+    logo: SITE + '/favicon.ico', type: 'movie', version: '1.1.0'
   };
 }
 
@@ -54,7 +54,7 @@ function _referer(slug) {
   return PLAYER + '/spa/videoPlayPage/movies/detail';
 }
 
-function _headers(slug, extra) {
+function _headers(slug, extra, deep) {
   var h = {
     'User-Agent': UA,
     'Accept': 'application/json, text/plain, */*',
@@ -62,11 +62,16 @@ function _headers(slug, extra) {
     'Origin': PLAYER,
     'X-Client-Info': '{"timezone":"UTC"}',
     'X-Request-Lang': 'en',
-    // The aoneroom edge rejects `detail`/`subject/play` without this header,
-    // and the value has to end in U+00A0 (non-breaking space) — see the same
-    // gate documented in providers/moviebox.js.
-    'X-Fetc-Url': 'h5sec\u00A0'
+    // The aoneroom edge rejects `detail`/`subject/play` without these headers,
+    // and every value has to end in U+00A0 (non-breaking space) — see the gate
+    // note in providers/moviebox.js. `subject/play` additionally needs the
+    // `thief1` row; without it the edge answers 200 with a 23-second stub for
+    // every episode instead of the stream.
+    'X-Fetc-Url': 'h5sec\u00A0',
+    'X-Fetch-Thief': 'everyday\u00A0',
+    'X-No-High-Risk-Restrict': '0'
   };
+  if (deep) h['X-Fetch-Thief1'] = 'everyday1\u00A0';
   if (extra) {
     for (var k in extra) {
       if (Object.prototype.hasOwnProperty.call(extra, k)) h[k] = extra[k];
@@ -103,9 +108,9 @@ function _ensureToken() {
     .catch(function () { return _token; });
 }
 
-function _request(method, path, slug, body, retried) {
+function _request(method, path, slug, body, retried, deep) {
   return _ensureToken().then(function () {
-    var h = _headers(slug, body != null ? { 'Content-Type': 'application/json' } : null);
+    var h = _headers(slug, body != null ? { 'Content-Type': 'application/json' } : null, deep);
     if (_token) h['Authorization'] = 'Bearer ' + _token;
     return fetch(API + path, {
       method: method, headers: h,
@@ -121,7 +126,7 @@ function _request(method, path, slug, body, retried) {
       var msg = String(j.message || ('code ' + j.code));
       if (!retried && /token/i.test(msg)) {
         _token = null;
-        return _request(method, path, slug, body, true);
+        return _request(method, path, slug, body, true, deep);
       }
       throw new Error('Nollywood: ' + msg);
     }
@@ -451,6 +456,16 @@ function _container(url) {
   return 'unknown';
 }
 
+// A teaser is the stub the edge serves when it does not consider the caller
+// unlocked: 23 seconds / ~800 KB, for every title. Nothing on MovieBox's
+// catalogue is under a minute, so duration alone is the test.
+function _looksTeaser(s) {
+  var dur = Number(s && s.duration);
+  var size = Number(String((s && s.size) || '').replace(/[^0-9]/g, ''));
+  if (dur) return dur <= 45;
+  return size > 0 && size < 2000000;
+}
+
 function _delay(ms) {
   return new Promise(function (resolve) {
     if (typeof setTimeout === 'function') setTimeout(resolve, ms);
@@ -458,15 +473,28 @@ function _delay(ms) {
   });
 }
 
+function _allTeasers(streams) {
+  for (var i = 0; i < streams.length; i++) {
+    if (!_looksTeaser(streams[i])) return false;
+  }
+  return streams.length > 0;
+}
+
 function _play(p, attempt) {
   var path = '/wefeed-h5api-bff/subject/play?subjectId=' + encodeURIComponent(p.subjectId) +
     '&se=' + encodeURIComponent(p.se) + '&ep=' + encodeURIComponent(p.ep) +
-    '&detailPath=' + encodeURIComponent(p.slug) + '&streamSignType=1';
-  return _get(path, p.slug).then(function (d) {
+    '&seep=all&detailPath=' + encodeURIComponent(p.slug) + '&streamSignType=1';
+  return _request('GET', path, p.slug, null, false, true).then(function (d) {
     var streams = (d.streams || []).concat(d.hls || []).concat(d.dash || [])
       .concat(d.mp4 || []);
     if (!streams.length && attempt < 4) {
       return _delay(900 * (attempt + 1)).then(function () { return _play(p, attempt + 1); });
+    }
+    // Same stub rule as MovieBox: a sub-minute entry is the edge's preview,
+    // never the episode, so retry once with a fresh token before believing it.
+    if (streams.length && _allTeasers(streams) && attempt < 2) {
+      _token = null;
+      return _delay(700 * (attempt + 1)).then(function () { return _play(p, attempt + 1); });
     }
     return streams;
   });
@@ -579,9 +607,16 @@ function getVideoSources(episodeUrl) {
         headers: headers,
         kind: 'unknown',
         audioLang: s.language || s.lanName || null,
-        subtitles: []
+        subtitles: [],
+        _teaser: _looksTeaser(s)
       });
     }
+    // A preview stub is not an episode: never offer it, and if it is all the
+    // edge returned, report nothing so the viewer retries instead of watching
+    // a twenty-second advert.
+    out = out.filter(function (s) { return !s._teaser; });
+    if (!out.length) return [];
+    for (var j = 0; j < out.length; j++) delete out[j]._teaser;
     out.sort(function (a, b) {
       var d = _height(b.quality) - _height(a.quality);
       if (d !== 0) return d;
