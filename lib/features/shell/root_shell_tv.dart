@@ -25,7 +25,8 @@ import '../auth/auth_cubit.dart';
 import '../downloads/downloads_screen.dart';
 import '../audiobooks/audiobooks_screen.dart';
 import '../live/live_tv_screen.dart';
-import '../music/music_screen.dart';
+import '../music/music_bar.dart';
+import '../music/music_home_screen.dart';
 import '../radio/radio_screen.dart';
 import '../../l10n/l10n.dart';
 import '../home/cubit/home_cubit.dart';
@@ -459,7 +460,7 @@ class _RootShellTvState extends State<RootShellTv> with WidgetsBindingObserver {
       ...shared.sublist(0, 3), // Home, Search, My List
       const DownloadsScreen(),
       const ScheduleScreen(),
-      const MusicScreen(),
+      const MusicHomeScreen(),
       const AudiobooksScreen(),
       const RadioScreen(),
       const LiveTvScreen(showBack: false),
@@ -695,6 +696,7 @@ class _RootShellTvState extends State<RootShellTv> with WidgetsBindingObserver {
           },
           child: Scaffold(
             backgroundColor: AppColors.bg,
+            bottomNavigationBar: const SafeArea(top: false, child: MusicBar()),
             body: Stack(
               children: [
                 // ── Page area (fills the width; inset left by the collapsed rail

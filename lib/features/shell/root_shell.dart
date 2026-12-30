@@ -16,7 +16,8 @@ import '../home/lists_hub_screen.dart';
 import '../home/tmdb_browse_screen.dart';
 import '../live/live_tv_screen.dart';
 import '../media_servers/media_servers_screen.dart';
-import '../music/music_screen.dart';
+import '../music/music_bar.dart';
+import '../music/music_home_screen.dart';
 import '../radio/radio_screen.dart';
 import '../watch_together/ui/watch_party_lobby_screen.dart';
 import '../home/home_catalogue_prefs.dart';
@@ -438,7 +439,7 @@ class _RootShellState extends State<RootShell>
             // The destinations below are pushed with a back button everywhere
             // else; as tabs they own the screen, so each one's own back
             // affordance is suppressed where it has one.
-            DockTab.music => const MusicScreen(),
+            DockTab.music => const MusicHomeScreen(),
             DockTab.audiobooks => const AudiobooksScreen(),
             DockTab.radio => const RadioScreen(),
             DockTab.liveTv => const LiveTvScreen(showBack: false),
@@ -536,6 +537,9 @@ class _RootShellState extends State<RootShell>
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  // The playing song stays in reach on every tab, the way the
+                  // VyseTV bar does, dock or no dock.
+                  const MusicBar(),
                   if (ZModePrefs.enabled && _navPrefs.style == NavBarStyle.dock)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
@@ -546,7 +550,7 @@ class _RootShellState extends State<RootShell>
                           current: (mode, ZModePrefs.streamKind),
                           onMusic: () {
                             setState(() => _modeBarOpen = false);
-                            Navigator.of(context).push(MusicScreen.route());
+                            Navigator.of(context).push(MusicHomeScreen.route());
                           },
                           onAudiobooks: () {
                             setState(() => _modeBarOpen = false);
@@ -908,7 +912,7 @@ class _LiquidNavDock extends StatelessWidget {
                         ),
                         height: 48,
                         onTap: () => Navigator.of(context).push(
-                          MusicScreen.route(),
+                          MusicHomeScreen.route(),
                         ),
                       ),
                       GlassMenuItem(

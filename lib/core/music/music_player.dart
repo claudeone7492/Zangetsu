@@ -24,6 +24,7 @@ typedef MusicAddress = ({String url, String? userAgent});
 class MusicPlayer extends ChangeNotifier {
   MusicPlayer._() {
     _made = true;
+    exists.value = true;
     _player.streams.playing.listen((v) {
       playing = v;
       notifyListeners();
@@ -150,6 +151,14 @@ class MusicPlayer extends ChangeNotifier {
 
   static final instance = MusicPlayer._();
   static bool _made = false;
+
+  /// Whether a player exists yet. Reading it never builds one, so a widget can
+  /// ask "is anything playing?" without needing a sound card to answer.
+  static bool get started => _made;
+
+  /// Flips once when the first player is built, so a bar can appear the moment
+  /// playback starts instead of waiting for the next navigation.
+  static final ValueNotifier<bool> exists = ValueNotifier(false);
 
   /// Stops the music, if any was ever started (another profile is taking over).
   static Future<void> stopIfAny() async {

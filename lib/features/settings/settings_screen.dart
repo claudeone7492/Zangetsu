@@ -104,7 +104,7 @@ import 'tracker_settings_screen.dart';
 import '../sources/source_health_screen.dart';
 import '../sources/sources_screen.dart';
 import '../media_servers/media_servers_screen.dart';
-import '../music/music_screen.dart';
+import '../music/music_home_screen.dart';
 import '../usenet/usenet_screen.dart';
 
 import 'source_priority_screen.dart';
@@ -1100,7 +1100,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       title: l10n.music,
       subtitle: l10n.musicBlurb,
       keywords: 'music songs deezer youtube audio albums artist playlist',
-      onTap: () => _push(const MusicScreen()),
+      onTap: () => _push(const MusicHomeScreen()),
     ),
     _SettingsEntry(
       section: SettingsSection.sources,

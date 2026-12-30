@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:watch_app/core/music/music_player.dart';
 import 'package:watch_app/core/music/music_track.dart';
 import 'package:watch_app/features/music/music_now_playing_screen.dart';
 import 'package:watch_app/features/music/music_now_playing_view.dart';
@@ -10,6 +11,7 @@ import 'package:watch_app/l10n/app_localizations.dart';
 class TestView extends ChangeNotifier implements MusicNowPlayingView {
   TestView({this.queue = const [], this.at = -1});
 
+  @override
   final List<MusicTrack> queue;
   int at;
 
@@ -50,6 +52,41 @@ class TestView extends ChangeNotifier implements MusicNowPlayingView {
 
   @override
   Future<LyricsData> lyricsFor(MusicTrack track) async => LyricsData.empty();
+
+  @override
+  bool shuffle = false;
+
+  @override
+  LoopMode repeat = LoopMode.off;
+
+  @override
+  double volume = 100;
+
+  @override
+  int get index => at;
+
+  final removed = <int>[];
+  final reordered = <(int, int)>[];
+  final volumes = <double>[];
+
+  @override
+  void toggleShuffle() => shuffle = !shuffle;
+
+  @override
+  void cycleRepeat() =>
+      repeat = LoopMode.values[(repeat.index + 1) % LoopMode.values.length];
+
+  @override
+  Future<void> setVolume(double v) async {
+    volume = v;
+    volumes.add(v);
+  }
+
+  @override
+  void removeAt(int index) => removed.add(index);
+
+  @override
+  void reorder(int from, int to) => reordered.add((from, to));
 }
 
 void main() {
@@ -112,7 +149,28 @@ void main() {
     expect(find.text('Ivy'), findsOneWidget);
     expect(find.byIcon(Icons.play_circle_fill_rounded), findsOneWidget);
     expect(find.byIcon(Icons.skip_next_rounded), findsOneWidget);
-    expect(find.byType(Slider), findsOneWidget);
+    // Seek and volume.
+    expect(find.byType(Slider), findsNWidgets(2));
+    expect(find.byIcon(Icons.shuffle_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.repeat_rounded), findsOneWidget);
+  });
+
+  testWidgets('shuffle, repeat and volume reach the player', (tester) async {
+    final view = TestView(queue: [track('Nikes', 'Frank Ocean')], at: 0);
+    await pump(tester, view);
+
+    await tester.tap(find.byIcon(Icons.shuffle_rounded));
+    await tester.pumpAndSettle();
+    expect(view.shuffle, isTrue);
+
+    await tester.tap(find.byIcon(Icons.repeat_rounded));
+    await tester.pumpAndSettle();
+    expect(view.repeat, LoopMode.all);
+
+    await tester.drag(find.byType(Slider).last, const Offset(-80, 0));
+    await tester.pumpAndSettle();
+    expect(view.volumes, isNotEmpty);
+    expect(view.volume, lessThan(100));
   });
 
   testWidgets('the play button asks the player to toggle', (tester) async {

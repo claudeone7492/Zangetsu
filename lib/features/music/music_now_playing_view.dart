@@ -23,6 +23,20 @@ abstract class MusicNowPlayingView implements Listenable {
   Future<void> seek(Duration at);
   Future<void> jumpTo(int index);
   Future<LyricsData> lyricsFor(MusicTrack track);
+
+  // The parts of the player VyseTV puts on its own page: the shuffle and
+  // repeat switches, the volume, and the queue edits.
+  bool get shuffle;
+  LoopMode get repeat;
+  double get volume;
+  List<MusicTrack> get queue;
+  int get index;
+
+  void toggleShuffle();
+  void cycleRepeat();
+  Future<void> setVolume(double v);
+  void removeAt(int index);
+  void reorder(int from, int to);
 }
 
 /// The real one: every call lands on the app's single music player.
@@ -69,6 +83,48 @@ class PlayerMusicView extends ChangeNotifier implements MusicNowPlayingView {
 
   @override
   Future<LyricsData> lyricsFor(MusicTrack track) => _player.lyricsFor(track);
+
+  @override
+  bool get shuffle => _player.shuffle;
+
+  @override
+  LoopMode get repeat => _player.repeat;
+
+  @override
+  double get volume => _player.volume;
+
+  @override
+  List<MusicTrack> get queue => _player.queue;
+
+  @override
+  int get index => _player.index;
+
+  @override
+  void toggleShuffle() {
+    _player.toggleShuffle();
+    notifyListeners();
+  }
+
+  @override
+  void cycleRepeat() {
+    _player.cycleRepeat();
+    notifyListeners();
+  }
+
+  @override
+  Future<void> setVolume(double v) => _player.setVolume(v);
+
+  @override
+  void removeAt(int index) {
+    _player.removeAt(index);
+    notifyListeners();
+  }
+
+  @override
+  void reorder(int from, int to) {
+    _player.reorder(from, to);
+    notifyListeners();
+  }
 
   @override
   void dispose() {
